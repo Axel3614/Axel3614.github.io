@@ -1,0 +1,1 @@
+import{c as u,r as l}from"./avvio-app-JoW80qKr.js";const r={};function p(a){const[t,o]=u(`resoconti:${a}`,r),s=t&&typeof t=="object"?t:r,i=l.useCallback((n,c)=>{const e={...s};c?e[n]=c:delete e[n],o(e)},[t,o]);return{resoconti:s,salva:i}}export{p as u};
