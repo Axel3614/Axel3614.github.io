@@ -6,7 +6,7 @@ const all = n => [...Array(n).keys()];
 const g = {
   id: 'impostore', name: 'Impostore', color: 'pink', meta: 'Da 3 a 30 · bluff e parole segrete', wide: true,
   icon: T.icon('<path fill-rule="evenodd" d="M6 30c15-9 29-11 44-11s29 2 44 11c-2 27-15 47-44 51C21 77 8 57 6 30zM20 43a12 8 0 1 0 24 0a12 8 0 1 0-24 0zM56 43a12 8 0 1 0 24 0a12 8 0 1 0-24 0z"/>'),
-  rules: '<ol><li>Il telefono passa a tutti: ognuno vede la stessa parola segreta, tranne l’impostore.</li><li>A giro, ognuno dice <b>una parola</b> collegata a quella segreta, senza renderla troppo facile.</li><li>Dopo uno o due giri, al tre tutti indicano chi pensano sia l’impostore.</li><li>Se lo scoprite, l’impostore ha un’ultima possibilità: se indovina la parola, vince lui.</li></ol><p><b>Undercover:</b> l’impostore riceve una parola simile e non sa di essere l’impostore.</p>'
+  rules: '<ol><li>Il telefono passa a tutti: ognuno vede la stessa parola segreta, tranne l’impostore.</li><li>A giro, ognuno dice <b>una parola</b> collegata a quella segreta, senza renderla troppo facile.</li><li>Dopo uno o due giri, al tre tutti indicano chi pensano sia l’impostore.</li><li>Se lo scoprite, l’impostore ha un’ultima possibilità: se indovina la parola, vince lui.</li></ol><p><b>Indizio:</b> l’impostore vede una parola collegata a quella segreta (per Pizza, per esempio, «Forno a legna»).</p><p><b>Undercover:</b> l’impostore riceve una parola simile e non sa di essere l’impostore.</p>'
 };
 
 g.start = () => {
@@ -14,11 +14,11 @@ g.start = () => {
   if (T.players().length >= 3) c.n = T.players().length;
   if (!c.k) c.k = auto(c.n);
   const cats = Object.keys(T.categorie());
-  T.view(T.screen(g.name, `<div class="set">
-    <div class="row"><span>Giocatori</span>${T.stepper('n', c.n, 3, 30)}</div>
+  T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(3)}
+    ${T.quanti('n', c.n, 3, 30)}
     <div class="row"><span>Impostori</span>${T.stepper('k', Math.min(c.k, maxK(c.n)), 1, maxK(c.n))}</div>
     <div class="blk"><span>Categoria</span>${T.seg('cat', [['Tutte', 'Tutte'], ...cats.map(k => [k, k])], cats.includes(c.cat) ? c.cat : 'Tutte')}</div>
-    <label class="row" for="hint"><span>Indizio all'impostore<small>Vede la categoria della parola</small></span>${T.sw('hint', c.hint)}</label>
+    <label class="row" for="hint"><span>Indizio all'impostore<small>Vede una parola collegata a quella segreta</small></span>${T.sw('hint', c.hint)}</label>
     <label class="row" for="under"><span>Modalità Undercover<small>L'impostore riceve una parola simile e non sa di esserlo</small></span>${T.sw('under', c.under)}</label>
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
     el.querySelector('#n').addEventListener('change', () => {
@@ -41,6 +41,8 @@ const play = cfg => {
   const word = T.deck('imp:' + cat, list).next();
   const alt = T.pick(list.filter(w => w !== word));
   const imps = new Set(T.shuffle(all(n)).slice(0, cfg.k));
+  // l'indizio è una parola collegata, uguale per tutti gli impostori (le vostre parole non ce l'hanno)
+  const indizio = cfg.hint && !cfg.under ? T.indizio(word) : '';
   let i = 0;
 
   const pass = () => T.view(T.screen(g.name,
@@ -50,10 +52,13 @@ const play = cfg => {
   });
 
   const see = () => {
-    const bad = imps.has(i), hint = cfg.hint ? `<p>Categoria: ${T.esc(cat)}</p>` : '';
+    const bad = imps.has(i);
+    const hint = !cfg.hint ? '<p>Nessun indizio: ascolta e bluffa.</p>'
+      : indizio ? `<p class="indizio">Il tuo indizio<b>${T.esc(indizio)}</b></p>`
+      : '<p>Questa parola non ha indizi: ascolta e bluffa.</p>';
     const body = bad && !cfg.under
-      ? `<div class="reveal bad"><p>Sei</p><p class="w">l'impostore</p>${hint || '<p>Nessun indizio: ascolta e bluffa.</p>'}</div>`
-      : `<div class="reveal" style="--c:var(--sky)"><p>La parola segreta è</p><p class="w">${T.esc(bad ? alt : word)}</p>${hint}</div>`;
+      ? `<div class="reveal bad"><p>Sei</p><p class="w">l'impostore</p>${hint}</div>`
+      : `<div class="reveal" style="--c:var(--sky)"><p>La parola segreta è</p><p class="w">${T.esc(bad ? alt : word)}</p></div>`;
     T.tone(bad && !cfg.under ? 220 : 660, .1);
     T.view(T.screen(g.name, body + `<p class="lead">Memorizza e non farti vedere.</p>`,
       `<button class="btn big" id="hide">Fatto, nascondi</button>`), el => {
@@ -89,7 +94,7 @@ const play = cfg => {
     T.tone(200, .4, 'sawtooth', .15);
     T.view(T.screen(g.name,
       `<div class="reveal bad"><p>${imps.size > 1 ? 'Gli impostori erano' : "L'impostore era"}</p><p class="w">${[...imps].map(x => T.esc(names[x])).join(', ')}</p></div>
-       <div class="reveal" style="--c:var(--sky)"><p>La parola era</p><p class="w">${T.esc(word)}</p>${cfg.under ? `<p>Gli impostori avevano: <b>${T.esc(alt)}</b></p>` : ''}</div>`,
+       <div class="reveal" style="--c:var(--sky)"><p>La parola era</p><p class="w">${T.esc(word)}</p>${cfg.under ? `<p>Gli impostori avevano: <b>${T.esc(alt)}</b></p>` : indizio ? `<p>L'indizio era: <b>${T.esc(indizio)}</b></p>` : ''}</div>`,
       `<button class="btn big" id="again">Nuova parola</button><button class="btn alt" id="set">Impostazioni</button>`), el => {
       el.querySelector('#again').onclick = () => play(cfg);
       el.querySelector('#set').onclick = g.start;

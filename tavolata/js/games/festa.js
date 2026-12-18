@@ -9,7 +9,7 @@ const pi = {
 pi.start = () => {
   const c = Object.assign({ n: T.count(4) }, T.get('propimp', {}));
   if (T.players().length >= 4) c.n = T.players().length;
-  T.view(T.screen(pi.name, `<div class="set"><div class="row"><span>Giocatori</span>${T.stepper('n', c.n, 4, 30)}</div></div>`,
+  T.view(T.screen(pi.name, `<div class="set">${T.nomiRiga(4)}${T.quanti('n', c.n, 4, 30)}</div>`,
     `<button class="btn big" id="go">Inizia</button>`), el => {
     el.querySelector('#go').onclick = () => { const cfg = { n: T.num('n') }; T.set('propimp', cfg); playPI(cfg); };
   });
@@ -62,7 +62,7 @@ ff.start = () => {
   let k = 0;
   const step = () => {
     const good = k % 2 === 0, who = p.length ? p[k % p.length] : null;
-    T.view(T.screen(ff.name, `<div class="card" style="--c:var(--sand)"><span class="k">La storia</span><span class="t" style="font-size:clamp(20px,5.6vw,26px)">${T.esc(story)}</span></div>
+    T.view(T.screen(ff.name, `${k === 0 ? T.nomiRiga(2) : ''}<div class="card" style="--c:var(--sand);min-height:0"><span class="k">La storia</span><span class="t" style="font-size:clamp(20px,5.6vw,26px)">${T.esc(story)}</span></div>
       <div class="who" style="background:var(${good ? '--lemon' : '--coral'});color:var(--wine)">${who ? `<p>Tocca ${T.ad(who)} <b>${T.esc(who)}</b></p>` : ''}<p class="n" style="color:var(--wine)">${good ? 'Per fortuna…' : 'Purtroppo…'}</p></div>`,
       `<button class="btn big" id="nx">Fatto, avanti</button><button class="btn alt" id="new">Nuova storia</button>`), el => {
       el.querySelector('#nx').onclick = () => { k++; T.tone(good ? 520 : 780, .08); step(); };
@@ -83,7 +83,7 @@ df.start = () => {
   const d = T.deck('delfino', T.data.delfino), p = T.players();
   const who = p.length ? T.pick(p) : null;
   let a = d.next();
-  const intro = () => T.view(T.screen(df.name, `<div class="who"><p class="lead">Il delfino è</p><p class="n">${who ? T.esc(who) : 'chi volete voi'}</p><p>Delfino: tappati le orecchie e chiudi gli occhi.</p></div>`,
+  const intro = () => T.view(T.screen(df.name, `${T.nomiRiga(2)}<div class="who"><p class="lead">Il delfino è</p><p class="n">${who ? T.esc(who) : 'chi volete voi'}</p><p>Delfino: tappati le orecchie e chiudi gli occhi.</p></div>`,
     `<button class="btn big" id="sh">Il delfino non guarda: mostra l'azione</button>`), el => { el.querySelector('#sh').onclick = show; });
   const show = () => T.view(T.screen(df.name, `<div class="card" style="--c:var(--sky)"><span class="k">Azione segreta</span><span class="t">${T.esc(a)}</span></div><p class="lead">Da ora parlate solo con “Sì!”.</p>`,
     `<button class="btn big" id="hd">Nascondi e chiama il delfino</button><button class="btn alt" id="ch">Cambia azione</button>`), el => {

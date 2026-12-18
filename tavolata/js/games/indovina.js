@@ -37,7 +37,7 @@ const scegli = () => {
   const eds = [MISTO, ...T.data.edizioni, ...(mie().length >= MIN_VOSTRI ? [VOSTRI] : [])];
   const carta = (e, i) => `<button class="g ed${i ? '' : ' wide'}" style="--c:var(--${e.c});--i:${i}" data-e="${e.k}"><span class="em" aria-hidden="true">${e.e}</span><b>${T.esc(e.nome)}</b><small>${quanti(e)} personaggi</small></button>`;
   const nuova = mie().length >= MIN_VOSTRI ? '' : `<button class="g ed nuovo" style="--i:${eds.length}" id="scrivi"><span class="em" aria-hidden="true">${VOSTRI.e}</span><b>I vostri personaggi</b><small>Scriveteli voi: la nonna, il prof…</small></button>`;
-  T.view(T.screen(g.name, `<div class="set">
+  T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}
     <div class="blk"><span>Domande per turno</span>${T.seg('lim', [[10, '10'], [20, '20'], [0, 'Senza limite']], c.lim)}</div>
     <p class="lead scegli">Scegli l'edizione</p>
     <div class="grid">${eds.map(carta).join('')}${nuova}</div>

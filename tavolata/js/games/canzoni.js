@@ -16,7 +16,7 @@ const setup = () => {
   T.inCorso = null;
   const c = Object.assign({ cat: 'Tutte', t: 60 }, T.get('canzoni', {}));
   const keys = Object.keys(T.data.canzoni);
-  T.view(T.screen(g.name, `<div class="set">
+  T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}
     <div class="blk"><span>Canzoni</span>${T.seg('cat', [['Tutte', 'Tutte'], ...keys.map(k => [k, k])], keys.includes(c.cat) ? c.cat : 'Tutte')}</div>
     <div class="blk"><span>Secondi a testa</span>${T.seg('secondi', [[45, '45'], [60, '60'], [90, '90']], c.t)}</div>
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {

@@ -139,7 +139,7 @@ g.start = () => {
   T.inCorso = null;
   const c = Object.assign({ cat: 'Tutte', t: 90 }, T.get('disegno', {}));
   const keys = Object.keys(T.categorie());
-  T.view(T.screen(g.name, `<div class="set">
+  T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}
     <div class="blk"><span>Parole</span>${T.seg('cat', [['Tutte', 'Tutte'], ...keys.map(k => [k, k])], keys.includes(c.cat) ? c.cat : 'Tutte')}</div>
     <div class="blk"><span>Minuti per disegnare</span>${T.seg('minuti', [[60, '1'], [90, '1 e ½'], [120, '2']], c.t)}</div>
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
@@ -233,9 +233,8 @@ g2.start = () => {
   T.inCorso = null;
   const c = Object.assign({ n: 6, t: 60 }, T.get('catena', {}));
   const p = T.players(), conNomi = p.length >= 3;
-  T.view(T.screen(g2.name, `<div class="set">
-    ${conNomi ? `<div class="blk"><span>Giocate in ${p.length}<small>Nell'ordine dei giocatori: ${p.map(T.esc).join(', ')}</small></span></div>`
-      : `<div class="row"><span>Quanti siete?<small>Ognuno fa un pezzo di catena</small></span>${T.stepper('n', Math.max(3, Math.min(12, c.n)), 3, 12)}</div>`}
+  T.view(T.screen(g2.name, `<div class="set">${T.nomiRiga(3)}
+    ${conNomi ? '' : `<div class="row"><span>Quanti siete?<small>Ognuno fa un pezzo di catena</small></span>${T.stepper('n', Math.max(3, Math.min(12, c.n)), 3, 12)}</div>`}
     <div class="blk"><span>Secondi per ogni disegno</span>${T.seg('secondi', [[45, '45'], [60, '60'], [90, '90']], c.t)}</div>
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
     el.querySelector('#go').onclick = () => {
@@ -347,9 +346,8 @@ g3.start = () => {
   const c = Object.assign({ n: 5, cat: 'Tutte', giri: 2 }, T.get('falsario', {}));
   const p = T.players(), conNomi = p.length >= 3 && p.length <= PALETTE.length;
   const keys = Object.keys(T.categorie());
-  T.view(T.screen(g3.name, `<div class="set">
-    ${conNomi ? `<div class="blk"><span>Giocate in ${p.length}<small>${p.map(T.esc).join(', ')}</small></span></div>`
-      : `<div class="row"><span>Quanti siete?<small>Da 3 a 10, ognuno col suo colore</small></span>${T.stepper('n', Math.max(3, Math.min(10, c.n)), 3, 10)}</div>`}
+  T.view(T.screen(g3.name, `<div class="set">${T.nomiRiga(3)}
+    ${conNomi ? '' : `<div class="row"><span>Quanti siete?<small>Da 3 a 10, ognuno col suo colore</small></span>${T.stepper('n', Math.max(3, Math.min(10, c.n)), 3, 10)}</div>`}
     <div class="blk"><span>Categoria</span>${T.seg('cat', [['Tutte', 'Tutte'], ...keys.map(k => [k, k])], keys.includes(c.cat) ? c.cat : 'Tutte')}</div>
     <div class="blk"><span>Segni a testa</span>${T.seg('giri', [[2, '2'], [3, '3']], c.giri)}</div>
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {

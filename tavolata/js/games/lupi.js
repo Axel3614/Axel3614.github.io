@@ -35,7 +35,7 @@ g.start = () => {
   const p = T.players(), conNomi = p.length >= 6;
   if (conNomi && !p.includes(c.narr)) c.narr = p[0];
   const n0 = conNomi ? p.length - 1 : Math.max(5, Math.min(20, c.n));
-  T.view(T.screen(g.name, `<div class="set">
+  T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(6)}
     ${conNomi
       ? `<div class="blk"><span>Chi fa il narratore?<small>Non gioca: tiene il telefono e legge</small></span>${T.seg('narr', p.map(x => [x, x]), c.narr)}</div>`
       : `<div class="row"><span>Giocatori<small>Senza contare il narratore</small></span>${T.stepper('n', n0, 5, 20)}</div>`}

@@ -47,7 +47,8 @@ T.add({
     const p = T.players();
     let i = 0;
     const who = () => p.length ? `<p class="lead">Tocca ${T.ad(p[i % p.length])}</p><p class="say">${T.esc(p[i % p.length])}</p>` : `<p class="say">Obbligo o verità?</p>`;
-    const choose = () => T.view(T.screen(this.name, who(),
+    // la prima volta anche la riga dei nomi, per metterli o cambiarli
+    const choose = primo => T.view(T.screen(this.name, (primo === true ? T.nomiRiga(2) : '') + who(),
       `<div class="actions two" style="padding:0"><button class="btn big" id="ob" style="background:var(--orange)">Obbligo</button><button class="btn big" id="ve" style="background:var(--sky)">Verità</button></div>`), el => {
       el.querySelector('#ob').onclick = () => card('ob', false);
       el.querySelector('#ve').onclick = () => card('ve', false);
@@ -61,7 +62,7 @@ T.add({
         const c = el.querySelector('#ch'); if (c) c.onclick = () => card(k, true);
       });
     };
-    choose();
+    choose(true);
   }
 });
 }

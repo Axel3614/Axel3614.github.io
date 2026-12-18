@@ -10,8 +10,8 @@ const g = {
 g.start = () => {
   const c = Object.assign({ n: T.count(4), s: 1, t: 8 }, T.get('spia', {}));
   if (T.players().length >= 4) c.n = T.players().length;
-  T.view(T.screen(g.name, `<div class="set">
-    <div class="row"><span>Giocatori</span>${T.stepper('n', c.n, 4, 20)}</div>
+  T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(4)}
+    ${T.quanti('n', c.n, 4, 20)}
     <div class="row"><span>Spie</span>${T.stepper('s', Math.min(c.s, maxS(c.n)), 1, maxS(c.n))}</div>
     <div class="blk"><span>Durata</span>${T.seg('t', [[6, '6 minuti'], [8, '8 minuti'], [10, '10 minuti']], c.t)}</div>
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {

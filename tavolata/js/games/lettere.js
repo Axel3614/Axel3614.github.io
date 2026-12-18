@@ -19,9 +19,8 @@ g.start = () => {
   T.inCorso = null;
   const c = Object.assign({ n: 4, vite: 3 }, T.get('lettere', {}));
   const p = T.players(), conNomi = p.length >= 2;
-  T.view(T.screen(g.name, `<div class="set">
-    ${conNomi ? `<div class="blk"><span>Giocate in ${p.length}<small>${p.map(T.esc).join(', ')}</small></span></div>`
-      : `<div class="row"><span>Quanti siete?</span>${T.stepper('n', Math.max(2, Math.min(10, c.n)), 2, 10)}</div>`}
+  T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}
+    ${conNomi ? '' : `<div class="row"><span>Quanti siete?</span>${T.stepper('n', Math.max(2, Math.min(10, c.n)), 2, 10)}</div>`}
     <div class="blk"><span>Vite a testa</span>${T.seg('vite', [[1, '1'], [2, '2'], [3, '3']], c.vite)}</div>
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
     el.querySelector('#go').onclick = () => {

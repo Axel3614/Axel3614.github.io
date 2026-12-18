@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.6.0';
+T.versione = '0.7.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -56,6 +56,23 @@ T.names = n => { const p = T.players(); return Array.from({ length: n }, (_, i) 
 // "ad Anna", "a Bruno": la d davanti ai nomi che cominciano per a
 T.ad = nome => /^a/i.test(String(nome).trim()) ? 'ad' : 'a';
 T.count = (min = 3) => Math.max(min, T.players().length || 6);
+// la riga dei nomi in cima ai giochi che li usano: si mettono o si cambiano
+// senza tornare alla home (l'utente: "sennò non si capisce nulla"). min: da
+// quanti nomi il gioco li usa
+T.nomiRiga = (min = 2) => {
+  const p = T.players(), ok = p.length >= min, lista = p.map(T.esc).join(', ');
+  const testo = ok ? `Giocatori (${p.length})<small>${lista}</small>`
+    : p.length ? `Giocatori (${p.length})<small>${lista}: ne servono almeno ${min}</small>`
+    : 'Giocatori senza nome<small>Con i nomi si capisce a chi tocca</small>';
+  return `<div class="row nomi"><span>${testo}</span><button class="btn alt${ok ? '' : ' metti'}" data-act="nomi">${ok ? 'Cambia' : p.length ? 'Aggiungi' : 'Metti i nomi'}</button></div>`;
+};
+// quanti giocatori: con abbastanza nomi sono loro (li conta la riga dei nomi),
+// se no si sceglie con − e +
+T.quanti = (id, n, min, max) => {
+  const k = T.players().length;
+  return k >= min && k <= max ? `<output id="${id}" hidden>${k}</output>`
+    : `<div class="row"><span>Quanti siete?</span>${T.stepper(id, n, min, max)}</div>`;
+};
 
 // suoni, vibrazione, schermo acceso (suoni e vibrazione si spengono nelle impostazioni)
 T.opz = { suoni: T.get('suoni', true), vibra: T.get('vibra', true) };
@@ -185,6 +202,7 @@ app.addEventListener('click', e => {
   if (w) { w.setAttribute('aria-checked', w.getAttribute('aria-checked') !== 'true'); return; }
   const a = e.target.closest('[data-act]');
   if (a && a.dataset.act === 'back') T.indietro();
+  if (a && a.dataset.act === 'nomi') T.cambiaNomi();
   if (a && a.dataset.act === 'rules' && T.cur) T.rules(T.cur);
 });
 
@@ -255,7 +273,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') T.closeSheet
 // invece di uscire dall'app o dal sito; il ← dell'app fa lo stesso.
 T.dentro = () => { if (!(history.state && history.state.tavolata)) history.pushState({ tavolata: 'pagina' }, ''); };
 T.indietro = () => {
-  if (history.state && history.state.tavolata === 'pagina') history.back();
+  const dove = history.state && history.state.tavolata;
+  if (dove === 'pagina' || dove === 'giocatori') history.back();
   else { T.cur = null; T.home(); }
 };
 // T.inCorso: un gioco lungo (Lupi) lo mette a metà partita; allora indietro
@@ -272,6 +291,8 @@ window.addEventListener('popstate', () => {
   const dove = history.state && history.state.tavolata;
   // si chiude un foglio: se resta la pagina sotto (o siamo nella home), basta così
   if (!sheet.hidden) { sheet.hidden = true; if (dove || !T.cur) return; }
+  // dai nomi aperti da un gioco: di nuovo al gioco
+  if (T.ritorno && dove === 'pagina') { const f = T.ritorno; T.ritorno = null; f(); return; }
   if (dove) return;
   if (T.cur && T.inCorso) { history.pushState({ tavolata: 'pagina' }, ''); T.chiediUscita(); return; }
   T.cur = null; T.home();

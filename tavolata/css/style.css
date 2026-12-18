@@ -573,3 +573,63 @@ label.row{cursor:pointer}
 .riserva span{display:flex;gap:4px}
 .riserva span:last-child{flex-direction:row-reverse}
 .riserva i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+/* ---- Tombola: i due modi, il tabellone, le cartelle ---- */
+.modi{display:grid;gap:12px}
+.modo{display:grid;gap:6px;align-content:end;min-height:120px;padding:20px;border-radius:24px;background:var(--c);color:var(--wine);text-align:left;transition:transform .12s}
+.modo:active{transform:scale(.97)}
+.modo b{font:700 30px/1.05 var(--f1)}
+.modo span{font-weight:800;opacity:.85}
+.premi{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.premi button{min-height:36px;padding:4px 11px;border-radius:999px;background:var(--bg2);font:800 15px var(--f2);transition:background .15s,color .15s}
+.premi button.ora{background:var(--lemon);color:var(--wine)}
+.premi button.fatto{opacity:.45;text-decoration:line-through}
+.estratto{display:flex;align-items:center;justify-content:center;gap:16px}
+.pallina{flex:none;width:clamp(84px,25vw,124px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 34% 28%,#fff 0 14%,#fff3e6 30%,#e8c4b4 100%);color:var(--red);font:700 clamp(40px,12vw,60px) var(--f1);box-shadow:0 8px 20px #0008,inset 0 -6px 0 #0002;font-variant-numeric:tabular-nums}
+.pallina.vuota{color:var(--bg3)}
+.pallina.gira{animation:rotola .55s var(--ease) both}
+@keyframes rotola{from{transform:translateX(-70px) rotate(-220deg) scale(.5);opacity:0}}
+.smorfia{display:grid;gap:4px;min-width:0}
+.smorfia b{font:700 clamp(22px,6.4vw,30px)/1.1 var(--f1);color:var(--lemon);overflow-wrap:anywhere}
+.smorfia span{font-weight:800;color:var(--mut)}
+.smorfia .ultimi{font-size:15px;opacity:.8}
+.pergioco{margin:0;text-align:center;font-weight:800;color:var(--mut)}
+.pergioco b{color:var(--lemon);font:700 21px var(--f1)}
+.tabellone{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+.tabellone span{height:clamp(21px,calc((100vh - 452px)/9),34px);height:clamp(21px,calc((100dvh - 452px)/9),34px);display:grid;place-items:center;border-radius:6px;background:var(--bg2);color:var(--bg3);font:800 13px var(--f2);font-variant-numeric:tabular-nums}
+.tabellone span:nth-child(10n+5){margin-right:4px}
+.tabellone span:nth-child(n+21):nth-child(-n+30),.tabellone span:nth-child(n+51):nth-child(-n+60){margin-bottom:4px}
+.tabellone span.si{background:var(--red);color:#fff}
+.tabellone span.ult{background:var(--lemon);color:var(--wine)}
+.verdetto{text-align:center;font-weight:800}
+#cr .res{margin:12px 0 6px}
+.cartelle{display:grid;gap:8px}
+.ctit{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;font-weight:800}
+.ctit .vinto{color:var(--lemon);font:700 20px var(--f1)}
+.cartella{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;padding:7px;border-radius:16px;background:var(--sand)}
+.cartella span,.cartella button{min-height:40px;border-radius:7px}
+.cartella span{background:#2a0f1426}
+.cartella button{background:#fff8ef;color:var(--wine);font:700 clamp(15px,4.6vw,21px) var(--f1);font-variant-numeric:tabular-nums;transition:background .12s,color .12s}
+.cartella button.si{background:radial-gradient(circle,var(--red) 0 62%,#fff8ef 64%);color:#fff}
+.cartella.piena{background:var(--lemon)}
+/* Impostore: l'indizio dentro la scheda rossa */
+.reveal .indizio{margin-top:8px;background:rgba(255,255,255,.18);border-radius:18px;padding:12px 14px;display:grid;gap:2px;font-weight:800}
+.reveal .indizio b{font:700 clamp(28px,8.5vw,40px)/1.1 var(--f1);overflow-wrap:anywhere}
+/* la riga dei nomi in cima ai giochi: si cambiano senza tornare alla home */
+.row.nomi>span{min-width:0}
+.row.nomi small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row.nomi .btn{flex:none;min-height:50px;padding:8px 18px;font-size:18px}
+.btn.alt.metti{background:var(--sky);color:var(--wine)}
+.stage>.nomi:first-child{margin-bottom:auto}
+.stage>.nomi:first-child~:last-child{margin-bottom:auto}
+/* Sfide a due: chi gioca quando non c'è da scegliere */
+.contro{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin:8px 0 0}
+.contro b{background:var(--c);color:var(--wine);border-radius:16px;padding:12px 18px;font:700 22px/1.1 var(--f1);overflow-wrap:anywhere}
+.contro i{font-style:normal;font-weight:800;color:var(--mut)}
+/* Tombola sui telefoni bassi: tutto in una schermata, senza scorrere */
+@media (max-height:740px){
+  .stage.tomb{gap:9px}
+  .stage.tomb .pergioco{display:none}
+  .stage.tomb .premi button{min-height:32px;padding:3px 9px;font-size:14px}
+  .stage.tomb .pallina{width:76px;font-size:38px}
+  .stage.tomb .smorfia b{font-size:21px}
+}

@@ -7,13 +7,16 @@ const GROUPS = [
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa']],
   ['Parole e velocità', ['ruota', 'bomba', 'proibita', 'lettere', 'fortuna', 'microfono']],
   ['Mimo, disegni e risate', ['indovina', 'chisono', 'canzoni', 'disegno', 'catena', 'delfino']],
-  ['Quiz e carte', ['quiz', 'altobasso']],
+  ['Quiz, carte e tombola', ['quiz', 'altobasso', 'tombola']],
   ['Sfide a due', ['tris', 'quattro', 'ribalta', 'mulino']],
   ['Strumenti da tavolo', ['punti', 'primo', 'squadre', 'dadi', 'clessidra']]
 ];
 
 const card = (g, wide, i) =>
   `<button class="g${wide ? ' wide' : ''}" style="--c:var(--${g.color});--i:${i}" data-g="${g.id}">${g.icon}<b>${g.name}</b><small>${g.meta}</small></button>`;
+
+// dalla riga dei nomi di un gioco: i giocatori, poi di nuovo al gioco
+T.cambiaNomi = () => { const g = T.cur; T.playersView(g ? () => T.open(g) : null); };
 
 // apre un gioco: si ricorda qual è (per "Rigioca") e la prima volta mostra le regole
 // (gli strumenti da tavolo no: si capiscono da soli)
@@ -58,10 +61,14 @@ T.home = () => {
   });
 };
 
-// poi: dove andare con "Fatto" (per esempio di nuovo alle squadre); senza, si torna alla home
+// poi: dove tornare con "Fatto" (per esempio di nuovo alle squadre); senza, si
+// torna alla home. Aperta da un gioco è un passo in più nella cronologia: anche
+// il tasto indietro del telefono torna al gioco
 T.playersView = poi => {
   poi = typeof poi === 'function' ? poi : null;
-  T.cur = null; T.dentro();
+  T.cur = null;
+  const torna = poi && history.state && history.state.tavolata === 'pagina';
+  if (torna) { history.pushState({ tavolata: 'giocatori' }, ''); T.ritorno = poi; } else T.dentro();
   const draw = (focus, msg = '') => {
     const p = T.players();
     T.view(T.screen('Giocatori', `<div class="set">
@@ -71,8 +78,8 @@ T.playersView = poi => {
         ? p.map((n, i) => `<span class="pill">${T.esc(n)}<button data-x="${i}" aria-label="Togli ${T.esc(n)}">×</button></span>`).join('')
         : '<p class="empty">Nessun nome ancora. Servono per i turni, ma si gioca anche senza.</p>'}</div>
       ${p.length > 1 ? `<div class="actions two" style="padding:0"><button class="btn alt" id="mix">Mescola l'ordine</button><button class="btn alt" id="clr">Tieni premuto: togli tutti</button></div>` : ''}</div>`,
-      `<button class="btn" ${poi ? 'id="fatto"' : 'data-act="back"'}>Fatto (${p.length})</button>`, false), el => {
-      if (poi) el.querySelector('#fatto').onclick = () => poi();
+      `<button class="btn" ${poi && !torna ? 'id="fatto"' : 'data-act="back"'}>Fatto (${p.length})</button>`, false), el => {
+      if (poi && !torna) el.querySelector('#fatto').onclick = () => poi();
       const inp = el.querySelector('#nome');
       if (focus) inp.focus();
       el.querySelector('#f').onsubmit = e => {
@@ -99,10 +106,10 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Indovina chi sono</b> a edizioni: anime, film, serie, cartoni, supereroi e altre 6. Gli altri rispondono solo sì o no.',
-  '<b>Il falsario</b>: un segno a testa sullo stesso disegno, ma uno non sa cosa si disegna.',
-  '<b>Rubaquiz</b> a squadre, <b>Canticchia</b> con le canzoni, <b>Lettera dopo lettera</b> e <b>Alto o basso</b> con le carte.',
-  '<b>Sfide a due</b>: Tris fantasma, Quattro in fila, Ribalta e Mulino, sullo stesso telefono.'
+  '<b>Passa la bomba</b> scoppia a sorpresa: nessuno sa quando, nemmeno dal ticchettio.',
+  '<b>Impostore</b>: l\'indizio ora è una parola collegata a quella segreta, non la categoria.',
+  '<b>I vostri nomi</b> si mettono e si cambiano da ogni gioco, con la riga in alto.',
+  'Gioco nuovo: la <b>Tombola</b>, con la smorfia e le cartelle da segnare sul telefono.'
 ];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');

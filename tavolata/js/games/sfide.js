@@ -6,18 +6,20 @@
 const COL = ['lemon', 'pink'];
 const SENZA = ['Giallo', 'Rosa'];
 
-// ---- chi gioca: due nomi tra i giocatori (se sono due o nessuno si parte subito)
+// ---- chi gioca: due nomi tra i giocatori (con due nomi o nessuno non c'è da
+// scegliere); in cima la riga per mettere o cambiare i nomi
 const scegli = (g, gioca) => {
   T.inCorso = null;
-  const p = T.players();
-  if (p.length < 2) return serie(g, SENZA, gioca);
-  if (p.length === 2) return serie(g, p, gioca);
+  const p = T.players(), due = p.length === 2 ? p : SENZA;
   let sel = T.get('sfide:coppia', []).map(x => p.indexOf(x)).filter(i => i >= 0);
   if (sel.length !== 2) sel = [0, 1];
-  T.view(T.screen(g.name, `<div class="set"><div class="blk"><span>Chi gioca?<small>Toccate due nomi</small></span>
-    <div class="chi2">${p.map((x, i) => `<button data-i="${i}">${T.esc(x)}</button>`).join('')}</div></div></div>`,
+  T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}${p.length > 2
+    ? `<div class="blk"><span>Chi gioca?<small>Toccate due nomi</small></span>
+      <div class="chi2">${p.map((x, i) => `<button data-i="${i}">${T.esc(x)}</button>`).join('')}</div></div>`
+    : `<div class="blk"><span>Chi gioca?</span><p class="contro">${due.map((x, j) => `<b style="--c:var(--${COL[j]})">${T.esc(x)}</b>`).join('<i>contro</i>')}</p></div>`}</div>`,
   `<button class="btn big" id="go">Inizia</button>`), el => {
     const go = el.querySelector('#go');
+    if (p.length <= 2) { go.onclick = () => serie(g, due, gioca); return; }
     const segna = () => {
       el.querySelectorAll('.chi2 button').forEach(b => {
         const k = sel.indexOf(+b.dataset.i);
@@ -51,9 +53,7 @@ const serie = (g, nomi, gioca) => {
   ctx.vista = (cur, tav, stato, finita, bind) => T.view(T.screen(g.name,
     `<div class="duello">${nomi.map((n, j) => `<span class="${!finita && j === cur ? 'on' : ''}" style="--c:var(--${COL[j]})"><i></i><em>${T.esc(n)}</em><b class="num" aria-label="partite vinte">${ctx.vinte[j]}</b></span>`).join('')}</div>
     <p class="stato" aria-live="polite">${stato}</p><div class="tav">${tav}</div>`,
-  finita ? (T.players().length > 2
-    ? `<div class="pair"><button class="btn alt" id="altri">Cambia</button><button class="btn" id="ancora">Rivincita</button></div>`
-    : `<button class="btn big" id="ancora">Rivincita</button>`) : ''), el => {
+  finita ? `<div class="pair"><button class="btn alt" id="altri">Cambia</button><button class="btn" id="ancora">Rivincita</button></div>` : ''), el => {
     el.querySelector('.stage').classList.add('alto');
     if (finita) {
       el.querySelector('#ancora').onclick = () => { ctx.primo = 1 - ctx.primo; T.inCorso = true; gioca(ctx); };

@@ -9,7 +9,7 @@ g.start = () => {
   const d = T.deck('psicologo', T.data.psicologo), p = T.players();
   const doc = p.length ? T.pick(p) : null;
   const intro = () => T.view(T.screen(g.name,
-    `<div class="who"><p class="lead">Lo psicologo è</p><p class="n">${doc ? T.esc(doc) : 'chi volete voi'}</p><p>Psicologo: allontanati o tappati le orecchie e chiudi gli occhi.</p></div>`,
+    `${T.nomiRiga(2)}<div class="who"><p class="lead">Lo psicologo è</p><p class="n">${doc ? T.esc(doc) : 'chi volete voi'}</p><p>Psicologo: allontanati o tappati le orecchie e chiudi gli occhi.</p></div>`,
     `<button class="btn big" id="sh">Lo psicologo non guarda: mostra la regola</button>`), el => {
     el.querySelector('#sh').onclick = rule;
   });

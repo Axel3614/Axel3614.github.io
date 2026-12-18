@@ -22,10 +22,9 @@ g.start = () => {
   T.inCorso = null;
   const c = Object.assign({ fino: 15 }, T.get('altobasso', {}));
   const p = T.players(), conNomi = p.length >= 2;
-  T.view(T.screen(g.name, `<div class="set">
-    ${conNomi ? `<div class="blk"><span>Giocate in ${p.length}<small>${p.map(T.esc).join(', ')}</small></span></div>
-      <div class="blk"><span>Punti per vincere</span>${T.seg('fino', [[10, '10'], [15, '15'], [20, '20']], c.fino)}</div>`
-      : `<div class="blk"><span>Tutti insieme<small>Senza i nomi dei giocatori si fa una serie sola: quante ne indovinate di fila? Il record resta sul telefono.</small></span></div>`}
+  T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}
+    ${conNomi ? `<div class="blk"><span>Punti per vincere</span>${T.seg('fino', [[10, '10'], [15, '15'], [20, '20']], c.fino)}</div>`
+      : `<div class="blk"><span>Tutti insieme<small>Senza nomi si fa una serie sola: quante ne indovinate di fila? Il record resta sul telefono.</small></span></div>`}
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
     el.querySelector('#go').onclick = () => {
       if (!conNomi) return insieme();

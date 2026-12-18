@@ -149,7 +149,7 @@ const cambiaModo = el => {
 const estrai = seg => {
   const p = T.players();
   let giro = null;
-  T.view(T.screen(primo.name, `${seg}<div class="who"><p class="lead">Comincia</p><p class="n" id="nome" aria-live="polite">?</p></div>`,
+  T.view(T.screen(primo.name, `${seg}${T.nomiRiga(2)}<div class="who"><p class="lead">Comincia</p><p class="n" id="nome" aria-live="polite">?</p></div>`,
   `<button class="btn big" id="go">Estrai</button>`, false), el => {
     alto(el);
     cambiaModo(el);
@@ -199,7 +199,7 @@ squadre.start = () => {
   const disegna = () => T.view(T.screen(squadre.name,
     `${max > 2 ? `<div class="blk"><span>Quante squadre?</span>${T.seg('k', Array.from({ length: max - 1 }, (_, i) => [i + 2, String(i + 2)]), k)}</div>` : ''}
      ${fatte ? `<div class="teams">${fatte.map((t, i) => `<section class="team" style="--c:var(--${TEAM[i][1]});--i:${i}"><h3>${TEAM[i][0]}</h3><ul>${t.map((nm, j) => `<li style="--j:${j}">${T.esc(nm)}</li>`).join('')}</ul></section>`).join('')}</div>`
-       : `<div class="who"><p class="n">${p.length} giocatori</p><p class="lead">Tocca il tasto: si dividono in ${k} squadre a caso.</p></div>`}`,
+       : `${T.nomiRiga(3)}<div class="who"><p class="n">${p.length} giocatori</p><p class="lead">Tocca il tasto: si dividono in ${k} squadre a caso.</p></div>`}`,
     `<button class="btn big" id="go">${fatte ? 'Rimescola' : 'Fai le squadre'}</button>`, false), el => {
     alto(el);
     const s = el.querySelector('[data-seg="k"]');

@@ -21,7 +21,7 @@ g.start = () => {
   T.inCorso = null;
   const c = Object.assign({ sq: 2, cat: 'Tutte', fino: 10, t: 30 }, T.get('quiz', {}));
   const keys = Object.keys(T.data.quiz);
-  T.view(T.screen(g.name, `<div class="set">
+  T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(4)}
     <div class="blk"><span>Squadre</span>${T.seg('sq', [[2, '2'], [3, '3'], [4, '4']], c.sq)}</div>
     <div class="blk"><span>Domande</span>${T.seg('cat', [['Tutte', 'Tutte'], ...keys.map(k => [k, k])], keys.includes(c.cat) ? c.cat : 'Tutte')}</div>
     <div class="blk"><span>Punti per vincere</span>${T.seg('fino', [[10, '10'], [15, '15'], [20, '20']], c.fino)}</div>

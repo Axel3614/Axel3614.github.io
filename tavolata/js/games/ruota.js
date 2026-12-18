@@ -8,8 +8,8 @@ const g = {
 g.start = () => {
   const c = Object.assign({ n: T.count(2), t: 10 }, T.get('ruota', {}));
   if (T.players().length >= 2) c.n = T.players().length;
-  T.view(T.screen(g.name, `<div class="set">
-    <div class="row"><span>Giocatori</span>${T.stepper('n', c.n, 2, 30)}</div>
+  T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}
+    ${T.quanti('n', c.n, 2, 30)}
     <div class="blk"><span>Secondi per turno</span>${T.seg('t', [[6, '6'], [8, '8'], [10, '10'], [15, '15']], c.t)}</div>
   </div><p class="lead">Di' una parola della categoria che inizia con una lettera libera, poi tocca la lettera.</p>`,
   `<button class="btn big" id="go">Inizia</button>`), el => {
