@@ -1,0 +1,34 @@
+{
+const g = {
+  id: 'psicologo', name: 'Lo psicologo', color: 'ink', meta: 'Da 4 · uno indaga, gli altri seguono una regola segreta', wide: true,
+  icon: T.icon('<circle cx="27" cy="55" r="19"/><circle cx="73" cy="55" r="19"/><rect x="40" y="48" width="20" height="8" rx="4"/><rect x="4" y="46" width="10" height="7" rx="3.5"/><rect x="86" y="46" width="10" height="7" rx="3.5"/>'),
+  rules: '<ol><li>Si sceglie lo psicologo: si allontana o si tappa le orecchie.</li><li>Gli altri leggono la regola segreta e da quel momento rispondono seguendola.</li><li>Lo psicologo torna e fa domande a chi vuole, per esempio “Che lavoro fai?” o “Di che colore hai le scarpe?”.</li><li>Deve capire la regola. Se qualcuno sbaglia a seguirla, gli altri gridano “Psicologo!” e quello si corregge.</li></ol>'
+};
+
+g.start = () => {
+  const d = T.deck('psicologo', T.data.psicologo), p = T.players();
+  const doc = p.length ? T.pick(p) : null;
+  const intro = () => T.view(T.screen(g.name,
+    `<div class="who"><p class="lead">Lo psicologo è</p><p class="n">${doc ? T.esc(doc) : 'chi volete voi'}</p><p>Psicologo: allontanati o tappati le orecchie e chiudi gli occhi.</p></div>`,
+    `<button class="btn big" id="sh">Lo psicologo non guarda: mostra la regola</button>`), el => {
+    el.querySelector('#sh').onclick = rule;
+  });
+  let r = d.next();
+  const rule = () => T.view(T.screen(g.name,
+    `<div class="card" style="--c:var(--ink)"><span class="k">Regola segreta</span><span class="t">${T.esc(r)}</span></div><p class="lead">Memorizzatela tutti, poi nascondetela.</p>`,
+    `<button class="btn big" id="hd">Nascondi e chiama lo psicologo</button><button class="btn alt" id="ch">Cambia regola</button>`), el => {
+    el.querySelector('#hd').onclick = ask;
+    el.querySelector('#ch').onclick = () => { r = d.next(); rule(); };
+  });
+  const ask = () => T.view(T.screen(g.name,
+    `<div class="who"><p class="lead">Psicologo, tocca a te</p><p class="n">Fai domande e scopri la regola</p><p>Quando pensi di averla capita, dilla ad alta voce.</p></div>`,
+    `<button class="btn big" id="rv">Svela la regola</button>`), el => {
+    el.querySelector('#rv').onclick = () => T.view(T.screen(g.name,
+      `<div class="card" style="--c:var(--ink)"><span class="k">La regola era</span><span class="t">${T.esc(r)}</span></div>`,
+      `<button class="btn big" id="again">Nuova partita</button>`), e2 => { e2.querySelector('#again').onclick = g.start; });
+  });
+  intro();
+};
+
+T.add(g);
+}
