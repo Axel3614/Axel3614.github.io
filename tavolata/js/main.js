@@ -107,6 +107,9 @@ T.novitaSeServe = () => {
   const vista = T.get('versione-vista');
   if (vista === T.versione) return;
   T.set('versione-vista', T.versione);
+  // solo se cambia la seconda cifra (funzioni nuove): dopo una correzione no
+  const xy = v => String(v || '').split('.').slice(0, 2).join('.');
+  if (vista && xy(vista) === xy(T.versione)) return;
   const tornato = vista || T.get('ultimo') || T.keys('visto:').length || T.players().length;
   if (tornato) T.sheet(`<h3>Novità della ${T.versione}</h3><ol>${NOVITA.map(n => `<li>${n}</li>`).join('')}</ol><button class="btn" data-close>Bello, giochiamo</button>`, 'Novità');
 };
