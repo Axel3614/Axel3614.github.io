@@ -349,7 +349,7 @@ label.row{cursor:pointer}
 .clock.pausa span{opacity:.5}
 .clock.fine{background:var(--red);animation:sh .45s 2}
 .clock.fine span{font-family:var(--f1);font-weight:700;color:var(--lemon)}
-[data-seg="minuti"] button{min-width:54px;font-size:19px}
+[data-seg="minuti"] button,[data-seg="secondi"] button{min-width:54px;font-size:19px}
 
 /* ---- le vostre carte ---- */
 .tag{align-self:flex-start;background:var(--wine);color:var(--lemon);border-radius:999px;padding:4px 12px;font:800 16px var(--f2)}
@@ -382,3 +382,15 @@ label.row{cursor:pointer}
 .attrezzi .col + .ib{margin-left:8px}
 .opera{display:block;max-width:100%;max-height:26vh;margin:0 auto;padding:10px;border-radius:20px;background:var(--bg2);animation:in .3s var(--ease) both}
 .res li b{margin-left:4px}
+/* Scarabocchi a catena: la frase da disegnare, cosa si vede, la catena svelata */
+.lav-frase{font:700 21px/1.2 var(--f1);color:var(--lemon)}
+.opera.grande{max-height:46vh}
+.scritta{display:grid;gap:10px}
+.scritta label{font:700 24px var(--f1);text-align:center}
+.scritta input{min-height:60px;border-radius:18px;border:2px solid var(--bg3);background:var(--bg2);color:var(--ink);font:700 20px var(--f2);padding:10px 16px;text-align:center}
+.scritta input:focus{border-color:var(--lemon);outline:none}
+.catena{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.catena li{background:var(--bg2);border-radius:22px;padding:14px 16px 16px;text-align:center;display:grid;gap:8px;justify-items:center;animation:in .3s var(--ease) both}
+.catena small{font:800 16px var(--f2);color:var(--mut)}
+.catena li>b{font:700 clamp(22px,6.4vw,28px)/1.2 var(--f1);color:var(--lemon);text-wrap:balance}
+.catena .opera{background:var(--bg3);max-height:34vh}

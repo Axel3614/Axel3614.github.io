@@ -1,10 +1,119 @@
 {
-// Scarabocchi: chi ha il telefono disegna col dito la parola segreta, gli
-// altri indovinano ad alta voce prima che finisca il tempo. Con i nomi dei
-// giocatori l'app fa i turni e tiene i punti: uno a chi indovina, uno a chi
-// ha disegnato. Le parole sono quelle dell'Impostore (anche le vostre).
+// Due giochi con la lavagna (disegnare col dito sullo schermo):
+// - Scarabocchi: chi ha il telefono disegna la parola segreta, gli altri
+//   indovinano ad alta voce. Con i nomi fa i turni e tiene i punti.
+// - Scarabocchi a catena: il telefono senza fili coi disegni. Una frase, il
+//   primo la disegna, il secondo vede solo il disegno e scrive cosa è, il
+//   terzo disegna quella scritta... alla fine si guarda tutta la catena.
 const COLORI = [['ink', 'Bianco'], ['lemon', 'Giallo'], ['coral', 'Rosso'], ['sky', 'Azzurro']];
 const SPESSORE = 7;
+
+// ---- la lavagna, in comune: lavagnaHtml(barra in alto), poi lavagna(el)
+const lavagnaHtml = su => `<div class="lav">
+    <div class="lav-su">${su}</div>
+    <div class="tela"><canvas id="tela" aria-label="Lavagna: disegna qui col dito"></canvas></div>
+    <div class="attrezzi">${COLORI.map(([c, n], i) => `<button class="col" style="--c:var(--${c})" data-c="${c}" aria-pressed="${i === 0}" aria-label="${n}"></button>`).join('')}
+      <button class="ib" id="annulla" aria-label="Annulla l'ultimo segno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button class="ib" id="pulisci" aria-label="Cancella tutto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>
+  </div>`;
+
+// fa funzionare la lavagna; restituisce foto() (il disegno ritagliato) e ferma()
+const lavagna = el => {
+  el.querySelector('.stage').classList.add('alto');
+  const box = el.querySelector('.tela'), tela = el.querySelector('#tela'), ctx = tela.getContext('2d');
+  const stile = getComputedStyle(document.documentElement), tinta = {};
+  COLORI.forEach(([c]) => { tinta[c] = stile.getPropertyValue('--' + c).trim(); });
+  let tratti = [], colore = 'ink', dpr = 1, r = null;
+  const storia = [], vivi = new Map();
+  const pennello = c => { ctx.strokeStyle = ctx.fillStyle = tinta[c]; ctx.lineWidth = SPESSORE * dpr; ctx.lineCap = ctx.lineJoin = 'round'; };
+  const puntino = (c, [x, y]) => { pennello(c); ctx.beginPath(); ctx.arc(x * dpr, y * dpr, SPESSORE * dpr / 2, 0, 7); ctx.fill(); };
+  const pezzo = (c, [x0, y0], [x1, y1]) => { pennello(c); ctx.beginPath(); ctx.moveTo(x0 * dpr, y0 * dpr); ctx.lineTo(x1 * dpr, y1 * dpr); ctx.stroke(); };
+  const ridisegna = () => {
+    ctx.clearRect(0, 0, tela.width, tela.height);
+    tratti.forEach(t => {
+      if (t.p.length === 1) return puntino(t.c, t.p[0]);
+      pennello(t.c); ctx.beginPath(); ctx.moveTo(t.p[0][0] * dpr, t.p[0][1] * dpr);
+      t.p.forEach(([x, y]) => ctx.lineTo(x * dpr, y * dpr)); ctx.stroke();
+    });
+  };
+  // nitida anche sugli schermi densi; se cambia misura si ridisegna
+  const misura = () => {
+    r = box.getBoundingClientRect(); dpr = window.devicePixelRatio || 1;
+    tela.width = Math.round(r.width * dpr); tela.height = Math.round(r.height * dpr);
+    ridisegna();
+  };
+  misura();
+  const ro = window.ResizeObserver ? new ResizeObserver(misura) : null;
+  if (ro) ro.observe(box);
+  const punto = e => [e.clientX - r.left, e.clientY - r.top];
+  tela.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    r = box.getBoundingClientRect();
+    try { tela.setPointerCapture(e.pointerId); } catch (err) {}
+    const t = { c: colore, p: [punto(e)] };
+    tratti.push(t); storia.push(t); vivi.set(e.pointerId, t);
+    puntino(t.c, t.p[0]);
+  });
+  tela.addEventListener('pointermove', e => {
+    const t = vivi.get(e.pointerId);
+    if (!t) return;
+    const tutti = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    (tutti.length ? tutti : [e]).forEach(ev => { const q = punto(ev); pezzo(t.c, t.p[t.p.length - 1], q); t.p.push(q); });
+  });
+  const alza = e => { vivi.delete(e.pointerId); };
+  tela.addEventListener('pointerup', alza);
+  tela.addEventListener('pointercancel', alza);
+  el.querySelectorAll('.col').forEach(b => b.onclick = () => {
+    colore = b.dataset.c;
+    el.querySelectorAll('.col').forEach(x => x.setAttribute('aria-pressed', x === b));
+  });
+  // annulla toglie l'ultimo segno; dopo "cancella tutto" lo riporta indietro
+  el.querySelector('#annulla').onclick = () => {
+    const u = storia.pop();
+    if (!u) return;
+    if (Array.isArray(u)) tratti = u; else tratti.splice(tratti.lastIndexOf(u), 1);
+    ridisegna();
+  };
+  el.querySelector('#pulisci').onclick = () => {
+    if (!tratti.length) return;
+    storia.push(tratti); tratti = []; ridisegna(); T.buzz(30);
+  };
+  // il disegno per le schermate dopo: solo la parte disegnata, ritagliata
+  const foto = () => {
+    if (!tratti.length) return '';
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    tratti.forEach(t => t.p.forEach(([x, y]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }));
+    const m = SPESSORE + 6;
+    x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m);
+    const w = Math.min(r.width, x1 + m) - x0, h = Math.min(r.height, y1 + m) - y0;
+    try {
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w * dpr)); c.height = Math.max(1, Math.round(h * dpr));
+      c.getContext('2d').drawImage(tela, x0 * dpr, y0 * dpr, w * dpr, h * dpr, 0, 0, c.width, c.height);
+      return c.toDataURL('image/png');
+    } catch (err) { return ''; }
+  };
+  return { foto, ferma: () => { if (ro) ro.disconnect(); } };
+};
+
+// il tempo in alto: rosso negli ultimi 10 secondi, bip negli ultimi 5, poi fine()
+const cronometro = (sec, tm, fine) => {
+  const scade = Date.now() + sec * 1000;
+  let resta = sec, id = null;
+  const ferma = () => { clearInterval(id); id = null; };
+  id = setInterval(() => {
+    const s = Math.max(0, Math.ceil((scade - Date.now()) / 1000));
+    if (s !== resta) {
+      resta = s; tm.textContent = s;
+      if (s <= 10) tm.classList.add('poco');
+      if (s <= 5 && s > 0) T.tone(900, .05, 'square', .1);
+    }
+    if (s <= 0) { ferma(); T.tone(300, .6, 'sawtooth', .15); T.buzz([300, 100, 300]); fine(); }
+  }, 200);
+  return { ferma, resta: () => resta };
+};
+
+// ======== Scarabocchi
 const g = {
   id: 'disegno', name: 'Scarabocchi', color: 'sky', meta: 'Da 3 · disegna col dito, gli altri indovinano',
   icon: T.icon('<g transform="rotate(-40 50 50)"><rect x="8" y="38" width="60" height="24" rx="5"/><path d="M72 38 94 50 72 62Z"/></g>'),
@@ -54,100 +163,13 @@ const partita = cfg => {
   };
 
   // ---- 2. la lavagna: tutto lo spazio al disegno, il tempo in alto
-  const disegna = (cat, parola) => T.view(T.screen(g.name, `<div class="lav">
-      <div class="lav-su"><span class="tempo num" id="tm">${cfg.t}</span><span class="lav-cat">${T.esc(cat)}</span></div>
-      <div class="tela"><canvas id="tela" aria-label="Lavagna: disegna qui col dito"></canvas></div>
-      <div class="attrezzi">${COLORI.map(([c, n], i) => `<button class="col" style="--c:var(--${c})" data-c="${c}" aria-pressed="${i === 0}" aria-label="${n}"></button>`).join('')}
-        <button class="ib" id="annulla" aria-label="Annulla l'ultimo segno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-        <button class="ib" id="pulisci" aria-label="Cancella tutto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>
-    </div>`, `<button class="btn big" id="presa">Indovinata!</button>`), el => {
-    el.querySelector('.stage').classList.add('alto');
-    const box = el.querySelector('.tela'), tela = el.querySelector('#tela'), ctx = tela.getContext('2d');
-    const stile = getComputedStyle(document.documentElement), tinta = {};
-    COLORI.forEach(([c]) => { tinta[c] = stile.getPropertyValue('--' + c).trim(); });
-    let tratti = [], colore = 'ink', dpr = 1, r = null;
-    const storia = [], vivi = new Map();
-    const pennello = c => { ctx.strokeStyle = ctx.fillStyle = tinta[c]; ctx.lineWidth = SPESSORE * dpr; ctx.lineCap = ctx.lineJoin = 'round'; };
-    const puntino = (c, [x, y]) => { pennello(c); ctx.beginPath(); ctx.arc(x * dpr, y * dpr, SPESSORE * dpr / 2, 0, 7); ctx.fill(); };
-    const pezzo = (c, [x0, y0], [x1, y1]) => { pennello(c); ctx.beginPath(); ctx.moveTo(x0 * dpr, y0 * dpr); ctx.lineTo(x1 * dpr, y1 * dpr); ctx.stroke(); };
-    const ridisegna = () => {
-      ctx.clearRect(0, 0, tela.width, tela.height);
-      tratti.forEach(t => {
-        if (t.p.length === 1) return puntino(t.c, t.p[0]);
-        pennello(t.c); ctx.beginPath(); ctx.moveTo(t.p[0][0] * dpr, t.p[0][1] * dpr);
-        t.p.forEach(([x, y]) => ctx.lineTo(x * dpr, y * dpr)); ctx.stroke();
-      });
-    };
-    // la lavagna nitida anche sugli schermi densi; se cambia misura si ridisegna
-    const misura = () => {
-      r = box.getBoundingClientRect(); dpr = window.devicePixelRatio || 1;
-      tela.width = Math.round(r.width * dpr); tela.height = Math.round(r.height * dpr);
-      ridisegna();
-    };
-    misura();
-    const ro = window.ResizeObserver ? new ResizeObserver(misura) : null;
-    if (ro) ro.observe(box);
-    const punto = e => [e.clientX - r.left, e.clientY - r.top];
-    tela.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      r = box.getBoundingClientRect();
-      try { tela.setPointerCapture(e.pointerId); } catch (err) {}
-      const t = { c: colore, p: [punto(e)] };
-      tratti.push(t); storia.push(t); vivi.set(e.pointerId, t);
-      puntino(t.c, t.p[0]);
-    });
-    tela.addEventListener('pointermove', e => {
-      const t = vivi.get(e.pointerId);
-      if (!t) return;
-      const tutti = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
-      (tutti.length ? tutti : [e]).forEach(ev => { const q = punto(ev); pezzo(t.c, t.p[t.p.length - 1], q); t.p.push(q); });
-    });
-    const alza = e => { vivi.delete(e.pointerId); };
-    tela.addEventListener('pointerup', alza);
-    tela.addEventListener('pointercancel', alza);
-    el.querySelectorAll('.col').forEach(b => b.onclick = () => {
-      colore = b.dataset.c;
-      el.querySelectorAll('.col').forEach(x => x.setAttribute('aria-pressed', x === b));
-    });
-    // annulla toglie l'ultimo segno; dopo "cancella tutto" lo riporta indietro
-    el.querySelector('#annulla').onclick = () => {
-      const u = storia.pop();
-      if (!u) return;
-      if (Array.isArray(u)) tratti = u; else tratti.splice(tratti.lastIndexOf(u), 1);
-      ridisegna();
-    };
-    el.querySelector('#pulisci').onclick = () => {
-      if (!tratti.length) return;
-      storia.push(tratti); tratti = []; ridisegna(); T.buzz(30);
-    };
-
-    const scade = Date.now() + cfg.t * 1000, tm = el.querySelector('#tm');
-    let resta = cfg.t, id = null;
-    const ferma = () => { clearInterval(id); id = null; if (ro) ro.disconnect(); };
-    // il disegno per la schermata dopo: solo la parte disegnata, ritagliata
-    const foto = () => {
-      if (!tratti.length) return '';
-      const xs = tratti.flatMap(t => t.p.map(q => q[0])), ys = tratti.flatMap(t => t.p.map(q => q[1])), m = SPESSORE + 6;
-      const x0 = Math.max(0, Math.min(...xs) - m), y0 = Math.max(0, Math.min(...ys) - m);
-      const w = Math.min(r.width, Math.max(...xs) + m) - x0, h = Math.min(r.height, Math.max(...ys) + m) - y0;
-      try {
-        const c = document.createElement('canvas');
-        c.width = Math.max(1, Math.round(w * dpr)); c.height = Math.max(1, Math.round(h * dpr));
-        c.getContext('2d').drawImage(tela, x0 * dpr, y0 * dpr, w * dpr, h * dpr, 0, 0, c.width, c.height);
-        return c.toDataURL('image/png');
-      } catch (err) { return ''; }
-    };
-    id = setInterval(() => {
-      const s = Math.max(0, Math.ceil((scade - Date.now()) / 1000));
-      if (s !== resta) {
-        resta = s; tm.textContent = s;
-        if (s <= 10) tm.classList.add('poco');
-        if (s <= 5 && s > 0) T.tone(900, .05, 'square', .1);
-      }
-      if (s <= 0) { const f = foto(); ferma(); T.tone(300, .6, 'sawtooth', .15); T.buzz([300, 100, 300]); esito(parola, -1, f); }
-    }, 200);
-    el.querySelector('#presa').onclick = () => { const f = foto(); ferma(); esito(parola, cfg.t - resta, f); };
-    return ferma;
+  const disegna = (cat, parola) => T.view(T.screen(g.name,
+    lavagnaHtml(`<span class="tempo num" id="tm">${cfg.t}</span><span class="lav-cat">${T.esc(cat)}</span>`),
+    `<button class="btn big" id="presa">Indovinata!</button>`), el => {
+    const lav = lavagna(el);
+    const crono = cronometro(cfg.t, el.querySelector('#tm'), () => { const f = lav.foto(); lav.ferma(); esito(parola, -1, f); });
+    el.querySelector('#presa').onclick = () => { const f = lav.foto(); crono.ferma(); lav.ferma(); esito(parola, cfg.t - crono.resta(), f); };
+    return () => { crono.ferma(); lav.ferma(); };
   });
 
   // ---- 3. com'è andata: chi l'ha presa (con i nomi) e la classifica
@@ -184,4 +206,114 @@ const partita = cfg => {
 };
 
 T.add(g);
+
+// ======== Scarabocchi a catena
+const g2 = {
+  id: 'catena', name: 'Scarabocchi a catena', color: 'lemon', meta: 'Da 4 · il telefono senza fili, coi disegni',
+  icon: T.icon('<g transform="rotate(-25 50 50)" fill-rule="evenodd"><path d="M24 32h18a18 18 0 0 1 0 36H24a18 18 0 0 1 0-36zm0 12a6 6 0 0 0 0 12h18a6 6 0 0 0 0-12z"/><path d="M58 32h18a18 18 0 0 1 0 36H58a18 18 0 0 1 0-36zm0 12a6 6 0 0 0 0 12h18a6 6 0 0 0 0-12z"/></g>'),
+  rules: '<ol><li>Il primo legge una <b>frase</b> e la disegna.</li><li>Il secondo vede solo il <b>disegno</b> e scrive cosa è.</li><li>Il terzo vede solo quella <b>scritta</b> e la disegna. E così via, passando il telefono.</li><li>Alla fine si guarda tutta la <b>catena</b> insieme, un pezzo alla volta.</li></ol>'
+};
+
+g2.start = () => {
+  T.inCorso = null;
+  const c = Object.assign({ n: 6, t: 60 }, T.get('catena', {}));
+  const p = T.players(), conNomi = p.length >= 3;
+  T.view(T.screen(g2.name, `<div class="set">
+    ${conNomi ? `<div class="blk"><span>Giocate in ${p.length}<small>Nell'ordine dei giocatori: ${p.map(T.esc).join(', ')}</small></span></div>`
+      : `<div class="row"><span>Quanti siete?<small>Ognuno fa un pezzo di catena</small></span>${T.stepper('n', Math.max(3, Math.min(12, c.n)), 3, 12)}</div>`}
+    <div class="blk"><span>Secondi per ogni disegno</span>${T.seg('secondi', [[45, '45'], [60, '60'], [90, '90']], c.t)}</div>
+  </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
+    el.querySelector('#go').onclick = () => {
+      const cfg = { n: conNomi ? p.length : T.num('n'), t: +(T.segv('secondi') || 60) };
+      T.set('catena', cfg); catena(cfg, conNomi ? p : null, 0);
+    };
+  });
+};
+
+const catena = (cfg, nomi, inizio) => {
+  const n = cfg.n, frasi = T.mazzo('catena', 'catena');
+  const chi = k => nomi ? nomi[(inizio + k) % nomi.length] : '';
+  // i pezzi della catena: la frase di partenza, poi a turno disegni e scritte
+  const pezzi = [{ testo: frasi.next(), vostra: frasi.vostra() }];
+  let k = 0;
+  T.inCorso = true;
+
+  const passa = () => T.view(T.screen(g2.name,
+    `<div class="who"><p class="lead">${k ? 'Passa il telefono' + (nomi ? ' a' : '') : 'Comincia'}</p><p class="n">${nomi ? T.esc(chi(k)) : k ? 'al vicino' : 'chi vuole'}</p>
+      <p>${k % 2 ? 'Vedrai solo un <b>disegno</b>: scrivi cosa è.' : `Vedrai una <b>frase</b>: disegnala in ${cfg.t} secondi.`}</p><p class="count">${k + 1} di ${n}</p></div>`,
+    `<button class="btn big" id="see">${nomi ? 'Sono io' : 'Ci sono'}</button>`), el => {
+    el.querySelector('#see').onclick = () => k % 2 ? scrivi() : disegna();
+  });
+  const avanti = () => { k++; k < n ? passa() : svela(); };
+
+  // disegna l'ultima frase della catena
+  const disegna = () => {
+    const frase = pezzi[pezzi.length - 1];
+    T.view(T.screen(g2.name, lavagnaHtml(`<span class="lav-frase">${T.esc(frase.testo)}</span><span class="tempo num" id="tm">${cfg.t}</span>`),
+      `<button class="btn big" id="ok">Fatto</button>`), el => {
+      const lav = lavagna(el);
+      const fatto = () => { pezzi.push({ disegno: lav.foto(), da: chi(k) }); lav.ferma(); avanti(); };
+      const crono = cronometro(cfg.t, el.querySelector('#tm'), fatto);
+      el.querySelector('#ok').onclick = () => { crono.ferma(); fatto(); };
+      return () => { crono.ferma(); lav.ferma(); };
+    });
+  };
+
+  // scrive cosa vede nell'ultimo disegno
+  const scrivi = () => {
+    const d = pezzi[pezzi.length - 1].disegno;
+    T.view(T.screen(g2.name, `${d ? `<img class="opera grande" src="${d}" alt="Il disegno da indovinare">` : '<p class="nota">Niente disegno: il tempo è finito prima. Inventa tu!</p>'}
+      <form class="scritta" id="f"><label for="cosa">Cos'è? Scrivilo</label><input id="cosa" type="text" maxlength="60" placeholder="Una frase breve" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></form>`,
+    `<button class="btn big" id="ok" disabled>Fatto</button>`), el => {
+      el.querySelector('.stage').classList.add('alto');
+      const inp = el.querySelector('#cosa'), ok = el.querySelector('#ok');
+      inp.addEventListener('input', () => { ok.disabled = !inp.value.trim(); });
+      const vai = e => {
+        if (e) e.preventDefault();
+        let v = inp.value.trim().replace(/\s+/g, ' ');
+        if (!v) return;
+        v = v.charAt(0).toUpperCase() + v.slice(1);
+        inp.blur();
+        pezzi.push({ testo: v, da: chi(k) }); avanti();
+      };
+      el.querySelector('#f').onsubmit = vai;
+      ok.onclick = () => vai();
+    });
+  };
+
+  // ---- la catena svelata un pezzo alla volta
+  const svela = () => {
+    [523, 659, 784, 1047].forEach((f, j) => setTimeout(() => T.tone(f, .18), j * 120));
+    const voce = (x, j) => j === 0
+      ? `<li class="frase"><small>Si parte da</small><b>${T.esc(x.testo)}</b>${x.vostra ? T.tagVostra : ''}</li>`
+      : 'disegno' in x
+        ? `<li class="dis"><small>${x.da ? `${T.esc(x.da)} ha disegnato` : 'Disegno'}</small>${x.disegno ? `<img class="opera" src="${x.disegno}" alt="Disegno">` : '<b>(niente: tempo finito)</b>'}</li>`
+        : `<li class="frase"><small>${x.da ? `${T.esc(x.da)} ha capito` : 'Hanno capito'}</small><b>${T.esc(x.testo)}</b></li>`;
+    let v = 1;
+    T.view(T.screen(g2.name, `<p class="fase giorno">Ecco la catena!</p><ol class="catena" id="cat">${voce(pezzi[0], 0)}</ol>`,
+      `<button class="btn big" id="ok">Avanti</button>`), el => {
+      el.querySelector('.stage').classList.add('alto');
+      const cat = el.querySelector('#cat'), ok = el.querySelector('#ok');
+      const fine = () => {
+        T.inCorso = null;
+        el.querySelector('.actions').innerHTML = '<button class="btn big" id="again">Nuova catena</button><button class="btn alt" id="set">Impostazioni</button>';
+        el.querySelector('#again').onclick = () => catena(cfg, nomi, inizio + 1);
+        el.querySelector('#set').onclick = g2.start;
+      };
+      ok.onclick = () => {
+        cat.insertAdjacentHTML('beforeend', voce(pezzi[v], v)); v++;
+        T.tone(v % 2 ? 660 : 520, .1);
+        // si scorre fino al tasto: il pezzo nuovo resta in vista subito sopra
+        const img = cat.lastElementChild.querySelector('img');
+        const scorri = () => el.querySelector('.actions').scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        if (img && !img.complete) img.onload = scorri; else scorri();
+        if (v >= pezzi.length) fine();
+      };
+    });
+  };
+
+  passa();
+};
+
+T.add(g2);
 }

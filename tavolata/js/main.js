@@ -6,7 +6,7 @@ const GROUPS = [
   ['Bluff e indagini', ['impostore', 'spia', 'lupi', 'propimp', 'psicologo']],
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa']],
   ['Parole e velocità', ['ruota', 'bomba', 'proibita', 'fortuna', 'microfono']],
-  ['Mimo e risate', ['chisono', 'disegno', 'delfino']],
+  ['Mimo, disegni e risate', ['chisono', 'disegno', 'catena', 'delfino']],
   ['Strumenti da tavolo', ['punti', 'primo', 'squadre', 'dadi', 'clessidra']]
 ];
 
@@ -97,7 +97,7 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Scarabocchi</b>: disegna col dito, gli altri indovinano.',
+  '<b>Scarabocchi</b>: disegna col dito, gli altri indovinano. E <b>Scarabocchi a catena</b>, il telefono senza fili coi disegni.',
   '<b>Lupi</b>: il gioco nuovo, con il narratore guidato passo passo. A scelta anche strega e cacciatore.',
   '<b>Strumenti da tavolo</b>: segnapunti, chi comincia, squadre a caso, dadi e clessidra.',
   '<b>Le vostre carte</b>: scrivetele voi, dall\'ingranaggio in alto nella home.',

@@ -18,6 +18,8 @@ const MAZZI = [
     pulisci: s => conFine(pulito(s), '.', /[.!?]$/) },
   { k: 'questa', nome: 'Questa o quella', spiega: 'Due cose tra cui <b>scegliere</b>', esempio: ['Mare', 'Montagna'], due: true,
     pulisci: s => { s = pulito(s); return s.charAt(0).toUpperCase() + s.slice(1); } },
+  { k: 'catena', nome: 'Catena', spiega: 'Frasi da disegnare per <b>Scarabocchi a catena</b>', esempio: 'Un criceto in palestra',
+    pulisci: s => { s = via(pulito(s), /[.!]+$/); return s.charAt(0).toUpperCase() + s.slice(1); } },
   { k: 'impostore', nome: 'Impostore', spiega: 'Parole per <b>Impostore</b>, <b>Chi sono</b> e <b>Scarabocchi</b>: con 5 parole nasce la categoria «Le vostre parole»', esempio: 'La pizza della nonna',
     pulisci: s => { s = pulito(s); return s.charAt(0).toUpperCase() + s.slice(1); } }
 ];
