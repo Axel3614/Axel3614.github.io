@@ -73,5 +73,11 @@ T.data.psicologo = [
 "Rispondete come se aveste 5 anni.", "Rispondete come se foste il festeggiato.", "Ogni risposta deve nominare un cibo.", "Rispondete sempre con un'altra domanda.",
 "Chi ha i capelli lunghi mente, chi li ha corti dice la verità.", "Prima di rispondere dite sempre \"allora\".", "Ogni risposta deve essere di tre parole esatte.", "Rispondete come se foste la persona che ha risposto prima di voi.",
 "Chi ha il telefono in tasca mente, gli altri dicono la verità.", "Rispondete come se foste la persona più anziana del tavolo.", "Annuite sempre prima di rispondere.", "Mentite solo se nella domanda c'è un numero.",
-"Toccatevi i capelli prima di ogni risposta.", "Rispondete come se foste un personaggio famoso, sempre lo stesso per tutti."
+"Toccatevi i capelli prima di ogni risposta.", "Rispondete come se foste un personaggio famoso, sempre lo stesso per tutti.",
+"Ogni risposta deve contenere un colore.", "Ogni risposta deve contenere un numero.", "Ogni risposta deve contenere un animale.", "Ogni risposta deve essere più lunga di quella prima.",
+"Parlate di voi in terza persona, usando il vostro nome.", "Iniziate ogni risposta con il nome dello psicologo.", "Finite ogni risposta con \"capito?\".", "Rispondete sussurrando.",
+"Rispondete cantando.", "Rispondete come se aveste 90 anni.", "Rispondete come se foste un robot.", "Rispondete come se foste innamorati dello psicologo.",
+"Rispondete come se foste arrabbiati con lo psicologo.", "Rispondete come se viveste nel Medioevo.", "Rispondete come se foste in vacanza ai Caraibi.", "Chi porta gli occhiali mente, gli altri dicono la verità.",
+"Chi indossa qualcosa di nero mente, gli altri dicono la verità.", "Chi è più giovane dello psicologo mente, gli altri dicono la verità.", "Incrociate le braccia prima di ogni risposta.", "Prima di rispondere guardate la persona alla vostra destra.",
+"Ogni risposta deve nominare qualcuno seduto al tavolo.", "Se alla domanda si risponde con sì o no, dite il contrario della verità.", "Rispondete come se lo psicologo fosse vostro figlio.", "Ogni risposta deve iniziare con la lettera A."
 ];

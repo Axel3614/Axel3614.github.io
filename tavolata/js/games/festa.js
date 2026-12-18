@@ -56,7 +56,9 @@ const ff = {
 };
 ff.start = () => {
   const p = T.players(), d = T.deck('fortuna', T.data.fortuna);
-  const story = d.next();
+  // {nome}: uno dei giocatori (sempre lo stesso nella storia), se no "qualcuno di noi"
+  const chi = p.length ? T.pick(p) : 'qualcuno di noi';
+  const story = d.next().replace(/\{nome\}/g, (m, i) => i === 0 ? chi[0].toUpperCase() + chi.slice(1) : chi);
   let k = 0;
   const step = () => {
     const good = k % 2 === 0, who = p.length ? p[k % p.length] : null;

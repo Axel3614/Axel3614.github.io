@@ -18,8 +18,8 @@ g.start = () => {
     <div class="row"><span>Giocatori</span>${T.stepper('n', c.n, 3, 30)}</div>
     <div class="row"><span>Impostori</span>${T.stepper('k', Math.min(c.k, maxK(c.n)), 1, maxK(c.n))}</div>
     <div class="blk"><span>Categoria</span>${T.seg('cat', [['Tutte', 'Tutte'], ...cats.map(k => [k, k])], cats.includes(c.cat) ? c.cat : 'Tutte')}</div>
-    <div class="row"><span>Indizio all'impostore<small>Vede la categoria della parola</small></span>${T.sw('hint', c.hint)}</div>
-    <div class="row"><span>Modalità Undercover<small>L'impostore riceve una parola simile e non sa di esserlo</small></span>${T.sw('under', c.under)}</div>
+    <label class="row" for="hint"><span>Indizio all'impostore<small>Vede la categoria della parola</small></span>${T.sw('hint', c.hint)}</label>
+    <label class="row" for="under"><span>Modalità Undercover<small>L'impostore riceve una parola simile e non sa di esserlo</small></span>${T.sw('under', c.under)}</label>
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
     el.querySelector('#n').addEventListener('change', () => {
       const n = T.num('n'), o = el.querySelector('#k');

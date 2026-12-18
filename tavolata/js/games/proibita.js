@@ -6,6 +6,7 @@ const g = {
 };
 
 g.start = () => {
+  T.inCorso = null;
   const c = Object.assign({ t: 60, goal: 20 }, T.get('proibita', {}));
   T.view(T.screen(g.name, `<div class="set">
     <div class="blk"><span>Tempo per turno</span>${T.seg('t', [[45, '45 secondi'], [60, '1 minuto'], [90, '1 minuto e mezzo']], c.t)}</div>
@@ -58,6 +59,8 @@ const match = cfg => {
   const done = got => {
     T.tone(300, .5, 'sawtooth', .15); T.buzz([300, 100, 300]);
     const win = score.findIndex(s => s >= cfg.goal);
+    // dopo il primo turno c'è un punteggio da non perdere: indietro chiede prima di uscire
+    T.inCorso = win < 0;
     if (win >= 0) {
       [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => T.tone(f, .2), i * 140));
       return T.view(T.screen(g.name, board() + `<div class="who"><p class="lead">Ha vinto la</p><p class="n">Squadra ${win + 1}</p></div>`,

@@ -1,10 +1,15 @@
 {
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
+// la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
+T.versione = '0.3.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 T.set = (k, v) => { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch (e) {} };
+T.del = k => { try { localStorage.removeItem(P + k); } catch (e) {} };
+// tutte le chiavi che cominciano con pre (senza 'tavolata:' davanti)
+T.keys = pre => { try { return Object.keys(localStorage).filter(k => k.startsWith(P + pre)).map(k => k.slice(P.length)); } catch (e) { return []; } };
 
 T.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 T.rnd = n => Math.floor(Math.random() * n);
@@ -35,10 +40,13 @@ T.setPlayers = l => T.set('players', l);
 T.names = n => { const p = T.players(); return Array.from({ length: n }, (_, i) => p[i] || 'Giocatore ' + (i + 1)); };
 T.count = (min = 3) => Math.max(min, T.players().length || 6);
 
-// suoni, vibrazione, schermo acceso
+// suoni, vibrazione, schermo acceso (suoni e vibrazione si spengono nelle impostazioni)
+T.opz = { suoni: T.get('suoni', true), vibra: T.get('vibra', true) };
+T.setOpz = (k, v) => { T.opz[k] = v; T.set(k, v); };
 let ac;
 const actx = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; };
 T.tone = (f = 440, d = .12, type = 'sine', vol = .18) => {
+  if (!T.opz.suoni) return;
   try {
     const a = actx(), o = a.createOscillator(), g = a.createGain();
     o.type = type; o.frequency.value = f;
@@ -48,6 +56,7 @@ T.tone = (f = 440, d = .12, type = 'sine', vol = .18) => {
   } catch (e) {}
 };
 T.boom = () => {
+  if (!T.opz.suoni) return;
   try {
     const a = actx(), n = Math.floor(a.sampleRate * 1.4), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * ((1 - i / n) ** 2);
@@ -56,7 +65,7 @@ T.boom = () => {
     s.connect(f).connect(a.destination); s.start();
   } catch (e) {}
 };
-T.buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+T.buzz = p => { if (!T.opz.vibra) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 let wl = null;
 T.awake = async () => { try { if ('wakeLock' in navigator && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } } catch (e) {} };
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && T.cur) T.awake(); });
@@ -158,20 +167,65 @@ app.addEventListener('click', e => {
   const w = e.target.closest('[role=switch]');
   if (w) { w.setAttribute('aria-checked', w.getAttribute('aria-checked') !== 'true'); return; }
   const a = e.target.closest('[data-act]');
-  if (a && a.dataset.act === 'back') { T.cur = null; sheet.hidden = true; T.home(); }
+  if (a && a.dataset.act === 'back') T.indietro();
   if (a && a.dataset.act === 'rules' && T.cur) T.rules(T.cur);
 });
 
-// foglio con le regole
+// fogli sopra la schermata (regole, impostazioni): ognuno è un passo nella
+// cronologia, così il tasto indietro del telefono lo chiude
 const sheet = document.getElementById('sheet');
-T.rules = g => {
-  sheet.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Regole"><h3>${T.esc(g.name)}</h3>${g.rules}<button class="btn" data-close>Ho capito</button></div>`;
+let chiudo = false;
+T.sheet = (html, label, mount) => {
+  sheet.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${T.esc(label)}">${html}</div>`;
+  if (sheet.hidden) history.pushState({ tavolata: 'foglio' }, '');
   sheet.hidden = false;
-  sheet.querySelector('[data-close]').focus({ preventScroll: true });
+  if (mount) mount(sheet);
+  const c = sheet.querySelector('[data-close]');
+  if (c) c.focus({ preventScroll: true });
 };
+T.closeSheet = () => {
+  if (sheet.hidden || chiudo) return;
+  if (history.state && history.state.tavolata === 'foglio') { chiudo = true; history.back(); }
+  else sheet.hidden = true;
+};
+T.rules = g => T.sheet(`<h3>${T.esc(g.name)}</h3>${g.rules}<button class="btn" data-close>Ho capito</button>`, 'Regole');
 // la prima volta che si apre un gioco le regole compaiono da sole
 T.firstRules = g => { if (!T.get('visto:' + g.id)) { T.set('visto:' + g.id, 1); T.rules(g); } };
-sheet.addEventListener('click', e => { if (e.target === sheet || e.target.closest('[data-close]')) sheet.hidden = true; });
+sheet.addEventListener('click', e => { if (e.target === sheet || e.target.closest('[data-close]')) T.closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') T.closeSheet(); });
+
+// il tasto indietro del telefono e del browser: aprire un gioco (o i
+// giocatori) è un passo nella cronologia, quindi indietro torna alla home
+// invece di uscire dall'app o dal sito; il ← dell'app fa lo stesso.
+T.dentro = () => { if (!(history.state && history.state.tavolata)) history.pushState({ tavolata: 'pagina' }, ''); };
+T.indietro = () => {
+  if (history.state && history.state.tavolata === 'pagina') history.back();
+  else { T.cur = null; T.home(); }
+};
+// T.inCorso: un gioco lungo (Lupi) lo mette a metà partita; allora indietro
+// chiede prima "Uscire dalla partita?" invece di buttare via tutto.
+T.inCorso = null;
+T.chiediUscita = () => T.sheet(`<h3>Uscire dalla partita?</h3><p>Se esci, la partita in corso si perde.</p>
+  <div class="pair"><button class="btn alt" id="esci">Esci</button><button class="btn" id="resta">Resta</button></div>`, 'Uscire dalla partita?', s => {
+  s.querySelector('#esci').onclick = () => { T.inCorso = null; history.go(-2); };
+  s.querySelector('#resta').onclick = T.closeSheet;
+  s.querySelector('#resta').focus({ preventScroll: true });
+});
+window.addEventListener('popstate', () => {
+  chiudo = false;
+  const dove = history.state && history.state.tavolata;
+  // si chiude un foglio: se resta la pagina sotto (o siamo nella home), basta così
+  if (!sheet.hidden) { sheet.hidden = true; if (dove || !T.cur) return; }
+  if (dove) return;
+  if (T.cur && T.inCorso) { history.pushState({ tavolata: 'pagina' }, ''); T.chiediUscita(); return; }
+  T.cur = null; T.home();
+});
+// ricaricata a metà partita: si riparte dalla home
+if (history.state && history.state.tavolata) history.replaceState(null, '');
+// nell'APK (plugin App di Capacitor): indietro segue la cronologia; dalla
+// home l'app va in secondo piano, come le altre app
+const appNativa = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+if (appNativa) appNativa.addListener('backButton', ({ canGoBack }) => { if (canGoBack) history.back(); else appNativa.minimizeApp(); });
 
 // registra un gioco (in ordine di "festa")
 const ORDER = ['impostore', 'propenso', 'ruota', 'bomba', 'nonho', 'obbligo', 'questa', 'psicologo'];

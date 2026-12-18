@@ -3,19 +3,21 @@ T.icon = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${d}</svg>`;
 
 // la home divisa per tipo di gioco
 const GROUPS = [
-  ['Bluff e indagini', ['impostore', 'spia', 'propimp', 'psicologo']],
+  ['Bluff e indagini', ['impostore', 'spia', 'lupi', 'propimp', 'psicologo']],
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa']],
   ['Parole e velocità', ['ruota', 'bomba', 'proibita', 'fortuna', 'microfono']],
-  ['Mimo e risate', ['chisono', 'delfino']]
+  ['Mimo e risate', ['chisono', 'delfino']],
+  ['Strumenti da tavolo', ['punti', 'primo', 'squadre', 'dadi']]
 ];
 
 const card = (g, wide, i) =>
   `<button class="g${wide ? ' wide' : ''}" style="--c:var(--${g.color});--i:${i}" data-g="${g.id}">${g.icon}<b>${g.name}</b><small>${g.meta}</small></button>`;
 
 // apre un gioco: si ricorda qual è (per "Rigioca") e la prima volta mostra le regole
+// (gli strumenti da tavolo no: si capiscono da soli)
 T.open = g => {
-  T.cur = g; T.set('ultimo', g.id);
-  T.awake(); g.start(); T.firstRules(g);
+  T.inCorso = null; T.cur = g; if (!g.tool) T.set('ultimo', g.id);
+  T.dentro(); T.awake(); g.start(); if (!g.tool) T.firstRules(g);
 };
 
 // come averla come app: su Android l'APK, su iPhone "Aggiungi alla schermata Home".
@@ -29,6 +31,7 @@ const installa = () => {
 };
 
 T.home = () => {
+  T.inCorso = null;
   const p = T.players(), seen = new Set();
   const last = T.games.find(g => g.id === T.get('ultimo'));
   let k = 0;
@@ -39,21 +42,24 @@ T.home = () => {
   });
   const rest = T.games.filter(g => !seen.has(g.id));
   if (rest.length) sections.push(['Altri giochi', rest]);
-  T.view(`<header class="hero"><div class="wrap"><h1>Tavolata</h1>
-    <p>${T.games.length} giochi da fare seduti a tavola, con un telefono solo.</p>
+  T.view(`<header class="hero"><div class="wrap"><div class="hrow"><h1>Tavolata</h1><button class="ib opz" id="opz" aria-label="Impostazioni">${T.icon('<circle cx="50" cy="50" r="37" class="denti"/><circle cx="50" cy="50" r="24" class="anello"/>')}</button></div>
+    <p>${T.games.filter(g => !g.tool).length} giochi da fare seduti a tavola, con un telefono solo.</p>
     <div class="chips">${last ? `<button class="chip last" id="last" style="--c:var(--${last.color})"><span class="play" aria-hidden="true"></span>Rigioca ${T.esc(last.name)}</button>` : ''}
     <button class="chip" id="pl">${p.length ? p.length + ' giocatori · modifica' : 'Aggiungi i giocatori'}</button></div></div></header>
     <main class="wrap home">${sections.map(([title, list]) =>
       `<h2 class="sec">${title}</h2><div class="grid">${list.map((g, i) => card(g, list.length % 2 === 1 && i === 0, k++)).join('')}</div>`).join('')}
     ${installa()}<p class="foot">Le carte non si ripetono finché non le avete viste tutte.</p></main>`, el => {
-    el.querySelector('#pl').onclick = T.playersView;
+    el.querySelector('#pl').onclick = () => T.playersView();
+    el.querySelector('#opz').onclick = T.opzioni;
     if (last) el.querySelector('#last').onclick = () => T.open(last);
     el.querySelectorAll('[data-g]').forEach(b => b.onclick = () => T.open(T.games.find(g => g.id === b.dataset.g)));
   });
 };
 
-T.playersView = () => {
-  T.cur = null;
+// poi: dove andare con "Fatto" (per esempio di nuovo alle squadre); senza, si torna alla home
+T.playersView = poi => {
+  poi = typeof poi === 'function' ? poi : null;
+  T.cur = null; T.dentro();
   const draw = (focus, msg = '') => {
     const p = T.players();
     T.view(T.screen('Giocatori', `<div class="set">
@@ -63,7 +69,8 @@ T.playersView = () => {
         ? p.map((n, i) => `<span class="pill">${T.esc(n)}<button data-x="${i}" aria-label="Togli ${T.esc(n)}">×</button></span>`).join('')
         : '<p class="empty">Nessun nome ancora. Servono per i turni, ma si gioca anche senza.</p>'}</div>
       ${p.length > 1 ? `<div class="actions two" style="padding:0"><button class="btn alt" id="mix">Mescola l'ordine</button><button class="btn alt" id="clr">Tieni premuto: togli tutti</button></div>` : ''}</div>`,
-      `<button class="btn" data-act="back">Fatto (${p.length})</button>`, false), el => {
+      `<button class="btn" ${poi ? 'id="fatto"' : 'data-act="back"'}>Fatto (${p.length})</button>`, false), el => {
+      if (poi) el.querySelector('#fatto').onclick = () => poi();
       const inp = el.querySelector('#nome');
       if (focus) inp.focus();
       el.querySelector('#f').onsubmit = e => {
@@ -84,5 +91,51 @@ T.playersView = () => {
     });
   };
   draw();
+};
+
+// impostazioni: poche cose, grandi (consigli-ui.md: niente "8 mila tasti")
+const SITO = 'https://axel3614.github.io/tavolata/';
+T.opzioni = () => {
+  const carte = () => T.keys('deck:').reduce((n, k) => n + T.get(k, []).length, 0);
+  const testoCarte = n => n
+    ? `Carte già uscite: <b>${n}</b>. Non tornano finché il mazzo non finisce.`
+    : 'Nessuna carta uscita: i mazzi sono tutti nuovi.';
+  T.sheet(`<h3>Impostazioni</h3>
+    <label class="row" for="o-suoni"><span>Suoni</span>${T.sw('o-suoni', T.opz.suoni)}</label>
+    <label class="row" for="o-vibra"><span>Vibrazione</span>${T.sw('o-vibra', T.opz.vibra)}</label>
+    <div class="blocco"><p id="o-carte" role="status">${testoCarte(carte())}</p>
+    <button class="btn alt" id="o-mazzi">Tieni premuto: rimetti le carte</button></div>
+    <div class="blocco"><p id="o-regole-t" role="status">Le regole si aprono da sole solo la prima volta.</p>
+    <button class="btn alt" id="o-regole">Riaprile alla prossima partita</button></div>
+    <div class="blocco"><p id="o-link" role="status">Fate giocare anche gli altri: il link apre Tavolata sul loro telefono.</p>
+    <button class="btn alt" id="o-cond">Manda il link agli amici</button></div>
+    <p class="ver">Tavolata ${T.versione} · tutto resta su questo telefono</p>
+    <button class="btn" data-close>Fatto</button>`, 'Impostazioni', s => {
+    s.querySelectorAll('[role=switch]').forEach(w => w.onclick = () => {
+      const on = w.getAttribute('aria-checked') !== 'true', k = w.id.slice(2);
+      w.setAttribute('aria-checked', on);
+      T.setOpz(k, on);
+      // appena acceso si sente (o si sente vibrare): così si capisce che va
+      if (on && k === 'suoni') T.tone(660, .12);
+      if (on && k === 'vibra') T.buzz(80);
+    });
+    T.hold(s.querySelector('#o-mazzi'), () => {
+      T.keys('deck:').forEach(T.del);
+      s.querySelector('#o-carte').innerHTML = 'Fatto: <b>tutte le carte</b> sono di nuovo nei mazzi.';
+    });
+    s.querySelector('#o-regole').onclick = () => {
+      T.keys('visto:').forEach(T.del);
+      s.querySelector('#o-regole-t').innerHTML = 'Fatto: le regole si aprono <b>all\'inizio di ogni gioco</b>, come la prima volta.';
+    };
+    s.querySelector('#o-cond').onclick = async () => {
+      const scrivi = h => { s.querySelector('#o-link').innerHTML = h; };
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Tavolata', text: 'Tavolata: giochi da fare a tavola con un telefono solo', url: SITO }); return; }
+        catch (e) { if (e.name === 'AbortError') return; }
+      }
+      try { await navigator.clipboard.writeText(SITO); scrivi('<b>Link copiato!</b> Incollalo nella chat degli amici.'); }
+      catch (e) { scrivi(`Il link è <b class="url">${SITO}</b>`); }
+    };
+  });
 };
 }
