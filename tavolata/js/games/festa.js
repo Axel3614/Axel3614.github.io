@@ -18,7 +18,7 @@ const playPI = cfg => {
   const n = cfg.n, names = T.names(n), d = T.deck('propenso', T.data.propenso);
   const q = d.next(), q2 = d.next(), imp = T.rnd(n);
   let i = 0;
-  const pass = () => T.view(T.screen(pi.name, `<div class="who"><p class="lead">Passa il telefono a</p><p class="n">${T.esc(names[i])}</p><p class="count">${i + 1} di ${n}</p></div>`,
+  const pass = () => T.view(T.screen(pi.name, `<div class="who"><p class="lead">Passa il telefono ${T.ad(names[i])}</p><p class="n">${T.esc(names[i])}</p><p class="count">${i + 1} di ${n}</p></div>`,
     `<button class="btn big" id="see">Sono io: mostra</button>`), el => { el.querySelector('#see').onclick = see; });
   const see = () => T.view(T.screen(pi.name, `<div class="card" style="--c:var(--coral)"><span class="k">Chi è più propenso a…</span><span class="t">${T.esc(i === imp ? q2 : q)}?</span></div><p class="lead">Pensa a chi indicheresti. Non dirlo!</p>`,
     `<button class="btn big" id="hide">Fatto, nascondi</button>`), el => { el.querySelector('#hide').onclick = () => { i++; i < n ? pass() : point(); }; });
@@ -63,7 +63,7 @@ ff.start = () => {
   const step = () => {
     const good = k % 2 === 0, who = p.length ? p[k % p.length] : null;
     T.view(T.screen(ff.name, `<div class="card" style="--c:var(--sand)"><span class="k">La storia</span><span class="t" style="font-size:clamp(20px,5.6vw,26px)">${T.esc(story)}</span></div>
-      <div class="who" style="background:var(${good ? '--lemon' : '--coral'});color:var(--wine)">${who ? `<p>Tocca a <b>${T.esc(who)}</b></p>` : ''}<p class="n" style="color:var(--wine)">${good ? 'Per fortuna…' : 'Purtroppo…'}</p></div>`,
+      <div class="who" style="background:var(${good ? '--lemon' : '--coral'});color:var(--wine)">${who ? `<p>Tocca ${T.ad(who)} <b>${T.esc(who)}</b></p>` : ''}<p class="n" style="color:var(--wine)">${good ? 'Per fortuna…' : 'Purtroppo…'}</p></div>`,
       `<button class="btn big" id="nx">Fatto, avanti</button><button class="btn alt" id="new">Nuova storia</button>`), el => {
       el.querySelector('#nx').onclick = () => { k++; T.tone(good ? 520 : 780, .08); step(); };
       el.querySelector('#new').onclick = ff.start;

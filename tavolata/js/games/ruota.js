@@ -40,7 +40,7 @@ const play = cfg => {
     const go = el.querySelector('#go');
     go.onclick = () => {
       go.hidden = true;
-      el.querySelector('#tm').textContent = 'Tocca a';
+      el.querySelector('#tm').textContent = 'Tocca ' + T.ad(names[alive[cur]]);
       left = sec; beep = 0; run = true;
       id = setInterval(tick, 100);
     };
@@ -65,11 +65,12 @@ const play = cfg => {
     cur = (cur + 1) % alive.length;
     if (!letters.size) {
       stop(); letters = new Set(L); sec = Math.max(4, sec - 2); left = sec;
-      render(`Lettere finite! Si riparte con ${sec} secondi. Tocca a`, 'Via!');
+      render(`Lettere finite! Si riparte con ${sec} secondi. Tocca ${T.ad(names[alive[cur]])}`, 'Via!');
       return;
     }
     left = sec; beep = 0;
     document.getElementById('tn').textContent = names[alive[cur]];
+    document.getElementById('tm').textContent = 'Tocca ' + T.ad(names[alive[cur]]);
   };
 
   const out = () => {
@@ -80,7 +81,7 @@ const play = cfg => {
     if (cur >= alive.length) cur = 0;
     if (alive.length === 1) return win();
     left = sec;
-    render(`${T.esc(names[gone])} è fuori! Ora tocca a`, 'Continua');
+    render(`${T.esc(names[gone])} è fuori! Ora tocca ${T.ad(names[alive[cur]])}`, 'Continua');
   };
 
   const win = () => {

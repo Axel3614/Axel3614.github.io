@@ -3,10 +3,12 @@ T.icon = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${d}</svg>`;
 
 // la home divisa per tipo di gioco
 const GROUPS = [
-  ['Bluff e indagini', ['impostore', 'spia', 'lupi', 'propimp', 'psicologo']],
+  ['Bluff e indagini', ['impostore', 'falsario', 'spia', 'lupi', 'propimp', 'psicologo']],
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa']],
-  ['Parole e velocità', ['ruota', 'bomba', 'proibita', 'fortuna', 'microfono']],
-  ['Mimo, disegni e risate', ['chisono', 'disegno', 'catena', 'delfino']],
+  ['Parole e velocità', ['ruota', 'bomba', 'proibita', 'lettere', 'fortuna', 'microfono']],
+  ['Mimo, disegni e risate', ['indovina', 'chisono', 'canzoni', 'disegno', 'catena', 'delfino']],
+  ['Quiz e carte', ['quiz', 'altobasso']],
+  ['Sfide a due', ['tris', 'quattro', 'ribalta', 'mulino']],
   ['Strumenti da tavolo', ['punti', 'primo', 'squadre', 'dadi', 'clessidra']]
 ];
 
@@ -97,11 +99,10 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Scarabocchi</b>: disegna col dito, gli altri indovinano. E <b>Scarabocchi a catena</b>, il telefono senza fili coi disegni.',
-  '<b>Lupi</b>: il gioco nuovo, con il narratore guidato passo passo. A scelta anche strega e cacciatore.',
-  '<b>Strumenti da tavolo</b>: segnapunti, chi comincia, squadre a caso, dadi e clessidra.',
-  '<b>Le vostre carte</b>: scrivetele voi, dall\'ingranaggio in alto nella home.',
-  '<b>Indietro</b> del telefono: torna alla home invece di chiudere tutto.'
+  '<b>Indovina chi sono</b> a edizioni: anime, film, serie, cartoni, supereroi e altre 6. Gli altri rispondono solo sì o no.',
+  '<b>Il falsario</b>: un segno a testa sullo stesso disegno, ma uno non sa cosa si disegna.',
+  '<b>Rubaquiz</b> a squadre, <b>Canticchia</b> con le canzoni, <b>Lettera dopo lettera</b> e <b>Alto o basso</b> con le carte.',
+  '<b>Sfide a due</b>: Tris fantasma, Quattro in fila, Ribalta e Mulino, sullo stesso telefono.'
 ];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');

@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.5.1';
+T.versione = '0.6.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -53,6 +53,8 @@ T.tagVostra = '<span class="tag">scritta da voi</span>';
 T.players = () => T.get('players', []);
 T.setPlayers = l => T.set('players', l);
 T.names = n => { const p = T.players(); return Array.from({ length: n }, (_, i) => p[i] || 'Giocatore ' + (i + 1)); };
+// "ad Anna", "a Bruno": la d davanti ai nomi che cominciano per a
+T.ad = nome => /^a/i.test(String(nome).trim()) ? 'ad' : 'a';
 T.count = (min = 3) => Math.max(min, T.players().length || 6);
 
 // suoni, vibrazione, schermo acceso (suoni e vibrazione si spengono nelle impostazioni)

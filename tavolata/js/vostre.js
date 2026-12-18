@@ -20,7 +20,11 @@ const MAZZI = [
     pulisci: s => { s = pulito(s); return s.charAt(0).toUpperCase() + s.slice(1); } },
   { k: 'catena', nome: 'Catena', spiega: 'Frasi da disegnare per <b>Scarabocchi a catena</b>', esempio: 'Un criceto in palestra',
     pulisci: s => { s = via(pulito(s), /[.!]+$/); return s.charAt(0).toUpperCase() + s.slice(1); } },
+  { k: 'personaggi', nome: 'Personaggi', spiega: 'Personaggi per <b>Indovina chi sono</b>: con 3 nasce l\'edizione «I vostri personaggi»', esempio: 'Il prof di matematica',
+    gia: () => T.data.edizioni.flatMap(e => e.chi), soglia: 3, nasce: "l'edizione",
+    pulisci: s => { s = via(pulito(s), /[.!?]+$/); return s.charAt(0).toUpperCase() + s.slice(1); } },
   { k: 'impostore', nome: 'Impostore', spiega: 'Parole per <b>Impostore</b>, <b>Chi sono</b> e <b>Scarabocchi</b>: con 5 parole nasce la categoria «Le vostre parole»', esempio: 'La pizza della nonna',
+    gia: () => Object.values(T.data.cat).flat(), soglia: 5, nasce: 'la categoria',
     pulisci: s => { s = pulito(s); return s.charAt(0).toUpperCase() + s.slice(1); } }
 ];
 const chiave = c => (Array.isArray(c) ? c.join(' o ') : c).toLowerCase();
@@ -53,12 +57,12 @@ T.vostre = (k, msg = '', focus = false) => {
       const c = m.due ? [m.pulisci(a.value), m.pulisci(b.value)] : m.pulisci(a.value);
       if (m.due ? !c[0] || !c[1] : !c) { scrivi(m.due ? 'Scrivete tutte e due le cose.' : 'Scrivete qualcosa prima di aggiungere.'); (m.due && c[0] ? b : a).focus(); return; }
       // doppioni: né tra le vostre né tra quelle che ci sono già
-      const gia = [...(m.k === 'impostore' ? Object.values(T.data.cat).flat() : T.data[m.k]), ...lista].some(x => chiave(x) === chiave(c));
+      const gia = [...(m.gia ? m.gia() : T.data[m.k]), ...lista].some(x => chiave(x) === chiave(c));
       if (gia) { scrivi('Questa c\'è già: scrivetene un\'altra.'); a.select(); return; }
       lista.push(c); T.set('mie:' + m.k, lista);
       T.tone(660, .06);
       const n = lista.length;
-      T.vostre(m.k, m.k === 'impostore' && n < 5 ? `Aggiunta! Ancora ${5 - n} e nasce la categoria.` : `Aggiunta! Ora ne avete ${n}.`, true);
+      T.vostre(m.k, m.soglia && n < m.soglia ? `Aggiunta! Ancora ${m.soglia - n} e nasce ${m.nasce}.` : `Aggiunta! Ora ne avete ${n}.`, true);
     };
     el.querySelectorAll('[data-x]').forEach(x => x.onclick = () => {
       lista.splice(+x.dataset.x, 1); T.set('mie:' + m.k, lista);

@@ -33,7 +33,7 @@ const play = cfg => {
   let i = 0, r = 0;
 
   const pass = () => T.view(T.screen(g.name,
-    `<div class="who"><p class="lead">Passa il telefono a</p><p class="n">${T.esc(names[i])}</p><p class="count">${i + 1} di ${n}</p></div>`,
+    `<div class="who"><p class="lead">Passa il telefono ${T.ad(names[i])}</p><p class="n">${T.esc(names[i])}</p><p class="count">${i + 1} di ${n}</p></div>`,
     `<button class="btn big" id="see">Sono io: mostra</button>`), el => { el.querySelector('#see').onclick = see; });
 
   const see = () => {

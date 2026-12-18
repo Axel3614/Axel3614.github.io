@@ -72,7 +72,7 @@ const play = (cfg, names) => {
   // ---- 1. i ruoli: il telefono passa a tutti tranne il narratore
   let i = 0;
   const passa = () => T.view(T.screen(g.name,
-    `<div class="who"><p class="lead">Passa il telefono a</p><p class="n">${nm(i)}</p><p class="count">${i + 1} di ${n}</p></div>`,
+    `<div class="who"><p class="lead">Passa il telefono ${T.ad(names[i])}</p><p class="n">${nm(i)}</p><p class="count">${i + 1} di ${n}</p></div>`,
     `<button class="btn big" id="see">Sono io: mostra</button>`), el => { el.querySelector('#see').onclick = mostra; });
   const mostra = () => {
     const r = RUOLI[ruolo[i]], altri = ruolo[i] === 'lupo' ? lupi().filter(j => j !== i) : [];
