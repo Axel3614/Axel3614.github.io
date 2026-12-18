@@ -1,6 +1,6 @@
 {
 // Chi sono? (telefono sulla fronte) e Mimo: stesso motore, due modi
-const cats = () => Object.assign({}, T.data.chisono, T.data.cat);
+const cats = () => Object.assign({}, T.data.chisono, T.categorie());
 const g = {
   id: 'chisono', name: 'Chi sono? e Mimo', color: 'pink', meta: 'Da 3 · telefono sulla fronte o mimo',
   icon: T.icon('<circle cx="50" cy="62" r="30"/><rect x="18" y="10" width="64" height="30" rx="8"/>'),
@@ -42,7 +42,7 @@ const count = (cfg, n) => {
 
 const play = cfg => {
   const all = cats();
-  const pool = cfg.cat === 'Tutto' ? Object.values(all).flat() : all[cfg.cat];
+  const pool = cfg.cat === 'Tutto' || !all[cfg.cat] ? Object.values(all).flat() : all[cfg.cat];
   const deck = T.deck('chisono:' + cfg.cat, pool);
   const res = [];
   let word = deck.next(), left = cfg.t, id = null, lock = false;

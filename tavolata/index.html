@@ -20,6 +20,7 @@
 <div id="sheet" hidden></div>
 <script src="js/core.js"></script>
 <script src="js/main.js"></script>
+<script src="js/vostre.js"></script>
 <script src="js/data/parole.js"></script>
 <script src="js/data/carte1.js"></script>
 <script src="js/data/carte2.js"></script>
@@ -36,8 +37,18 @@
 <script src="js/games/spia.js"></script>
 <script src="js/games/festa.js"></script>
 <script src="js/games/lupi.js"></script>
+<script src="js/games/disegno.js"></script>
 <script src="js/games/strumenti.js"></script>
 <script>T.home();
-if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor) navigator.serviceWorker.register('sw.js');</script>
+T.novitaSeServe();
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor) {
+  // c'era già una copia offline: se ne arriva una nuova, lo si dice (la prima volta no)
+  const cera = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (cera) T.versioneNuova(); });
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    // app installata e aperta a lungo: quando torna davanti controlla se c'è una versione nuova
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  });
+}</script>
 </body>
 </html>

@@ -42,7 +42,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lemon);outline-
 .stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding-top:8px;padding-bottom:8px}
 .actions{display:grid;gap:10px;padding-top:10px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.btn{min-height:58px;border-radius:18px;background:var(--lemon);color:var(--wine);font:700 20px/1.1 var(--f1);padding:12px 18px;transition:transform .1s}
+.btn{min-height:58px;border-radius:18px;background:var(--lemon);color:var(--wine);font:700 20px/1.1 var(--f1);padding:12px 18px;transition:transform .1s,background-color .2s,color .2s}
 .btn:active{transform:scale(.96)}
 .btn.alt{background:var(--bg2);color:var(--ink)}
 .btn.big{min-height:72px;font-size:24px}
@@ -82,6 +82,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lemon);outline-
 .field{display:flex;gap:8px;padding:14px 0}
 .field input{flex:1;min-height:54px;border-radius:16px;border:2px solid var(--bg3);background:var(--bg2);color:var(--ink);font:700 17px var(--f2);padding:10px 14px}
 .field .btn{min-height:54px;padding:0 20px}
+/* un solo tasto principale anche dove si scrive (giocatori, le vostre carte):
+   a campo vuoto conta "Fatto", appena si scrive conta "Aggiungi" */
+.field:not(:has(input:not(:placeholder-shown))) .btn{background:var(--bg3);color:var(--ink)}
+.stage:has(.field input:not(:placeholder-shown)) ~ .actions .btn:not(.alt){background:var(--bg2);color:var(--ink)}
 .list{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 14px}
 .pill{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:6px 6px 6px 16px;border-radius:999px;background:var(--bg2);font-weight:800}
 .pill button{width:34px;height:34px;border-radius:50%;background:var(--bg3);font-weight:800}
@@ -324,3 +328,57 @@ label.row{cursor:pointer}
 .ruoli span{background:var(--c);color:var(--wine);border-radius:999px;padding:2px 12px;font-size:16px}
 .ruoli .fuori b{text-decoration:line-through;opacity:.6}
 .ruoli.aperti li{background:var(--bg2);min-height:52px}
+
+/* ---- avvisi in alto che si impilano (secondo reel, 6) ---- */
+#avvisi{position:fixed;z-index:20;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;max-width:520px;margin:0 auto;height:0}
+.avviso{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;min-height:58px;padding:7px 7px 7px 16px;border-radius:18px;background:var(--ink);color:var(--wine);font:700 17px/1.25 var(--f2);box-shadow:0 1px 1px #0003,0 6px 14px #0003,0 16px 32px #0004;transform-origin:50% 0;transform:translateY(calc(var(--k,0)*12px)) scale(calc(1 - var(--k,0)*.06));z-index:calc(5 - var(--k,0));transition:transform .4s var(--ease),opacity .3s;animation:scende .4s var(--ease)}
+.avviso>*{transition:opacity .25s}
+.avviso span{flex:1}
+.avviso b{font-weight:900}
+.avviso .fai{flex:none;min-height:44px;padding:8px 14px;border-radius:12px;background:var(--wine);color:var(--lemon);font:700 17px var(--f1)}
+.avviso .x{flex:none;width:44px;height:44px;border-radius:50%;font:700 24px var(--f1);color:var(--wine)}
+#avvisi:not(.aperti) .avviso:not(:first-child)>*{opacity:0}
+#avvisi.aperti .avviso{transform:translateY(calc(var(--k,0)*(100% + 8px)))}
+.avviso.via{opacity:0;transform:translateY(-24px) scale(.94)}
+@keyframes scende{from{transform:translateY(-36px) scale(.96);opacity:0}}
+/* clessidra: l'anello che si svuota */
+.clock{position:relative;width:min(74vw,300px);aspect-ratio:1;margin:auto;border-radius:50%;background:conic-gradient(var(--orange) calc(var(--p,1)*360deg),var(--bg2) 0);display:grid;place-items:center;transition:transform .1s}
+.clock:active{transform:scale(.97)}
+.clock::before{content:"";position:absolute;inset:9%;border-radius:50%;background:var(--bg)}
+.clock span{position:relative;font:800 clamp(52px,17vw,76px) var(--f2);color:var(--ink)}
+.clock.pausa span{opacity:.5}
+.clock.fine{background:var(--red);animation:sh .45s 2}
+.clock.fine span{font-family:var(--f1);font-weight:700;color:var(--lemon)}
+[data-seg="minuti"] button{min-width:54px;font-size:19px}
+
+/* ---- le vostre carte ---- */
+.tag{align-self:flex-start;background:var(--wine);color:var(--lemon);border-radius:999px;padding:4px 12px;font:800 16px var(--f2)}
+.lead .tag{display:inline-block}
+.spiega{margin:12px 0 0;font:700 18px/1.35 var(--f2)}
+.spiega b{color:var(--lemon)}
+.field.due{flex-wrap:wrap;align-items:center}
+.field.due input{flex:1 1 30%;min-width:0}
+.field.due i{font-style:normal;font-weight:800;color:var(--mut)}
+.field.due .btn{flex:1 1 100%}
+.mie{list-style:none;margin:0;padding:0 0 14px;display:grid;gap:8px}
+.mie li{display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 8px 8px 16px;border-radius:16px;background:var(--bg2);font:700 18px/1.3 var(--f2)}
+.mie li span{flex:1;min-width:0;overflow-wrap:anywhere}
+.mie li i{font-style:normal;color:var(--mut)}
+.mie button{flex:none;width:40px;height:40px;border-radius:50%;background:var(--bg3);font-weight:800;transition:transform .1s}
+.mie button:active{transform:scale(.9)}
+/* Scarabocchi: la lavagna prende tutto lo spazio che resta */
+.lav{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
+.lav-su{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tempo{font:800 36px/1 var(--f2);transition:color .2s}
+.tempo.poco{color:var(--coral)}
+.lav-cat{font:800 18px var(--f2);color:var(--mut);text-align:right}
+.tela{flex:1;min-height:260px;position:relative;border-radius:24px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--bg3);overflow:hidden}
+.tela canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.attrezzi{display:flex;justify-content:center;align-items:center;gap:8px}
+.col{width:46px;height:46px;flex:none;border-radius:50%;background:var(--c);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--bg3);transition:transform .1s,box-shadow .2s}
+.col[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink);transform:scale(1.08)}
+.col:active,.attrezzi .ib:active{transform:scale(.92)}
+.attrezzi .ib svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.attrezzi .col + .ib{margin-left:8px}
+.opera{display:block;max-width:100%;max-height:26vh;margin:0 auto;padding:10px;border-radius:20px;background:var(--bg2);animation:in .3s var(--ease) both}
+.res li b{margin-left:4px}

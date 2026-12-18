@@ -251,5 +251,48 @@ dadi.start = () => {
   });
 };
 
-[punti, primo, squadre, dadi].forEach(T.add);
+// ---------- Clessidra: il tempo grande, il suono alla fine (per i giochi in scatola)
+const clessidra = {
+  id: 'clessidra', name: 'Clessidra', color: 'orange', tool: true, meta: 'Per ogni gioco · tempo grande e suono alla fine',
+  icon: T.icon('<rect x="18" y="5" width="64" height="11" rx="5.5"/><rect x="18" y="84" width="64" height="11" rx="5.5"/><path d="M27 16h46L55 50l18 34H27l18-34z"/>')
+};
+const mmss = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+clessidra.start = () => {
+  let durata = T.get('clessidra', 60) * 1000, resto = durata, fine = 0, id = null, bip = 0;
+  T.view(T.screen(clessidra.name, `<div class="blk"><span>Quanti minuti?</span>${T.seg('minuti', [[30, '½'], [60, '1'], [120, '2'], [180, '3'], [300, '5']], durata / 1000)}</div>
+    <button class="clock" id="clock" aria-label="Avvia o metti in pausa" style="--p:1"><span id="tempo" class="num">${mmss(resto)}</span></button>`,
+  `<button class="btn big" id="go">Via</button><button class="btn alt" id="rifai" hidden>Ricomincia</button>`, false), el => {
+    alto(el);
+    const clock = el.querySelector('#clock'), tempo = el.querySelector('#tempo'), go = el.querySelector('#go'), rifai = el.querySelector('#rifai');
+    const mostra = () => { tempo.textContent = mmss(resto); clock.style.setProperty('--p', resto / durata); };
+    const ferma = () => { clearInterval(id); id = null; };
+    // il tempo si conta dall'ora di fine: giusto anche se il telefono rallenta o si spegne lo schermo
+    const tick = () => {
+      resto = Math.max(0, fine - Date.now()); mostra();
+      const sec = Math.ceil(resto / 1000);
+      if (sec <= 5 && sec > 0 && sec !== bip) { bip = sec; T.tone(880, .07, 'square', .1); }
+      if (resto <= 0) finito();
+    };
+    const finito = () => {
+      ferma(); clock.classList.add('fine'); tempo.textContent = 'Tempo!';
+      go.textContent = 'Di nuovo'; rifai.hidden = true;
+      T.buzz([400, 150, 400, 150, 400]);
+      [0, 320, 640].forEach(t => setTimeout(() => T.tone(988, .25, 'square', .15), t));
+    };
+    const via = () => {
+      if (id) { ferma(); resto = Math.max(0, fine - Date.now()); mostra(); go.textContent = 'Riprendi'; clock.classList.add('pausa'); return; }
+      if (resto <= 0) { resto = durata; clock.classList.remove('fine'); }
+      clock.classList.remove('pausa');
+      fine = Date.now() + resto; bip = 0; id = setInterval(tick, 200);
+      go.textContent = 'Pausa'; rifai.hidden = false; T.tone(660, .08);
+    };
+    const daCapo = () => { ferma(); resto = durata; clock.classList.remove('fine', 'pausa'); go.textContent = 'Via'; rifai.hidden = true; mostra(); };
+    go.onclick = via; clock.onclick = via; rifai.onclick = daCapo;
+    el.querySelector('[data-seg="minuti"]').addEventListener('change', () => { durata = +T.segv('minuti') * 1000; T.set('clessidra', durata / 1000); daCapo(); });
+    return ferma;
+  });
+};
+
+[punti, primo, squadre, dadi, clessidra].forEach(T.add);
 }

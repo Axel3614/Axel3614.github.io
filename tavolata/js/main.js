@@ -6,8 +6,8 @@ const GROUPS = [
   ['Bluff e indagini', ['impostore', 'spia', 'lupi', 'propimp', 'psicologo']],
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa']],
   ['Parole e velocità', ['ruota', 'bomba', 'proibita', 'fortuna', 'microfono']],
-  ['Mimo e risate', ['chisono', 'delfino']],
-  ['Strumenti da tavolo', ['punti', 'primo', 'squadre', 'dadi']]
+  ['Mimo e risate', ['chisono', 'disegno', 'delfino']],
+  ['Strumenti da tavolo', ['punti', 'primo', 'squadre', 'dadi', 'clessidra']]
 ];
 
 const card = (g, wide, i) =>
@@ -93,6 +93,24 @@ T.playersView = poi => {
   draw();
 };
 
+// novità: dopo un aggiornamento, la prima volta, un foglio con le cose nuove
+// in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
+// è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
+const NOVITA = [
+  '<b>Scarabocchi</b>: disegna col dito, gli altri indovinano.',
+  '<b>Lupi</b>: il gioco nuovo, con il narratore guidato passo passo. A scelta anche strega e cacciatore.',
+  '<b>Strumenti da tavolo</b>: segnapunti, chi comincia, squadre a caso, dadi e clessidra.',
+  '<b>Le vostre carte</b>: scrivetele voi, dall\'ingranaggio in alto nella home.',
+  '<b>Indietro</b> del telefono: torna alla home invece di chiudere tutto.'
+];
+T.novitaSeServe = () => {
+  const vista = T.get('versione-vista');
+  if (vista === T.versione) return;
+  T.set('versione-vista', T.versione);
+  const tornato = vista || T.get('ultimo') || T.keys('visto:').length || T.players().length;
+  if (tornato) T.sheet(`<h3>Novità della ${T.versione}</h3><ol>${NOVITA.map(n => `<li>${n}</li>`).join('')}</ol><button class="btn" data-close>Bello, giochiamo</button>`, 'Novità');
+};
+
 // impostazioni: poche cose, grandi (consigli-ui.md: niente "8 mila tasti")
 const SITO = 'https://axel3614.github.io/tavolata/';
 T.opzioni = () => {
@@ -103,6 +121,8 @@ T.opzioni = () => {
   T.sheet(`<h3>Impostazioni</h3>
     <label class="row" for="o-suoni"><span>Suoni</span>${T.sw('o-suoni', T.opz.suoni)}</label>
     <label class="row" for="o-vibra"><span>Vibrazione</span>${T.sw('o-vibra', T.opz.vibra)}</label>
+    <div class="blocco"><p>Scrivete <b>carte vostre</b>: escono insieme alle altre.</p>
+    <button class="btn alt" id="o-vostre">Le vostre carte (${T.quanteVostre()})</button></div>
     <div class="blocco"><p id="o-carte" role="status">${testoCarte(carte())}</p>
     <button class="btn alt" id="o-mazzi">Tieni premuto: rimetti le carte</button></div>
     <div class="blocco"><p id="o-regole-t" role="status">Le regole si aprono da sole solo la prima volta.</p>
@@ -119,6 +139,7 @@ T.opzioni = () => {
       if (on && k === 'suoni') T.tone(660, .12);
       if (on && k === 'vibra') T.buzz(80);
     });
+    s.querySelector('#o-vostre').onclick = () => T.dalFoglio(() => T.vostre());
     T.hold(s.querySelector('#o-mazzi'), () => {
       T.keys('deck:').forEach(T.del);
       s.querySelector('#o-carte').innerHTML = 'Fatto: <b>tutte le carte</b> sono di nuovo nei mazzi.';

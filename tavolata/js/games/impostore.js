@@ -13,7 +13,7 @@ g.start = () => {
   const c = Object.assign({ n: T.count(3), k: 0, cat: 'Tutte', under: false, hint: true }, T.get('imp', {}));
   if (T.players().length >= 3) c.n = T.players().length;
   if (!c.k) c.k = auto(c.n);
-  const cats = Object.keys(T.data.cat);
+  const cats = Object.keys(T.categorie());
   T.view(T.screen(g.name, `<div class="set">
     <div class="row"><span>Giocatori</span>${T.stepper('n', c.n, 3, 30)}</div>
     <div class="row"><span>Impostori</span>${T.stepper('k', Math.min(c.k, maxK(c.n)), 1, maxK(c.n))}</div>
@@ -34,8 +34,10 @@ g.start = () => {
 
 const play = cfg => {
   const n = cfg.n, names = T.names(n);
-  const cat = cfg.cat === 'Tutte' ? T.pick(Object.keys(T.data.cat)) : cfg.cat;
-  const list = T.data.cat[cat];
+  const CAT = T.categorie();
+  // categoria sparita (le vostre parole tolte sotto le 5): se ne prende una a caso
+  const cat = cfg.cat === 'Tutte' || !CAT[cfg.cat] ? T.pick(Object.keys(CAT)) : cfg.cat;
+  const list = CAT[cat];
   const word = T.deck('imp:' + cat, list).next();
   const alt = T.pick(list.filter(w => w !== word));
   const imps = new Set(T.shuffle(all(n)).slice(0, cfg.k));

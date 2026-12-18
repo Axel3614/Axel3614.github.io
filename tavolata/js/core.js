@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.3.0';
+T.versione = '0.4.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -16,23 +16,38 @@ T.rnd = n => Math.floor(Math.random() * n);
 T.pick = a => a[T.rnd(a.length)];
 T.shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = T.rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-// mazzo senza ripetizioni: ricorda le carte già uscite anche tra una serata e l'altra
-T.deck = (id, items) => {
+// mazzo senza ripetizioni: ricorda le carte già uscite anche tra una serata e l'altra.
+// Le carte dalla posizione base in poi sono quelle scritte da voi: finché ce n'è
+// qualcuna non ancora uscita, una volta su due esce una di quelle.
+T.deck = (id, items, base = items.length) => {
   const key = 'deck:' + id;
-  let used = T.get(key, []).filter(i => i < items.length);
+  let used = T.get(key, []).filter(i => i < items.length), ultima = -1;
   return {
     next() {
       let free = [];
       for (let i = 0; i < items.length; i++) if (!used.includes(i)) free.push(i);
       if (!free.length) { used = []; free = items.map((_, i) => i); }
-      const i = T.pick(free);
-      used.push(i); T.set(key, used);
+      const mie = free.filter(i => i >= base);
+      const i = mie.length && Math.random() < .5 ? T.pick(mie) : T.pick(free);
+      used.push(i); T.set(key, used); ultima = i;
       return items[i];
     },
+    // l'ultima carta uscita è una delle vostre?
+    vostra: () => ultima >= base,
     left() { return items.length - used.length; },
     size: items.length
   };
 };
+// le carte scritte da voi (www/js/vostre.js) e i mazzi che le mescolano alle altre
+T.mie = key => T.get('mie:' + key, []);
+T.mazzo = (id, key) => T.deck(id, T.data[key].concat(T.mie(key)), T.data[key].length);
+// le categorie di parole (Impostore, Chi sono), con le vostre se sono almeno 5
+T.categorie = () => {
+  const c = Object.assign({}, T.data.cat), mie = T.mie('impostore');
+  if (mie.length >= 5) c['Le vostre parole'] = mie;
+  return c;
+};
+T.tagVostra = '<span class="tag">scritta da voi</span>';
 
 // giocatori
 T.players = () => T.get('players', []);
@@ -171,6 +186,38 @@ app.addEventListener('click', e => {
   if (a && a.dataset.act === 'rules' && T.cur) T.rules(T.cur);
 });
 
+// avvisi in alto che si impilano (secondo reel, 6): il più nuovo davanti, i
+// vecchi dietro più piccoli; un tocco sulla pila li apre. Con un tasto restano
+// finché non lo tocchi (o la ×), senza spariscono da soli. testo può avere <b>:
+// quello che scrive l'utente va passato da T.esc.
+let pila = null;
+const riordina = () => [...pila.children].forEach((a, k) => a.style.setProperty('--k', k));
+T.avviso = (testo, tasto, fn, ms = 3500) => {
+  if (!pila) {
+    pila = document.createElement('div');
+    pila.id = 'avvisi'; pila.setAttribute('role', 'status'); pila.setAttribute('aria-live', 'polite');
+    document.body.appendChild(pila);
+    pila.addEventListener('click', e => { if (!e.target.closest('button')) pila.classList.toggle('aperti'); });
+  }
+  const a = document.createElement('div');
+  a.className = 'avviso';
+  a.innerHTML = `<span>${testo}</span>${tasto ? `<button class="fai">${T.esc(tasto)}</button>` : ''}<button class="x" aria-label="Chiudi l'avviso">×</button>`;
+  let andato = false;
+  const via = () => {
+    if (andato) return; andato = true;
+    a.classList.add('via');
+    setTimeout(() => { a.remove(); riordina(); if (!pila.children.length) pila.classList.remove('aperti'); }, 300);
+  };
+  if (tasto) a.querySelector('.fai').onclick = () => { via(); if (fn) fn(); };
+  a.querySelector('.x').onclick = via;
+  pila.prepend(a);
+  while (pila.children.length > 3) pila.lastChild.remove();
+  riordina();
+  if (!tasto) setTimeout(via, ms);
+  return via;
+};
+T.versioneNuova = () => T.avviso("<b>C'è una versione nuova</b> di Tavolata", 'Aggiorna', () => location.reload());
+
 // fogli sopra la schermata (regole, impostazioni): ognuno è un passo nella
 // cronologia, così il tasto indietro del telefono lo chiude
 const sheet = document.getElementById('sheet');
@@ -187,6 +234,13 @@ T.closeSheet = () => {
   if (sheet.hidden || chiudo) return;
   if (history.state && history.state.tavolata === 'foglio') { chiudo = true; history.back(); }
   else sheet.hidden = true;
+};
+// da un foglio (impostazioni) a una pagina: il passo del foglio diventa quello
+// della pagina, così indietro torna alla home
+T.dalFoglio = fn => {
+  sheet.hidden = true;
+  if (history.state && history.state.tavolata === 'foglio') history.replaceState({ tavolata: 'pagina' }, '');
+  fn();
 };
 T.rules = g => T.sheet(`<h3>${T.esc(g.name)}</h3>${g.rules}<button class="btn" data-close>Ho capito</button>`, 'Regole');
 // la prima volta che si apre un gioco le regole compaiono da sole

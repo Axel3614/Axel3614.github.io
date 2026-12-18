@@ -1,18 +1,20 @@
 // Tavolata funziona anche senza rete: al primo avvio salva tutti i file,
 // poi li prende dalla copia e intanto controlla se ce n'è una nuova.
 // Cambia VERSIONE a ogni pubblicazione (lo fa scripts/versione.mjs).
-const VERSIONE = 'tavolata-0.3.0';
+const VERSIONE = 'tavolata-0.4.0';
 const FILE = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
-  'js/core.js', 'js/main.js',
+  'js/core.js', 'js/main.js', 'js/vostre.js',
   'js/data/parole.js', 'js/data/parole2.js', 'js/data/carte1.js', 'js/data/carte2.js', 'js/data/carte3.js', 'js/data/carte4.js',
   'js/games/impostore.js', 'js/games/carte.js', 'js/games/ruota.js', 'js/games/bomba.js', 'js/games/psicologo.js',
-  'js/games/chisono.js', 'js/games/proibita.js', 'js/games/spia.js', 'js/games/festa.js', 'js/games/lupi.js', 'js/games/strumenti.js',
+  'js/games/chisono.js', 'js/games/proibita.js', 'js/games/spia.js', 'js/games/festa.js', 'js/games/lupi.js', 'js/games/disegno.js', 'js/games/strumenti.js',
   'icone/icona.svg', 'icone/icona-192.png', 'icone/icona-512.png',
   'fonti/fredoka.woff2', 'fonti/nunito.woff2'
 ];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSIONE).then(c => c.addAll(FILE)).then(() => self.skipWaiting()));
+  // cache: 'reload' = presi dalla rete, non dalla memoria del browser (se no una
+  // versione nuova potrebbe salvarsi con dentro qualche file vecchio)
+  e.waitUntil(caches.open(VERSIONE).then(c => c.addAll(FILE.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== VERSIONE).map(n => caches.delete(n)))).then(() => self.clients.claim()));
