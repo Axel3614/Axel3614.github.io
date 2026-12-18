@@ -2,7 +2,7 @@
 // Chi sono? (telefono sulla fronte) e Mimo: stesso motore, due modi
 const cats = () => Object.assign({}, T.data.chisono, T.categorie());
 const g = {
-  id: 'chisono', name: 'Chi sono? e Mimo', color: 'pink', meta: 'Da 3 · telefono sulla fronte o mimo',
+  id: 'chisono', min: 3, max: 30, name: 'Chi sono? e Mimo', color: 'pink', meta: 'Da 3 · telefono sulla fronte o mimo',
   icon: T.icon('<circle cx="50" cy="62" r="30"/><rect x="18" y="10" width="64" height="30" rx="8"/>'),
   rules: '<p><b>Chi sono?</b></p><ol><li>Chi gioca si mette il telefono sulla fronte, con lo schermo verso gli altri.</li><li>Gli altri spiegano la parola senza dirla: con frasi, versi o mimi.</li><li>Indovinata? Tocca la metà <b>destra</b> dello schermo. Troppo difficile? Tocca la metà <b>sinistra</b> per passare.</li></ol><p><b>Mimo</b></p><ol><li>Chi ha il telefono guarda la parola e la mima, senza parlare.</li><li>Gli altri provano a indovinarla. Destra se indovinano, sinistra per passare.</li></ol><p>Vince chi indovina più parole prima che finisca il tempo.</p>'
 };

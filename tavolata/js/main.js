@@ -7,13 +7,72 @@ const GROUPS = [
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa']],
   ['Parole e velocità', ['ruota', 'bomba', 'proibita', 'lettere', 'fortuna', 'microfono']],
   ['Mimo, disegni e risate', ['indovina', 'chisono', 'canzoni', 'disegno', 'catena', 'delfino']],
-  ['Quiz, carte e tombola', ['quiz', 'altobasso', 'tombola']],
+  ['Quiz, carte e tabelloni', ['quiz', 'altobasso', 'otto', 'tombola', 'oca']],
   ['Sfide a due', ['tris', 'quattro', 'ribalta', 'mulino']],
-  ['Strumenti da tavolo', ['punti', 'primo', 'squadre', 'dadi', 'clessidra']]
+  ['Strumenti da tavolo', ['punti', 'banca', 'primo', 'squadre', 'dadi', 'clessidra']]
 ];
 
-const card = (g, wide, i) =>
-  `<button class="g${wide ? ' wide' : ''}" style="--c:var(--${g.color});--i:${i}" data-g="${g.id}">${g.icon}<b>${g.name}</b><small>${g.meta}</small></button>`;
+// "Nuovo" sulle carte dei giochi arrivati con l'aggiornamento: la lista la
+// mette T.novitaSeServe (solo a chi aveva già Tavolata), si toglie aprendoli
+const nuovi = () => T.get('nuovi', []);
+// i preferiti: la stella sulla carta, e il gioco va anche in cima alla home
+const pref = () => T.get('preferiti', []);
+const gioco = id => T.games.find(g => g.id === id);
+const STELLA = T.icon('<path d="M50 7l12.6 25.6 28.2 4.1-20.4 19.9 4.8 28.1L50 71.4 24.8 84.7l4.8-28.1L9.2 36.7l28.2-4.1z"/>');
+const card = (g, i) =>
+  `<div class="gc" style="--c:var(--${g.color});--i:${i}" data-gc="${g.id}"><button class="g" data-g="${g.id}">${g.icon}${nuovi().includes(g.id) ? '<i class="tag-nuovo">Nuovo</i>' : ''}<b>${g.name}</b><small>${g.meta}</small></button>` +
+  `<button class="stella" data-fav="${g.id}" aria-pressed="${pref().includes(g.id)}" aria-label="${T.esc(g.name)} nei preferiti">${STELLA}</button></div>`;
+
+// i filtri della home (l'utente, 2026-12-18: con 31 giochi "non si trova
+// niente"): cerca, quanti siete, a squadre. Restano finché l'app è aperta. I
+// dati sono nei giochi: min, max e squadre in T.add
+const F = { q: '', n: 0, sq: false };
+const attivi = () => !!(F.q.trim() || F.n || F.sq);
+// ricerca che perdona (consigli-ui.md, quarto reel, 5): niente accenti né
+// maiuscole; ogni parola cercata è l'inizio di una parola del gioco. Se così
+// non c'è niente (forse), da 4 lettere in su vale anche con un errore di
+// battitura ("impostora", "lupo"); prima no, se no "lupi" trova anche "lui"
+const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const parole = s => norm(s).split(/[^a-z0-9]+/).filter(Boolean);
+const lev = (a, b) => { let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = c; } return p[b.length]; };
+const somiglia = (q, w, forse) => w.startsWith(q) || forse && q.length >= 4 && [0, -1, 1].some(d => lev(q, w.slice(0, q.length + d)) <= 1);
+const trova = (g, q, forse) => { const ws = parole(g.name + ' ' + g.meta); return parole(q).every(x => ws.some(w => somiglia(x, w, forse))); };
+const passa = (g, forse) => (!F.q.trim() || trova(g, F.q, forse)) && (!F.n || (g.min || 1) <= F.n && F.n <= (g.max || 99)) && (!F.sq || !!g.squadre);
+const quanti = (n, uno, tanti) => `<b>${n}</b> ${n === 1 ? uno : tanti}`;
+
+// nasconde le carte che non passano i filtri (senza ridisegnare: il campo di
+// ricerca resta col suo testo e la tastiera aperta). Filtrando, i preferiti
+// non si ripetono in cima: restano nei loro gruppi
+const filtra = el => {
+  const on = attivi(), forse = !T.games.some(g => passa(g, false));
+  let giochi = 0, strumenti = 0;
+  el.querySelectorAll('.grp').forEach(s => {
+    const inPref = s.id === 'pref';
+    const vis = [...s.querySelectorAll('.gc')].filter(c => { c.hidden = !passa(gioco(c.dataset.gc), forse); return !c.hidden; });
+    // con un numero dispari di carte la prima è larga, come prima dei filtri
+    vis.forEach((c, i) => c.classList.toggle('wide', vis.length % 2 === 1 && i === 0));
+    s.hidden = !vis.length || (inPref && on);
+    if (!inPref) vis.forEach(c => { if (gioco(c.dataset.gc).tool) strumenti++; else giochi++; });
+  });
+  el.querySelector('#trovati').hidden = !on;
+  el.querySelector('#trovati-t').innerHTML = giochi ? quanti(giochi, 'gioco', 'giochi') + (strumenti ? ` e ${strumenti} ${strumenti === 1 ? 'strumento' : 'strumenti'}` : '')
+    : strumenti ? quanti(strumenti, 'strumento', 'strumenti') : '<b>Nessun gioco</b> così';
+};
+const disegnaPref = el => {
+  el.querySelector('#pref .grid').innerHTML = pref().map(gioco).filter(Boolean).map(card).join('');
+};
+// la stella: la carta resta dov'è (la pagina non salta), il gioco va o esce dai preferiti in cima
+const stella = (el, b) => {
+  const id = b.dataset.fav, l = pref(), on = !l.includes(id), y = b.getBoundingClientRect().top, inPref = !!b.closest('#pref');
+  T.set('preferiti', on ? [...l, id] : l.filter(x => x !== id));
+  el.querySelector('main').classList.add('fermo');
+  disegnaPref(el); filtra(el);
+  el.querySelectorAll(`[data-fav="${id}"]`).forEach(s => s.setAttribute('aria-pressed', on));
+  if (!inPref) window.scrollBy(0, b.getBoundingClientRect().top - y);
+  T.buzz(30);
+  if (on && !inPref) T.avviso(`<b>${T.esc(gioco(id).name)}</b> è nei preferiti, in cima`);
+};
+const LENTE = T.icon('<circle cx="42" cy="42" r="27"/><path d="M62 62l24 24"/>');
 
 // dalla riga dei nomi di un gioco: i giocatori, poi di nuovo al gioco
 T.cambiaNomi = () => { const g = T.cur; T.playersView(g ? () => T.open(g) : null); };
@@ -22,6 +81,7 @@ T.cambiaNomi = () => { const g = T.cur; T.playersView(g ? () => T.open(g) : null
 // (gli strumenti da tavolo no: si capiscono da soli)
 T.open = g => {
   T.inCorso = null; T.cur = g; if (!g.tool) T.set('ultimo', g.id);
+  if (nuovi().includes(g.id)) T.set('nuovi', nuovi().filter(id => id !== g.id));
   T.dentro(); T.awake(); g.start(); if (!g.tool) T.firstRules(g);
 };
 
@@ -51,13 +111,44 @@ T.home = () => {
     <p>${T.games.filter(g => !g.tool).length} giochi da fare seduti a tavola, con un telefono solo.</p>
     <div class="chips">${last ? `<button class="chip last" id="last" style="--c:var(--${last.color})"><span class="play" aria-hidden="true"></span>Rigioca ${T.esc(last.name)}</button>` : ''}
     <button class="chip" id="pl">${p.length ? p.length + ' giocatori · modifica' : 'Aggiungi i giocatori'}</button></div></div></header>
-    <main class="wrap home">${sections.map(([title, list]) =>
-      `<h2 class="sec">${title}</h2><div class="grid">${list.map((g, i) => card(g, list.length % 2 === 1 && i === 0, k++)).join('')}</div>`).join('')}
+    <main class="wrap home"><div class="filtri" role="search">
+      <label class="cerca">${LENTE}<input type="search" id="q" value="${T.esc(F.q)}" placeholder="Cerca un gioco" autocomplete="off" enterkeyhint="search" aria-label="Cerca un gioco"><button class="x" id="q-x" aria-label="Cancella la ricerca"${F.q ? '' : ' hidden'}>×</button></label>
+      <div class="fl-row"><button class="fl" id="f-n" aria-pressed="false">Quanti siete?</button><button class="fl" id="f-sq" aria-pressed="false">A squadre</button></div>
+      <div class="row f-quanti" id="f-quanti" hidden><span>Quanti siete?</span>${T.stepper('fn', F.n || (p.length >= 2 ? Math.min(30, p.length) : 4), 2, 30)}</div>
+      <div class="trovati" id="trovati" hidden><p id="trovati-t" role="status"></p><button class="btn alt" id="f-via">Togli i filtri</button></div></div>
+    <section class="grp pref" id="pref"><h2 class="sec">I vostri preferiti</h2><div class="grid"></div></section>
+    ${sections.map(([title, list]) => `<section class="grp"><h2 class="sec">${title}</h2><div class="grid">${list.map(g => card(g, k++)).join('')}</div></section>`).join('')}
     ${installa()}<p class="foot">Le carte non si ripetono finché non le avete viste tutte.</p></main>`, el => {
     el.querySelector('#pl').onclick = () => T.playersView();
     el.querySelector('#opz').onclick = T.opzioni;
     if (last) el.querySelector('#last').onclick = () => T.open(last);
-    el.querySelectorAll('[data-g]').forEach(b => b.onclick = () => T.open(T.games.find(g => g.id === b.dataset.g)));
+    const q = el.querySelector('#q'), x = el.querySelector('#q-x'), fn = el.querySelector('#f-n'), fsq = el.querySelector('#f-sq');
+    // dal primo tocco sui filtri niente più entrate animate: una carta che
+    // ricompare ripartirebbe col suo ritardo (fino a un secondo)
+    const fermo = () => el.querySelector('main').classList.add('fermo');
+    ['input', 'click'].forEach(k => el.querySelector('.filtri').addEventListener(k, fermo, true));
+    const aggiorna = () => {
+      x.hidden = !F.q;
+      fn.setAttribute('aria-pressed', !!F.n); fn.textContent = F.n ? `Siete in ${F.n}` : 'Quanti siete?';
+      fsq.setAttribute('aria-pressed', F.sq);
+      el.querySelector('#f-quanti').hidden = !F.n;
+      filtra(el);
+    };
+    q.oninput = () => { F.q = q.value; aggiorna(); };
+    // Invio chiude la tastiera, così si vedono i giochi trovati
+    q.onkeydown = e => { if (e.key === 'Enter') q.blur(); };
+    x.onclick = () => { F.q = q.value = ''; aggiorna(); q.focus(); };
+    fn.onclick = () => { F.n = F.n ? 0 : T.num('fn'); aggiorna(); };
+    el.querySelector('#fn').addEventListener('change', () => { F.n = T.num('fn'); aggiorna(); });
+    fsq.onclick = () => { F.sq = !F.sq; aggiorna(); };
+    el.querySelector('#f-via').onclick = () => { F.q = q.value = ''; F.n = 0; F.sq = false; aggiorna(); };
+    el.querySelector('main').addEventListener('click', e => {
+      const s = e.target.closest('[data-fav]');
+      if (s) return stella(el, s);
+      const b = e.target.closest('[data-g]');
+      if (b) T.open(gioco(b.dataset.g));
+    });
+    disegnaPref(el); aggiorna();
   });
 };
 
@@ -106,11 +197,15 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Passa la bomba</b> scoppia a sorpresa: nessuno sa quando, nemmeno dal ticchettio.',
-  '<b>Impostore</b>: l\'indizio ora è una parola collegata a quella segreta, non la categoria.',
-  '<b>I vostri nomi</b> si mettono e si cambiano da ogni gioco, con la riga in alto.',
-  'Gioco nuovo: la <b>Tombola</b>, con la smorfia e le cartelle da segnare sul telefono.'
+  'In cima alla home: <b>Cerca un gioco</b>, <b>Quanti siete?</b> e <b>A squadre</b>. Vedete solo i giochi che vanno bene per voi.',
+  'Toccate la <b>stella</b> su un gioco: finisce nei <b>preferiti</b>, in cima alla home.',
+  'Gioco nuovo: <b>Otto matto</b>, il gioco di carte di una volta. L\'8 cambia seme, vince chi resta senza carte.',
+  'Gioco nuovo: il <b>Gioco dell\'oca</b>, col tabellone, i dadi e le pedine sul telefono.',
+  'Strumento nuovo: la <b>Banca</b>, per i soldi dei giochi in scatola senza banconote di carta.'
 ];
+// i giochi arrivati con questa versione (e la precedente, per chi l'ha saltata:
+// la 0.8.0 non è mai uscita sul sito, quindi restano i suoi)
+const NUOVI = ['otto', 'oca', 'banca', 'tombola'];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');
   if (vista === T.versione) return;
@@ -119,6 +214,8 @@ T.novitaSeServe = () => {
   const xy = v => String(v || '').split('.').slice(0, 2).join('.');
   if (vista && xy(vista) === xy(T.versione)) return;
   const tornato = vista || T.get('ultimo') || T.keys('visto:').length || T.players().length;
+  // "Nuovo" solo sui giochi che non avete mai aperto (la Tombola magari sì)
+  if (tornato) T.set('nuovi', [...new Set([...nuovi(), ...NUOVI])].filter(id => T.games.some(g => g.id === id) && !T.get('visto:' + id)));
   if (tornato) T.sheet(`<h3>Novità della ${T.versione}</h3><ol>${NOVITA.map(n => `<li>${n}</li>`).join('')}</ol><button class="btn" data-close>Bello, giochiamo</button>`, 'Novità');
 };
 

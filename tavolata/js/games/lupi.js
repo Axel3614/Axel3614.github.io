@@ -24,7 +24,7 @@ const maxL = n => Math.max(1, Math.floor((n - 1) / 3));
 const autoL = n => Math.min(maxL(n), n <= 7 ? 1 : n <= 11 ? 2 : n <= 15 ? 3 : 4);
 
 const g = {
-  id: 'lupi', name: 'Lupi', color: 'lilac', meta: 'Da 6 · un narratore e un villaggio di sospetti',
+  id: 'lupi', min: 6, max: 21, name: 'Lupi', color: 'lilac', meta: 'Da 6 · un narratore e un villaggio di sospetti',
   icon: T.icon('<defs><mask id="luna-lupi"><rect width="100" height="100" fill="#fff"/><circle cx="70" cy="34" r="30" fill="#000"/></mask></defs><circle cx="46" cy="54" r="38" mask="url(#luna-lupi)"/>'),
   rules: '<ol><li>Uno fa il <b>narratore</b>: non gioca, tiene il telefono e legge le frasi.</li><li>Il telefono passa agli altri: ognuno vede il suo <b>ruolo</b> in segreto.</li><li><b>Di notte</b> tutti chiudono gli occhi. Il narratore chiama i lupi, che indicano chi eliminare. Poi gli altri ruoli, uno alla volta.</li><li><b>Di giorno</b> si scopre chi è uscito, si discute e si vota chi buttare fuori. Chi è fuori non parla più.</li><li>Vince il villaggio se trova tutti i lupi. Vincono i lupi se diventano tanti quanti gli altri.</li></ol>'
 };

@@ -11,7 +11,7 @@ const PREMI = ['Ambo', 'Terno', 'Quaterna', 'Cinquina', 'Tombola'];
 const smorfia = n => T.data.smorfia[n] || '';
 
 const g = {
-  id: 'tombola', name: 'Tombola', color: 'red', meta: 'Da 2 · il tabellone e le cartelle, con la smorfia',
+  id: 'tombola', min: 2, max: 30, name: 'Tombola', color: 'red', meta: 'Da 2 · il tabellone e le cartelle, con la smorfia',
   icon: T.icon('<rect x="8" y="8" width="84" height="84" rx="14" opacity=".4"/><circle cx="32" cy="32" r="13"/><circle cx="68" cy="32" r="13"/><circle cx="32" cy="68" r="13"/><circle cx="68" cy="68" r="13"/>'),
   rules: '<ol><li>Chi tiene il <b>tabellone</b> tocca "Estrai" e legge il numero ad alta voce, con la smorfia.</li><li>Gli altri segnano i numeri sulle <b>cartelle</b>: di carta o su Tavolata, anche sul proprio telefono.</li><li>Due numeri sulla stessa riga: <b>ambo</b>! Poi terno, quaterna e cinquina.</li><li>Tutti i 15 numeri della cartella: <b>tombola</b>!</li></ol>'
 };

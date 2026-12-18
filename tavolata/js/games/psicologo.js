@@ -1,6 +1,6 @@
 {
 const g = {
-  id: 'psicologo', name: 'Lo psicologo', color: 'ink', meta: 'Da 4 · uno indaga, gli altri seguono una regola segreta', wide: true,
+  id: 'psicologo', min: 4, max: 30, name: 'Lo psicologo', color: 'ink', meta: 'Da 4 · uno indaga, gli altri seguono una regola segreta', wide: true,
   icon: T.icon('<circle cx="27" cy="55" r="19"/><circle cx="73" cy="55" r="19"/><rect x="40" y="48" width="20" height="8" rx="4"/><rect x="4" y="46" width="10" height="7" rx="3.5"/><rect x="86" y="46" width="10" height="7" rx="3.5"/>'),
   rules: '<ol><li>Si sceglie lo psicologo: si allontana o si tappa le orecchie.</li><li>Gli altri leggono la regola segreta e da quel momento rispondono seguendola.</li><li>Lo psicologo torna e fa domande a chi vuole, per esempio “Che lavoro fai?” o “Di che colore hai le scarpe?”.</li><li>Deve capire la regola. Se qualcuno sbaglia a seguirla, gli altri gridano “Psicologo!” e quello si corregge.</li></ol>'
 };

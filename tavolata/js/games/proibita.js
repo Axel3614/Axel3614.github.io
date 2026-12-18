@@ -1,6 +1,6 @@
 {
 const g = {
-  id: 'proibita', name: 'Parola proibita', color: 'orange', meta: 'A squadre · spiega senza dire le parole vietate',
+  id: 'proibita', min: 4, max: 30, squadre: true, name: 'Parola proibita', color: 'orange', meta: 'A squadre · spiega senza dire le parole vietate',
   icon: T.icon('<circle cx="50" cy="50" r="40"/><rect x="18" y="43" width="64" height="14" rx="7" fill="var(--c)" style="fill:var(--c)"/>'),
   rules: '<ol><li>Due squadre. A turno, uno della squadra prende il telefono e fa indovinare la parola ai compagni.</li><li>Non può dire la parola né le cinque parole vietate scritte sotto (nemmeno pezzi di parola).</li><li><b>Indovinata</b> vale +1. Se dice una parola vietata, gli avversari premono <b>Vietata!</b>: −1. <b>Passo</b> vale 0.</li><li>Quando finisce il tempo tocca all’altra squadra. Vince chi arriva prima al traguardo.</li></ol>'
 };

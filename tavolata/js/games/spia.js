@@ -2,7 +2,7 @@
 const maxS = n => n >= 9 ? 2 : 1;
 const all = n => [...Array(n).keys()];
 const g = {
-  id: 'spia', name: 'La spia', color: 'sky', meta: 'Da 4 · scopri chi non sa dove siete',
+  id: 'spia', min: 4, max: 20, name: 'La spia', color: 'sky', meta: 'Da 4 · scopri chi non sa dove siete',
   icon: T.icon('<path d="M14 48c10-20 62-20 72 0z"/><rect x="8" y="46" width="84" height="9" rx="4.5"/><circle cx="34" cy="70" r="12"/><circle cx="66" cy="70" r="12"/><rect x="44" y="66" width="12" height="6" rx="3"/>'),
   rules: '<ol><li>Il telefono passa a tutti: ognuno vede il luogo segreto e il suo ruolo, tranne la spia.</li><li>A turno, uno fa una domanda a chi vuole, per esempio “Ci verresti con i tuoi nonni?”. Chi risponde fa la domanda successiva.</li><li>Rispondete in modo da farvi riconoscere tra voi, senza far capire il luogo alla spia.</li><li>In qualsiasi momento potete accusare qualcuno: se lo votano tutti e si scopre che è la spia, vincete.</li><li>La spia può fermare il gioco e dire il luogo: se indovina, vince lei. Anche quando finisce il tempo, vince la spia.</li></ol>'
 };

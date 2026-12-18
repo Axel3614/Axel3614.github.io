@@ -13,7 +13,7 @@ const carta = (k, cls = '') => `<div class="carta ${k.c} ${cls}" role="img" aria
 const dorso = '<div class="carta dorso" role="img" aria-label="Il mazzo"></div>';
 
 const g = {
-  id: 'altobasso', name: 'Alto o basso', color: 'mint', meta: 'Da 2 · con le carte: rischia o incassa',
+  id: 'altobasso', min: 2, max: 30, name: 'Alto o basso', color: 'mint', meta: 'Da 2 · con le carte: rischia o incassa',
   icon: T.icon('<rect x="12" y="24" width="42" height="60" rx="7" transform="rotate(-12 33 54)"/><rect x="46" y="14" width="42" height="60" rx="7" transform="rotate(10 67 44)"/>'),
   rules: '<ol><li>Guarda la carta: la prossima sarà <b>più alta</b> o <b>più bassa</b>? L\'asso vale 1, il re 13.</li><li>Giusto? Il <b>piatto</b> sale di un punto: rischia ancora o <b>incassa</b> e passa il telefono.</li><li>Sbagliato? Il piatto <b>si perde</b> e tocca al prossimo. Carta uguale: ti salvi.</li><li>Vince chi arriva per primo al traguardo. Senza i nomi si gioca tutti insieme: fate la serie più lunga!</li></ol>'
 };

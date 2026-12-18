@@ -1,6 +1,6 @@
 {
 const g = {
-  id: 'ruota', name: 'Ruota delle lettere', color: 'sky', meta: 'Da 2 · parole contro il tempo',
+  id: 'ruota', min: 2, max: 30, name: 'Ruota delle lettere', color: 'sky', meta: 'Da 2 · parole contro il tempo',
   icon: T.icon('<circle cx="50" cy="50" r="13"/>' + [...Array(10).keys()].map(i => { const a = i * Math.PI / 5; return `<circle cx="${(50 + 36 * Math.cos(a)).toFixed(1)}" cy="${(50 + 36 * Math.sin(a)).toFixed(1)}" r="9"/>`; }).join('')),
   rules: '<ol><li>Esce una categoria, per esempio “Un animale”.</li><li>Chi è di turno dice una parola della categoria che inizia con una lettera ancora libera, poi tocca quella lettera.</li><li>La lettera si spegne e tocca al prossimo, con il tempo che riparte.</li><li>Se il tempo finisce prima che tocchi una lettera, sei fuori.</li><li>Vince l’ultimo che resta. Se finiscono le lettere, si riparte con meno secondi.</li></ol>'
 };

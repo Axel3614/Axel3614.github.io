@@ -130,7 +130,7 @@ const cronometro = (sec, tm, fine) => {
 
 // ======== Scarabocchi
 const g = {
-  id: 'disegno', name: 'Scarabocchi', color: 'sky', meta: 'Da 3 · disegna col dito, gli altri indovinano',
+  id: 'disegno', min: 3, max: 30, name: 'Scarabocchi', color: 'sky', meta: 'Da 3 · disegna col dito, gli altri indovinano',
   icon: T.icon('<g transform="rotate(-40 50 50)"><rect x="8" y="38" width="60" height="24" rx="5"/><path d="M72 38 94 50 72 62Z"/></g>'),
   rules: '<ol><li>Chi disegna guarda la <b>parola</b> di nascosto.</li><li><b>Via!</b> Disegna col dito sullo schermo. Niente lettere, niente numeri, non si parla.</li><li>Gli altri indovinano ad alta voce. Presa? Tocca <b>Indovinata!</b></li><li>Con i nomi dei giocatori: un punto a chi indovina e uno a chi ha disegnato.</li></ol>'
 };
@@ -224,7 +224,7 @@ T.add(g);
 
 // ======== Scarabocchi a catena
 const g2 = {
-  id: 'catena', name: 'Scarabocchi a catena', color: 'lemon', meta: 'Da 4 · il telefono senza fili, coi disegni',
+  id: 'catena', min: 3, max: 12, name: 'Scarabocchi a catena', color: 'lemon', meta: 'Da 3 a 12 · il telefono senza fili, coi disegni',
   icon: T.icon('<g transform="rotate(-25 50 50)" fill-rule="evenodd"><path d="M24 32h18a18 18 0 0 1 0 36H24a18 18 0 0 1 0-36zm0 12a6 6 0 0 0 0 12h18a6 6 0 0 0 0-12z"/><path d="M58 32h18a18 18 0 0 1 0 36H58a18 18 0 0 1 0-36zm0 12a6 6 0 0 0 0 12h18a6 6 0 0 0 0-12z"/></g>'),
   rules: '<ol><li>Il primo legge una <b>frase</b> e la disegna.</li><li>Il secondo vede solo il <b>disegno</b> e scrive cosa è.</li><li>Il terzo vede solo quella <b>scritta</b> e la disegna. E così via, passando il telefono.</li><li>Alla fine si guarda tutta la <b>catena</b> insieme, un pezzo alla volta.</li></ol>'
 };
@@ -336,23 +336,24 @@ T.add(g2);
 const PALETTE = ['lemon', 'sky', 'coral', 'mint', 'lilac', 'pink', 'orange', 'ink', 'sand', 'red'];
 const pallino = c => `<span class="pall" style="--c:var(--${c})" aria-hidden="true"></span>`;
 const g3 = {
-  id: 'falsario', name: 'Il falsario', color: 'mint', meta: 'Da 4 · un segno a testa, uno bluffa',
+  id: 'falsario', min: 3, max: 10, name: 'Il falsario', color: 'mint', meta: 'Da 3 a 10 · un segno a testa, uno bluffa',
   icon: T.icon('<g transform="rotate(40 50 50)"><rect x="43" y="4" width="14" height="52" rx="7"/><path d="M38 60h24v6c0 16-5 26-12 30-7-4-12-14-12-30z"/></g>'),
-  rules: '<ol><li>Tutti vedono la <b>parola segreta</b>, tranne il <b>falsario</b>: lui sa solo la categoria.</li><li>A turno, ognuno fa <b>un solo segno</b> sullo stesso disegno, senza staccare il dito. Ognuno ha il suo colore.</li><li>Finiti i giri, al tre tutti indicano il <b>falsario</b>.</li><li>Se lo scoprite ha un\'ultima possibilità: se indovina la parola, vince lui.</li></ol>'
+  rules: '<ol><li>Tutti vedono la <b>parola segreta</b>, tranne il <b>falsario</b>: lui sa la categoria e, se volete, una parola collegata.</li><li>A turno, ognuno fa <b>un solo segno</b> sullo stesso disegno, senza staccare il dito. Ognuno ha il suo colore.</li><li>Finiti i giri, al tre tutti indicano il <b>falsario</b>.</li><li>Se lo scoprite ha un\'ultima possibilità: se indovina la parola, vince lui.</li></ol>'
 };
 
 g3.start = () => {
   T.inCorso = null;
-  const c = Object.assign({ n: 5, cat: 'Tutte', giri: 2 }, T.get('falsario', {}));
+  const c = Object.assign({ n: 5, cat: 'Tutte', giri: 2, hint: true }, T.get('falsario', {}));
   const p = T.players(), conNomi = p.length >= 3 && p.length <= PALETTE.length;
   const keys = Object.keys(T.categorie());
   T.view(T.screen(g3.name, `<div class="set">${T.nomiRiga(3)}
     ${conNomi ? '' : `<div class="row"><span>Quanti siete?<small>Da 3 a 10, ognuno col suo colore</small></span>${T.stepper('n', Math.max(3, Math.min(10, c.n)), 3, 10)}</div>`}
     <div class="blk"><span>Categoria</span>${T.seg('cat', [['Tutte', 'Tutte'], ...keys.map(k => [k, k])], keys.includes(c.cat) ? c.cat : 'Tutte')}</div>
     <div class="blk"><span>Segni a testa</span>${T.seg('giri', [[2, '2'], [3, '3']], c.giri)}</div>
+    <label class="row" for="hint"><span>Indizio al falsario<small>Oltre alla categoria vede una parola collegata a quella segreta</small></span>${T.sw('hint', c.hint)}</label>
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
     el.querySelector('#go').onclick = () => {
-      const cfg = { n: conNomi ? p.length : T.num('n'), cat: T.segv('cat') || 'Tutte', giri: +(T.segv('giri') || 2) };
+      const cfg = { n: conNomi ? p.length : T.num('n'), cat: T.segv('cat') || 'Tutte', giri: +(T.segv('giri') || 2), hint: T.on('hint') };
       T.set('falsario', cfg); falsario(cfg);
     };
   });
@@ -362,6 +363,8 @@ const falsario = cfg => {
   const n = cfg.n, nomi = T.names(n), CAT = T.categorie();
   const cat = cfg.cat === 'Tutte' || !CAT[cfg.cat] ? T.pick(Object.keys(CAT)) : cfg.cat;
   const parola = T.deck('falsario:' + cat, CAT[cat]).next();
+  // la categoria la vedono tutti sulla lavagna: l'indizio (se acceso) è una parola collegata
+  const indizio = cfg.hint !== false ? T.indizio(parola) : '';
   const fals = T.rnd(n);
   let i = 0;
   T.inCorso = true;
@@ -376,7 +379,7 @@ const falsario = cfg => {
     const io = i === fals;
     T.tone(io ? 220 : 660, .1);
     T.view(T.screen(g3.name, (io
-      ? `<div class="reveal bad"><p>Sei</p><p class="w">il falsario</p><p>Categoria: <b>${T.esc(cat)}</b></p><p class="fa">Non sai la parola: disegna come se la sapessi!</p></div>`
+      ? `<div class="reveal bad"><p>Sei</p><p class="w">il falsario</p><p>Categoria: <b>${T.esc(cat)}</b></p>${indizio ? `<p class="indizio">Il tuo indizio<b>${T.esc(indizio)}</b></p>` : ''}<p class="fa">Non sai la parola: disegna come se la sapessi!</p></div>`
       : `<div class="reveal" style="--c:var(--mint)"><p>Categoria: ${T.esc(cat)}</p><p class="w">${T.esc(parola)}</p><p class="fa">Un segno a testa: né troppo facile, né troppo difficile.</p></div>`)
       + `<p class="lead">Il tuo colore ${pallino(PALETTE[i])}</p>`,
     `<button class="btn big" id="hide">Fatto, nascondi</button>`), el => {
@@ -451,7 +454,7 @@ const falsario = cfg => {
     if (vinceLui) T.tone(300, .5, 'sawtooth', .15); else [523, 659, 784, 1046].forEach((f, j) => setTimeout(() => T.tone(f, .15), j * 110));
     T.buzz(vinceLui ? [300, 100, 300] : 80);
     T.view(T.screen(g3.name, `<div class="who"><p class="lead">${perche}</p><p class="n">${vinceLui ? `Vince ${T.esc(nomi[fals])}` : 'Vincono gli artisti'}</p>
-      <p>La parola era <b>${T.esc(parola)}</b></p></div>`,
+      <p>La parola era <b>${T.esc(parola)}</b>${indizio ? `, l'indizio del falsario <b>${T.esc(indizio)}</b>` : ''}</p></div>`,
     `<button class="btn big" id="again">Nuova partita</button><button class="btn alt" id="set">Impostazioni</button>`), el => {
       el.querySelector('#again').onclick = () => falsario(cfg);
       el.querySelector('#set').onclick = g3.start;

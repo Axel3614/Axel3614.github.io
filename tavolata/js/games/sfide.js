@@ -70,7 +70,7 @@ const suona = j => { T.tone(j ? 440 : 587, .07); T.buzz(15); };
 const LINEE3 = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
 const SEGNO = ['<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M25 25 75 75M75 25 25 75"/></svg>', '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="27"/></svg>'];
 const tris = {
-  id: 'tris', name: 'Tris fantasma', color: 'pink', meta: 'In 2 · tre segni a testa, il più vecchio sparisce',
+  id: 'tris', min: 2, max: 2, name: 'Tris fantasma', color: 'pink', meta: 'In 2 · tre segni a testa, il più vecchio sparisce',
   icon: T.icon('<path d="M10 36H90M10 64H90M36 10V90M64 10V90" stroke="currentColor" stroke-width="7" fill="none"/><circle cx="23" cy="23" r="9"/><circle cx="77" cy="77" r="9" opacity=".4"/>'),
   rules: '<ol><li>A turno mettete il vostro segno: <b>tre in fila</b> (anche in diagonale) vince.</li><li>Ognuno ha solo <b>3 segni</b>: quando metti il quarto, il tuo più vecchio sparisce.</li><li>Il segno che sta per sparire diventa <b>trasparente</b>: occhio!</li><li>Non si pareggia mai: si va avanti finché qualcuno fa tris.</li></ol>'
 };
@@ -98,7 +98,7 @@ tris.start = () => scegli(tris, ctx => {
 // ================= Quattro in fila =================
 const QC = 7, QR = 6;
 const quattro = {
-  id: 'quattro', name: 'Quattro in fila', color: 'sky', meta: 'In 2 · la pedina cade giù, fai quattro in fila',
+  id: 'quattro', min: 2, max: 2, name: 'Quattro in fila', color: 'sky', meta: 'In 2 · la pedina cade giù, fai quattro in fila',
   icon: T.icon('<rect x="8" y="14" width="84" height="72" rx="12" opacity=".5"/><circle cx="30" cy="70" r="11"/><circle cx="50" cy="70" r="11"/><circle cx="70" cy="70" r="11"/><circle cx="50" cy="44" r="11"/>'),
   rules: '<ol><li>A turno scegliete una <b>colonna</b>: la pedina cade giù fino in fondo.</li><li><b>Quattro pedine in fila</b> vincono: in orizzontale, in verticale o in diagonale.</li><li>Tabellone pieno senza quattro in fila: <b>pareggio</b>.</li></ol>'
 };
@@ -148,7 +148,7 @@ quattro.start = () => scegli(quattro, ctx => {
 // ================= Ribalta =================
 const RN = 8, DIREZ = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
 const ribalta = {
-  id: 'ribalta', name: 'Ribalta', color: 'mint', meta: 'In 2 · chiudi in mezzo e ribalta le pedine',
+  id: 'ribalta', min: 2, max: 2, name: 'Ribalta', color: 'mint', meta: 'In 2 · chiudi in mezzo e ribalta le pedine',
   icon: T.icon('<circle cx="30" cy="30" r="17"/><circle cx="70" cy="30" r="17" opacity=".45"/><circle cx="30" cy="70" r="17" opacity=".45"/><circle cx="70" cy="70" r="17"/>'),
   rules: '<ol><li>Metti una pedina in modo da <b>chiudere in mezzo</b> quelle dell\'altro, in fila dritta o in diagonale.</li><li>Quelle chiuse si <b>ribaltano</b> e diventano tue. I puntini mostrano dove puoi giocare.</li><li>Se non puoi giocare, <b>passi</b>.</li><li>Quando nessuno può più muovere, vince chi ha <b>più pedine</b>.</li></ol>'
 };
@@ -201,7 +201,7 @@ const MULINI = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11], [12, 13, 14], [15,
 const VICINI = PM.map((_, i) => [...new Set(MULINI.filter(m => m.includes(i)).flatMap(m => { const k = m.indexOf(i); return [m[k - 1], m[k + 1]].filter(x => x != null); }))]);
 const CALMA = 60; // mosse di fila senza togliere pedine: pareggio
 const mulino = {
-  id: 'mulino', name: 'Mulino', color: 'sand', meta: 'In 2 · nove pedine, fai tris e togli',
+  id: 'mulino', min: 2, max: 2, name: 'Mulino', color: 'sand', meta: 'In 2 · nove pedine, fai tris e togli',
   icon: T.icon('<path d="M10 10H90V90H10ZM26 26H74V74H26ZM42 42H58V58H42ZM50 10V42M50 58V90M10 50H42M58 50H90" stroke="currentColor" stroke-width="5" fill="none"/><circle cx="10" cy="10" r="9"/><circle cx="50" cy="10" r="9"/><circle cx="90" cy="10" r="9"/>'),
   rules: '<ol><li>A turno mettete le vostre <b>9 pedine</b> sui punti liberi; poi a turno si spostano di un passo lungo le linee.</li><li><b>Tre in fila</b> su una linea fanno <b>mulino</b>: togli una pedina all\'altro (non da un suo mulino, se puoi).</li><li>Con solo <b>3 pedine</b> si vola: si può andare su qualsiasi punto libero.</li><li>Perde chi resta con <b>2 pedine</b> o non può più muoversi.</li></ol>'
 };

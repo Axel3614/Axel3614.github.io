@@ -17,7 +17,7 @@ const BOMB = `<svg class="bomb" viewBox="0 0 200 200" aria-hidden="true">
 </svg>`;
 
 const g = {
-  id: 'bomba', name: 'Passa la bomba', color: 'lemon', meta: 'Da 3 · parole veloci, scoppio a sorpresa',
+  id: 'bomba', min: 3, max: 30, name: 'Passa la bomba', color: 'lemon', meta: 'Da 3 · parole veloci, scoppio a sorpresa',
   icon: T.icon('<circle cx="44" cy="58" r="34"/><rect x="58" y="16" width="18" height="16" rx="4" transform="rotate(38 67 24)"/><circle cx="86" cy="12" r="8"/>'),
   rules: '<ol><li>Esce una sfida, per esempio “Una cosa rossa” o “Una parola che contiene CA”.</li><li>Chi ha il telefono dice una parola giusta e lo passa a chi sta alla sua destra.</li><li>Niente ripetizioni: se sbagli, devi dirne un’altra prima di passarlo.</li><li>La bomba scoppia a sorpresa, nessuno sa quando: chi ha il telefono in mano perde il round.</li></ol>'
 };

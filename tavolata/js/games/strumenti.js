@@ -5,7 +5,7 @@
 
 // ---------- Segnapunti: la partita resta salvata finché non ne fate una nuova
 const punti = {
-  id: 'punti', name: 'Segnapunti', color: 'lilac', tool: true, meta: 'Per ogni gioco · i punti li tiene lui',
+  id: 'punti', min: 2, max: 12, squadre: true, name: 'Segnapunti', color: 'lilac', tool: true, meta: 'Per ogni gioco · i punti li tiene lui',
   icon: T.icon('<rect x="14" y="16" width="11" height="68" rx="5.5"/><rect x="33" y="16" width="11" height="68" rx="5.5"/><rect x="52" y="16" width="11" height="68" rx="5.5"/><rect x="71" y="16" width="11" height="68" rx="5.5"/><rect x="2" y="44.5" width="96" height="11" rx="5.5" transform="rotate(-28 50 50)"/>')
 };
 const salvaPunti = s => T.set('punti', s);
@@ -77,7 +77,7 @@ const tabellone = s => {
 
 // ---------- Chi comincia: un dito a testa sullo schermo, oppure si estrae un nome
 const primo = {
-  id: 'primo', name: 'Chi comincia', color: 'coral', tool: true, meta: 'Tutti · un dito a testa e si sceglie',
+  id: 'primo', min: 2, max: 30, name: 'Chi comincia', color: 'coral', tool: true, meta: 'Tutti · un dito a testa e si sceglie',
   icon: T.icon('<circle cx="50" cy="50" r="17"/><circle cx="50" cy="50" r="35" fill="none" stroke="currentColor" stroke-width="9"/>')
 };
 const COLORI = ['lemon', 'sky', 'pink', 'lilac', 'orange', 'sand', 'coral'];
@@ -174,7 +174,7 @@ const estrai = seg => {
 
 // ---------- Squadre a caso: dai nomi dei giocatori, squadre giuste in un tocco
 const squadre = {
-  id: 'squadre', name: 'Squadre a caso', color: 'sky', tool: true, meta: 'Da 3 · squadre giuste in un tocco',
+  id: 'squadre', min: 3, max: 30, squadre: true, name: 'Squadre a caso', color: 'sky', tool: true, meta: 'Da 3 · squadre giuste in un tocco',
   icon: T.icon('<circle cx="30" cy="32" r="13"/><rect x="11" y="50" width="38" height="36" rx="17"/><circle cx="70" cy="32" r="13"/><rect x="51" y="50" width="38" height="36" rx="17"/>')
 };
 const TEAM = [['Gialli', 'lemon'], ['Azzurri', 'sky'], ['Rosa', 'pink'], ['Viola', 'lilac'], ['Arancioni', 'orange'], ['Rossi', 'coral']];

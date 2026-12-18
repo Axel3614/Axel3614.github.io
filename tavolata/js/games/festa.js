@@ -2,7 +2,7 @@
 // --- Chi è più propenso: versione Impostore ---
 const all = n => [...Array(n).keys()];
 const pi = {
-  id: 'propimp', name: 'Propenso: versione Impostore', color: 'coral', meta: 'Da 4 · uno ha una domanda diversa',
+  id: 'propimp', min: 4, max: 30, name: 'Propenso: versione Impostore', color: 'coral', meta: 'Da 4 · uno ha una domanda diversa',
   icon: T.icon('<circle cx="34" cy="50" r="22"/><circle cx="72" cy="50" r="16" opacity=".55"/><path d="M50 8l7 18H43z"/>'),
   rules: '<ol><li>Il telefono passa a tutti: ognuno legge la domanda “Chi è più propenso a…”. L’impostore ne legge una <b>diversa</b>, ma non sa di essere l’impostore.</li><li>Al tre, tutti indicano qualcuno.</li><li>Poi si legge ad alta voce la domanda vera: chi ha indicato in modo strano?</li><li>Si vota l’impostore e si svela.</li></ol>'
 };
@@ -36,7 +36,7 @@ T.add(pi);
 
 // --- Prendi il microfono ---
 const mic = {
-  id: 'microfono', name: 'Prendi il microfono', color: 'lilac', meta: 'Tutti · canta una canzone con la parola',
+  id: 'microfono', min: 2, max: 30, name: 'Prendi il microfono', color: 'lilac', meta: 'Tutti · canta una canzone con la parola',
   icon: T.icon('<rect x="34" y="6" width="32" height="52" rx="16"/><path d="M22 44a28 28 0 0 0 56 0h-8a20 20 0 0 1-40 0z"/><rect x="46" y="70" width="8" height="18"/><rect x="30" y="86" width="40" height="8" rx="4"/>'),
   rules: '<ol><li>Esce una parola.</li><li>Il primo che canta un pezzo di una canzone che contiene quella parola prende il telefono e fa un punto.</li><li>Niente canzoni già cantate in questa partita.</li><li>Vince chi arriva per primo a 10 punti, o chi fa ridere di più.</li></ol>'
 };
@@ -50,7 +50,7 @@ T.add(mic);
 
 // --- Per fortuna / Purtroppo ---
 const ff = {
-  id: 'fortuna', name: 'Per fortuna, purtroppo', color: 'lemon', meta: 'A turno · una storia a catena',
+  id: 'fortuna', min: 2, max: 30, name: 'Per fortuna, purtroppo', color: 'lemon', meta: 'A turno · una storia a catena',
   icon: T.icon('<circle cx="34" cy="50" r="26"/><circle cx="70" cy="50" r="26" opacity=".55"/>'),
   rules: '<ol><li>Si legge l’inizio della storia.</li><li>A turno, ognuno aggiunge una frase che comincia con “Per fortuna…” o con “Purtroppo…”: l’app vi dice quale.</li><li>Chi si blocca più di dieci secondi o rovina la storia fa un obbligo.</li></ol>'
 };
@@ -75,7 +75,7 @@ T.add(ff);
 
 // --- Addestratore di delfini ---
 const df = {
-  id: 'delfino', name: 'Addestratore di delfini', color: 'sky', meta: 'Da 4 · guidate il delfino con i “sì”',
+  id: 'delfino', min: 4, max: 30, name: 'Addestratore di delfini', color: 'sky', meta: 'Da 4 · guidate il delfino con i “sì”',
   icon: T.icon('<path d="M8 62c18-34 58-44 84-22-10 0-16 4-20 10 6 6 8 14 6 22-8-8-18-10-28-8-14 4-28 6-42-2z"/><circle cx="72" cy="46" r="4" fill="var(--c)" style="fill:var(--c)"/>'),
   rules: '<ol><li>Si sceglie il delfino: si allontana o si tappa le orecchie.</li><li>Gli altri leggono l’azione segreta.</li><li>Il delfino torna e prova a fare cose a caso. Gli altri non parlano: dicono solo “Sì!” (o fischiano) quando si avvicina all’azione giusta.</li><li>Il delfino vince quando fa l’azione. Poi tocca a un altro.</li></ol>'
 };

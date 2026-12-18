@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tavolata</title>
-<meta name="claude:search" content="Raccolta di giochi di gruppo da fare seduti a tavola con un solo telefono: Impostore, Il falsario, La spia, Lupi, Chi è più propenso anche in versione impostore, Lo psicologo, Non ho mai, Obbligo o verità, Questa o quella, Ruota delle lettere, Passa la bomba, Parola proibita, Lettera dopo lettera, Per fortuna purtroppo, Prendi il microfono, Indovina chi sono a edizioni, Chi sono e Mimo, Canticchia, Scarabocchi, Addestratore di delfini, Rubaquiz, Alto o basso, Tombola con la smorfia e sfide a due (tris fantasma, quattro in fila, ribalta, mulino). Schermate grandi e colorate su fondo scuro, centinaia di carte che non si ripetono, timer e suoni. Simile alle app di party game come Party In, Picolo o Heads Up.">
+<meta name="claude:search" content="Raccolta di giochi di gruppo da fare seduti a tavola con un solo telefono: Impostore, Il falsario, La spia, Lupi, Chi è più propenso anche in versione impostore, Lo psicologo, Non ho mai, Obbligo o verità, Questa o quella, Ruota delle lettere, Passa la bomba, Parola proibita, Lettera dopo lettera, Per fortuna purtroppo, Prendi il microfono, Indovina chi sono a edizioni, Chi sono e Mimo, Canticchia, Scarabocchi, Addestratore di delfini, Rubaquiz, Alto o basso, Tombola con la smorfia, Gioco dell'oca, Otto matto e sfide a due (tris fantasma, quattro in fila, ribalta, mulino). Schermate grandi e colorate su fondo scuro, centinaia di carte che non si ripetono, timer e suoni. Simile alle app di party game come Party In, Picolo o Heads Up.">
 <meta name="theme-color" content="#ffd23f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone/icona.svg" type="image/svg+xml">
@@ -51,9 +51,12 @@
 <script src="js/games/altobasso.js"></script>
 <script src="js/games/sfide.js"></script>
 <script src="js/games/tombola.js"></script>
+<script src="js/games/oca.js"></script>
+<script src="js/games/otto.js"></script>
 <script src="js/games/strumenti.js"></script>
-<script>T.home();
-T.novitaSeServe();
+<script src="js/games/banca.js"></script>
+<script>T.novitaSeServe();
+T.home();
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor) {
   // c'era già una copia offline: se ne arriva una nuova, lo si dice (la prima volta no)
   const cera = !!navigator.serviceWorker.controller;

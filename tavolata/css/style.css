@@ -32,6 +32,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lemon);outline-
 .g small{font:800 14px/1.3 var(--f2);opacity:.82;margin-top:5px;position:relative}
 .g{animation:in .35s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*25ms)}
 .g.wide{grid-column:span 2;min-height:118px}
+.g .tag-nuovo{position:absolute;left:12px;top:12px;font:800 15px/1 var(--f2);font-style:normal;background:var(--wine);color:var(--c);padding:6px 11px 7px;border-radius:99px}
 .foot{color:var(--mut);font-size:16px;font-weight:700;text-align:center;padding:24px 0 calc(24px + env(safe-area-inset-bottom))}
 
 /* schermate di gioco */
@@ -633,3 +634,121 @@ label.row{cursor:pointer}
   .stage.tomb .pallina{width:76px;font-size:38px}
   .stage.tomb .smorfia b{font-size:21px}
 }
+/* Banca: i conti, l'importo col tastierino, a chi si paga */
+.conti{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.conto{background:var(--c);color:var(--wine);border-radius:20px;padding:12px 14px;display:grid;align-content:center;gap:2px;text-align:left;min-height:82px;transition:transform .1s}
+.conto:active{transform:scale(.96)}
+.conto b{font:700 19px/1.15 var(--f1);overflow-wrap:anywhere}
+.conto .num{font:800 clamp(24px,7.4vw,32px)/1.1 var(--f2)}
+.conto.sotto .num{justify-self:start;background:var(--wine);color:#ff8a7a;border-radius:10px;padding:0 8px}
+.conto.solo{min-height:0;grid-template-columns:1fr auto;align-items:center;font-weight:800}
+.conto.solo .num{font-size:24px}
+.mosse{list-style:none;margin:0;padding:0;display:grid;gap:4px;color:var(--mut);font-weight:700;text-align:center}
+.mosse li.ult{color:var(--ink)}
+.mosse b{color:var(--ink)}
+.importo{display:block;text-align:center;font:800 clamp(46px,15vw,66px)/1 var(--f2);color:var(--lemon)}
+.tasti-num{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tasti-num button{min-height:clamp(46px,calc((100dvh - 470px)/4),60px);border-radius:16px;background:var(--bg2);font:700 26px var(--f1);transition:transform .08s,background-color .15s}
+.tasti-num button:active{transform:scale(.94);background:var(--bg3)}
+.a-chi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.a-chi button{min-height:56px;border-radius:18px;background:var(--c,var(--bg2));color:var(--wine);font:700 20px/1.15 var(--f1);padding:8px;overflow-wrap:anywhere}
+.a-chi .banca{grid-column:1/-1;background:var(--ink)}
+.who.corto{padding:16px 18px;gap:4px}
+/* Gioco dell'oca: a chi tocca, cosa succede, il tabellone 8×8 a serpentina */
+.oca-turno{display:flex;align-items:center;gap:10px;font:700 21px/1.15 var(--f1);min-height:42px}
+.oca-turno>i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c)}
+.oca-turno>span:nth-of-type(1){flex:1;min-width:0;overflow-wrap:anywhere}
+.oca-turno b{color:var(--lemon)}
+.oca-dadi{display:flex;gap:6px;flex:none}
+.oca-dadi .die{width:38px;filter:none}
+.oca-msg{min-height:46px;display:grid;align-content:center;gap:2px;text-align:center}
+.oca-msg p{margin:0;font-weight:700;line-height:1.3}
+.oca-msg p b{color:var(--lemon)}
+.oca-msg small{color:var(--mut);font-weight:700;font-size:15px;line-height:1.25}
+.oca{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,clamp(30px,min(calc((100vh - 342px)/8),calc((100vw - 53px)/8)),56px));grid-template-rows:repeat(8,clamp(30px,min(calc((100dvh - 342px)/8),calc((100vw - 53px)/8)),56px));gap:3px}
+.cas{position:relative;border-radius:8px;background:var(--bg2);color:var(--mut);display:grid;place-items:center;overflow:hidden}
+.cas.sp{background:var(--c);color:var(--wine)}
+.cas .nr{position:absolute;top:2px;left:4px;font:800 11px/1 var(--f2)}
+.cas.c-via .nr{position:static;font-size:13px;color:var(--ink)}
+.cas svg{width:56%;height:56%;fill:currentColor;opacity:.8}
+.cas .pd{position:absolute;inset:auto 1px 2px 1px;display:flex;flex-wrap:wrap;justify-content:center;gap:1px}
+.pedina{width:min(13px,31%);aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--wine)}
+.pedina.ferma{opacity:.5}
+.pedina.ora{box-shadow:0 0 0 2px var(--wine),0 0 0 4px var(--ink)}
+.oca-legenda{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.oca-legenda span{display:inline-flex;align-items:center;gap:6px;background:var(--c);color:var(--wine);border-radius:999px;padding:5px 12px 5px 8px;font:800 15px var(--f2)}
+.oca-legenda svg{width:18px;height:18px;fill:currentColor}
+/* Otto matto: le carte coperte passandosi il telefono */
+.stage.otto{justify-content:flex-start;gap:10px}
+.otto>.who{margin-top:auto}
+.otto-gioc{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.otto-gioc li{display:flex;align-items:center;gap:6px;background:var(--bg2);border-radius:99px;padding:3px 11px 3px 8px;font:800 16px/1.2 var(--f2)}
+.otto-gioc li::before{content:'';width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.otto-gioc li b{font:700 18px/1 var(--f1);color:var(--lemon)}
+.otto-gioc li.ora{background:var(--c);color:var(--wine)}
+.otto-gioc li.ora::before{background:var(--wine)}
+.otto-gioc li.ora b{color:var(--wine)}
+.otto-gioc li.una{box-shadow:0 0 0 3px var(--red)}
+.otto-tav{display:flex;align-items:center;justify-content:center;gap:16px}
+.oc{--w:72px;flex:none;width:var(--w);height:calc(var(--w)*1.4);border-radius:calc(var(--w)*.13);background:#fff8ef;color:var(--wine);display:grid;place-content:center;justify-items:center;font-family:var(--f1);font-weight:700;line-height:.92;box-shadow:0 3px 10px #0006;position:relative;padding:0}
+.oc.r{color:#d7261e}
+.oc b{font-size:calc(var(--w)*.46);letter-spacing:-.04em}
+.oc i{font-style:normal;font-size:calc(var(--w)*.42)}
+.otto-tav .oc{--w:clamp(70px,calc((100dvh - 500px)*.6),104px)}
+.stage.fitta .otto-tav .oc{--w:60px}
+.stage.fitta .otto-mano{row-gap:6px}
+.oc.dorso{background:repeating-linear-gradient(45deg,var(--sky) 0 8px,#3aa6d6 8px 16px);border:4px solid #fff8ef}
+.oc.dorso span{background:#fff8ef;border-radius:99px;padding:3px 9px;font:700 18px/1 var(--f1)}
+.oc.nuova{animation:gira .4s var(--ease) both}
+.oc.no{animation:sh .3s}
+.otto-seme{display:grid;justify-items:center;gap:2px;background:var(--bg2);border-radius:16px;padding:8px 12px;font:800 15px/1.1 var(--f2);color:var(--mut)}
+.otto-seme b{font:700 36px/1 var(--f1);color:var(--ink)}
+.otto-seme.r b{color:#ff5b4f}
+.otto-log,.otto-nota{text-align:center;font:700 18px/1.35 var(--f2);color:var(--mut)}
+.otto-nota{color:var(--ink)}
+.otto-log>b:not(.kk){color:var(--ink)}
+.kk{font-family:var(--f1);font-weight:700;white-space:nowrap;background:#fff8ef;color:var(--wine);border-radius:7px;padding:0 5px}
+.kk.r{color:#d7261e}
+.otto-mano{--col:5;display:grid;grid-template-columns:repeat(var(--col),minmax(0,76px));justify-content:center;gap:10px 6px;padding:8px 0 2px}
+.otto-mano .oc{--w:min(76px,calc((min(100vw,640px) - 32px - (var(--col) - 1)*6px)/var(--col)));transition:transform .15s var(--ease),opacity .15s}
+.otto-mano .oc[aria-disabled]{opacity:.4}
+.otto-mano .oc.sel{transform:translateY(-8px);box-shadow:0 0 0 4px var(--lemon),0 6px 14px #0008}
+.otto-mano .oc.pescata:not(.sel){box-shadow:0 0 0 3px var(--sky),0 3px 10px #0006}
+.otto-semi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.otto-semi .btn{display:grid;justify-items:center;gap:4px;min-height:118px;font-size:21px;text-transform:capitalize}
+.otto-semi .btn i{font-style:normal;font-size:46px;line-height:1}
+.otto-semi .btn.r i{color:#ff5b4f}
+.otto-semi .btn small{font:800 15px/1.2 var(--f2);color:var(--mut);text-transform:none}
+
+/* home: cerca e filtri (0.9.0): un campo e due pastiglie, niente "8 mila tasti" */
+.filtri{display:grid;gap:12px;margin-top:6px}
+.cerca{display:flex;align-items:center;gap:10px;min-height:58px;padding:0 7px 0 16px;border-radius:18px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line);cursor:text}
+.cerca:focus-within{box-shadow:inset 0 0 0 3px var(--lemon)}
+.cerca svg{width:26px;height:26px;flex:none;fill:none;stroke:var(--lemon);stroke-width:11;stroke-linecap:round}
+.cerca input{flex:1;height:54px;border:0;padding:0;background:none;color:var(--ink);font:800 19px var(--f2);-webkit-appearance:none;appearance:none}
+.cerca input:focus-visible{outline:none}
+.cerca input::placeholder{color:var(--mut);opacity:1}
+.cerca input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.cerca .x{width:44px;height:44px;flex:none;border-radius:50%;background:var(--bg3);font:700 24px/1 var(--f1)}
+.fl-row{display:flex;flex-wrap:wrap;gap:10px}
+.fl{min-height:48px;padding:8px 20px;border-radius:999px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line);font:800 17px var(--f2);transition:transform .1s}
+.fl:active{transform:scale(.93)}
+.fl[aria-pressed=true]{background:var(--lemon);color:var(--wine);box-shadow:none}
+.f-quanti{padding:4px 0;border-bottom:0}
+.trovati{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding:10px 10px 10px 18px;border-radius:18px;background:var(--bg2)}
+.trovati p{font-weight:800;font-size:18px}
+.trovati p b{color:var(--lemon);font:700 24px var(--f1)}
+.trovati .btn{min-height:48px;padding:8px 16px;font-size:18px;background:var(--bg3)}
+/* le carte della home e la stella dei preferiti: in alto c'è sempre posto per
+   la stella, così non copre mai il nome del gioco */
+.gc{position:relative;display:grid;animation:in .35s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*25ms)}
+.gc>.g{animation:none;padding-top:54px}
+.gc.wide{grid-column:span 2}
+.gc.wide>.g{min-height:118px}
+.fermo .gc{animation:none}
+.gc .tag-nuovo{left:58px}
+.stella{position:absolute;z-index:1;left:6px;top:6px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--wine);transition:transform .1s}
+.stella:active{transform:scale(.85)}
+.stella svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:8;stroke-linejoin:round;opacity:.45}
+.stella[aria-pressed=true]{background:var(--wine);color:var(--lemon)}
+.stella[aria-pressed=true] svg{fill:currentColor;opacity:1}

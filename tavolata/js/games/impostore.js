@@ -4,7 +4,7 @@ const auto = n => n <= 6 ? 1 : n <= 12 ? 2 : 3;
 const all = n => [...Array(n).keys()];
 
 const g = {
-  id: 'impostore', name: 'Impostore', color: 'pink', meta: 'Da 3 a 30 · bluff e parole segrete', wide: true,
+  id: 'impostore', min: 3, max: 30, name: 'Impostore', color: 'pink', meta: 'Da 3 a 30 · bluff e parole segrete', wide: true,
   icon: T.icon('<path fill-rule="evenodd" d="M6 30c15-9 29-11 44-11s29 2 44 11c-2 27-15 47-44 51C21 77 8 57 6 30zM20 43a12 8 0 1 0 24 0a12 8 0 1 0-24 0zM56 43a12 8 0 1 0 24 0a12 8 0 1 0-24 0z"/>'),
   rules: '<ol><li>Il telefono passa a tutti: ognuno vede la stessa parola segreta, tranne l’impostore.</li><li>A giro, ognuno dice <b>una parola</b> collegata a quella segreta, senza renderla troppo facile.</li><li>Dopo uno o due giri, al tre tutti indicano chi pensano sia l’impostore.</li><li>Se lo scoprite, l’impostore ha un’ultima possibilità: se indovina la parola, vince lui.</li></ol><p><b>Indizio:</b> l’impostore vede una parola collegata a quella segreta (per Pizza, per esempio, «Forno a legna»).</p><p><b>Undercover:</b> l’impostore riceve una parola simile e non sa di essere l’impostore.</p>'
 };

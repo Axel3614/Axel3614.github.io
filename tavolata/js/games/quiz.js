@@ -12,7 +12,7 @@ const SQ = [
 const LETTERE = 'ABC';
 
 const g = {
-  id: 'quiz', name: 'Rubaquiz', color: 'coral', meta: 'Da 4 · quiz a squadre, chi sbaglia si fa rubare',
+  id: 'quiz', min: 4, max: 30, squadre: true, name: 'Rubaquiz', color: 'coral', meta: 'Da 4 · quiz a squadre, chi sbaglia si fa rubare',
   icon: T.icon('<path d="M50 6 61 36h32L67 55l10 31-27-19-27 19 10-31L7 36h32z"/>'),
   rules: '<ol><li>Due o più squadre. A turno, una squadra risponde a una <b>domanda</b> con tre risposte.</li><li>Giusta? <b>2 punti</b>.</li><li>Sbagliata o tempo finito? La squadra dopo può <b>rubare</b>: sceglie tra quelle rimaste e prende <b>1 punto</b>.</li><li>Vince chi arriva per primo al traguardo.</li></ol>'
 };
