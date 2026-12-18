@@ -373,7 +373,7 @@ label.row{cursor:pointer}
 .tempo.poco{color:var(--coral)}
 .lav-cat{font:800 18px var(--f2);color:var(--mut);text-align:right}
 .tela{flex:1;min-height:260px;position:relative;border-radius:24px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--bg3);overflow:hidden}
-.tela canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.tela canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;-webkit-touch-callout:none}
 .attrezzi{display:flex;justify-content:center;align-items:center;gap:8px}
 .col{width:46px;height:46px;flex:none;border-radius:50%;background:var(--c);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--bg3);transition:transform .1s,box-shadow .2s}
 .col[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink);transform:scale(1.08)}
