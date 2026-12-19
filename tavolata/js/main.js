@@ -141,7 +141,7 @@ T.home = () => {
     };
     q.oninput = () => { F.q = q.value; aggiorna(); };
     // Invio chiude la tastiera, così si vedono i giochi trovati
-    q.onkeydown = e => { if (e.key === 'Enter') q.blur(); };
+    q.onkeydown = e => { if (e.key === 'Enter') { q.blur(); T.festa.prova(q.value, () => { F.q = q.value = ''; aggiorna(); }); } };
     x.onclick = () => { F.q = q.value = ''; aggiorna(); q.focus(); };
     fn.onclick = () => { F.n = F.n ? 0 : T.num('fn'); aggiorna(); };
     el.querySelector('#fn').addEventListener('change', () => { F.n = T.num('fn'); aggiorna(); });

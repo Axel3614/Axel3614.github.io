@@ -126,14 +126,21 @@ g.start = async () => {
   q ? intro(q) : chiave();
 };
 
-// la scheda in cima alla home, fino al 28 dicembre (main.js)
+// la scheda in cima alla home, fino al 28 dicembre (main.js), ma solo sul
+// telefono che ha aperto il quiz: gli altri non sanno nemmeno che c'è
 T.festa = {
   visibile: (ora = Date.now()) => ora < FINO,
   scheda: () => {
-    if (!T.festa.visibile()) return '';
+    if (!T.festa.visibile() || !T.get('festa-pw')) return '';
     const q = valido();
     return `<button class="festa" id="festa">${CARAMELLA}<span><b>${q ? `Il quiz di ${T.esc(q.nome)}` : 'Il quiz del compleanno'}</b><small>La festa del 27 dicembre</small></span></button>`;
   },
-  apri: () => T.open(g)
+  apri: () => T.open(g),
+  // la prima volta: la parola segreta scritta in «Cerca un gioco», poi Invio
+  prova: async (parola, fatto) => {
+    if (!T.festa.visibile() || parola.trim().length < 4) return;
+    try { await apri(parola); } catch (e) { return; } // una ricerca qualunque: niente
+    fatto(); T.festa.apri();
+  }
 };
 }
