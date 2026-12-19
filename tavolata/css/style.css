@@ -473,8 +473,9 @@ label.row{cursor:pointer}
 .res.tanti li{padding:4px 10px;font-size:15px}
 .turn.riga{display:flex;justify-content:center;align-items:baseline;gap:8px;flex-wrap:wrap}
 .turn.riga b{display:inline;line-height:1.15}
-.tastiera{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
-.tastiera button{min-height:46px;border-radius:11px;background:var(--bg2);font:700 21px var(--f1);transition:transform .08s,background .15s}
+.tastiera{display:grid;gap:5px}
+.tastiera div{display:flex;justify-content:center;gap:4px}
+.tastiera button{flex:0 1 10%;min-width:0;padding:0;min-height:46px;border-radius:11px;background:var(--bg2);font:700 21px var(--f1);transition:transform .08s,background .15s}
 .tastiera button:active{transform:scale(.9);background:var(--lemon);color:var(--wine)}
 /* Alto o basso: le carte sul tavolo, il piatto, i due tasti */
 /* la carta è alta quanto lo schermo permette: sta in altezza e, con quella di prima accanto, in larghezza */

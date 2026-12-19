@@ -5,7 +5,7 @@
 // messo l'ultima lettera: se non sa dire una parola che comincia così, perde
 // lui. L'ultimo con delle vite vince. Il telefono non conosce le parole: decide
 // il gruppo.
-const ALFABETO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const QWERTY = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']; // come la tastiera del telefono: l'hanno chiesta giocando
 const MINIMO = 4;
 const cuori = n => '♥'.repeat(n) || '—';
 
@@ -43,7 +43,7 @@ const partita = cfg => {
   const turno = () => T.view(T.screen(g.name, `${tabella()}
     <div class="turn${cfg.n > 6 ? ' riga' : ''}"><span>Tocca ${T.ad(nomi[cur])}</span><b>${T.esc(nomi[cur])}</b></div>
     <div class="framr"><div class="fram" style="--n:${parola.length}" aria-live="polite">${lettere()}</div>${parola ? '<button class="ib" id="togli" aria-label="Togli l\'ultima lettera (tocco sbagliato)">↶</button>' : ''}</div>
-    <div class="tastiera">${ALFABETO.map(l => `<button data-l="${l}">${l}</button>`).join('')}</div>`,
+    <div class="tastiera">${QWERTY.map(r => `<div>${[...r].map(l => `<button data-l="${l}">${l}</button>`).join('')}</div>`).join('')}</div>`,
   parola ? `<div class="pair"><button class="btn alt" id="sfida">Sfida ${T.esc(nomi[ultimo])}</button><button class="btn alt" id="finita"${parola.length < MINIMO ? ' disabled' : ''}>Parola finita!</button></div>` : ''), el => {
     el.querySelector('.stage').classList.add('alto');
     el.querySelectorAll('.tastiera button').forEach(b => b.onclick = () => {
