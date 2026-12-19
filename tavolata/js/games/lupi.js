@@ -76,7 +76,7 @@ const play = (cfg, names) => {
     `<button class="btn big" id="see">Sono io: mostra</button>`), el => { el.querySelector('#see').onclick = mostra; });
   const mostra = () => {
     const r = RUOLI[ruolo[i]], altri = ruolo[i] === 'lupo' ? lupi().filter(j => j !== i) : [];
-    T.tone(ruolo[i] === 'lupo' ? 220 : 660, .1);
+    T.tone(660, .1); // uguale per tutti: un suono diverso svelerebbe i lupi
     T.view(T.screen(g.name, `<div class="reveal${ruolo[i] === 'lupo' ? ' bad' : ''}" style="--c:var(--${r.col})"><p>Sei</p><p class="w">${r.nome}</p><p class="fa">${r.fa}</p>
       ${altri.length ? `<p class="fa">Gli altri lupi: <b>${altri.map(nm).join(', ')}</b></p>` : ''}</div><p class="lead">Memorizza e non farti vedere.</p>`,
     `<button class="btn big" id="hide">Fatto, nascondi</button>`), el => {

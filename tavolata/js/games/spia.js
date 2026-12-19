@@ -45,7 +45,7 @@ const play = (cfg, nomi, ids) => {
     const body = spy
       ? `<div class="reveal bad"><p>Sei</p><p class="w">la spia</p><p>Ascolta, fai domande vaghe e cerca di capire dove siete.</p></div>`
       : `<div class="reveal" style="--c:var(--sky)"><p>Siete in</p><p class="w">${T.esc(place)}</p><p>Il tuo ruolo: <b>${T.esc(rs[r++ % rs.length])}</b></p></div>`;
-    T.tone(spy ? 220 : 660, .1);
+    T.tone(660, .1); // uguale per tutti: un suono diverso svelerebbe la spia
     T.view(T.screen(g.name, body + `<p class="lead">Memorizza e non farti vedere.</p>`, `<button class="btn big" id="hide">Fatto, nascondi</button>`), el => {
       el.querySelector('#hide').onclick = () => { i++; i < n ? pass() : run(); };
     });

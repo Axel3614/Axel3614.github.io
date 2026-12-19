@@ -63,7 +63,7 @@ const play = (cfg, nomi, ids) => {
     const body = bad && !cfg.under
       ? `<div class="reveal bad"><p>Sei</p><p class="w">l'impostore</p>${hint}</div>`
       : `<div class="reveal" style="--c:var(--sky)"><p>La parola segreta è</p><p class="w">${T.esc(bad ? alt : word)}</p></div>`;
-    T.tone(bad && !cfg.under ? 220 : 660, .1);
+    T.tone(660, .1); // uguale per tutti: un suono diverso svelava l'impostore
     T.view(T.screen(g.name, body + `<p class="lead">Memorizza e non farti vedere.</p>`,
       `<button class="btn big" id="hide">Fatto, nascondi</button>`), el => {
       el.querySelector('#hide').onclick = () => { i++; i < n ? pass() : ready(); };

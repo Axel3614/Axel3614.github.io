@@ -58,7 +58,7 @@ const svela = (titolo, m, fatto) => T.view(T.screen(titolo,
   `<div class="who"><p class="lead">È arrivato il tuo segreto</p><p class="n">Tocca per vederlo</p><p>Non farlo vedere agli altri</p></div>`,
   `<button class="btn big" id="see">Mostra</button>`, false), el => {
   el.querySelector('#see').onclick = () => {
-    T.tone(m.cattivo ? 220 : 660, .1); T.buzz(20);
+    T.tone(660, .1); // uguale per tutti: chi è vicino sentirebbe chi è il cattivo T.buzz(20);
     T.view(T.screen(titolo, `<div class="reveal${m.cattivo ? ' bad' : ''}" style="--c:var(--sky)">${m.lead ? `<p>${T.esc(m.lead)}</p>` : ''}<p class="w">${T.esc(m.w || '')}</p>${m.p ? `<p>${T.esc(m.p)}</p>` : ''}</div><p class="lead">Memorizza e non farti vedere.</p>`,
       `<button class="btn big" id="hide">Fatto, nascondi</button>`, false), el2 => { el2.querySelector('#hide').onclick = fatto; });
   };

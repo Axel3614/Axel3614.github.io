@@ -377,7 +377,7 @@ const falsario = cfg => {
   });
   const guarda = () => {
     const io = i === fals;
-    T.tone(io ? 220 : 660, .1);
+    T.tone(660, .1); // uguale per tutti: un suono diverso svelerebbe il falsario
     T.view(T.screen(g3.name, (io
       ? `<div class="reveal bad"><p>Sei</p><p class="w">il falsario</p><p>Categoria: <b>${T.esc(cat)}</b></p>${indizio ? `<p class="indizio">Il tuo indizio<b>${T.esc(indizio)}</b></p>` : ''}<p class="fa">Non sai la parola: disegna come se la sapessi!</p></div>`
       : `<div class="reveal" style="--c:var(--mint)"><p>Categoria: ${T.esc(cat)}</p><p class="w">${T.esc(parola)}</p><p class="fa">Un segno a testa: né troppo facile, né troppo difficile.</p></div>`)
