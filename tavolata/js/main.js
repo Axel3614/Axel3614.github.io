@@ -113,7 +113,7 @@ T.home = () => {
     <div class="chips">${last ? `<button class="chip last" id="last" style="--c:var(--${last.color})"><span class="play" aria-hidden="true"></span>Rigioca ${T.esc(last.name)}</button>` : ''}
     <button class="chip" id="pl">${p.length ? p.length + ' giocatori · modifica' : 'Aggiungi i giocatori'}</button>
     <button class="chip" id="entra">Entra con un codice</button></div></div></header>
-    <main class="wrap home"><div class="filtri" role="search">
+    <main class="wrap home">${T.festa.scheda()}<div class="filtri" role="search">
       <label class="cerca">${LENTE}<input type="search" id="q" value="${T.esc(F.q)}" placeholder="Cerca un gioco" autocomplete="off" enterkeyhint="search" aria-label="Cerca un gioco"><button class="x" id="q-x" aria-label="Cancella la ricerca"${F.q ? '' : ' hidden'}>×</button></label>
       <div class="fl-row"><button class="fl" id="f-n" aria-pressed="false">Quanti siete?</button><button class="fl" id="f-sq" aria-pressed="false">A squadre</button><button class="fl" id="f-tel" aria-pressed="false">Più telefoni</button></div>
       <div class="row f-quanti" id="f-quanti" hidden><span>Quanti siete?</span>${T.stepper('fn', F.n || (p.length >= 2 ? Math.min(30, p.length) : 4), 2, 30)}</div>
@@ -123,6 +123,8 @@ T.home = () => {
     ${installa()}<p class="foot">Le carte non si ripetono finché non le avete viste tutte.</p></main>`, el => {
     el.querySelector('#pl').onclick = () => T.playersView();
     el.querySelector('#entra').onclick = () => { T.dentro(); T.rete.entra(); };
+    const festa = el.querySelector('#festa');
+    if (festa) festa.onclick = T.festa.apri;
     el.querySelector('#opz').onclick = T.opzioni;
     if (last) el.querySelector('#last').onclick = () => T.open(last);
     const q = el.querySelector('#q'), x = el.querySelector('#q-x'), fn = el.querySelector('#f-n'), fsq = el.querySelector('#f-sq');
