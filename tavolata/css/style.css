@@ -752,3 +752,34 @@ label.row{cursor:pointer}
 .stella svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:8;stroke-linejoin:round;opacity:.45}
 .stella[aria-pressed=true]{background:var(--wine);color:var(--lemon)}
 .stella[aria-pressed=true] svg{fill:currentColor;opacity:1}
+
+/* Briscola: le carte napoletane disegnate da noi, un colore per seme (scuro sulla carta, chiaro sul fondo) */
+.s-c{--s:#d7261e;--sl:#ff6b5e}
+.s-d{--s:#b06f00;--sl:#ffc23d}
+.s-b{--s:#2e7d32;--sl:#62d36d}
+.s-s{--s:#1d5fb8;--sl:#6aa8ff}
+.oc.np,.kk.np{color:var(--s)}
+.oc.np svg{width:calc(var(--w)*.5);height:calc(var(--w)*.5);fill:currentColor;margin-top:calc(var(--w)*.05)}
+.kk.np svg{width:.85em;height:.85em;fill:currentColor;vertical-align:-.1em;margin-left:2px}
+.bri-tav,.bri-giro{display:flex;justify-content:center;align-items:flex-start;gap:10px}
+.bri figure{margin:0;display:grid;justify-items:center;gap:4px;min-width:0}
+.bri figcaption{max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 15px/1.2 var(--f2);color:var(--mut)}
+.bri-tav .oc{--w:50px}
+.bri-tav .oc.dorso span{font-size:15px;padding:2px 7px}
+.bri-giro .oc{--w:min(66px,calc((min(100vw,640px) - 62px)/4))}
+.oc.vuota{background:none;box-shadow:none;border:3px dashed var(--line)}
+.bri-giro .prende .oc{box-shadow:0 0 0 4px var(--lemon),0 3px 10px #0006}
+.bri-giro .prende figcaption{color:var(--lemon)}
+.bri-seme b svg{width:36px;height:36px;fill:var(--sl)}
+.bri-mano{grid-template-columns:repeat(3,minmax(0,92px));gap:10px}
+.bri-mano .oc{--w:min(92px,calc((min(100vw,640px) - 52px)/3))}
+.bri-tav figure{grid-auto-flow:column;align-items:center;gap:8px}
+.bri-giro figcaption{color:var(--c)}
+.oc.vuota.ora{border-style:solid;border-color:var(--c)}
+/* il riquadro dei tasti di Otto matto e Briscola: un tasto solo prende tutta la larghezza */
+#az{display:grid}
+
+/* ognuno col suo telefono: il codice della stanza grande, da leggere da lontano */
+.who .n.codice{font-size:clamp(54px,18vw,76px);letter-spacing:.14em}
+.campo.codice-in{font:700 34px var(--f1);letter-spacing:.3em;text-align:center;text-transform:uppercase}
+.res li .via{margin-left:6px;width:30px;height:30px;border-radius:50%;background:var(--bg3);color:var(--ink);font:700 18px/1 var(--f1);vertical-align:middle}

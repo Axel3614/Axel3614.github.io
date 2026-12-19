@@ -7,7 +7,7 @@ const GROUPS = [
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa']],
   ['Parole e velocità', ['ruota', 'bomba', 'proibita', 'lettere', 'fortuna', 'microfono']],
   ['Mimo, disegni e risate', ['indovina', 'chisono', 'canzoni', 'disegno', 'catena', 'delfino']],
-  ['Quiz, carte e tabelloni', ['quiz', 'altobasso', 'otto', 'tombola', 'oca']],
+  ['Quiz, carte e tabelloni', ['quiz', 'altobasso', 'otto', 'briscola', 'tombola', 'oca']],
   ['Sfide a due', ['tris', 'quattro', 'ribalta', 'mulino']],
   ['Strumenti da tavolo', ['punti', 'banca', 'primo', 'squadre', 'dadi', 'clessidra']]
 ];
@@ -26,8 +26,9 @@ const card = (g, i) =>
 // i filtri della home (l'utente, 2026-12-18: con 31 giochi "non si trova
 // niente"): cerca, quanti siete, a squadre. Restano finché l'app è aperta. I
 // dati sono nei giochi: min, max e squadre in T.add
-const F = { q: '', n: 0, sq: false };
-const attivi = () => !!(F.q.trim() || F.n || F.sq);
+// (squadre: true, o il numero da cui si gioca a squadre: Briscola 4)
+const F = { q: '', n: 0, sq: false, tel: false };
+const attivi = () => !!(F.q.trim() || F.n || F.sq || F.tel);
 // ricerca che perdona (consigli-ui.md, quarto reel, 5): niente accenti né
 // maiuscole; ogni parola cercata è l'inizio di una parola del gioco. Se così
 // non c'è niente (forse), da 4 lettere in su vale anche con un errore di
@@ -37,7 +38,7 @@ const parole = s => norm(s).split(/[^a-z0-9]+/).filter(Boolean);
 const lev = (a, b) => { let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = c; } return p[b.length]; };
 const somiglia = (q, w, forse) => w.startsWith(q) || forse && q.length >= 4 && [0, -1, 1].some(d => lev(q, w.slice(0, q.length + d)) <= 1);
 const trova = (g, q, forse) => { const ws = parole(g.name + ' ' + g.meta); return parole(q).every(x => ws.some(w => somiglia(x, w, forse))); };
-const passa = (g, forse) => (!F.q.trim() || trova(g, F.q, forse)) && (!F.n || (g.min || 1) <= F.n && F.n <= (g.max || 99)) && (!F.sq || !!g.squadre);
+const passa = (g, forse) => (!F.q.trim() || trova(g, F.q, forse)) && (!F.n || (g.min || 1) <= F.n && F.n <= (g.max || 99)) && (!F.sq || !!g.squadre && !(F.n && F.n < g.squadre)) && (!F.tel || !!g.telefoni);
 const quanti = (n, uno, tanti) => `<b>${n}</b> ${n === 1 ? uno : tanti}`;
 
 // nasconde le carte che non passano i filtri (senza ridisegnare: il campo di
@@ -96,7 +97,7 @@ const installa = () => {
 };
 
 T.home = () => {
-  T.inCorso = null;
+  T.inCorso = null; T.rete.lascia();
   const p = T.players(), seen = new Set();
   const last = T.games.find(g => g.id === T.get('ultimo'));
   let k = 0;
@@ -110,16 +111,18 @@ T.home = () => {
   T.view(`<header class="hero"><div class="wrap"><div class="hrow"><h1>Tavolata</h1><button class="ib opz" id="opz" aria-label="Impostazioni">${T.icon('<circle cx="50" cy="50" r="37" class="denti"/><circle cx="50" cy="50" r="24" class="anello"/>')}</button></div>
     <p>${T.games.filter(g => !g.tool).length} giochi da fare seduti a tavola, con un telefono solo.</p>
     <div class="chips">${last ? `<button class="chip last" id="last" style="--c:var(--${last.color})"><span class="play" aria-hidden="true"></span>Rigioca ${T.esc(last.name)}</button>` : ''}
-    <button class="chip" id="pl">${p.length ? p.length + ' giocatori · modifica' : 'Aggiungi i giocatori'}</button></div></div></header>
+    <button class="chip" id="pl">${p.length ? p.length + ' giocatori · modifica' : 'Aggiungi i giocatori'}</button>
+    <button class="chip" id="entra">Entra con un codice</button></div></div></header>
     <main class="wrap home"><div class="filtri" role="search">
       <label class="cerca">${LENTE}<input type="search" id="q" value="${T.esc(F.q)}" placeholder="Cerca un gioco" autocomplete="off" enterkeyhint="search" aria-label="Cerca un gioco"><button class="x" id="q-x" aria-label="Cancella la ricerca"${F.q ? '' : ' hidden'}>×</button></label>
-      <div class="fl-row"><button class="fl" id="f-n" aria-pressed="false">Quanti siete?</button><button class="fl" id="f-sq" aria-pressed="false">A squadre</button></div>
+      <div class="fl-row"><button class="fl" id="f-n" aria-pressed="false">Quanti siete?</button><button class="fl" id="f-sq" aria-pressed="false">A squadre</button><button class="fl" id="f-tel" aria-pressed="false">Più telefoni</button></div>
       <div class="row f-quanti" id="f-quanti" hidden><span>Quanti siete?</span>${T.stepper('fn', F.n || (p.length >= 2 ? Math.min(30, p.length) : 4), 2, 30)}</div>
       <div class="trovati" id="trovati" hidden><p id="trovati-t" role="status"></p><button class="btn alt" id="f-via">Togli i filtri</button></div></div>
     <section class="grp pref" id="pref"><h2 class="sec">I vostri preferiti</h2><div class="grid"></div></section>
     ${sections.map(([title, list]) => `<section class="grp"><h2 class="sec">${title}</h2><div class="grid">${list.map(g => card(g, k++)).join('')}</div></section>`).join('')}
     ${installa()}<p class="foot">Le carte non si ripetono finché non le avete viste tutte.</p></main>`, el => {
     el.querySelector('#pl').onclick = () => T.playersView();
+    el.querySelector('#entra').onclick = () => { T.dentro(); T.rete.entra(); };
     el.querySelector('#opz').onclick = T.opzioni;
     if (last) el.querySelector('#last').onclick = () => T.open(last);
     const q = el.querySelector('#q'), x = el.querySelector('#q-x'), fn = el.querySelector('#f-n'), fsq = el.querySelector('#f-sq');
@@ -130,7 +133,7 @@ T.home = () => {
     const aggiorna = () => {
       x.hidden = !F.q;
       fn.setAttribute('aria-pressed', !!F.n); fn.textContent = F.n ? `Siete in ${F.n}` : 'Quanti siete?';
-      fsq.setAttribute('aria-pressed', F.sq);
+      fsq.setAttribute('aria-pressed', F.sq); el.querySelector('#f-tel').setAttribute('aria-pressed', F.tel);
       el.querySelector('#f-quanti').hidden = !F.n;
       filtra(el);
     };
@@ -141,7 +144,8 @@ T.home = () => {
     fn.onclick = () => { F.n = F.n ? 0 : T.num('fn'); aggiorna(); };
     el.querySelector('#fn').addEventListener('change', () => { F.n = T.num('fn'); aggiorna(); });
     fsq.onclick = () => { F.sq = !F.sq; aggiorna(); };
-    el.querySelector('#f-via').onclick = () => { F.q = q.value = ''; F.n = 0; F.sq = false; aggiorna(); };
+    el.querySelector('#f-tel').onclick = () => { F.tel = !F.tel; aggiorna(); };
+    el.querySelector('#f-via').onclick = () => { F.q = q.value = ''; F.n = 0; F.sq = false; F.tel = false; aggiorna(); };
     el.querySelector('main').addEventListener('click', e => {
       const s = e.target.closest('[data-fav]');
       if (s) return stella(el, s);
@@ -197,15 +201,12 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  'In cima alla home: <b>Cerca un gioco</b>, <b>Quanti siete?</b> e <b>A squadre</b>. Vedete solo i giochi che vanno bene per voi.',
-  'Toccate la <b>stella</b> su un gioco: finisce nei <b>preferiti</b>, in cima alla home.',
-  'Gioco nuovo: <b>Otto matto</b>, il gioco di carte di una volta. L\'8 cambia seme, vince chi resta senza carte.',
-  'Gioco nuovo: il <b>Gioco dell\'oca</b>, col tabellone, i dadi e le pedine sul telefono.',
-  'Strumento nuovo: la <b>Banca</b>, per i soldi dei giochi in scatola senza banconote di carta.'
+  'Novità grossa: <b>ognuno col suo telefono</b>. Nell\'Impostore accendete «Ognuno col suo telefono»: gli altri toccano <b>Entra con un codice</b> e vedono la parola sul loro.',
+  'Gioco nuovo: la <b>Briscola</b>, con le carte napoletane. In 4 si gioca a coppie.',
+  'Nella home c\'è il filtro <b>Più telefoni</b>: i giochi da fare ognuno col suo telefono.'
 ];
-// i giochi arrivati con questa versione (e la precedente, per chi l'ha saltata:
-// la 0.8.0 non è mai uscita sul sito, quindi restano i suoi)
-const NUOVI = ['otto', 'oca', 'banca', 'tombola'];
+// i giochi arrivati con questa versione e con la 0.9.0 (per chi l'ha saltata)
+const NUOVI = ['briscola', 'otto', 'oca', 'banca'];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');
   if (vista === T.versione) return;
