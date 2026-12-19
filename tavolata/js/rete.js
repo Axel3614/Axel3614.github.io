@@ -82,8 +82,8 @@ T.rete.apri = (g, min, poi) => {
       el.querySelector('#quanti').innerHTML = `Dentro: <b>${l.length}</b>${l.length < min ? ` · ne servono almeno ${min}` : ''}`;
       via.disabled = l.length < min;
     });
-    el.querySelector('#gente').onclick = e => { const b = e.target.closest('[data-via]'); if (b) manda(`${s}/gente/${b.dataset.via}`, null); };
-    el.querySelector('#mio').addEventListener('change', e => { const n = e.target.value.trim(); if (n) { T.set('mio-nome', n); manda(`${s}/gente/${io}/nome`, n); } });
+    el.querySelector('#gente').onclick = e => { const b = e.target.closest('[data-via]'); if (b) manda(`${s}/gente/${b.dataset.via}`, null).catch(() => {}); };
+    el.querySelector('#mio').addEventListener('change', e => { const n = e.target.value.trim(); if (n) { T.set('mio-nome', n); manda(`${s}/gente/${io}/nome`, n).catch(() => {}); } });
     via.onclick = () => { stop(); poi(l.map(x => x[1].nome), l.map(x => x[0])); };
     return stop;
   }), () => { T.avviso('Niente internet: la stanza non si apre'); g.start(); });
@@ -107,7 +107,8 @@ T.rete.segreti = (g, ids, lista, poi) => {
     el.querySelector('#rivedi').onclick = () => { stop(); svela(g.name, mio, attesa); };
     return stop;
   });
-  svela(g.name, mio, () => { manda(`${s}/visto/${io}`, n); attesa(); });
+  // "visto" perso (stanza chiusa, niente internet): pazienza, chi apre ha "Avanti lo stesso"
+  svela(g.name, mio, () => { manda(`${s}/visto/${io}`, n).catch(() => {}); attesa(); });
 };
 
 // chi entra: codice e nome, poi aspetta i segreti; la stanza la segue finché
@@ -130,7 +131,7 @@ T.rete.entra = () => T.view(T.screen('Entra con un codice', `<div class="set">
     if (!x || Date.now() - x.t > ORE6) return T.avviso(`Nessuna stanza <b>${T.esc(s)}</b>: controlla il codice`);
     T.set('mio-nome', nome);
     // rientrando si tiene il posto nella fila
-    await manda(`${s}/gente/${io}`, { nome, t: (x.gente && x.gente[io] && x.gente[io].t) || Date.now() });
+    try { await manda(`${s}/gente/${io}`, { nome, t: (x.gente && x.gente[io] && x.gente[io].t) || Date.now() }); } catch (e) { return T.avviso('Niente internet: riprova'); }
     ospite(s);
   };
 });
@@ -146,7 +147,7 @@ const ospite = s => {
   const stopA = ascolta(`${s}/a/${io}`, m => {
     if (!m || !(m.n > visto)) return;
     visto = m.n; ultimo = m; T.buzz([60, 40, 60]);
-    svela('Tavolata', m, () => { manda(`${s}/visto/${io}`, m.n); aspetta(); });
+    svela('Tavolata', m, () => { manda(`${s}/visto/${io}`, m.n).catch(() => {}); aspetta(); });
   });
   const stopT = ascolta(`${s}/t`, t => { if (t === null) { T.rete.lascia(); T.avviso('La stanza è chiusa'); T.home(); } });
   fermo = () => { stopA(); stopT(); };

@@ -201,7 +201,7 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  'Novità grossa: <b>ognuno col suo telefono</b>. Nell\'Impostore accendete «Ognuno col suo telefono»: gli altri toccano <b>Entra con un codice</b> e vedono la parola sul loro.',
+  'Novità grossa: <b>ognuno col suo telefono</b>. Nell\'Impostore e nella Spia accendete «Ognuno col suo telefono»: gli altri toccano <b>Entra con un codice</b> e vedono il segreto sul loro.',
   'Gioco nuovo: la <b>Briscola</b>, con le carte napoletane. In 4 si gioca a coppie.',
   'Nella home c\'è il filtro <b>Più telefoni</b>: i giochi da fare ognuno col suo telefono.'
 ];
