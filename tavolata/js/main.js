@@ -203,7 +203,7 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Carte, ognuno col suo telefono</b>: Scopa, Briscola e Otto matto. La tua mano la vedi solo tu.',
+  '<b>Carte, ognuno col suo telefono</b>: Scopa, Briscola e Otto matto. Gli amici entrano inquadrando un QR.',
   '<b>Scopa</b>, il gioco nuovo: da 2 a 4, si arriva a 11 punti.',
   '<b>Lupi</b>: 44 ruoli speciali da scegliere. Il telefono dice al narratore chi chiamare.',
   '<b>Parole, regole e carte da gioco rifatte</b>: provate «Accuso!» nella Spia.'
@@ -224,7 +224,7 @@ T.novitaSeServe = () => {
 };
 
 // impostazioni: poche cose, grandi (consigli-ui.md: niente "8 mila tasti")
-const SITO = 'https://axel3614.github.io/tavolata/';
+const SITO = T.sito = 'https://axel3614.github.io/tavolata/';
 T.opzioni = () => {
   const carte = () => T.keys('deck:').reduce((n, k) => n + T.get(k, []).length, 0);
   const testoCarte = n => n

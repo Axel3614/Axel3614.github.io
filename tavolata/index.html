@@ -19,6 +19,7 @@
 <div id="app"><header class="hero"><div class="wrap"><h1>Tavolata</h1><p>Sto apparecchiando…</p></div></header></div>
 <div id="sheet" hidden></div>
 <script src="js/core.js"></script>
+<script src="js/qr.js"></script>
 <script src="js/rete.js"></script>
 <script src="js/main.js"></script>
 <script src="js/vostre.js"></script>
@@ -59,8 +60,8 @@
 <script src="js/games/banca.js"></script>
 <script src="js/data/compleanno.js"></script>
 <script src="js/compleanno.js"></script>
-<script>T.novitaSeServe();
-T.home();
+<script>if (!location.hash) T.novitaSeServe();   // chi arriva dal QR vuole entrare, le novità dopo
+T.home(); T.rete.daQr();
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor) {
   // c'era già una copia offline: se ne arriva una nuova, lo si dice (la prima volta no)
   const cera = !!navigator.serviceWorker.controller;

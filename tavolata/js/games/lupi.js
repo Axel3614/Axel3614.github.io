@@ -82,7 +82,7 @@ g.start = () => {
   const n0 = conNomi ? p.length - 1 : Math.max(5, Math.min(20, c.n));
   let accesi = c.ruoli && c.ruoli.filter(r => SPECIALI.includes(r));
   T.view(T.screen(g.name, `<div class="set">
-    <label class="row" for="tel"><span>Ognuno col suo telefono<small>Tu fai il narratore. Gli altri entrano col codice e vedono il ruolo sul loro</small></span>${T.sw('tel', c.tel)}</label>
+    <label class="row" for="tel"><span>Ognuno col suo telefono<small>Tu fai il narratore. Gli altri inquadrano un QR e vedono il ruolo sul loro</small></span>${T.sw('tel', c.tel)}</label>
     ${T.nomiRiga(6)}
     ${conNomi
       ? `<div class="blk un-tel"><span>Chi fa il narratore?<small>Non gioca: tiene il telefono e legge</small></span>${T.seg('narr', p.map(x => [x, x]), c.narr)}</div>`

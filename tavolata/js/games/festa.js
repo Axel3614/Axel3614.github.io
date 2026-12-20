@@ -10,7 +10,7 @@ pi.start = () => {
   const c = Object.assign({ n: T.count(4) }, T.get('propimp', {}));
   if (T.players().length >= 4) c.n = T.players().length;
   T.view(T.screen(pi.name, `<div class="set">
-    <label class="row" for="tel"><span>Ognuno col suo telefono<small>Gli altri entrano col codice e leggono la domanda sul loro</small></span>${T.sw('tel', c.tel)}</label>
+    <label class="row" for="tel"><span>Ognuno col suo telefono<small>Gli altri inquadrano un QR e leggono la domanda sul loro</small></span>${T.sw('tel', c.tel)}</label>
     ${T.nomiRiga(4)}${T.quanti('n', c.n, 4, 30)}</div>`,
     `<button class="btn big" id="go">Inizia</button>`), el => {
     el.querySelector('#go').onclick = () => {

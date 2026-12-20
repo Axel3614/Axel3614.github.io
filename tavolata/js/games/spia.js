@@ -12,7 +12,7 @@ g.start = () => {
   const c = Object.assign({ n: T.count(4), s: 1, t: 8 }, T.get('spia', {}));
   if (T.players().length >= 4) c.n = T.players().length;
   T.view(T.screen(g.name, `<div class="set">
-    <label class="row" for="tel"><span>Ognuno col suo telefono<small>Gli altri entrano col codice e vedono il luogo sul loro</small></span>${T.sw('tel', c.tel)}</label>
+    <label class="row" for="tel"><span>Ognuno col suo telefono<small>Gli altri inquadrano un QR e vedono il luogo sul loro</small></span>${T.sw('tel', c.tel)}</label>
     ${T.nomiRiga(4)}
     ${T.quanti('n', c.n, 4, 20)}
     <div class="row"><span>Spie</span>${T.stepper('s', Math.min(c.s, maxS(c.n)), 1, maxS(c.n))}</div>

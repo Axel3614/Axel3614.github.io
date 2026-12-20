@@ -356,7 +356,7 @@ g3.start = () => {
   const c = Object.assign({ n: 5, giri: 2, hint: false }, T.get('falsario', {}));
   const p = T.players(), conNomi = p.length >= 3 && p.length <= PALETTE.length;
   T.view(T.screen(g3.name, `<div class="set">
-    <label class="row" for="tel"><span>Ognuno col suo telefono<small>Gli altri entrano col codice e vedono la parola sul loro. Si disegna su questo</small></span>${T.sw('tel', c.tel)}</label>
+    <label class="row" for="tel"><span>Ognuno col suo telefono<small>Gli altri inquadrano un QR e vedono la parola sul loro. Si disegna su questo</small></span>${T.sw('tel', c.tel)}</label>
     ${T.nomiRiga(3)}
     ${conNomi ? '' : `<div class="row"><span>Quanti siete?<small>Da 3 a 10, ognuno col suo colore</small></span>${T.stepper('n', Math.max(3, Math.min(10, c.n)), 3, 10)}</div>`}
     ${T.catRiga(facili())}

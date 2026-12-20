@@ -14,7 +14,7 @@ g.start = () => {
   if (T.players().length >= 3) c.n = T.players().length;
   if (!c.k) c.k = auto(c.n);
   T.view(T.screen(g.name, `<div class="set">
-    <label class="row" for="tel"><span>Ognuno col suo telefono<small>Gli altri entrano col codice e vedono la parola sul loro</small></span>${T.sw('tel', c.tel)}</label>
+    <label class="row" for="tel"><span>Ognuno col suo telefono<small>Gli altri inquadrano un QR e vedono la parola sul loro</small></span>${T.sw('tel', c.tel)}</label>
     ${T.nomiRiga(3)}
     ${T.quanti('n', c.n, 3, 30)}
     <div class="row"><span>Impostori</span>${T.stepper('k', Math.min(c.k, maxK(c.n)), 1, maxK(c.n))}</div>

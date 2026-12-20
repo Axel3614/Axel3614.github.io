@@ -840,6 +840,13 @@ label.row{cursor:pointer}
 #az{display:grid}
 
 /* ognuno col suo telefono: il codice della stanza grande, da leggere da lontano */
+/* la stanza: a sinistra il QR da inquadrare (si tocca per ingrandirlo), a destra il codice */
+.who.entrano{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:12px}
+.who.entrano .n.codice{font-size:clamp(36px,11.4vw,60px);letter-spacing:.1em}
+.qr{background:#fff;border-radius:14px;padding:0;width:clamp(116px,36vw,180px);overflow:hidden}
+.qr.grande{width:min(100%,52vh);margin:0 auto 12px}
+.qr svg{display:block;width:100%;fill:#1c0b0e}
+#sheet .codice{font:700 54px/1 var(--f1);letter-spacing:.14em;text-align:center;color:var(--lemon);margin-bottom:16px}
 .who .n.codice{font-size:clamp(54px,18vw,76px);letter-spacing:.14em}
 .campo.codice-in{font:700 34px var(--f1);letter-spacing:.3em;text-align:center;text-transform:uppercase}
 .res li .via{margin-left:6px;width:30px;height:30px;border-radius:50%;background:var(--bg3);color:var(--ink);font:700 18px/1 var(--f1);vertical-align:middle}

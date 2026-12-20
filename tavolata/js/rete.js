@@ -78,16 +78,17 @@ const svela = (titolo, m, fatto) => T.view(T.screen(titolo,
 
 T.rete = {};
 
-// chi apre: il codice grande, chi è entrato (× per togliere chi se n'è andato),
+// chi apre: il QR da inquadrare (si tocca per ingrandirlo) e il codice, chi è entrato (× per togliere chi se n'è andato),
 // "Comincia" da min persone a quante ne vuole il gioco (g.max); poi(nomi, ids,
 // io, stanza), in ordine di arrivo: io è il posto di chi ha aperto la stanza
 T.rete.apri = (g, min, poi) => {
   T.rete.lascia();
   T.view(T.screen(g.name, '<div class="who"><p class="lead">Apro la stanza…</p></div>', '', false));
-  apriStanza(g.id).then(s => T.view(T.screen(g.name, `<div class="who corto"><p class="lead">Sugli altri telefoni: Tavolata, <b>Entra con un codice</b></p><p class="n codice">${s}</p></div>
+  apriStanza(g.id).then(s => T.view(T.screen(g.name, `<div class="who corto entrano"><button class="qr" id="qr" aria-label="QR della stanza: ingrandisci">${T.qr(T.sito + '#' + s)}</button><div><p class="lead">Gli altri <b>inquadrano il QR</b> o scrivono</p><p class="n codice">${s}</p></div></div>
     <label class="blk"><span>Il tuo nome</span><input class="campo" id="mio" maxlength="30" value="${T.esc(mioNome())}"></label>
     <p class="nota" id="quanti"></p><ul class="res" id="gente"></ul>`,
     `<div><button class="btn alt" id="coppie" hidden>Cambia coppie</button><button class="btn big" id="via" disabled>Comincia</button></div>`), el => {
+    el.querySelector('#qr').onclick = () => T.sheet(`<h3>Inquadrate e siete dentro</h3><div class="qr grande">${T.qr(T.sito + '#' + s)}</div><p class="n codice">${s}</p><button class="btn" data-close>Fatto</button>`, 'QR della stanza');
     let l = [], giro = 0;
     const via = el.querySelector('#via'), gira = el.querySelector('#coppie');
     // in 4 a coppie (Briscola, Scopa) il 1° gioca col 3°: gli altri tre girano finché le coppie vanno bene
@@ -162,7 +163,7 @@ const apriBusta = m => {
 const tuoTurno = (s, j) => { if (s.tocca === j && !['fine', 'conta'].includes(s.fase)) { T.buzz([60, 40, 60]); T.tone(660, .1); } };
 T.rete.tel = s => !!s.rete || T.rete.ospite(s);
 T.rete.ospite = s => s.io !== undefined;
-T.rete.riga = on => `<label class="row" for="tel"><span>Ognuno col suo telefono<small>Gli altri entrano col codice e hanno le carte sul loro</small></span>${T.sw('tel', on)}</label>`;
+T.rete.riga = on => `<label class="row" for="tel"><span>Ognuno col suo telefono<small>Gli altri inquadrano un QR e hanno le carte sul loro</small></span>${T.sw('tel', on)}</label>`;
 // in basso, al posto del tasto finché non si sceglie una carta
 T.rete.tocca = (s, j) => s.tocca === j ? '<p class="tocca io">Tocca a te!</p>' : `<p class="tocca">Tocca ${T.ad(s.nomi[s.tocca])} ${T.esc(s.nomi[s.tocca])}</p>`;
 
@@ -202,14 +203,23 @@ const vistaOspite = (stanza, m) => {
   disegna(); tuoTurno(s, s.io);
 };
 
-// chi entra: codice e nome, poi aspetta i segreti (o le carte). Il codice
-// dell'ultima stanza è già scritto: chi esce per sbaglio rientra con un tocco
-T.rete.entra = () => T.view(T.screen('Entra con un codice', `<div class="set">
-    <label class="blk"><span>Il codice della stanza</span><input class="campo codice-in" id="cod" maxlength="4" value="${(u => u && Date.now() - u.t < ORE6 ? T.esc(u.s) : '')(T.get('ultima-stanza'))}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+// chi entra: codice e nome, poi aspetta i segreti (o le carte). Il codice è già
+// scritto se arriva dal QR (tavolata/#ABCD) o dall'ultima stanza: chi esce per sbaglio rientra con un tocco
+T.rete.daQr = () => {
+  const s = location.hash.slice(1);
+  if (!/^[A-Z]{4}$/.test(s)) return;
+  // il codice resta nell'indirizzo solo dentro: ricaricando si rientra, dalla home è sparito
+  history.replaceState(null, '', location.pathname); history.pushState({ tavolata: 'pagina' }, '', '#' + s);
+  T.rete.entra(s);
+};
+window.addEventListener('hashchange', () => T.rete.daQr());
+T.rete.entra = daQr => T.view(T.screen('Entra con un codice', `<div class="set">
+    <label class="blk"><span>Il codice della stanza</span><input class="campo codice-in" id="cod" maxlength="4" value="${daQr || (u => u && Date.now() - u.t < ORE6 ? T.esc(u.s) : '')(T.get('ultima-stanza'))}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
     <label class="blk"><span>Il tuo nome</span><input class="campo" id="mio" maxlength="30" value="${T.esc(T.get('mio-nome') || '')}"></label>
   </div><p class="nota">Il codice è sul telefono di chi apre la partita.</p>`,
   `<button class="btn big" id="dentro">Entra</button>`, false), el => {
   const cod = el.querySelector('#cod');
+  cod.addEventListener('click', () => cod.select());   // toccandolo si riscrive: 4 lettere ci sono già
   cod.addEventListener('input', () => { cod.value = cod.value.toUpperCase().replace(/[^A-Z]/g, ''); });
   el.querySelector('#dentro').onclick = async () => {
     const s = cod.value, nome = el.querySelector('#mio').value.trim();
