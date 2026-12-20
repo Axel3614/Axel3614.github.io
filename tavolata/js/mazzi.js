@@ -98,7 +98,9 @@ const asso = s => s === 'd' ? aquila
 const carta = (alta, dis, col, v) => `<svg viewBox="0 0 100 ${alta}" aria-hidden="true"><g stroke="${NERO}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${dis}</g><path d="M0 0H31V29C31 34 28 37 23 37H0Z" fill="${col}"/><text x="15" y="${v === '10' ? 28 : 29}" text-anchor="middle" font-size="${v === '10' ? 26 : 31}"${v === '10' ? ' letter-spacing="-2"' : ''} fill="#fff">${v}</text></svg>`;
 
 const NOMI = { A: 'asso', F: 'fante', C: 'cavallo', R: 're', J: 'fante', Q: 'donna', K: 're' };
-// una carta napoletana è valore+seme: '7d' sette di denari, 'Rs' re di spade
+// una carta napoletana è valore+seme: '7d' sette di denari, 'Rs' re di spade.
+// Sulla carta le figure hanno il numero, come quelle vere (l'utente): per sommare a Scopa serve quello
+const FIGURE = { F: '8', C: '9', R: '10' };
 const napNome = k => `${NOMI[k[0]] || k[0]} di ${NAP[k[1]].nome}`;
 // il solo seme, per le frasi e i tasti
 const napSeme = x => `<svg viewBox="${NAP[x].alto ? '-28 -54 56 108' : '-42 -42 84 84'}" aria-hidden="true"><g stroke="${NERO}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${NAP[x].dis}</g></svg>`;
@@ -106,7 +108,7 @@ T.nap = {
   tutte: [...'cdbs'].flatMap(x => [...'A234567FCR'].map(v => v + x)),
   semi: Object.fromEntries(Object.entries(NAP).map(([x, n]) => [x, n.nome])),
   nome: napNome, seme: napSeme,
-  svg: k => { const [v, x] = k, n = NAP[x]; return carta(160, v === 'A' ? asso(x) : v === 'F' ? fante(x, n) : v === 'C' ? cavallo(x, n) : v === 'R' ? re(x, n) : semi(x, v), n.col, v); },
+  svg: k => { const [v, x] = k, n = NAP[x]; return carta(160, v === 'A' ? asso(x) : v === 'F' ? fante(x, n) : v === 'C' ? cavallo(x, n) : v === 'R' ? re(x, n) : semi(x, v), n.col, FIGURE[v] || v); },
   carta: (k, cl = '') => `<div class="oc np${cl}" role="img" aria-label="${napNome(k)}">${T.nap.svg(k)}</div>`,
   // dentro le frasi: «cavallo» e il disegno del seme
   kk: k => `<b class="kk np s-${k[1]}" role="img" aria-label="${napNome(k)}">${NOMI[k[0]] || k[0]}${napSeme(k[1])}</b>`

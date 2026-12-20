@@ -29,7 +29,7 @@ const prese = (k, tav) => {
 const g = {
   id: 'scopa', min: 2, max: 4, squadre: 4, name: 'Scopa', color: 'orange', meta: 'Da 2 a 4 · si arriva a 11, in 4 a coppie',
   icon: T.icon('<path d="M45 2h10v38H45zM31 44h38v9H31zM31 57h10l-5 41H19zM45 57h10v41H45zM59 57h10l12 41H64z"/>'),
-  rules: '<ol><li>Gioca una carta e prendi dal tavolo quella <b>uguale</b>, o quelle che <b>sommate</b> fanno lo stesso. Fante 8, cavallo 9, re 10.</li><li>Non prendi niente? La tua carta <b>resta sul tavolo</b>.</li><li>Porti via <b>tutto</b>? È <b>scopa</b>: un punto!</li><li>Finito il mazzo, un punto a chi ha <b>più carte</b>, <b>più denari</b>, il <b>settebello</b> (7 di denari) e la <b>primiera</b>. Vince chi arriva a <b>11</b>.</li></ol><p>Se c\'è la carta uguale si prende quella, non la somma. Primiera: conta la carta migliore di ogni seme. Dalla migliore: <b>7, 6, asso</b>, 5, 4, 3, 2, figure. In 4 si gioca a coppie.</p>'
+  rules: '<ol><li>Gioca una carta e prendi dal tavolo quella <b>uguale</b>, o quelle che <b>sommate</b> fanno lo stesso numero.</li><li>Non prendi niente? La tua carta <b>resta sul tavolo</b>.</li><li>Porti via <b>tutto</b>? È <b>scopa</b>: un punto!</li><li>Finito il mazzo, un punto a chi ha <b>più carte</b>, <b>più denari</b>, il <b>settebello</b> (7 di denari) e la <b>primiera</b>. Vince chi arriva a <b>11</b>.</li></ol><p>Se c\'è la carta uguale si prende quella, non la somma. Primiera: conta la carta migliore di ogni seme. Dalla migliore: <b>7, 6, asso</b>, 5, 4, 3, 2, figure. In 4 si gioca a coppie.</p>'
 };
 
 g.start = () => {

@@ -21,7 +21,7 @@ const vince = (presa, br) => presa.reduce((w, p) => (sem(p.k) === sem(w.k) ? for
 const g = {
   id: 'briscola', min: 2, max: 4, squadre: 4, name: 'Briscola', color: 'lilac', meta: 'Da 2 a 4 · carte napoletane, in 4 a coppie',
   icon: T.icon('<path d="M50 2l8 14v48H42V16zM26 64h48v10H26zM44 74h12v12H44zM43 91a7 7 0 1 0 14 0a7 7 0 1 0-14 0z"/>'),
-  rules: '<ol><li>Tre carte a testa. La carta sotto il mazzo fa la <b>briscola</b>: il suo seme batte tutti gli altri.</li><li>A turno ognuno gioca una carta, <b>quella che vuole</b>: non serve rispondere al seme.</li><li>Prende la <b>più forte del seme di chi ha cominciato</b>, o la <b>briscola più forte</b>. Dalla più forte: <b>asso, 3, re, cavallo, fante</b>, 7, 6, 5, 4, 2. Chi prende pesca per primo e comincia.</li><li>Finite le carte si contano i punti: <b>asso 11, tre 10, re 4, cavallo 3, fante 2</b>. Su 120 vince chi ne fa <b>più di 60</b>.</li></ol><p>In 4 si gioca a coppie (il 1° col 3°); in 3 si toglie un 2.</p>'
+  rules: '<ol><li>Tre carte a testa. La carta sotto il mazzo fa la <b>briscola</b>: il suo seme batte tutti gli altri.</li><li>A turno ognuno gioca una carta, <b>quella che vuole</b>: non serve rispondere al seme.</li><li>Prende la <b>più forte del seme di chi ha cominciato</b>, o la <b>briscola più forte</b>. Dalla più forte: <b>asso, 3, re (10), cavallo (9), fante (8)</b>, 7, 6, 5, 4, 2. Chi prende pesca per primo e comincia.</li><li>Finite le carte si contano i punti: <b>asso 11, tre 10, re 4, cavallo 3, fante 2</b>. Su 120 vince chi ne fa <b>più di 60</b>.</li></ol><p>In 4 si gioca a coppie (il 1° col 3°); in 3 si toglie un 2.</p>'
 };
 const salva = s => T.set('briscola', s);
 const piano = matchMedia('(prefers-reduced-motion: reduce)');
