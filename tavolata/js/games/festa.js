@@ -2,21 +2,21 @@
 // --- Chi è più propenso: versione Impostore ---
 const all = n => [...Array(n).keys()];
 const pi = {
-  id: 'propimp', min: 4, max: 30, telefoni: true, name: 'Propenso: versione Impostore', color: 'coral', meta: 'Da 4 · uno ha una domanda diversa',
+  id: 'propimp', min: 3, max: 30, telefoni: true, name: 'Propenso: versione Impostore', color: 'coral', meta: 'Da 3 · uno ha una domanda diversa',
   icon: T.icon('<circle cx="34" cy="50" r="22"/><circle cx="72" cy="50" r="16" opacity=".55"/><path d="M50 8l7 18H43z"/>'),
   rules: '<ol><li>Il telefono passa a tutti: ognuno legge la domanda “Chi è più propenso a…”. L’impostore ne legge una <b>diversa</b>, ma non sa di essere l’impostore.</li><li>Al tre, tutti indicano qualcuno.</li><li>Poi si legge ad alta voce la domanda vera: chi ha indicato in modo strano?</li><li>Si vota l’impostore e si svela.</li></ol>'
 };
 pi.start = () => {
-  const c = Object.assign({ n: T.count(4) }, T.get('propimp', {}));
-  if (T.players().length >= 4) c.n = T.players().length;
+  const c = Object.assign({ n: T.count(3) }, T.get('propimp', {}));
+  if (T.players().length >= 3) c.n = T.players().length;
   T.view(T.screen(pi.name, `<div class="set">
     <label class="row" for="tel"><span>Ognuno col suo telefono<small>Gli altri inquadrano un QR e leggono la domanda sul loro</small></span>${T.sw('tel', c.tel)}</label>
-    ${T.nomiRiga(4)}${T.quanti('n', c.n, 4, 30)}</div>`,
+    ${T.nomiRiga(3)}${T.quanti('n', c.n, 3, 30)}</div>`,
     `<button class="btn big" id="go">Inizia</button>`), el => {
     el.querySelector('#go').onclick = () => {
       const cfg = { n: T.num('n'), tel: T.on('tel') };
       T.set('propimp', cfg);
-      if (cfg.tel) T.rete.apri(pi, 4, (nomi, ids) => playPI(cfg, nomi, ids)); else playPI(cfg);
+      if (cfg.tel) T.rete.apri(pi, 3, (nomi, ids) => playPI(cfg, nomi, ids)); else playPI(cfg);
     };
   });
 };
