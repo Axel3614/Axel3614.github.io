@@ -4,8 +4,8 @@
 // seme che batte tutti gli altri. Non serve rispondere al seme: prende la più
 // forte del seme di chi ha cominciato, o la briscola più forte. Su 120 punti
 // vince chi ne fa più di 60. In 4 a coppie (il 1° col 3°), in 3 si toglie un 2.
-// Un telefono solo come in Otto matto: le carte si vedono dopo "Vedi le tue
-// carte". La partita resta salvata (tavolata:briscola).
+// Un telefono solo come in Otto matto (le carte si vedono dopo "Vedi le tue
+// carte") o ognuno col suo (rete.js). La partita resta salvata (tavolata:briscola).
 const { kk, nome, seme, carta } = T.nap;
 const { COL, coppie, sq, chi, dopo, nomeSq } = T.coppie;
 const FORZA = '24567FCR3A'; // dalla più debole alla più forte
@@ -19,30 +19,30 @@ const punti = l => l.reduce((t, k) => t + (PUNTI[val(k)] || 0), 0);
 const vince = (presa, br) => presa.reduce((w, p) => (sem(p.k) === sem(w.k) ? forte(p.k) > forte(w.k) : sem(p.k) === br) ? p : w).j;
 
 const g = {
-  id: 'briscola', min: 2, max: 4, squadre: 4, name: 'Briscola', color: 'lilac', meta: 'Da 2 a 4 · carte napoletane, in 4 a coppie',
+  id: 'briscola', min: 2, max: 4, squadre: 4, telefoni: true, name: 'Briscola', color: 'lilac', meta: 'Da 2 a 4 · carte napoletane, in 4 a coppie',
   icon: T.icon('<path d="M50 2l8 14v48H42V16zM26 64h48v10H26zM44 74h12v12H44zM43 91a7 7 0 1 0 14 0a7 7 0 1 0-14 0z"/>'),
   rules: '<ol><li>Tre carte a testa. La carta sotto il mazzo fa la <b>briscola</b>: il suo seme batte tutti gli altri.</li><li>A turno ognuno gioca una carta, <b>quella che vuole</b>: non serve rispondere al seme.</li><li>Prende la <b>più forte del seme di chi ha cominciato</b>, o la <b>briscola più forte</b>. Dalla più forte: <b>asso, 3, re (10), cavallo (9), fante (8)</b>, 7, 6, 5, 4, 2. Chi prende pesca per primo e comincia.</li><li>Finite le carte si contano i punti: <b>asso 11, tre 10, re 4, cavallo 3, fante 2</b>. Su 120 vince chi ne fa <b>più di 60</b>.</li></ol><p>In 4 si gioca a coppie (il 1° col 3°); in 3 si toglie un 2.</p>'
 };
-const salva = s => T.set('briscola', s);
+const salva = s => { if (!T.rete.ospite(s)) T.set('briscola', s); };
 const piano = matchMedia('(prefers-reduced-motion: reduce)');
 
 g.start = () => {
   const s = T.get('briscola');
   if (!s || !s.nomi || s.fase === 'fine') return setup();
   // il telefono può essere in altre mani: prima la copertina, poi le carte
-  T.riprendi(g, s.nomi, () => { s.fase = 'copri'; mostra(s); }, setup);
+  T.riprendi(g, s, () => { s.fase = 'copri'; mostra(s); }, setup);
 };
 
 const setup = () => {
   const c = T.get('briscola:opz', {});
   T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}
-    ${T.quanti('n', Math.max(2, Math.min(4, c.n || 2)), 2, 4)}
-  </div><p class="nota">Tre carte a testa. In 4 si gioca a coppie: ${T.coppie.testo()}.</p>`,
-  `<button class="btn big" id="go">Distribuisci</button>`), el => {
+    ${T.quanti('n', Math.max(2, Math.min(4, c.n || 2)), 2, 4)}${T.rete.riga(c.tel)}
+  </div><p class="nota">Tre carte a testa. <span class="un-tel">In 4 si gioca a coppie: ${T.coppie.testo()}.</span></p>`,
+  `<button class="btn big" id="go">Inizia</button>`), el => {
     el.querySelector('#go').onclick = () => {
-      const n = T.num('n');
-      T.set('briscola:opz', { n });
-      mostra(mano(T.names(n)));
+      const n = T.num('n'), tel = T.on('tel');
+      T.set('briscola:opz', { n, tel });
+      if (tel) T.rete.apri(g, 2, (nomi, ids, io, stanza) => mostra({ ...mano(nomi), rete: { stanza, ids } })); else mostra(mano(T.names(n)));
     };
   });
 };
@@ -53,19 +53,19 @@ const mano = (nomi, vinte = nomi.map(() => 0), primo = T.rnd(nomi.length)) => {
   const mani = nomi.map(() => m.splice(-3));
   // la briscola: scoperta sotto il mazzo, è l'ultima che si pesca
   const bri = m.pop(); m.unshift(bri);
-  return { nomi, mani, mazzo: m, bri, seme: sem(bri), tocca: primo, primo, presa: [], ultima: null, prese: nomi.map(() => []), nuove: nomi.map(() => null), fase: 'copri', log: `Si comincia: la briscola è ${kk(bri)}`, vinte };
+  return { nomi, mani, mazzo: m, bri, seme: sem(bri), tocca: primo, primo, presa: [], ultima: null, prese: nomi.map(() => []), nuove: nomi.map(() => null), fase: 'copri', log: `Si comincia: la briscola è [${bri}]`, vinte };
 };
 
 const gioca = (s, k) => {
   const j = s.tocca, m = s.mani[j];
   m.splice(m.indexOf(k), 1); s.nuove[j] = null; s.ultima = null;
   s.presa.push({ k, j });
-  s.log = `${chi(s)} gioca ${kk(k)}`;
+  s.log = `@${j} gioca [${k}]`;
   if (s.presa.length < s.nomi.length) { s.tocca = dopo(s); s.fase = 'copri'; return; }
   // giro finito: chi prende si porta via le carte, pesca per primo e comincia il giro dopo
   const w = vince(s.presa, s.seme), pt = punti(s.presa.map(p => p.k));
   s.prese[w].push(...s.presa.map(p => p.k));
-  s.log = `${chi(s, w)} prende con ${kk(s.presa.find(p => p.j === w).k)}${pt ? `: <b>${pt} punti</b>` : ''}`;
+  s.log = `@${w} prende con [${s.presa.find(p => p.j === w).k}]${pt ? `: *${pt} punti*` : ''}`;
   s.ultima = { presa: s.presa, w }; s.presa = [];
   for (let i = 0, x = w; i < s.nomi.length && s.mazzo.length; i++, x = dopo(s, x)) { const c = s.mazzo.pop(); s.mani[x].push(c); s.nuove[x] = c; }
   s.tocca = w;
@@ -89,10 +89,15 @@ const suona = (s, k) => {
 
 const mostra = (s, nuova) => {
   salva(s);
-  if (s.fase === 'fine') return fine(s);
+  const mossa = m => { g.mossa(s, m); mostra(s, true); };
+  if (s.rete) return T.rete.partita(g, s, mossa);
   if (s.fase === 'copri') return copri(s, nuova);
-  return turno(s);
+  g.disegna(s, s.tocca, mossa);
 };
+g.disegna = (s, j, mossa) => s.fase === 'fine' ? fine(s) : turno(s, j, mossa);
+// la mossa è il posto della carta nella mano; agli altri non si dice che carta hai pescato
+g.mossa = (s, m) => { const k = s.mani[s.tocca][m]; if (k) gioca(s, k); };
+g.nascondi = (s, j) => ({ nuove: s.nuove.map((k, i) => i === j ? k : null) });
 
 // in mezzo: il mazzo con la briscola (finito il mazzo resta il seme) e il giro, con
 // le carte giocate e il nome sotto, un posto vuoto per chi deve ancora giocare.
@@ -113,30 +118,34 @@ const tavolo = (s, nuova, finito) => {
 
 // la copertina tra un turno e l'altro: si vede cos'è successo, non le carte
 const copri = (s, nuova) => T.view(T.screen(g.name, `${tavolo(s, nuova, true)}
-  <p class="otto-log" aria-live="polite">${s.log}</p>
+  <p class="otto-log" aria-live="polite">${T.frase(s.log, s.nomi, kk)}</p>
   <div class="who corto"><p class="lead">Passa il telefono ${T.ad(s.nomi[s.tocca])}</p><p class="n">${T.esc(s.nomi[s.tocca])}</p></div>`,
   `<button class="btn big" id="vedi">Vedi le tue carte</button>`), el => {
   el.querySelector('.stage').classList.add('otto', 'bri');
   el.querySelector('#vedi').onclick = () => { s.fase = 'mano'; mostra(s); };
 });
 
-const turno = s => {
-  const m = s.mani[s.tocca].slice().sort((a, b) => ordine(a) - ordine(b));
+// le carte di j. Ognuno col suo telefono la mano si vede sempre, e si gioca solo quando tocca
+const turno = (s, j, mossa) => {
+  const tel = T.rete.tel(s), mio = j === s.tocca;
+  const m = s.mani[j].slice().sort((a, b) => ordine(a) - ordine(b));
   let sel = null;
   const nota = () => {
+    if (tel && !(mio && s.presa.length)) return T.frase(s.log, s.nomi, kk);
     if (!s.presa.length) return 'Cominci tu: gioca la carta che vuoi';
     const w = vince(s.presa, s.seme), k = s.presa.find(p => p.j === w).k;
     return `Per ora prende ${chi(s, w)}${coppie(s) && sq(s, w) === sq(s, s.tocca) ? ' (in coppia con te)' : ''} con ${kk(k)}`;
   };
-  const vai = () => sel ? `<button class="btn big" id="gioca">Gioca ${kk(sel)}</button>` : '<button class="btn big" id="gioca" disabled>Tocca una carta</button>';
-  T.view(T.screen(g.name, `${tavolo(s)}
+  const vai = () => sel ? `<button class="btn big" id="gioca">Gioca ${kk(sel)}</button>` : tel ? T.rete.tocca(s, j) : '<button class="btn big" id="gioca" disabled>Tocca una carta</button>';
+  T.view(T.screen(g.name, `${tavolo(s, tel, tel)}
     <p class="otto-nota" aria-live="polite">${nota()}</p>
-    <div class="otto-mano bri-mano">${m.map(k => `<button class="oc np${k === s.nuove[s.tocca] ? ' pescata' : ''}" data-k="${k}" aria-label="${nome(k)}" aria-pressed="false">${T.nap.svg(k)}</button>`).join('')}</div>`,
+    <div class="otto-mano bri-mano">${m.map(k => `<button class="oc np${k === s.nuove[j] ? ' pescata' : ''}" data-k="${k}" aria-label="${nome(k)}" ${mio ? 'aria-pressed="false"' : 'disabled'}>${T.nap.svg(k)}</button>`).join('')}</div>`,
     `<div id="az">${vai()}</div>`), el => {
     el.querySelector('.stage').classList.add('otto', 'bri');
+    if (!mio) return;
     const az = el.querySelector('#az');
-    const gioc = k => { suona(s, k); gioca(s, k); mostra(s, true); };
-    const fai = () => { az.querySelector('#gioca').onclick = () => { if (sel) gioc(sel); }; };
+    const gioc = k => { suona(s, k); mossa(s.mani[j].indexOf(k)); };
+    const fai = () => { const b = az.querySelector('#gioca'); if (b) b.onclick = () => { if (sel) gioc(sel); }; };
     fai();
     el.querySelectorAll('.bri-mano .oc').forEach(b => b.onclick = () => {
       const k = b.dataset.k;
@@ -156,9 +165,10 @@ const fine = s => {
     <p class="n vince" style="--c:var(--${pari ? 'ink' : COL[s.vince]})">${pari ? 'Pari!' : nomeSq(s, s.vince)}</p><p>${pari ? 'Nessuno vince la mano' : coppie(s) ? 'Hanno vinto la mano' : 'Ha vinto la mano'}</p></div>
     <ul class="res">${s.punti.map((x, q) => `<li class="${q === s.vince ? 'y' : ''}">${nomeSq(s, q)} <b class="num">${x}</b></li>`).join('')}</ul>
     ${tante ? `<p class="nota">Mani vinte: ${s.punti.map((_, q) => `${nomeSq(s, q)} <b>${s.vinte[q]}</b>`).join(' · ')}</p>` : ''}`,
-  `<button class="btn big" id="ancora">Un'altra mano</button><button class="btn alt" id="set">Cambia giocatori</button>`), el => {
+  T.rete.ospite(s) ? '<p class="tocca">Aspetta la prossima mano</p>' : `<button class="btn big" id="ancora">Un'altra mano</button><button class="btn alt" id="set">Cambia giocatori</button>`), el => {
+    if (T.rete.ospite(s)) return;
     // l'altra mano la comincia il vicino di chi ha cominciato questa
-    el.querySelector('#ancora').onclick = () => mostra(mano(s.nomi, s.vinte, (s.primo + 1) % s.nomi.length));
+    el.querySelector('#ancora').onclick = () => mostra({ ...mano(s.nomi, s.vinte, (s.primo + 1) % s.nomi.length), rete: s.rete });
     el.querySelector('#set').onclick = setup;
   });
 };

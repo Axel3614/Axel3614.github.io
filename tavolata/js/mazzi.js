@@ -126,6 +126,12 @@ T.coppie = {
   testo: (p = T.players().map(T.esc)) => p.length === 4 ? `<b>${p[0]} e ${p[2]}</b> contro <b>${p[1]} e ${p[3]}</b>` : 'il 1° col 3°, il 2° col 4°'
 };
 
+// le frasi di una partita (s.log) sono testo con dei segni: @0 chi gioca, [7d] una
+// carta, *in evidenza*. Così vanno anche da un telefono all'altro: mai HTML.
+// Quelle salvate prima della 0.13.0 erano HTML: si saltano
+T.frase = (testo, nomi, kk) => !testo || /<b/.test(testo) ? '' : T.esc(testo)
+  .replace(/\*([^*]+)\*/g, '<b>$1</b>').replace(/\[(\w+)\]/g, (_, k) => kk(k)).replace(/@(\d)/g, (_, j) => `<b>${T.esc(nomi[j])}</b>`);
+
 // ---- le francesi
 const FRA = {
   p: { nome: 'picche', col: '#2a1216', d: 'M0-20C6-9 20-4 19 7C18 15 8 16 3 10C3 15 5 18 8 20H-8C-5 18-3 15-3 10C-8 16-18 15-19 7C-20-4-6-9 0-20Z', A: BLU, A2: BLU2, B: ORO, P: ROSSO, barba: ['#b9bdc6', '#7d828e'], chioma: '#3a2320' },

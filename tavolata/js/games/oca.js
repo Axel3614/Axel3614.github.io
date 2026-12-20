@@ -33,7 +33,7 @@ const salva = s => T.set('oca', s);
 g.start = () => {
   const s = T.get('oca');
   if (!s || !s.nomi || s.vinto >= 0) return setup();
-  T.riprendi(g, s.nomi, () => gioca(s), setup);
+  T.riprendi(g, s, () => gioca(s), setup);
 };
 
 const setup = () => {

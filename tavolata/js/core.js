@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.12.1';
+T.versione = '0.13.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -111,11 +111,13 @@ T.tagVostra = '<span class="tag">scritta da voi</span>';
 T.players = () => T.get('players', []);
 T.setPlayers = l => T.set('players', l);
 T.names = n => { const p = T.players(); return Array.from({ length: n }, (_, i) => p[i] || 'Giocatore ' + (i + 1)); };
-// una partita salvata a metà: si continua o si ricomincia
-T.riprendi = (g, nomi, avanti, nuova) => T.view(T.screen(g.name, `<div class="who"><p class="lead">C'è una partita a metà</p><p class="n">${nomi.map(T.esc).join(', ')}</p><p>Riprendete da dove eravate?</p></div>`,
-  `<button class="btn big" id="via">Continua la partita</button><button class="btn alt" id="nuova">Nuova partita</button>`), el => {
+// una partita salvata a metà: si continua o si ricomincia. Se era ognuno col suo
+// telefono (s.rete) si può finire anche su questo, per esempio se uno si scarica
+T.riprendi = (g, s, avanti, nuova) => T.view(T.screen(g.name, `<div class="who"><p class="lead">C'è una partita a metà</p><p class="n">${s.nomi.map(T.esc).join(', ')}</p><p>${s.rete ? `Gli altri rientrano col codice <b>${s.rete.stanza}</b>` : 'Riprendete da dove eravate?'}</p></div>`,
+  `<button class="btn big" id="via">Continua la partita</button>${s.rete ? '<button class="btn alt" id="solo">Continua solo su questo telefono</button>' : ''}<button class="btn alt" id="nuova">Nuova partita</button>`), el => {
   el.querySelector('#via').onclick = avanti;
   el.querySelector('#nuova').onclick = nuova;
+  if (s.rete) el.querySelector('#solo').onclick = () => { s.rete = undefined; avanti(); };
 });
 // "ad Anna", "a Bruno": la d davanti ai nomi che cominciano per a
 T.ad = nome => /^a/i.test(String(nome).trim()) ? 'ad' : 'a';
