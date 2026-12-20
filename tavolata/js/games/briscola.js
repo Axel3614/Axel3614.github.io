@@ -6,22 +6,15 @@
 // vince chi ne fa più di 60. In 4 a coppie (il 1° col 3°), in 3 si toglie un 2.
 // Un telefono solo come in Otto matto: le carte si vedono dopo "Vedi le tue
 // carte". La partita resta salvata (tavolata:briscola).
-const { kk, nome, seme } = T.nap;
+const { kk, nome, seme, carta } = T.nap;
+const { COL, coppie, sq, chi, dopo, nomeSq } = T.coppie;
 const FORZA = '24567FCR3A'; // dalla più debole alla più forte
 const PUNTI = { A: 11, 3: 10, R: 4, C: 3, F: 2 };
-const COL = ['lemon', 'sky', 'pink', 'mint'];
 const val = k => k[0], sem = k => k[1];
-const carta = (k, cl = '') => `<div class="oc np${cl}" role="img" aria-label="${nome(k)}">${T.nap.svg(k)}</div>`;
 const forte = k => FORZA.indexOf(val(k));
 // in mano: per seme, dalla più debole alla più forte
 const ordine = k => 'cdbs'.indexOf(sem(k)) * 10 + forte(k);
 const punti = l => l.reduce((t, k) => t + (PUNTI[val(k)] || 0), 0);
-const coppie = s => s.nomi.length === 4;
-// in 4 la coppia è 0 (1° e 3°) o 1 (2° e 4°); se no ognuno per sé
-const sq = (s, j) => coppie(s) ? j % 2 : j;
-const chi = (s, j = s.tocca) => `<b>${T.esc(s.nomi[j])}</b>`;
-const dopo = (s, j = s.tocca) => (j + 1) % s.nomi.length;
-const nomeSq = (s, q) => coppie(s) ? `${T.esc(s.nomi[q])} e ${T.esc(s.nomi[q + 2])}` : T.esc(s.nomi[q]);
 // chi prende: la più forte del seme di chi ha cominciato, o la briscola più forte
 const vince = (presa, br) => presa.reduce((w, p) => (sem(p.k) === sem(w.k) ? forte(p.k) > forte(w.k) : sem(p.k) === br) ? p : w).j;
 
@@ -36,20 +29,15 @@ const piano = matchMedia('(prefers-reduced-motion: reduce)');
 g.start = () => {
   const s = T.get('briscola');
   if (!s || !s.nomi || s.fase === 'fine') return setup();
-  T.view(T.screen(g.name, `<div class="who"><p class="lead">C'è una partita a metà</p><p class="n">${s.nomi.map(T.esc).join(', ')}</p><p>Riprendete da dove eravate?</p></div>`,
-    `<button class="btn big" id="via">Continua la partita</button><button class="btn alt" id="nuova">Nuova partita</button>`), el => {
-    // il telefono può essere in altre mani: prima la copertina, poi le carte
-    el.querySelector('#via').onclick = () => { s.fase = 'copri'; mostra(s); };
-    el.querySelector('#nuova').onclick = setup;
-  });
+  // il telefono può essere in altre mani: prima la copertina, poi le carte
+  T.riprendi(g, s.nomi, () => { s.fase = 'copri'; mostra(s); }, setup);
 };
 
 const setup = () => {
-  const c = T.get('briscola:opz', {}), p = T.players();
-  const coppia = p.length === 4 ? `<b>${T.esc(p[0])} e ${T.esc(p[2])}</b> contro <b>${T.esc(p[1])} e ${T.esc(p[3])}</b>` : 'il 1° col 3°, il 2° col 4°';
+  const c = T.get('briscola:opz', {});
   T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}
     ${T.quanti('n', Math.max(2, Math.min(4, c.n || 2)), 2, 4)}
-  </div><p class="nota">Tre carte a testa. In 4 si gioca a coppie: ${coppia}.</p>`,
+  </div><p class="nota">Tre carte a testa. In 4 si gioca a coppie: ${T.coppie.testo()}.</p>`,
   `<button class="btn big" id="go">Distribuisci</button>`), el => {
     el.querySelector('#go').onclick = () => {
       const n = T.num('n');
@@ -86,7 +74,7 @@ const gioca = (s, k) => {
 
 // fine della mano: i punti di ognuno (in 4 di ogni coppia); pari se in testa sono in più d'uno
 const chiudi = s => {
-  s.punti = Array.from({ length: coppie(s) ? 2 : s.nomi.length }, (_, q) => s.prese.reduce((t, l, j) => t + (sq(s, j) === q ? punti(l) : 0), 0));
+  s.punti = Array.from({ length: T.coppie.lati(s) }, (_, q) => s.prese.reduce((t, l, j) => t + (sq(s, j) === q ? punti(l) : 0), 0));
   const max = Math.max(...s.punti);
   s.vince = s.punti.filter(x => x === max).length > 1 ? -1 : s.punti.indexOf(max);
   s.nomi.forEach((_, j) => { if (sq(s, j) === s.vince) s.vinte[j]++; });

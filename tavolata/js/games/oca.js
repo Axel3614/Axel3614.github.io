@@ -33,11 +33,7 @@ const salva = s => T.set('oca', s);
 g.start = () => {
   const s = T.get('oca');
   if (!s || !s.nomi || s.vinto >= 0) return setup();
-  T.view(T.screen(g.name, `<div class="who"><p class="lead">C'è una partita a metà</p><p class="n">${s.nomi.map(T.esc).join(', ')}</p><p>Riprendete da dove eravate?</p></div>`,
-    `<button class="btn big" id="via">Continua la partita</button><button class="btn alt" id="nuova">Nuova partita</button>`), el => {
-    el.querySelector('#via').onclick = () => gioca(s);
-    el.querySelector('#nuova').onclick = setup;
-  });
+  T.riprendi(g, s.nomi, () => gioca(s), setup);
 };
 
 const setup = () => {

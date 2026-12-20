@@ -7,7 +7,7 @@ const GROUPS = [
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa']],
   ['Parole e velocità', ['ruota', 'bomba', 'proibita', 'lettere', 'fortuna', 'microfono']],
   ['Mimo, disegni e risate', ['indovina', 'chisono', 'canzoni', 'disegno', 'catena', 'delfino']],
-  ['Quiz, carte e tabelloni', ['quiz', 'altobasso', 'otto', 'briscola', 'tombola', 'oca']],
+  ['Quiz, carte e tabelloni', ['quiz', 'altobasso', 'otto', 'briscola', 'scopa', 'tombola', 'oca']],
   ['Sfide a due', ['tris', 'quattro', 'ribalta', 'mulino']],
   ['Strumenti da tavolo', ['punti', 'banca', 'primo', 'squadre', 'dadi', 'clessidra']]
 ];
@@ -26,7 +26,7 @@ const card = (g, i) =>
 // i filtri della home (l'utente, 2026-12-18: con 31 giochi "non si trova
 // niente"): cerca, quanti siete, a squadre. Restano finché l'app è aperta. I
 // dati sono nei giochi: min, max e squadre in T.add
-// (squadre: true, o il numero da cui si gioca a squadre: Briscola 4)
+// (squadre: true, o il numero da cui si gioca a squadre: Briscola e Scopa 4)
 const F = { q: '', n: 0, sq: false, tel: false };
 const attivi = () => !!(F.q.trim() || F.n || F.sq || F.tel);
 // ricerca che perdona (consigli-ui.md, quarto reel, 5): niente accenti né
@@ -203,13 +203,13 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '<b>Scopa</b>, il gioco nuovo: da 2 a 4, si arriva a 11 punti.',
   '<b>Lupi</b>: 44 ruoli speciali da scegliere. Il telefono dice al narratore chi chiamare.',
-  '<b>Parole e domande rifatte</b>, e le carte da gioco adesso si capiscono.',
-  '<b>Regole come le scatole vere</b>: provate «Accuso!» nella Spia.',
+  '<b>Parole, regole e carte da gioco rifatte</b>: provate «Accuso!» nella Spia.',
   '<b>Ognuno col suo telefono</b> anche in Falsario, Lupi e Propenso impostore.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
-const NUOVI = ['briscola', 'otto', 'oca', 'banca'];
+const NUOVI = ['scopa', 'briscola', 'otto', 'oca', 'banca'];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');
   if (vista === T.versione) return;

@@ -797,17 +797,38 @@ label.row{cursor:pointer}
 .bri figcaption{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 15px/1.2 var(--f2);color:var(--mut)}
 .bri-tav .oc{--w:58px}
 .bri-tav .oc.dorso span{font-size:15px;padding:2px 7px}
-/* sugli schermi bassi le carte si rimpiccioliscono: non si scorre */
-.bri-giro .oc{--w:min(84px,calc((min(100vw,640px) - 62px)/4),calc((100dvh - 420px)*.3))}
+/* sugli schermi bassi le carte si rimpiccioliscono: non si scorre. Col telefono girato mai sotto i 56px */
+.bri-giro .oc{--w:max(56px,min(84px,calc((min(100vw,640px) - 62px)/4),calc((100dvh - 420px)*.3)))}
 .oc.vuota{background:none;box-shadow:none;border:3px dashed var(--line)}
 .bri-giro .prende .oc{box-shadow:0 0 0 4px var(--lemon),0 3px 10px #0006}
 .bri-giro .prende figcaption{color:var(--lemon)}
 .bri-seme b svg{width:44px;height:44px}
 .bri-mano{grid-template-columns:repeat(3,minmax(0,120px));justify-items:center;gap:10px}
-.bri-mano .oc{--w:min(120px,calc((min(100vw,640px) - 52px)/3),calc((100dvh - 500px)*.6))}
+.bri-mano .oc{--w:max(56px,min(120px,calc((min(100vw,640px) - 52px)/3),calc((100dvh - 500px)*.6)))}
 .bri-tav figure{grid-auto-flow:column;align-items:center;gap:8px}
 .bri-giro figcaption{color:var(--c)}
 .oc.vuota.ora{border-style:solid;border-color:var(--c)}
+/* Scopa: il tavolo (--col carte per riga, una riga o due) e la mano, che si stringe per non scorrere; sugli schermi alti il tavolo cresce e la mano sta in basso, sotto il pollice */
+.sco{--righe:1;--max:clamp(76px,calc((100dvh - 560px)*.3),110px);--wt:min(var(--max),calc((min(100vw,640px) - 32px - (var(--col) - 1)*10px)/var(--col)));display:grid;gap:12px}
+.sco.due{--righe:2;--max:clamp(62px,calc((100dvh - 560px)*.25),90px)}
+.sco.turno{flex:1;grid-template-rows:auto auto 1fr}
+.sco-tav{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:10px;width:calc(var(--col)*(var(--wt) + 10px));max-width:100%;min-height:calc(var(--wt)*1.6);margin:0 auto}
+.sco-tav .oc{--w:var(--wt);transition:transform .15s var(--ease)}
+.sco-tav .sel{transform:translateY(-4px);box-shadow:0 0 0 4px var(--lemon),0 6px 14px #0008}
+.sco-tav .puo{box-shadow:0 0 0 3px var(--sky)}
+.sco-vuoto{align-self:center;color:var(--mut);font:800 18px var(--f2)}
+.sco-vuoto b{display:block;font:700 54px/1 var(--f1);color:var(--lemon);animation:gira .4s var(--ease) both}
+.sco .otto-nota{min-height:2.7em;display:grid;align-content:center}
+.sco-mano{display:flex;justify-content:center;align-items:flex-end;gap:10px;padding-top:4px}
+.sco-mano .oc{--w:max(56px,min(120px,calc((min(100vw,640px) - 52px)/3),calc((100dvh - 290px - var(--righe)*(var(--wt)*1.6 + 10px))/1.6)));transition:transform .15s var(--ease)}
+.sco-mano .sel{transform:translateY(-8px);box-shadow:0 0 0 4px var(--lemon),0 6px 14px #0008}
+.sco-conti{width:100%;border-collapse:separate;border-spacing:0 4px;table-layout:fixed;font:700 19px/1.2 var(--f1)}
+.sco-conti th{text-align:left;font:800 17px/1.2 var(--f2);color:var(--mut);padding:0 4px;overflow:hidden;text-overflow:ellipsis}
+.sco-conti thead th{text-align:center;color:var(--c);font:700 18px/1.1 var(--f1)}
+.sco-conti td{text-align:center;padding:clamp(2px,calc((100dvh - 600px)*.05),6px) 2px;background:var(--bg2);font-variant-numeric:tabular-nums}
+.sco-conti thead td{background:none;width:100px}
+.sco-conti .si{background:var(--lemon);color:var(--wine)}
+.sco-conti tfoot td{font-size:22px;color:var(--lemon)}
 /* il riquadro dei tasti di Otto matto e Briscola: un tasto solo prende tutta la larghezza */
 #az{display:grid}
 

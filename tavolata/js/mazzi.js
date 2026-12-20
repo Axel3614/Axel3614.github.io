@@ -107,8 +107,21 @@ T.nap = {
   semi: Object.fromEntries(Object.entries(NAP).map(([x, n]) => [x, n.nome])),
   nome: napNome, seme: napSeme,
   svg: k => { const [v, x] = k, n = NAP[x]; return carta(160, v === 'A' ? asso(x) : v === 'F' ? fante(x, n) : v === 'C' ? cavallo(x, n) : v === 'R' ? re(x, n) : semi(x, v), n.col, v); },
+  carta: (k, cl = '') => `<div class="oc np${cl}" role="img" aria-label="${napNome(k)}">${T.nap.svg(k)}</div>`,
   // dentro le frasi: «cavallo» e il disegno del seme
   kk: k => `<b class="kk np s-${k[1]}" role="img" aria-label="${napNome(k)}">${NOMI[k[0]] || k[0]}${napSeme(k[1])}</b>`
+};
+
+// Briscola e Scopa: chi tocca e i lati. In 4 a coppie (0: il 1° col 3°, 1: il 2° col 4°), se no ognuno per sé
+const coppie = s => s.nomi.length === 4;
+T.coppie = {
+  COL: ['lemon', 'sky', 'pink', 'mint'], coppie,
+  lati: s => coppie(s) ? 2 : s.nomi.length,
+  sq: (s, j) => coppie(s) ? j % 2 : j,
+  chi: (s, j = s.tocca) => `<b>${T.esc(s.nomi[j])}</b>`,
+  dopo: (s, j = s.tocca) => (j + 1) % s.nomi.length,
+  nomeSq: (s, q) => coppie(s) ? `${T.esc(s.nomi[q])} e ${T.esc(s.nomi[q + 2])}` : T.esc(s.nomi[q]),
+  testo: (p = T.players().map(T.esc)) => p.length === 4 ? `<b>${p[0]} e ${p[2]}</b> contro <b>${p[1]} e ${p[3]}</b>` : 'il 1° col 3°, il 2° col 4°'
 };
 
 // ---- le francesi

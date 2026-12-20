@@ -1,0 +1,186 @@
+{
+// Scopa: il gioco di carte tradizionale (di nessuno), con le 40 carte
+// napoletane disegnate da noi (T.nap, in mazzi.js). Tre carte a testa e quattro
+// sul tavolo: si prende la carta uguale o quelle che sommate fanno lo stesso
+// numero; chi porta via tutto fa scopa. Finito il mazzo si contano carte,
+// denari, settebello, primiera e scope: vince chi arriva a 11. Un telefono solo
+// come in Briscola, in 4 a coppie. La partita resta salvata (tavolata:scopa).
+const { kk, nome, carta } = T.nap;
+const { COL, coppie, lati, sq, chi, dopo, nomeSq } = T.coppie;
+const TRAGUARDO = 11;
+const vale = k => 'A234567FCR'.indexOf(k[0]) + 1;                                           // asso 1 … fante 8, cavallo 9, re 10
+const PRIMIERA = { 7: 21, 6: 18, A: 16, 5: 15, 4: 14, 3: 13, 2: 12, F: 10, C: 10, R: 10 };
+const ordine = k => vale(k) * 10 + 'cdbs'.indexOf(k[1]);
+const e = l => l.length > 1 ? `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}` : l[0];
+
+// cosa si può prendere con k: la carta uguale se c'è (è la regola: si prende
+// quella), se no tutte le somme giuste. La presa più ricca per prima
+const ricca = l => l.reduce((t, k) => t + 1 + (k[1] === 'd' ? 2 : 0) + (k[0] === '7' ? 2 : 0) + (k === '7d' ? 9 : 0), 0);
+const prese = (k, tav) => {
+  const uguali = tav.filter(x => vale(x) === vale(k)).map(x => [x]), somme = [];
+  const cerca = (i, resto, l) => {
+    if (!resto) { somme.push(l); return; }
+    for (let q = i; q < tav.length; q++) if (vale(tav[q]) <= resto) cerca(q + 1, resto - vale(tav[q]), [...l, tav[q]]);
+  };
+  if (!uguali.length) cerca(0, vale(k), []);
+  return [...uguali, ...somme].sort((a, b) => ricca(b) - ricca(a));
+};
+
+const g = {
+  id: 'scopa', min: 2, max: 4, squadre: 4, name: 'Scopa', color: 'orange', meta: 'Da 2 a 4 · si arriva a 11, in 4 a coppie',
+  icon: T.icon('<path d="M45 2h10v38H45zM31 44h38v9H31zM31 57h10l-5 41H19zM45 57h10v41H45zM59 57h10l12 41H64z"/>'),
+  rules: '<ol><li>Gioca una carta e prendi dal tavolo quella <b>uguale</b>, o quelle che <b>sommate</b> fanno lo stesso. Fante 8, cavallo 9, re 10.</li><li>Non prendi niente? La tua carta <b>resta sul tavolo</b>.</li><li>Porti via <b>tutto</b>? È <b>scopa</b>: un punto!</li><li>Finito il mazzo, un punto a chi ha <b>più carte</b>, <b>più denari</b>, il <b>settebello</b> (7 di denari) e la <b>primiera</b>. Vince chi arriva a <b>11</b>.</li></ol><p>Se c\'è la carta uguale si prende quella, non la somma. Primiera: conta la carta migliore di ogni seme. Dalla migliore: <b>7, 6, asso</b>, 5, 4, 3, 2, figure. In 4 si gioca a coppie.</p>'
+};
+
+g.start = () => {
+  const s = T.get('scopa');
+  if (!s || !s.nomi || s.fase === 'conta' && s.vince >= 0) return setup();
+  // il telefono può essere in altre mani: prima la copertina, poi le carte
+  T.riprendi(g, s.nomi, () => { if (s.fase === 'mano') s.fase = 'copri'; mostra(s); }, setup);
+};
+
+const setup = () => {
+  const c = T.get('scopa:opz', {});
+  T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}
+    ${T.quanti('n', Math.max(2, Math.min(4, c.n || 2)), 2, 4)}
+  </div><p class="nota">Vince chi arriva a <b>${TRAGUARDO} punti</b>. In 4 si gioca a coppie: ${T.coppie.testo()}.</p>`,
+  `<button class="btn big" id="go">Distribuisci</button>`), el => {
+    el.querySelector('#go').onclick = () => {
+      const n = T.num('n');
+      T.set('scopa:opz', { n });
+      mostra(mano(T.names(n)));
+    };
+  });
+};
+
+// una mano nuova. Con tre o quattro re sul tavolo si ridanno le carte (nessuno potrebbe più fare scopa)
+const mano = (nomi, tot, primo = T.rnd(nomi.length)) => {
+  const s = { nomi, tocca: primo, primo, fase: 'copri', ultimo: -1, nuova: '' };
+  do { s.mazzo = T.shuffle(T.nap.tutte); s.tavolo = s.mazzo.splice(-4); } while (s.tavolo.filter(k => k[0] === 'R').length > 2);
+  s.mani = nomi.map(() => s.mazzo.splice(-3));
+  s.prese = Array.from({ length: lati(s) }, () => []);
+  s.scope = s.prese.map(() => 0); s.tot = tot || s.prese.map(() => 0);
+  s.log = `Comincia ${chi(s)}`;
+  return s;
+};
+
+// porta via tutto il tavolo: scopa, ma non con l'ultima carta della mano
+const scopa = (s, presa) => !!presa && presa.length === s.tavolo.length && (s.mazzo.length > 0 || s.mani.flat().length > 1);
+// chi tocca gioca k e prende `presa` (niente: la carta resta sul tavolo)
+const gioca = (s, k, presa) => {
+  const j = s.tocca, q = sq(s, j);
+  if (scopa(s, presa)) s.scope[q]++;
+  s.mani[j].splice(s.mani[j].indexOf(k), 1);
+  const vuote = s.mani.every(m => !m.length), ultima = vuote && !s.mazzo.length;
+  s.nuova = '';
+  if (presa) {
+    s.tavolo = s.tavolo.filter(x => !presa.includes(x));
+    s.prese[q].push(k, ...presa); s.ultimo = q;
+    s.log = `${chi(s)} prende ${e(presa.map(kk))} con ${kk(k)}`;
+  } else { s.tavolo.push(k); s.nuova = k; s.log = `${chi(s)} lascia ${kk(k)} sul tavolo`; }
+  s.tocca = dopo(s);
+  if (ultima) return chiudi(s);
+  if (vuote) { s.mani = s.nomi.map(() => s.mazzo.splice(-3)); s.log += '. Altre tre carte a testa'; }
+  s.fase = 'copri';
+};
+
+// la primiera di un mucchio: la carta migliore di ogni seme; senza un seme non vale
+const primiera = l => {
+  const m = [...'cdbs'].map(x => Math.max(0, ...l.filter(k => k[1] === x).map(k => PRIMIERA[k[0]])));
+  return m.every(Boolean) ? m.reduce((a, b) => a + b, 0) : 0;
+};
+// fine della mano: le carte rimaste vanno a chi ha preso per ultimo, poi i punti.
+// s.conti: [voce, quanto per ogni lato, i punti di ogni lato]
+const chiudi = s => {
+  if (s.ultimo >= 0) s.prese[s.ultimo].push(...s.tavolo);
+  s.tavolo = [];
+  // il punto va a chi ne ha di più da solo: in pareggio a nessuno
+  const uno = l => { const max = Math.max(...l); return l.map(x => x === max && max > 0 && l.filter(y => y === max).length === 1 ? 1 : 0); };
+  const voce = (nome, f) => { const l = s.prese.map(f); return [nome, l, uno(l)]; };
+  s.conti = [
+    voce('Carte', l => l.length), voce('Denari', l => l.filter(k => k[1] === 'd').length),
+    voce('Settebello', l => l.includes('7d') ? 1 : 0), voce('Primiera', primiera), ['Scope', s.scope, s.scope]
+  ];
+  s.punti = s.prese.map((_, q) => s.conti.reduce((t, c) => t + c[2][q], 0));
+  s.tot = s.tot.map((x, q) => x + s.punti[q]);
+  const max = Math.max(...s.tot);
+  s.vince = max >= TRAGUARDO && s.tot.filter(x => x === max).length === 1 ? s.tot.indexOf(max) : -1;   // pari oltre gli 11: un'altra mano
+  s.fase = 'conta';
+};
+
+const piano = matchMedia('(prefers-reduced-motion: reduce)');
+const mostra = s => { T.set('scopa', s); s.fase === 'conta' ? conta(s) : s.fase === 'copri' ? copri(s) : turno(s); };
+
+// le carte sul tavolo. presa: quelle scelte, altre: quelle che si potrebbero prendere
+const tavolo = (s, presa = [], altre = []) => s.tavolo.map(k => altre.includes(k)
+  ? `<button class="oc np ${presa.includes(k) ? 'sel' : 'puo'}" data-t="${k}" aria-label="${nome(k)}" aria-pressed="${presa.includes(k)}">${T.nap.svg(k)}</button>`
+  : carta(k, k === s.nuova && s.fase === 'copri' && !piano.matches ? ' nuova' : '')).join('')
+  || `<p class="sco-vuoto">${s.fase === 'copri' ? '<b>Scopa!</b>' : 'Il tavolo è vuoto'}</p>`;
+// da 6 carte in su il tavolo va su due righe; --col: quante per riga
+const sco = (s, dentro, cl = '') => { const n = s.tavolo.length, due = n > 5; return `<div class="sco${due ? ' due' : ''}${cl}" style="--col:${Math.max(3, due ? Math.ceil(n / 2) : n)}"><div class="sco-tav" id="tav">${tavolo(s)}</div>${dentro}</div>`; };
+
+// la copertina tra un turno e l'altro: il tavolo e cos'è successo, non le carte in mano
+const copri = s => T.view(T.screen(g.name, `${sco(s, '')}
+  <p class="otto-log" aria-live="polite">${s.log}</p>
+  <p class="nota">Mazzo: <b>${s.mazzo.length}</b>${s.scope.some(Boolean) ? ` · Scope: ${s.scope.map((x, q) => x ? `${nomeSq(s, q)} <b>${x}</b>` : '').filter(Boolean).join(', ')}` : ''}</p>
+  <div class="who corto"><p class="lead">Passa il telefono ${T.ad(s.nomi[s.tocca])}</p><p class="n">${T.esc(s.nomi[s.tocca])}</p></div>`,
+  `<button class="btn big" id="vedi">Vedi le tue carte</button>`), el => {
+  el.querySelector('.stage').classList.add('otto');
+  el.querySelector('#vedi').onclick = () => { s.fase = 'mano'; mostra(s); };
+});
+
+const turno = s => {
+  const m = s.mani[s.tocca].slice().sort((a, b) => ordine(a) - ordine(b));
+  let sel = null, modi = [], q = 0;   // la carta toccata, le prese possibili e quella scelta
+  T.view(T.screen(g.name, sco(s, `<div class="otto-nota"><p id="no" aria-live="polite">Tocca una delle tue carte</p></div>
+    <div class="sco-mano">${m.map(k => `<button class="oc np" data-k="${k}" aria-label="${nome(k)}" aria-pressed="false">${T.nap.svg(k)}</button>`).join('')}</div>`, ' turno'),
+    `<button class="btn big" id="gioca" disabled>Gioca</button>`), el => {
+    el.querySelector('.stage').classList.add('otto');
+    const tasto = el.querySelector('#gioca'), tav = el.querySelector('#tav');
+    const via = () => {
+      const p = modi[q];
+      if (!p) T.tone(440, .07); else if (scopa(s, p)) [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => T.tone(f, .12), i * 90)); else { T.tone(587, .08); setTimeout(() => T.tone(784, .1), 80); }
+      T.buzz(15);
+      gioca(s, sel, p); mostra(s);
+    };
+    const disegna = () => {
+      const p = modi[q];
+      tav.innerHTML = tavolo(s, p, modi.flat());
+      el.querySelector('#no').innerHTML = modi.length > 1 ? `Puoi prendere in <b>${modi.length} modi</b>: tocca sul tavolo le carte che vuoi` : p ? `Prendi ${e(p.map(kk))}` : 'Non prende niente: resta sul tavolo';
+      tasto.disabled = false;
+      tasto.innerHTML = scopa(s, p) ? `Fai scopa con ${kk(sel)}` : `${p ? 'Prendi con' : 'Lascia'} ${kk(sel)}`;
+    };
+    el.querySelectorAll('.sco-mano .oc').forEach(b => b.onclick = () => {
+      if (sel === b.dataset.k) return via();   // toccata due volte: si gioca
+      sel = b.dataset.k; modi = prese(sel, s.tavolo); q = 0; T.tone(660, .03);
+      el.querySelectorAll('.sco-mano .oc').forEach(x => { const su = x === b; x.classList.toggle('sel', su); x.setAttribute('aria-pressed', su); });
+      disegna();
+    });
+    // toccando una carta sul tavolo si passa alla prossima presa che la contiene
+    tav.onclick = ev => {
+      const b = ev.target.closest('[data-t]'), n = modi.length;
+      const i = b && n > 1 ? modi.map((_, x) => (q + 1 + x) % n).find(x => modi[x].includes(b.dataset.t)) : undefined;
+      if (i >= 0) { q = i; T.tone(660, .03); disegna(); }
+    };
+    tasto.onclick = via;
+  });
+};
+
+const conta = s => {
+  const fine = s.vince >= 0, max = Math.max(...s.tot), primi = s.tot.map((x, q) => x === max ? q : -1).filter(q => q >= 0);
+  const pari = primi.length > 1, lead = fine ? (coppie(s) ? 'Vincono la partita' : 'Vince la partita') : `${pari ? 'Dopo questa mano' : 'In testa'} · si arriva a ${TRAGUARDO}`;
+  if (!s.suonato) { [523, 659, 784, 1046].slice(0, fine ? 4 : 2).forEach((f, i) => setTimeout(() => T.tone(f, .15), i * 110)); T.buzz(fine ? [40, 40, 80] : 40); s.suonato = true; T.set('scopa', s); }
+  const cella = (v, x, pt) => `<td${pt ? ' class="si"' : ''}>${v === 'Settebello' ? (x ? kk('7d') : '–') : v === 'Primiera' && !x ? '–' : x}</td>`;
+  T.view(T.screen(g.name, `<div class="who corto"><p class="lead">${lead}</p><p class="n vince" style="--c:var(--${pari ? 'ink' : COL[primi[0]]})">${pari ? 'Pari!' : nomeSq(s, primi[0])}</p></div>
+    <table class="sco-conti"><thead><tr><td></td>${s.tot.map((_, q) => `<th scope="col" style="--c:var(--${COL[q]})">${nomeSq(s, q)}</th>`).join('')}</tr></thead>
+    <tbody>${s.conti.map(([v, l, pt]) => `<tr><th scope="row">${v}</th>${l.map((x, q) => cella(v, x, pt[q])).join('')}</tr>`).join('')}</tbody>
+    <tfoot><tr><th scope="row">Punti</th>${s.punti.map(x => `<td>+${x}</td>`).join('')}</tr><tr><th scope="row">Totale</th>${s.tot.map(x => `<td>${x}</td>`).join('')}</tr></tfoot></table>`,
+  `<button class="btn big" id="ancora">${fine ? 'Nuova partita' : 'Un\'altra mano'}</button>${fine ? '<button class="btn alt" id="set">Cambia giocatori</button>' : ''}`), el => {
+    // la mano dopo la comincia il vicino di chi ha cominciato questa
+    el.querySelector('#ancora').onclick = () => mostra(mano(s.nomi, fine ? null : s.tot, dopo(s, s.primo)));
+    if (fine) el.querySelector('#set').onclick = setup;
+  });
+};
+
+T.add(g);
+}

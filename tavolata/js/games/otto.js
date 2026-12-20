@@ -32,15 +32,11 @@ const piano = matchMedia('(prefers-reduced-motion: reduce)');
 g.start = () => {
   const s = T.get('otto');
   if (!s || !s.nomi || s.fase === 'fine') return setup();
-  T.view(T.screen(g.name, `<div class="who"><p class="lead">C'è una partita a metà</p><p class="n">${s.nomi.map(T.esc).join(', ')}</p><p>Riprendete da dove eravate?</p></div>`,
-    `<button class="btn big" id="via">Continua la partita</button><button class="btn alt" id="nuova">Nuova partita</button>`), el => {
-    // il telefono può essere in altre mani: prima la copertina, poi le carte
-    el.querySelector('#via').onclick = () => {
-      if (s.fase !== 'copri') { s.riprendi = s.fase; s.fase = 'copri'; }
-      mostra(s);
-    };
-    el.querySelector('#nuova').onclick = setup;
-  });
+  // il telefono può essere in altre mani: prima la copertina, poi le carte
+  T.riprendi(g, s.nomi, () => {
+    if (s.fase !== 'copri') { s.riprendi = s.fase; s.fase = 'copri'; }
+    mostra(s);
+  }, setup);
 };
 
 const setup = () => {
