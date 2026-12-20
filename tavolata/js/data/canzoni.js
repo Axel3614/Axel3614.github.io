@@ -13,12 +13,20 @@ T.data.canzoni = {
     ["Soldi", "Mahmood"], ["La noia", "Angelina Mango"], ["L'essenziale", "Marco Mengoni"], ["Due vite", "Marco Mengoni"],
     ["Occidentali's Karma", "Francesco Gabbani"], ["Ringo Starr", "Pinguini Tattici Nucleari"], ["Supereroi", "Mr. Rain"], ["Mon amour", "Annalisa"],
     ["Non ti scordar mai di me", "Giusy Ferreri"], ["Roma-Bangkok", "Baby K e Giusy Ferreri"], ["Vorrei ma non posto", "Fedez e J-Ax"], ["A far l'amore comincia tu", "Raffaella Carrà"],
-    ["Tanti auguri (Com'è bello far l'amore)", "Raffaella Carrà"], ["Tuca tuca", "Raffaella Carrà"], ["Senza una donna", "Zucchero"], ["Il triangolo", "Renato Zero"],
+    ["Tanti auguri (Com'è bello far l'amore)", "Raffaella Carrà"], ["Tuca tuca", "Raffaella Carrà"], ["Senza una donna", "Zucchero"], ["Triangolo", "Renato Zero"],
     ["Laura non c'è", "Nek"], ["Hanno ucciso l'Uomo Ragno", "883"], ["Nord sud ovest est", "883"], ["Gli anni", "883"],
     ["50 Special", "Lùnapop"], ["Blue (Da Ba Dee)", "Eiffel 65"], ["Ma il cielo è sempre più blu", "Rino Gaetano"], ["Gianna", "Rino Gaetano"],
     ["Centro di gravità permanente", "Franco Battiato"], ["La cura", "Franco Battiato"], ["Bocca di rosa", "Fabrizio De André"], ["Sarà perché ti amo", "Ricchi e Poveri"],
     ["Mamma Maria", "Ricchi e Poveri"], ["Uomini soli", "Pooh"], ["L'isola che non c'è", "Edoardo Bennato"], ["Il gatto e la volpe", "Edoardo Bennato"],
-    ["Gelato al cioccolato", "Pupo"], ["Vamos a la playa", "Righeira"], ["Xdono", "Tiziano Ferro"], ["I p' me, tu p' te", "Geolier"]
+    ["Gelato al cioccolato", "Pupo"], ["Vamos a la playa", "Righeira"], ["Xdono", "Tiziano Ferro"], ["I p' me, tu p' te", "Geolier"],
+    ["Il cielo in una stanza", "Gino Paoli"], ["Sapore di sale", "Gino Paoli"], ["Una lacrima sul viso", "Bobby Solo"], ["Io vagabondo", "Nomadi"],
+    ["Con te partirò", "Andrea Bocelli"], ["Almeno tu nell'universo", "Mia Martini"], ["Perdere l'amore", "Massimo Ranieri"], ["Maledetta primavera", "Loretta Goggi"],
+    ["Quello che le donne non dicono", "Fiorella Mannoia"], ["Figli delle stelle", "Alan Sorrenti"], ["Maracaibo", "Lu Colombo"], ["Come mai", "883"],
+    ["Sei un mito", "883"], ["Vattene amore", "Mietta e Amedeo Minghi"], ["La donna cannone", "Francesco De Gregori"], ["Il mio canto libero", "Lucio Battisti"],
+    ["Splendido splendente", "Rettore"], ["Un'emozione da poco", "Anna Oxa"], ["Nessuno mi può giudicare", "Caterina Caselli"], ["Il ballo del mattone", "Rita Pavone"],
+    ["Viva la pappa col pomodoro", "Rita Pavone"], ["La terra dei cachi", "Elio e le Storie Tese"], ["Mille", "Fedez, Achille Lauro e Orietta Berti"], ["Italodisco", "The Kolors"],
+    ["Bellissima", "Annalisa"], ["Sinceramente", "Annalisa"], ["Tuta gold", "Mahmood"], ["Balorda nostalgia", "Olly"],
+    ["Volevo essere un duro", "Lucio Corsi"], ["Cuoricini", "Coma_Cose"]
   ],
   'Dal mondo': [
     ["Bohemian Rhapsody", "Queen"], ["We Will Rock You", "Queen"], ["Don't Stop Me Now", "Queen"], ["Billie Jean", "Michael Jackson"],
@@ -34,7 +42,15 @@ T.data.canzoni = {
     ["Eye of the Tiger", "Survivor"], ["Barbie Girl", "Aqua"], ["The Final Countdown", "Europe"], ["Never Gonna Give You Up", "Rick Astley"],
     ["Wake Me Up", "Avicii"], ["Levitating", "Dua Lipa"], ["As It Was", "Harry Styles"], ["Flowers", "Miley Cyrus"],
     ["Dance Monkey", "Tones and I"], ["Toxic", "Britney Spears"], ["Wannabe", "Spice Girls"], ["Believe", "Cher"],
-    ["My Heart Will Go On", "Céline Dion"], ["I Will Always Love You", "Whitney Houston"], ["Purple Rain", "Prince"], ["Baby", "Justin Bieber"]
+    ["My Heart Will Go On", "Céline Dion"], ["I Will Always Love You", "Whitney Houston"], ["Purple Rain", "Prince"], ["Baby", "Justin Bieber"],
+    ["Viva la vida", "Coldplay"], ["Take On Me", "a-ha"], ["Girls Just Want to Have Fun", "Cyndi Lauper"], ["Stayin' Alive", "Bee Gees"],
+    ["September", "Earth, Wind & Fire"], ["Zombie", "The Cranberries"], ["Losing My Religion", "R.E.M."], ["With or Without You", "U2"],
+    ["Another Brick in the Wall", "Pink Floyd"], ["Smoke on the Water", "Deep Purple"], ["Knockin' on Heaven's Door", "Guns N' Roses"], ["Call Me Maybe", "Carly Rae Jepsen"],
+    ["I Gotta Feeling", "The Black Eyed Peas"], ["Single Ladies", "Beyoncé"], ["Rehab", "Amy Winehouse"], ["What Is Love", "Haddaway"],
+    ["Rhythm Is a Dancer", "Snap!"], ["Freed from Desire", "Gala"], ["Danza Kuduro", "Don Omar"], ["Ai se eu te pego", "Michel Teló"],
+    ["Aserejé", "Las Ketchup"], ["La camisa negra", "Juanes"], ["Livin' la Vida Loca", "Ricky Martin"], ["Lambada", "Kaoma"],
+    ["La Isla Bonita", "Madonna"], ["Like a Virgin", "Madonna"], ["Sweet Dreams", "Eurythmics"], ["Wind of Change", "Scorpions"],
+    ["APT.", "ROSÉ e Bruno Mars"], ["Espresso", "Sabrina Carpenter"], ["Beggin'", "Måneskin"], ["The Time of My Life (Dirty Dancing)", "Bill Medley e Jennifer Warnes"]
   ],
   'Cartoni e sigle': [
     ["Il cerchio della vita (Il re leone)", ""], ["Hakuna Matata (Il re leone)", ""], ["All'alba sorgerò (Frozen)", ""], ["Hai un amico in me (Toy Story)", ""],
@@ -57,6 +73,8 @@ T.data.canzoni = {
     ["Let It Snow", ""], ["Rudolph, la renna dal naso rosso", ""], ["We Wish You a Merry Christmas", ""], ["Santa Claus Is Coming to Town", ""],
     ["Brigitte Bardot (il trenino di Capodanno)", ""], ["Libiam ne' lieti calici (il brindisi della Traviata)", ""], ["Tanti auguri a te", ""], ["Il valzer delle candele (Auld Lang Syne)", ""],
     ["Do They Know It's Christmas?", "Band Aid"], ["Happy Xmas (War Is Over)", "John Lennon"], ["Driving Home for Christmas", "Chris Rea"], ["Rockin' Around the Christmas Tree", "Brenda Lee"],
-    ["Oh Happy Day", ""], ["Merry Christmas Everyone", "Shakin' Stevens"]
+    ["Oh Happy Day", ""], ["Merry Christmas Everyone", "Shakin' Stevens"],
+    ["Adeste fideles", ""], ["O Holy Night", ""], ["Carol of the Bells", ""], ["Winter Wonderland", ""],
+    ["Wonderful Christmastime", "Paul McCartney"]
   ]
 };

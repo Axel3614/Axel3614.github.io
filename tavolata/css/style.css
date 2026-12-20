@@ -7,6 +7,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
+html{scroll-padding-bottom:110px}
 body{background:var(--bg);color:var(--ink);font:500 17px/1.5 var(--f2);overflow-x:clip;-webkit-user-select:none;user-select:none}
 input{-webkit-user-select:text;user-select:text}
 h1,h2,h3{font-family:var(--f1);line-height:1.05;margin:0;font-weight:700}
@@ -42,6 +43,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lemon);outline-
 .ib.ghost{visibility:hidden}
 .stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding-top:8px;padding-bottom:8px}
 .actions{display:grid;gap:10px;padding-top:10px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+/* se la schermata è più alta del telefono il tasto principale resta in vista */
+#app>.actions{position:sticky;bottom:0;z-index:2;background:var(--bg);box-shadow:0 -10px 14px var(--bg)}
 .two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .btn{min-height:58px;border-radius:18px;background:var(--lemon);color:var(--wine);font:700 20px/1.1 var(--f1);padding:12px 18px;transition:transform .1s,background-color .2s,color .2s}
 .btn:active{transform:scale(.96)}
@@ -107,15 +110,28 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lemon);outline-
 #sheet p{font:700 18px/1.4 var(--f2);margin:0 0 16px}
 #sheet p b{color:var(--lemon);font-family:var(--f1);font-size:21px}
 #sheet .btn{width:100%}
-#sheet .btn[data-close]{position:sticky;bottom:0;box-shadow:0 -10px 14px var(--bg2)}
+/* la seconda ombra copre la striscia sotto il tasto: scorrendo ci spuntava il testo */
+#sheet .btn[data-close]{position:sticky;bottom:0;z-index:2;box-shadow:0 -10px 14px var(--bg2),0 50px 0 6px var(--bg2)}
+/* le categorie di parole: pastiglie che si accendono e si spengono */
+#cat-tutte{margin:16px 0 12px}
 #sheet .pair{margin-top:6px}
+/* i ruoli dei Lupi: in fondo al foglio, sempre in vista, cosa fa l'ultimo toccato */
+#sheet h4{margin:20px 0 10px;font:700 20px/1.2 var(--f1)}
+#r-n{margin-top:14px!important}
+.piede{--giu:calc(20px + env(safe-area-inset-bottom));position:sticky;bottom:calc(-1*var(--giu));z-index:2;margin:16px -20px calc(-1*var(--giu));padding:12px 20px var(--giu);background:var(--bg2);box-shadow:0 -10px 14px var(--bg2)}
+#sheet .piede p{min-height:4.2em;margin-bottom:12px}
+.cosa{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px;font:700 17px/1.35 var(--f2)}
+.cosa b{display:block;font:700 20px/1.2 var(--f1);color:var(--lemon)}
 
 /* rivela */
 .who{background:var(--bg2);border-radius:28px;padding:30px 20px;text-align:center;display:grid;gap:10px}
 .who .n{font:700 clamp(34px,11vw,54px)/1.05 var(--f1);color:var(--lemon)}
 .reveal{background:var(--c,var(--sky));color:var(--wine);border-radius:28px;padding:34px 20px;text-align:center;display:grid;gap:8px}
 .reveal .w{font:700 clamp(36px,11vw,58px)/1.05 var(--f1);overflow-wrap:anywhere}
+.reveal .w.lunga{font-size:clamp(26px,7.6vw,38px);line-height:1.15}
 .reveal.bad{background:var(--red);color:#fff}
+/* ognuno col suo telefono: chi gioca si sa dalla stanza, non da qui */
+.set:has(#tel[aria-checked=true]) :is(.row:has([data-act=nomi]),.un-tel,.row:has(#n)){display:none}
 
 /* questa o quella */
 .duo{display:grid;gap:0;border-radius:28px;overflow:hidden;min-height:min(56vh,380px);grid-template-rows:1fr auto 1fr}
@@ -137,7 +153,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lemon);outline-
 .out s{opacity:.7}
 
 /* bomba */
-.bomb{width:min(64vw,260px);margin:0 auto;display:block}
+.bomb{width:min(64vw,260px,28vh);margin:0 auto;display:block}
 .bomb .spark{transform-origin:150px 38px;animation:sp .25s infinite alternate}
 @keyframes sp{to{transform:scale(1.5)}}
 .boom{flex:1;background:var(--red);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center;padding:24px}
@@ -319,7 +335,18 @@ label.row{cursor:pointer}
 .scelte button:active{transform:scale(.95)}
 .scelte button[aria-pressed=true]{background:var(--lemon);color:var(--wine)}
 .scelte button:disabled{opacity:.3}
+.scelte b{color:var(--lemon)}
+.scelte button[aria-pressed=true] b{color:inherit}
+.scelte small{display:block;font:800 16px/1.2 var(--f2);letter-spacing:3px;color:var(--lemon)}
+.scelte button[aria-pressed=true] small{color:inherit}
+.boom .scelte{width:100%}
+.card.canta{min-height:0;align-items:center;text-align:center}
+.card.canta .t{font-size:clamp(40px,13vw,64px)}
 .scelte .pari{grid-column:span 2}
+/* i ruoli dei Lupi: a 360px «Guardiacaccia» deve stare su una riga */
+.ruolini button{display:flex;align-items:center;gap:5px;padding:6px;font-size:17px;text-align:left;-webkit-hyphens:auto;hyphens:auto}
+.ruolini button[aria-pressed=false]{background:var(--bg3)}
+.ruolini i{flex:none;font:20px/1 var(--f2)}
 .esito{margin:0;border-radius:20px;padding:16px;text-align:center;font:700 22px/1.25 var(--f1);animation:in .3s var(--ease) both}
 .esito b{font-size:30px}
 .esito.si{background:var(--red);color:#fff}
@@ -420,6 +447,8 @@ label.row{cursor:pointer}
 .pti{font:700 24px var(--f1);color:var(--lemon)}
 /* Il falsario: il colore di ognuno e di chi tocca */
 .pall{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--c);vertical-align:-.04em;box-shadow:0 0 0 3px rgb(255 255 255/.15)}
+.inchiostro{height:12px;border-radius:99px;background:var(--bg3);overflow:hidden}
+.inchiostro::after{content:"";display:block;height:100%;border-radius:inherit;background:var(--c);transform-origin:left;transform:scaleX(var(--i,1))}
 .lav-turno{font:700 22px/1.15 var(--f1)}
 .lav-turno small{display:block;font:800 15px var(--f2);color:var(--mut);margin-top:2px}
 .attrezzi .btn{min-height:50px;font-size:18px;padding:8px 22px}
@@ -481,15 +510,9 @@ label.row{cursor:pointer}
 /* la carta è alta quanto lo schermo permette: sta in altezza e, con quella di prima accanto, in larghezza */
 .tavolo{--h:clamp(140px,min(calc(100vh - 440px),calc((100vw - 52px)*.8)),300px);--h:clamp(140px,min(calc(100dvh - 440px),calc((100vw - 52px)*.8)),300px);display:flex;align-items:center;justify-content:center;gap:18px;padding:6px 0}
 .res.tanti~.tavolo{--h:clamp(130px,min(calc(100vh - 480px),calc((100vw - 52px)*.8)),300px);--h:clamp(130px,min(calc(100dvh - 480px),calc((100vw - 52px)*.8)),300px)}
-.carta{--hh:var(--h);position:relative;flex:none;height:var(--hh);aspect-ratio:5/7;border-radius:calc(var(--hh)*.07);background:#fff8ef;color:var(--wine);box-shadow:0 8px 20px #0007;font-size:calc(var(--hh)*.1);font-family:var(--f1);font-weight:700;transition:box-shadow .2s}
-.carta.r{color:#d7261e}
-.carta .ang{position:absolute;top:.45em;left:.5em;font-size:1em;line-height:.95;text-align:center}
-.carta .ang.sotto{top:auto;left:auto;bottom:.45em;right:.5em;transform:rotate(180deg)}
-.carta .mid{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;line-height:1}
-.carta .mid b{font-size:3.1em;letter-spacing:-.04em}
-.carta .mid i{font-style:normal;font-size:2.2em}
+.carta{--hh:var(--h);position:relative;flex:none;height:var(--hh);aspect-ratio:5/7;border-radius:calc(var(--hh)*.07);background:#fff8ef;overflow:hidden;box-shadow:0 8px 20px #0007;transition:box-shadow .2s}
 .carta.vecchia,.carta.dorso{--hh:calc(var(--h)*.72);opacity:.62;transform:rotate(-7deg)}
-.carta.dorso{opacity:1;background:repeating-linear-gradient(45deg,var(--coral) 0 9px,var(--orange) 9px 18px);border:5px solid #fff8ef}
+.carta.dorso{opacity:1}
 .carta.nuova:not(.vecchia){animation:gira .45s var(--ease) both}
 .carta.vecchia.nuova{animation:scivola .45s var(--ease) both}
 .carta.si{box-shadow:0 0 0 5px var(--mint),0 8px 20px #0007}
@@ -614,7 +637,7 @@ label.row{cursor:pointer}
 .cartella button.si{background:radial-gradient(circle,var(--red) 0 62%,#fff8ef 64%);color:#fff}
 .cartella.piena{background:var(--lemon)}
 /* Impostore: l'indizio dentro la scheda rossa */
-.reveal .indizio{margin-top:8px;background:rgba(255,255,255,.18);border-radius:18px;padding:12px 14px;display:grid;gap:2px;font-weight:800}
+.reveal .indizio{margin-top:8px;background:rgba(255,255,255,.35);border-radius:18px;padding:12px 14px;display:grid;gap:2px;font-weight:800}
 .reveal .indizio b{font:700 clamp(28px,8.5vw,40px)/1.1 var(--f1);overflow-wrap:anywhere}
 /* la riga dei nomi in cima ai giochi: si cambiano senza tornare alla home */
 .row.nomi>span{min-width:0}
@@ -634,6 +657,13 @@ label.row{cursor:pointer}
   .stage.tomb .premi button{min-height:32px;padding:3px 9px;font-size:14px}
   .stage.tomb .pallina{width:76px;font-size:38px}
   .stage.tomb .smorfia b{font-size:21px}
+}
+/* i nomi da toccare sui telefoni bassi: fino a otto senza scorrere */
+@media (max-height:680px){
+  .scelte{gap:6px}
+  .scelte button{min-height:46px;padding:4px 6px}
+  .row.nomi small:not(#ruoli-t){-webkit-line-clamp:1}
+  .card.canta{padding:14px 22px;gap:4px}
 }
 /* Banca: i conti, l'importo col tastierino, a chi si paga */
 .conti{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -669,16 +699,16 @@ label.row{cursor:pointer}
 .oca{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,clamp(30px,min(calc((100vh - 342px)/8),calc((100vw - 53px)/8)),56px));grid-template-rows:repeat(8,clamp(30px,min(calc((100dvh - 342px)/8),calc((100vw - 53px)/8)),56px));gap:3px}
 .cas{position:relative;border-radius:8px;background:var(--bg2);color:var(--mut);display:grid;place-items:center;overflow:hidden}
 .cas.sp{background:var(--c);color:var(--wine)}
-.cas .nr{position:absolute;top:2px;left:4px;font:800 11px/1 var(--f2)}
+.cas .nr{position:absolute;z-index:1;top:2px;left:4px;font:800 11px/1 var(--f2)}
 .cas.c-via .nr{position:static;font-size:13px;color:var(--ink)}
-.cas svg{width:56%;height:56%;fill:currentColor;opacity:.8}
+.cas svg{width:72%;height:72%;margin:16% 0 0 12%}
 .cas .pd{position:absolute;inset:auto 1px 2px 1px;display:flex;flex-wrap:wrap;justify-content:center;gap:1px}
 .pedina{width:min(13px,31%);aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--wine)}
 .pedina.ferma{opacity:.5}
 .pedina.ora{box-shadow:0 0 0 2px var(--wine),0 0 0 4px var(--ink)}
 .oca-legenda{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .oca-legenda span{display:inline-flex;align-items:center;gap:6px;background:var(--c);color:var(--wine);border-radius:999px;padding:5px 12px 5px 8px;font:800 15px var(--f2)}
-.oca-legenda svg{width:18px;height:18px;fill:currentColor}
+.oca-legenda svg{width:26px;height:26px}
 /* Otto matto: le carte coperte passandosi il telefono */
 .stage.otto{justify-content:flex-start;gap:10px}
 .otto>.who{margin-top:auto}
@@ -691,14 +721,14 @@ label.row{cursor:pointer}
 .otto-gioc li.ora b{color:var(--wine)}
 .otto-gioc li.una{box-shadow:0 0 0 3px var(--red)}
 .otto-tav{display:flex;align-items:center;justify-content:center;gap:16px}
-.oc{--w:72px;flex:none;width:var(--w);height:calc(var(--w)*1.4);border-radius:calc(var(--w)*.13);background:#fff8ef;color:var(--wine);display:grid;place-content:center;justify-items:center;font-family:var(--f1);font-weight:700;line-height:.92;box-shadow:0 3px 10px #0006;position:relative;padding:0}
-.oc.r{color:#d7261e}
-.oc b{font-size:calc(var(--w)*.46);letter-spacing:-.04em}
-.oc i{font-style:normal;font-size:calc(var(--w)*.42)}
+.oc{--w:72px;flex:none;width:var(--w);height:calc(var(--w)*1.4);border-radius:calc(var(--w)*.13);background:#fff8ef;color:var(--wine);display:grid;place-content:center;justify-items:center;font-family:var(--f1);font-weight:700;line-height:.92;box-shadow:0 3px 10px #0006;position:relative;padding:0;overflow:hidden}
+/* le carte disegnate (mazzi.js) riempiono tutto il cartoncino */
+.oc>svg,.carta>svg{display:block;width:100%;height:100%}
+.oc text,.carta text{font-family:var(--f1);font-weight:700}
 .otto-tav .oc{--w:clamp(70px,calc((100dvh - 500px)*.6),104px)}
 .stage.fitta .otto-tav .oc{--w:60px}
 .stage.fitta .otto-mano{row-gap:6px}
-.oc.dorso{background:repeating-linear-gradient(45deg,var(--sky) 0 8px,#3aa6d6 8px 16px);border:4px solid #fff8ef}
+.oc.dorso,.carta.dorso{background:repeating-linear-gradient(45deg,#0000 0 9px,#fff6 9px 11px),repeating-linear-gradient(-45deg,#0000 0 9px,#fff6 9px 11px),#2f74d0;border:4px solid #fff8ef}
 .oc.dorso span{background:#fff8ef;border-radius:99px;padding:3px 9px;font:700 18px/1 var(--f1)}
 .oc.nuova{animation:gira .4s var(--ease) both}
 .oc.no{animation:sh .3s}
@@ -754,26 +784,27 @@ label.row{cursor:pointer}
 .stella[aria-pressed=true]{background:var(--wine);color:var(--lemon)}
 .stella[aria-pressed=true] svg{fill:currentColor;opacity:1}
 
-/* Briscola: le carte napoletane disegnate da noi, un colore per seme (scuro sulla carta, chiaro sul fondo) */
-.s-c{--s:#d7261e;--sl:#ff6b5e}
-.s-d{--s:#b06f00;--sl:#ffc23d}
-.s-b{--s:#2e7d32;--sl:#62d36d}
-.s-s{--s:#1d5fb8;--sl:#6aa8ff}
-.oc.np,.kk.np{color:var(--s)}
-.oc.np svg{width:calc(var(--w)*.5);height:calc(var(--w)*.5);fill:currentColor;margin-top:calc(var(--w)*.05)}
-.kk.np svg{width:.85em;height:.85em;fill:currentColor;vertical-align:-.1em;margin-left:2px}
+/* Briscola: le carte napoletane (mazzi.js), più alte delle francesi; nelle frasi il colore del seme */
+.s-c{--s:#d7261e}
+.s-d{--s:#9a6000}
+.s-b{--s:#2e7d32}
+.s-s{--s:#1d5fb8}
+.kk.np{color:var(--s)}
+.kk.np svg{width:1.25em;height:1.25em;vertical-align:-.3em;margin-left:3px}
+.oc.np,.bri .oc{height:calc(var(--w)*1.6)}
 .bri-tav,.bri-giro{display:flex;justify-content:center;align-items:flex-start;gap:10px}
 .bri figure{margin:0;display:grid;justify-items:center;gap:4px;min-width:0}
-.bri figcaption{max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 15px/1.2 var(--f2);color:var(--mut)}
-.bri-tav .oc{--w:50px}
+.bri figcaption{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 15px/1.2 var(--f2);color:var(--mut)}
+.bri-tav .oc{--w:58px}
 .bri-tav .oc.dorso span{font-size:15px;padding:2px 7px}
-.bri-giro .oc{--w:min(66px,calc((min(100vw,640px) - 62px)/4))}
+/* sugli schermi bassi le carte si rimpiccioliscono: non si scorre */
+.bri-giro .oc{--w:min(84px,calc((min(100vw,640px) - 62px)/4),calc((100dvh - 420px)*.3))}
 .oc.vuota{background:none;box-shadow:none;border:3px dashed var(--line)}
 .bri-giro .prende .oc{box-shadow:0 0 0 4px var(--lemon),0 3px 10px #0006}
 .bri-giro .prende figcaption{color:var(--lemon)}
-.bri-seme b svg{width:36px;height:36px;fill:var(--sl)}
-.bri-mano{grid-template-columns:repeat(3,minmax(0,92px));gap:10px}
-.bri-mano .oc{--w:min(92px,calc((min(100vw,640px) - 52px)/3))}
+.bri-seme b svg{width:44px;height:44px}
+.bri-mano{grid-template-columns:repeat(3,minmax(0,120px));justify-items:center;gap:10px}
+.bri-mano .oc{--w:min(120px,calc((min(100vw,640px) - 52px)/3),calc((100dvh - 500px)*.6))}
 .bri-tav figure{grid-auto-flow:column;align-items:center;gap:8px}
 .bri-giro figcaption{color:var(--c)}
 .oc.vuota.ora{border-style:solid;border-color:var(--c)}

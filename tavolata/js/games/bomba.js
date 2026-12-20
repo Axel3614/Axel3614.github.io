@@ -19,14 +19,25 @@ const BOMB = `<svg class="bomb" viewBox="0 0 200 200" aria-hidden="true">
 const g = {
   id: 'bomba', min: 3, max: 30, name: 'Passa la bomba', color: 'lemon', meta: 'Da 3 · parole veloci, scoppio a sorpresa',
   icon: T.icon('<circle cx="44" cy="58" r="34"/><rect x="58" y="16" width="18" height="16" rx="4" transform="rotate(38 67 24)"/><circle cx="86" cy="12" r="8"/>'),
-  rules: '<ol><li>Esce una sfida, per esempio “Una cosa rossa” o “Una parola che contiene CA”.</li><li>Chi ha il telefono dice una parola giusta e lo passa a chi sta alla sua destra.</li><li>Niente ripetizioni: se sbagli, devi dirne un’altra prima di passarlo.</li><li>La bomba scoppia a sorpresa, nessuno sa quando: chi ha il telefono in mano perde il round.</li></ol>'
+  rules: '<ol><li>Esce una sfida: una <b>categoria</b>, una <b>lettera</b> o una <b>sillaba</b>, che può stare all\'inizio, alla fine o in mezzo alla parola.</li><li>Chi ha il telefono dice una parola giusta e lo passa a chi sta alla sua destra.</li><li>Niente parole già dette in questo round: se sbagli, devi dirne un\'altra prima di passarlo.</li><li>La bomba scoppia a sorpresa. Chi ha il telefono in mano si prende una <b>bomba</b> e comincia il round dopo: <b>alla terza ha perso</b>.</li></ol>'
 };
 
-g.start = () => {
+const MAX = 3;
+// la partita coi nomi: le bombe di ognuno e chi comincia il round. Senza nomi
+// (meno di 3) si gioca a round staccati, senza conti
+let st = null;
+const nuova = () => {
+  const p = T.players(), nomi = p.length >= 3 ? p : [];
+  return { nomi, bombe: nomi.map(() => 0), chi: T.rnd(nomi.length || 1) };
+};
+const tacche = n => `<small role="img" aria-label="${n} bombe su ${MAX}">${'●'.repeat(n)}${'○'.repeat(MAX - n)}</small>`;
+
+g.start = () => { T.inCorso = null; st = nuova(); setup(); };
+const setup = () => {
   const c = Object.assign({ m: 'cat' }, T.get('bomba', {}));
-  T.view(T.screen(g.name, `<div class="set">
-    <div class="blk"><span>Sfida</span>${T.seg('m', [['cat', 'Categoria'], ['sil', 'Sillaba'], ['let', 'Lettera iniziale']], c.m)}</div>
-  </div>${BOMB}<p class="nota">La miccia è <b>a sorpresa</b>: può scoppiare dopo pochi secondi o dopo più di un minuto.</p>`, `<button class="btn big" id="go">Accendi la miccia</button>`), el => {
+  T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(3)}
+    <div class="blk"><span>Sfida</span>${T.seg('m', [['cat', 'Categoria'], ['sil', 'Sillaba'], ['let', 'Lettera']], c.m)}</div>
+  </div>${BOMB}<p class="nota">La miccia è <b>a sorpresa</b>: può scoppiare in qualsiasi momento.</p>`, `<button class="btn big" id="go">Accendi la miccia</button>`), el => {
     el.querySelector('#go').onclick = () => {
       const cfg = { m: T.segv('m') || 'cat' };
       T.set('bomba', cfg); play(cfg);
@@ -34,32 +45,66 @@ g.start = () => {
   });
 };
 
-const prompt = m =>
-  m === 'sil' ? ['Una parola che contiene', T.pick(T.data.sillabe)]
-  : m === 'let' ? ['Una parola che inizia con', T.pick(T.data.lettere)]
-  : ['Di\' qualcosa di questa categoria', T.deck('bomba', T.data.ruota).next()];
+const DOVE = {
+  inizio: s => ['Una parola che comincia con', s + '…'],
+  fine: s => ['Una parola che finisce con', '…' + s],
+  ovunque: s => ['Una parola che contiene', '…' + s + '…']
+};
+const sfida = m => {
+  if (m === 'let') return DOVE.inizio(T.deck('bomba-lettere', T.data.lettere).next());
+  if (m === 'cat') return ['Di\' qualcosa di questa categoria', T.deck('bomba', T.data.ruota).next()];
+  const [dove, s] = T.deck('bomba-sillabe', T.data.sillabe).next();
+  return DOVE[dove](s);
+};
 
 const play = cfg => {
-  const [k, t] = prompt(cfg.m);
+  const [k, t] = sfida(cfg.m), chi = st.nomi[st.chi];
   const t0 = Date.now(), fine = t0 + miccia(), cambia = () => Date.now() + 2000 + Math.random() * 5000;
   let id = null, hi = false, ritmo = T.pick(RITMI), dopo = cambia();
   const loop = () => {
     const ora = Date.now();
-    if (ora >= fine - 5) return boom();
+    if (ora >= fine - 5) return boom(cfg);
     if (ora >= dopo) { ritmo = T.pick(RITMI.filter(x => x !== ritmo)); dopo = cambia(); }
     hi = !hi; T.tone(hi ? 1200 : 900, .03, 'square', .08);
     id = setTimeout(loop, Math.min(ritmo, fine - ora));
   };
   T.view(T.screen(g.name,
-    `<div class="card" style="--c:var(--lemon);min-height:0"><span class="k">${T.esc(k)}</span><span class="t">${T.esc(t)}</span></div>${BOMB}<p class="lead">Di' una parola e passa il telefono a destra!</p>`,
+    `<div class="card" style="--c:var(--lemon);min-height:0"><span class="k">${T.esc(k)}</span><span class="t">${T.esc(t)}</span></div>${BOMB}<p class="lead">${chi ? `Comincia <b>${T.esc(chi)}</b>: di' una parola` : 'Di\' una parola'} e passa il telefono a destra!</p>`,
     ''), () => { loop(); return () => clearTimeout(id); });
 };
 
-const boom = () => {
+const boom = cfg => {
   T.boom(); T.buzz([500, 100, 500]);
-  T.view(`<div class="boom shake"><h2>BOOM!</h2><p class="say">Ha perso chi ha il telefono in mano</p></div>
-    <div class="actions wrap"><button class="btn big" id="again">Altro round</button><button class="btn alt" id="set">Impostazioni</button></div>`, el => {
-    el.querySelector('#again').onclick = () => play(T.get('bomba', { m: 'cat' }));
+  const conNomi = st.nomi.length > 0;
+  T.view(`<div class="boom shake"><h2>BOOM!</h2><p class="say">${conNomi ? 'Chi ce l\'ha in mano?' : 'Ha perso chi ha il telefono in mano'}</p>
+    ${conNomi ? `<div class="scelte">${st.nomi.map((x, j) => `<button data-j="${j}" aria-pressed="false">${T.esc(x)} ${tacche(st.bombe[j])}</button>`).join('')}</div>` : ''}</div>
+    <div class="actions wrap"><button class="btn big" id="again"${conNomi ? ' disabled' : ''}>${conNomi ? 'Tocca il nome' : 'Altro round'}</button><button class="btn alt" id="set">Impostazioni</button></div>`, el => {
+    const ok = el.querySelector('#again');
+    let j = -1;
+    el.querySelectorAll('.scelte button').forEach(b => b.onclick = () => {
+      el.querySelectorAll('.scelte button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      j = +b.dataset.j; ok.disabled = false;
+      ok.textContent = st.bombe[j] + 1 >= MAX ? 'È la terza: fine!' : `Altro round: comincia ${st.nomi[j]}`;
+    });
+    ok.onclick = () => {
+      if (!conNomi) return play(cfg);
+      st.bombe[j]++; st.chi = j; T.inCorso = true;
+      st.bombe[j] >= MAX ? perde(cfg) : play(cfg);
+    };
+    el.querySelector('#set').onclick = setup;
+  });
+};
+
+const perde = cfg => {
+  T.inCorso = null;
+  T.tone(200, .5, 'sawtooth', .15);
+  const meno = Math.min(...st.bombe);
+  const lista = st.nomi.map((x, j) => [x, st.bombe[j]]).sort((a, b) => a[1] - b[1]);
+  T.view(T.screen(g.name, `<div class="reveal bad"><p>Tre bombe: ha perso</p><p class="w">${T.esc(st.nomi[st.chi])}</p><p>Fa un obbligo scelto da voi.</p></div>
+    <p class="fase giorno">Vince chi ne ha meno</p>
+    <ul class="res${lista.length > 6 ? ' tanti' : ''}">${lista.map(([x, n]) => `<li class="${n === meno ? 'y' : ''}">${T.esc(x)} <b class="num">${n}</b></li>`).join('')}</ul>`,
+  `<button class="btn big" id="again">Nuova partita</button><button class="btn alt" id="set">Impostazioni</button>`), el => {
+    el.querySelector('#again').onclick = () => { st = nuova(); play(cfg); };
     el.querySelector('#set').onclick = g.start;
   });
 };

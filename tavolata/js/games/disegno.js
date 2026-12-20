@@ -9,8 +9,8 @@ const COLORI = [['ink', 'Bianco'], ['lemon', 'Giallo'], ['coral', 'Rosso'], ['sk
 const SPESSORE = 7;
 
 // ---- la lavagna, in comune: lavagnaHtml(barra in alto, attrezzi), poi lavagna(el)
-const lavagnaHtml = (su, attrezzi) => `<div class="lav">
-    <div class="lav-su">${su}</div>
+const lavagnaHtml = (su, attrezzi, sotto = '') => `<div class="lav">
+    <div class="lav-su">${su}</div>${sotto}
     <div class="tela"><canvas id="tela" aria-label="Lavagna: disegna qui col dito"></canvas></div>
     ${attrezzi != null ? attrezzi : `<div class="attrezzi">${COLORI.map(([c, n], i) => `<button class="col" style="--c:var(--${c})" data-c="${c}" aria-pressed="${i === 0}" aria-label="${n}"></button>`).join('')}
       <button class="ib" id="annulla" aria-label="Annulla l'ultimo segno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
@@ -20,7 +20,9 @@ const lavagnaHtml = (su, attrezzi) => `<div class="lav">
 // fa funzionare la lavagna; restituisce foto() (il disegno ritagliato) e ferma().
 // opz.unTratto (Il falsario): un segno solo, poi la lavagna si blocca finché
 // non si chiama prossimo(colore) o rifai(); opz.dopo() quando il segno è fatto,
-// opz.bloccata() se si prova a farne un altro.
+// opz.bloccata() se si prova a farne un altro. opz.inchiostro: quanto può essere
+// lungo un segno (1 = quanto è larga la lavagna), poi si ferma da solo;
+// opz.resta(x) dice quanto ne è rimasto, da 1 a 0.
 const lavagna = (el, opz = {}) => {
   el.querySelector('.stage').classList.add('alto');
   const box = el.querySelector('.tela'), tela = el.querySelector('#tela'), ctx = tela.getContext('2d');
@@ -54,7 +56,7 @@ const lavagna = (el, opz = {}) => {
     if (opz.unTratto && (bloccata || vivi.size)) { if (bloccata && opz.bloccata) opz.bloccata(); return; }
     r = box.getBoundingClientRect();
     try { tela.setPointerCapture(e.pointerId); } catch (err) {}
-    const t = { c: colore, p: [punto(e)] };
+    const t = { c: colore, p: [punto(e)], resta: opz.inchiostro ? opz.inchiostro * r.width : Infinity };
     tratti.push(t); storia.push(t); vivi.set(e.pointerId, t);
     puntino(t.c, t.p[0]);
   });
@@ -62,7 +64,15 @@ const lavagna = (el, opz = {}) => {
     const t = vivi.get(e.pointerId);
     if (!t) return;
     const tutti = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
-    (tutti.length ? tutti : [e]).forEach(ev => { const q = punto(ev); pezzo(t.c, t.p[t.p.length - 1], q); t.p.push(q); });
+    for (const ev of tutti.length ? tutti : [e]) {
+      const a = t.p[t.p.length - 1];
+      let q = punto(ev);
+      const d = Math.hypot(q[0] - a[0], q[1] - a[1]), finito = d >= t.resta;
+      if (finito) q = a.map((v, i) => v + (q[i] - v) * t.resta / d);
+      pezzo(t.c, a, q); t.p.push(q); t.resta -= d;
+      if (opz.resta) opz.resta(Math.max(0, t.resta / (opz.inchiostro * r.width)));
+      if (finito) { alza(e); break; }
+    }
   });
   const alza = e => {
     const t = vivi.get(e.pointerId);
@@ -137,26 +147,22 @@ const g = {
 
 g.start = () => {
   T.inCorso = null;
-  const c = Object.assign({ cat: 'Tutte', t: 90 }, T.get('disegno', {}));
-  const keys = Object.keys(T.categorie());
+  const c = Object.assign({ t: 90 }, T.get('disegno', {}));
   T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}
-    <div class="blk"><span>Parole</span>${T.seg('cat', [['Tutte', 'Tutte'], ...keys.map(k => [k, k])], keys.includes(c.cat) ? c.cat : 'Tutte')}</div>
+    ${T.catRiga()}
     <div class="blk"><span>Minuti per disegnare</span>${T.seg('minuti', [[60, '1'], [90, '1 e ½'], [120, '2']], c.t)}</div>
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
     el.querySelector('#go').onclick = () => {
-      const cfg = { cat: T.segv('cat') || 'Tutte', t: +(T.segv('minuti') || 90) };
+      const cfg = { t: +(T.segv('minuti') || 90) };
       T.set('disegno', cfg); partita(cfg);
     };
   });
 };
 
 const partita = cfg => {
-  const CAT = T.categorie(), una = cfg.cat !== 'Tutte' && CAT[cfg.cat];
-  const voci = una ? CAT[cfg.cat].map(w => [cfg.cat, w]) : Object.entries(CAT).flatMap(([k, ws]) => ws.map(w => [k, w]));
-  // le vostre parole stanno in fondo: T.deck le fa uscire più spesso e le segna
-  const mazzo = T.deck('disegno:' + (una ? cfg.cat : 'Tutte'), voci, voci.filter(([k]) => k !== 'Le vostre parole').length);
+  const mazzo = T.parole('disegno');
   const nomi = T.players(), conNomi = nomi.length >= 2, punti = nomi.map(() => 0);
-  let turno = 0;
+  let turno = T.rnd(nomi.length || 1);
   const chi = () => turno % nomi.length;
 
   // ---- 1. chi disegna prende il telefono e guarda la parola
@@ -239,7 +245,7 @@ g2.start = () => {
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
     el.querySelector('#go').onclick = () => {
       const cfg = { n: conNomi ? p.length : T.num('n'), t: +(T.segv('secondi') || 60) };
-      T.set('catena', cfg); catena(cfg, conNomi ? p : null, 0);
+      T.set('catena', cfg); catena(cfg, conNomi ? p : null, T.rnd(cfg.n));
     };
   });
 };
@@ -334,37 +340,42 @@ T.add(g2);
 // ======== Il falsario: tutti sanno la parola tranne uno. Un segno a testa sullo
 // stesso disegno, ognuno col suo colore; alla fine si indica il falsario.
 const PALETTE = ['lemon', 'sky', 'coral', 'mint', 'lilac', 'pink', 'orange', 'ink', 'sand', 'red'];
+// un segno a testa: solo categorie con cose facili da disegnare (niente attori,
+// film o interrogazioni)
+const FACILI = ['Cibo', 'Frutta e verdura', 'Animali', 'In casa', 'Mestieri', 'Luoghi', 'Vestiti', 'Natura e mare', 'Mezzi', 'Fiabe e mostri', 'Le vostre parole'];
+const facili = () => Object.fromEntries(Object.entries(T.categorie()).filter(([k]) => FACILI.includes(k)));
 const pallino = c => `<span class="pall" style="--c:var(--${c})" aria-hidden="true"></span>`;
 const g3 = {
-  id: 'falsario', min: 3, max: 10, name: 'Il falsario', color: 'mint', meta: 'Da 3 a 10 · un segno a testa, uno bluffa',
+  id: 'falsario', min: 3, max: 10, telefoni: true, name: 'Il falsario', color: 'mint', meta: 'Da 3 a 10 · un segno a testa, uno bluffa',
   icon: T.icon('<g transform="rotate(40 50 50)"><rect x="43" y="4" width="14" height="52" rx="7"/><path d="M38 60h24v6c0 16-5 26-12 30-7-4-12-14-12-30z"/></g>'),
-  rules: '<ol><li>Tutti vedono la <b>parola segreta</b>, tranne il <b>falsario</b>: lui sa la categoria e, se volete, una parola collegata.</li><li>A turno, ognuno fa <b>un solo segno</b> sullo stesso disegno, senza staccare il dito. Ognuno ha il suo colore.</li><li>Finiti i giri, al tre tutti indicano il <b>falsario</b>.</li><li>Se lo scoprite ha un\'ultima possibilità: se indovina la parola, vince lui.</li></ol>'
+  rules: '<ol><li>Tutti vedono la <b>parola segreta</b>, tranne il <b>falsario</b>: lui sa la categoria e, se volete, una parola collegata.</li><li>A turno, ognuno fa <b>un solo segno</b> sullo stesso disegno, senza staccare il dito. L\'inchiostro è <b>poco</b>: finita la barra, il segno è fatto.</li><li>Finiti i giri, al tre tutti indicano il <b>falsario</b>. Se c\'è un pareggio, la scampa.</li><li>Se lo scoprite ha un\'ultima possibilità: se indovina la parola, vince lui.</li></ol>'
 };
 
 g3.start = () => {
   T.inCorso = null;
-  const c = Object.assign({ n: 5, cat: 'Tutte', giri: 2, hint: true }, T.get('falsario', {}));
+  const c = Object.assign({ n: 5, giri: 2, hint: false }, T.get('falsario', {}));
   const p = T.players(), conNomi = p.length >= 3 && p.length <= PALETTE.length;
-  const keys = Object.keys(T.categorie());
-  T.view(T.screen(g3.name, `<div class="set">${T.nomiRiga(3)}
+  T.view(T.screen(g3.name, `<div class="set">
+    <label class="row" for="tel"><span>Ognuno col suo telefono<small>Gli altri entrano col codice e vedono la parola sul loro. Si disegna su questo</small></span>${T.sw('tel', c.tel)}</label>
+    ${T.nomiRiga(3)}
     ${conNomi ? '' : `<div class="row"><span>Quanti siete?<small>Da 3 a 10, ognuno col suo colore</small></span>${T.stepper('n', Math.max(3, Math.min(10, c.n)), 3, 10)}</div>`}
-    <div class="blk"><span>Categoria</span>${T.seg('cat', [['Tutte', 'Tutte'], ...keys.map(k => [k, k])], keys.includes(c.cat) ? c.cat : 'Tutte')}</div>
+    ${T.catRiga(facili())}
     <div class="blk"><span>Segni a testa</span>${T.seg('giri', [[2, '2'], [3, '3']], c.giri)}</div>
     <label class="row" for="hint"><span>Indizio al falsario<small>Oltre alla categoria vede una parola collegata a quella segreta</small></span>${T.sw('hint', c.hint)}</label>
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
     el.querySelector('#go').onclick = () => {
-      const cfg = { n: conNomi ? p.length : T.num('n'), cat: T.segv('cat') || 'Tutte', giri: +(T.segv('giri') || 2), hint: T.on('hint') };
-      T.set('falsario', cfg); falsario(cfg);
+      const cfg = { n: conNomi ? p.length : T.num('n'), giri: +(T.segv('giri') || 2), hint: T.on('hint'), tel: T.on('tel') };
+      T.set('falsario', cfg);
+      if (cfg.tel) T.rete.apri(g3, 3, (nomi, ids) => falsario(cfg, nomi, ids)); else falsario(cfg);
     };
   });
 };
 
-const falsario = cfg => {
-  const n = cfg.n, nomi = T.names(n), CAT = T.categorie();
-  const cat = cfg.cat === 'Tutte' || !CAT[cfg.cat] ? T.pick(Object.keys(CAT)) : cfg.cat;
-  const parola = T.deck('falsario:' + cat, CAT[cat]).next();
+// con più telefoni gente e ids vengono dalla stanza, in ordine di arrivo
+const falsario = (cfg, gente, ids) => {
+  const nomi = gente || T.names(cfg.n), n = nomi.length, [cat, parola] = T.parole('falsario', facili()).next();
   // la categoria la vedono tutti sulla lavagna: l'indizio (se acceso) è una parola collegata
-  const indizio = cfg.hint !== false ? T.indizio(parola) : '';
+  const indizio = cfg.hint ? T.indizio(parola) : '';
   const fals = T.rnd(n);
   let i = 0;
   T.inCorso = true;
@@ -377,9 +388,9 @@ const falsario = cfg => {
   });
   const guarda = () => {
     const io = i === fals;
-    T.tone(660, .1); // uguale per tutti: un suono diverso svelerebbe il falsario
+    T.tone(660, .1); // suono e colore uguali per tutti: diversi svelerebbero il falsario
     T.view(T.screen(g3.name, (io
-      ? `<div class="reveal bad"><p>Sei</p><p class="w">il falsario</p><p>Categoria: <b>${T.esc(cat)}</b></p>${indizio ? `<p class="indizio">Il tuo indizio<b>${T.esc(indizio)}</b></p>` : ''}<p class="fa">Non sai la parola: disegna come se la sapessi!</p></div>`
+      ? `<div class="reveal" style="--c:var(--mint)"><p>Sei</p><p class="w">il falsario</p><p>Categoria: <b>${T.esc(cat)}</b></p>${indizio ? `<p class="indizio">Il tuo indizio<b>${T.esc(indizio)}</b></p>` : ''}<p class="fa">Non sai la parola: disegna come se la sapessi!</p></div>`
       : `<div class="reveal" style="--c:var(--mint)"><p>Categoria: ${T.esc(cat)}</p><p class="w">${T.esc(parola)}</p><p class="fa">Un segno a testa: né troppo facile, né troppo difficile.</p></div>`)
       + `<p class="lead">Il tuo colore ${pallino(PALETTE[i])}</p>`,
     `<button class="btn big" id="hide">Fatto, nascondi</button>`), el => {
@@ -389,16 +400,16 @@ const falsario = cfg => {
 
   // ---- 2. il disegno comune: un segno a testa, il telefono gira
   const disegno = () => {
-    const primo = T.pick([...Array(n).keys()].filter(x => x !== fals)), tot = n * cfg.giri;
+    const primo = T.rnd(n), tot = n * cfg.giri;
     const chi = k => (primo + k) % n;
     let k = 0;
     T.view(T.screen(g3.name, lavagnaHtml(`<span class="lav-turno" id="turno"></span><span class="lav-cat">${T.esc(cat)}</span>`,
-      '<div class="attrezzi"><button class="btn alt" id="rifai" disabled>Rifai il segno</button></div>'),
+      '<div class="attrezzi"><button class="btn alt" id="rifai" disabled>Rifai il segno</button></div>', '<div class="inchiostro" id="inc" aria-hidden="true"></div>'),
     `<button class="btn big" id="fatto" disabled></button>`), el => {
-      const fatto = el.querySelector('#fatto'), rifai = el.querySelector('#rifai');
+      const fatto = el.querySelector('#fatto'), rifai = el.querySelector('#rifai'), inc = el.querySelector('#inc');
       const pronto = on => { fatto.disabled = !on; rifai.disabled = !on; };
       const lav = lavagna(el, {
-        unTratto: true, colore: PALETTE[chi(0)],
+        unTratto: true, colore: PALETTE[chi(0)], inchiostro: 1, resta: x => inc.style.setProperty('--i', x),
         dopo: () => { pronto(true); T.tone(520, .06); },
         // un segno solo: il tasto si scuote per dire "passa il telefono"
         bloccata: () => { T.buzz(40); fatto.classList.remove('shake'); void fatto.offsetWidth; fatto.classList.add('shake'); }
@@ -407,10 +418,11 @@ const falsario = cfg => {
         const j = chi(k), dopo = chi(k + 1);
         el.querySelector('#turno').innerHTML = `${pallino(PALETTE[j])} ${T.esc(nomi[j])}<small>giro ${Math.floor(k / n) + 1} di ${cfg.giri} · un segno solo</small>`;
         fatto.textContent = k === tot - 1 ? 'Fatto: disegno finito' : `Fatto: passa ${T.ad(nomi[dopo])} ${nomi[dopo]}`;
+        inc.style.cssText = `--c:var(--${PALETTE[j]});--i:1`;
         pronto(false);
       };
       scrivi();
-      rifai.onclick = () => { lav.rifai(); pronto(false); };
+      rifai.onclick = () => { lav.rifai(); inc.style.setProperty('--i', 1); pronto(false); };
       fatto.onclick = () => {
         k++;
         if (k >= tot) { const f = lav.foto(); lav.ferma(); return vota(f); }
@@ -423,7 +435,7 @@ const falsario = cfg => {
   // ---- 3. si vota, poi si svela
   const vota = foto => T.view(T.screen(g3.name, `${foto ? `<img class="opera grande" src="${foto}" alt="Il disegno di tutti">` : ''}
     <ul class="res">${nomi.map((x, j) => `<li>${pallino(PALETTE[j])} ${T.esc(x)}</li>`).join('')}</ul>
-    <div class="who"><p class="n">Chi è il falsario?</p><p>Discutete, poi contate fino a tre e indicatelo tutti insieme.</p></div>`,
+    <div class="who"><p class="n">Chi è il falsario?</p><p>Discutete, poi contate fino a tre e indicatelo tutti insieme. Se c'è un pareggio, <b>la scampa</b>.</p></div>`,
   `<button class="btn big" id="sv">Svela il falsario</button>`), el => {
     el.querySelector('.stage').classList.add('alto');
     el.querySelector('#sv').onclick = () => svela(foto);
@@ -456,12 +468,16 @@ const falsario = cfg => {
     T.view(T.screen(g3.name, `<div class="who"><p class="lead">${perche}</p><p class="n">${vinceLui ? `Vince ${T.esc(nomi[fals])}` : 'Vincono gli artisti'}</p>
       <p>La parola era <b>${T.esc(parola)}</b>${indizio ? `, l'indizio del falsario <b>${T.esc(indizio)}</b>` : ''}</p></div>`,
     `<button class="btn big" id="again">Nuova partita</button><button class="btn alt" id="set">Impostazioni</button>`), el => {
-      el.querySelector('#again').onclick = () => falsario(cfg);
+      el.querySelector('#again').onclick = () => falsario(cfg, gente, ids);
       el.querySelector('#set').onclick = g3.start;
     });
   };
 
-  passa();
+  // il segreto di ognuno sul suo telefono, come in guarda()
+  const segreto = j => j === fals
+    ? { lead: 'Sei', w: 'il falsario', p: `Categoria: ${cat}. ${indizio ? `Il tuo indizio: ${indizio}. ` : ''}Non sai la parola: disegna come se la sapessi!` }
+    : { lead: `Categoria: ${cat}`, w: parola, p: 'Un segno a testa: né troppo facile, né troppo difficile.' };
+  if (ids) T.rete.segreti(g3, ids, nomi.map((_, j) => segreto(j)), disegno); else passa();
 };
 
 T.add(g3);

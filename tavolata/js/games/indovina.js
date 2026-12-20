@@ -10,13 +10,15 @@ const MIN_VOSTRI = 3;
 const edizione = k => k === 'misto' ? MISTO : k === 'vostri' ? VOSTRI : T.data.edizioni.find(e => e.k === k);
 const mie = () => T.mie('personaggi');
 const domande = ed => ed.k === 'misto' ? T.data.domandeMisto : ed.k === 'vostri' ? T.data.domandeVostri : ed.domande;
-const quanti = ed => ed.k === 'misto' ? T.data.edizioni.reduce((n, e) => n + e.chi.length, 0) + mie().length
+// «Tutte mescolate» è per tutti: anime e videogiochi solo se si scelgono
+const perTutti = () => T.data.edizioni.filter(e => !e.fan);
+const quanti = ed => ed.k === 'misto' ? perTutti().reduce((n, e) => n + e.chi.length, 0) + mie().length
   : ed.k === 'vostri' ? mie().length : ed.chi.length;
 // i personaggi come [edizione, nome]: in "Tutte mescolate" ognuno porta la sua
 const mazzo = ed => {
   if (ed.k === 'vostri') return T.deck('indovina:vostri', mie().map(n => ['vostri', n]));
   if (ed.k !== 'misto') return T.deck('indovina:' + ed.k, ed.chi.map(n => [ed.k, n]));
-  const voci = T.data.edizioni.flatMap(e => e.chi.map(n => [e.k, n]));
+  const voci = perTutti().flatMap(e => e.chi.map(n => [e.k, n]));
   return T.deck('indovina:misto', voci.concat(mie().map(n => ['vostri', n])), voci.length);
 };
 // i punti restano anche se si cambia edizione; si azzerano riaprendo il gioco
@@ -28,14 +30,14 @@ const g = {
   rules: '<ol><li>Chi indovina <b>non guarda</b>: il telefono lo tengono gli altri, che vedono chi è.</li><li>Fa domande a cui si risponde solo <b>sì</b> o <b>no</b>. Gli altri toccano Sì o No: ogni domanda si conta.</li><li>Quando pensa di saperlo, lo dice. Giusto? <b>Indovinato!</b></li><li>Meno domande servono, <b>più punti</b> si fanno. Poi tocca al prossimo.</li></ol>'
 };
 
-g.start = () => { punti = {}; turno = 0; scegli(); };
+g.start = () => { punti = {}; turno = T.rnd(T.players().length || 1); scegli(); };
 
 // ---- l'edizione: carte colorate, un tocco e si parte
 const scegli = () => {
   T.inCorso = Object.keys(punti).length ? true : null;
   const c = Object.assign({ lim: 20 }, T.get('indovina', {}));
   const eds = [MISTO, ...T.data.edizioni, ...(mie().length >= MIN_VOSTRI ? [VOSTRI] : [])];
-  const carta = (e, i) => `<button class="g ed${i ? '' : ' wide'}" style="--c:var(--${e.c});--i:${i}" data-e="${e.k}"><span class="em" aria-hidden="true">${e.e}</span><b>${T.esc(e.nome)}</b><small>${quanti(e)} personaggi</small></button>`;
+  const carta = (e, i) => `<button class="g ed${i ? '' : ' wide'}" style="--c:var(--${e.c});--i:${i}" data-e="${e.k}"><span class="em" aria-hidden="true">${e.e}</span><b>${T.esc(e.nome)}</b><small>${quanti(e)} personaggi${e === MISTO ? ', senza anime e videogiochi' : ''}</small></button>`;
   const nuova = mie().length >= MIN_VOSTRI ? '' : `<button class="g ed nuovo" style="--i:${eds.length}" id="scrivi"><span class="em" aria-hidden="true">${VOSTRI.e}</span><b>I vostri personaggi</b><small>Scriveteli voi: la nonna, il prof…</small></button>`;
   T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}
     <div class="blk"><span>Domande per turno</span>${T.seg('lim', [[10, '10'], [20, '20'], [0, 'Senza limite']], c.lim)}</div>

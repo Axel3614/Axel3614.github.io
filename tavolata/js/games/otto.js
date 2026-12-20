@@ -8,16 +8,15 @@
 // giro. La partita resta salvata (tavolata:otto), le scelte in tavolata:otto:opz.
 const SEMI = { p: ['♠', 'picche'], c: ['♥', 'cuori'], f: ['♣', 'fiori'], q: ['♦', 'quadri'] };
 const VAL = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-const NOMI = { A: 'asso', J: 'fante', Q: 'donna', K: 're' };
 const COL = ['lemon', 'sky', 'pink', 'mint', 'orange', 'lilac', 'sand', 'coral'];
 const val = k => k.slice(0, -1), sem = k => k.slice(-1);
 // \uFE0E: il seme resta un carattere, non diventa un'emoji colorata
 const simbolo = s => SEMI[s][0] + '\uFE0E';
 const rosso = s => s === 'c' || s === 'q';
-const nome = k => `${NOMI[val(k)] || val(k)} di ${SEMI[sem(k)][1]}`;
+const nome = k => T.fra.nome(val(k), sem(k));
 // la carta piccola dentro le frasi (7♥) e quella disegnata
 const kk = k => `<b class="kk${rosso(sem(k)) ? ' r' : ''}" role="img" aria-label="${nome(k)}">${val(k)}${simbolo(sem(k))}</b>`;
-const faccia = k => `<b aria-hidden="true">${val(k)}</b><i aria-hidden="true">${simbolo(sem(k))}</i>`;
+const faccia = k => T.fra.svg(val(k), sem(k));
 // in mano: per seme, dall'asso al re, e gli 8 in fondo (si trovano subito)
 const ordine = k => (val(k) === '8' ? 100 : 'pcfq'.indexOf(sem(k)) * 20) + VAL.indexOf(val(k));
 const speciale = k => ['2', 'A', 'J'].includes(val(k));
@@ -165,7 +164,7 @@ const giocatori = s => `<ul class="otto-gioc">${s.nomi.map((x, j) =>
 const tavolo = (s, nuova) => {
   const c = cima(s);
   return `<div class="otto-tav"><div class="oc dorso" role="img" aria-label="Mazzo: ${s.mazzo.length} carte"><span>${s.mazzo.length}</span></div>
-    <div class="oc${rosso(sem(c)) ? ' r' : ''}${nuova && !piano.matches ? ' nuova' : ''}" role="img" aria-label="In mezzo: ${nome(c)}">${faccia(c)}</div>
+    <div class="oc${nuova && !piano.matches ? ' nuova' : ''}" role="img" aria-label="In mezzo: ${nome(c)}">${faccia(c)}</div>
     ${val(c) === '8' ? `<p class="otto-seme${rosso(s.seme) ? ' r' : ''}">Seme<b>${simbolo(s.seme)}</b>${SEMI[s.seme][1]}</p>` : ''}</div>`;
 };
 
@@ -198,12 +197,12 @@ const turno = s => {
     if (ok.length) return puoPescare(s) ? `<div class="pair"><button class="btn alt" id="pesca">Pesca</button>${vai}</div>` : vai;
     return puoPescare(s) ? '<button class="btn big" id="pesca">Pesca una carta</button>' : '<button class="btn big" id="passo">Passa</button>';
   };
-  const col = m.length > 18 ? 7 : m.length > 10 ? 6 : 5;
+  const col = m.length > 18 ? 7 : m.length > 10 ? 6 : m.length > 8 ? 5 : 4;
   T.view(T.screen(g.name, `${giocatori(s)}${tavolo(s)}
     <p class="otto-nota" aria-live="polite">${nota()}</p>
     <div class="otto-mano" style="--col:${col}">${m.map(k => {
       const si = ok.includes(k);
-      return `<button class="oc${rosso(sem(k)) ? ' r' : ''}${k === sel ? ' sel' : ''}${k === s.pescata ? ' pescata' : ''}" data-k="${k}" aria-label="${nome(k)}${si ? '' : ': non va'}" ${si ? `aria-pressed="${k === sel}"` : 'aria-disabled="true"'}>${faccia(k)}</button>`;
+      return `<button class="oc${k === sel ? ' sel' : ''}${k === s.pescata ? ' pescata' : ''}" data-k="${k}" aria-label="${nome(k)}${si ? '' : ': non va'}" ${si ? `aria-pressed="${k === sel}"` : 'aria-disabled="true"'}>${faccia(k)}</button>`;
     }).join('')}</div>`, `<div id="az">${azioni()}</div>`), el => {
     // da tre righe di carte in su le due in mezzo si rimpiccioliscono: anche a 360x640 con 8 giocatori non si scorre
     el.querySelector('.stage').classList.add('otto', ...(Math.ceil(m.length / col) >= 3 ? ['fitta'] : []));

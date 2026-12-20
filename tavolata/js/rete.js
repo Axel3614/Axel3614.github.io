@@ -58,8 +58,9 @@ const svela = (titolo, m, fatto) => T.view(T.screen(titolo,
   `<div class="who"><p class="lead">È arrivato il tuo segreto</p><p class="n">Tocca per vederlo</p><p>Non farlo vedere agli altri</p></div>`,
   `<button class="btn big" id="see">Mostra</button>`, false), el => {
   el.querySelector('#see').onclick = () => {
-    T.tone(660, .1); // uguale per tutti: chi è vicino sentirebbe chi è il cattivo T.buzz(20);
-    T.view(T.screen(titolo, `<div class="reveal${m.cattivo ? ' bad' : ''}" style="--c:var(--sky)">${m.lead ? `<p>${T.esc(m.lead)}</p>` : ''}<p class="w">${T.esc(m.w || '')}</p>${m.p ? `<p>${T.esc(m.p)}</p>` : ''}</div><p class="lead">Memorizza e non farti vedere.</p>`,
+    // suono, vibrazione e colore uguali per tutti: chi è vicino capirebbe chi è il cattivo
+    T.tone(660, .1); T.buzz(20);
+    T.view(T.screen(titolo, `<div class="reveal" style="--c:var(--sky)">${m.lead ? `<p>${T.esc(m.lead)}</p>` : ''}<p class="w${(m.w || '').length > 26 ? ' lunga' : ''}">${T.esc(m.w || '')}</p>${m.p ? `<p>${T.esc(m.p)}</p>` : ''}</div><p class="lead">Memorizza e non farti vedere.</p>`,
       `<button class="btn big" id="hide">Fatto, nascondi</button>`, false), el2 => { el2.querySelector('#hide').onclick = fatto; });
   };
 });
@@ -67,7 +68,8 @@ const svela = (titolo, m, fatto) => T.view(T.screen(titolo,
 T.rete = {};
 
 // chi apre: il codice grande, chi è entrato (× per togliere chi se n'è andato),
-// "Comincia" da min persone; poi(nomi, ids), in ordine di arrivo
+// "Comincia" da min persone a quante ne vuole il gioco (g.max); poi(nomi, ids,
+// io), in ordine di arrivo: io è il posto di chi ha aperto la stanza
 T.rete.apri = (g, min, poi) => {
   T.view(T.screen(g.name, '<div class="who"><p class="lead">Apro la stanza…</p></div>', '', false));
   apriStanza(g.id).then(s => T.view(T.screen(g.name, `<div class="who corto"><p class="lead">Sugli altri telefoni: Tavolata, <b>Entra con un codice</b></p><p class="n codice">${s}</p></div>
@@ -79,24 +81,24 @@ T.rete.apri = (g, min, poi) => {
     const stop = ascolta(s + '/gente', v => {
       l = Object.entries(v || {}).sort((a, b) => a[1].t - b[1].t);
       el.querySelector('#gente').innerHTML = l.map(([id, x]) => `<li class="${id === io ? 'y' : ''}">${T.esc(x.nome)}${id === io ? '' : ` <button class="via" data-via="${id}" aria-label="Togli ${T.esc(x.nome)}">×</button>`}</li>`).join('');
-      el.querySelector('#quanti').innerHTML = `Dentro: <b>${l.length}</b>${l.length < min ? ` · ne servono almeno ${min}` : ''}`;
-      via.disabled = l.length < min;
+      el.querySelector('#quanti').innerHTML = `Dentro: <b>${l.length}</b>${l.length < min ? ` · ne servono almeno ${min}` : l.length > g.max ? ` · al massimo ${g.max}` : ''}`;
+      via.disabled = l.length < min || l.length > g.max;
     });
     el.querySelector('#gente').onclick = e => { const b = e.target.closest('[data-via]'); if (b) manda(`${s}/gente/${b.dataset.via}`, null).catch(() => {}); };
     el.querySelector('#mio').addEventListener('change', e => { const n = e.target.value.trim(); if (n) { T.set('mio-nome', n); manda(`${s}/gente/${io}/nome`, n).catch(() => {}); } });
-    via.onclick = () => { stop(); poi(l.map(x => x[1].nome), l.map(x => x[0])); };
+    via.onclick = () => { stop(); const ids = l.map(x => x[0]); poi(l.map(x => x[1].nome), ids, ids.indexOf(io)); };
     return stop;
   }), () => { T.avviso('Niente internet: la stanza non si apre'); g.start(); });
 };
 
-// chi apre manda a ognuno il suo segreto ({lead, w, p, cattivo}) e guarda il suo
-// qui; poi aspetta che lo vedano tutti ("Avanti lo stesso" se qualcuno si è perso)
+// chi apre manda a ognuno il suo segreto ({lead, w, p}) e guarda il suo qui (se
+// non gioca, come il narratore dei Lupi, non è tra gli ids); poi aspetta che lo vedano tutti ("Avanti lo stesso" se qualcuno si è perso)
 T.rete.segreti = (g, ids, lista, poi) => {
   const s = mia.s, n = Date.now(), mio = lista[ids.indexOf(io)];
   manda(s + '/a', Object.fromEntries(ids.map((id, i) => [id, { n, ...lista[i] }])), 'PATCH')
     .catch(() => T.avviso('Niente internet: i segreti non sono partiti'));
   const attesa = () => T.view(T.screen(g.name, `<div class="who corto"><p class="lead">Ognuno guarda il suo telefono</p><p class="n" id="visti">…</p><p>hanno visto il segreto</p></div>`,
-    `<button class="btn big" id="via">Avanti</button><button class="btn alt" id="rivedi">Rivedi il tuo segreto</button>`), el => {
+    `<button class="btn big" id="via">Avanti</button>${mio ? '<button class="btn alt" id="rivedi">Rivedi il tuo segreto</button>' : ''}`), el => {
     const via = el.querySelector('#via');
     const stop = ascolta(s + '/visto', v => {
       const k = ids.filter(id => v && v[id] === n).length, manca = ids.length - k;
@@ -104,10 +106,11 @@ T.rete.segreti = (g, ids, lista, poi) => {
       via.textContent = manca ? `Avanti lo stesso (${manca === 1 ? 'manca 1' : `mancano ${manca}`})` : 'Tutti hanno visto: avanti';
     });
     via.onclick = () => { stop(); poi(); };
-    el.querySelector('#rivedi').onclick = () => { stop(); svela(g.name, mio, attesa); };
+    if (mio) el.querySelector('#rivedi').onclick = () => { stop(); svela(g.name, mio, attesa); };
     return stop;
   });
   // "visto" perso (stanza chiusa, niente internet): pazienza, chi apre ha "Avanti lo stesso"
+  if (!mio) return attesa();
   svela(g.name, mio, () => { manda(`${s}/visto/${io}`, n).catch(() => {}); attesa(); });
 };
 

@@ -10,7 +10,7 @@ const g = {
   rules: '<ol><li>Chi canta guarda la <b>canzone</b> sul telefono, senza farla vedere.</li><li>La canticchia <b>senza parole</b>: a bocca chiusa, con «na na na» o fischiando.</li><li>Gli altri gridano il titolo. Presa? Tocca la metà <b>destra</b>. Troppo difficile? La metà <b>sinistra</b> per passare.</li><li>Più canzoni fai indovinare prima che finisca il tempo, più punti.</li></ol>'
 };
 
-g.start = () => { punti = {}; turno = 0; setup(); };
+g.start = () => { punti = {}; turno = T.rnd(T.players().length || 1); setup(); };
 
 const setup = () => {
   T.inCorso = null;
@@ -50,7 +50,9 @@ const conta = (cfg, n) => {
 
 const canta = cfg => {
   const una = cfg.cat !== 'Tutte' && T.data.canzoni[cfg.cat];
-  const voci = una ? T.data.canzoni[cfg.cat] : Object.values(T.data.canzoni).flat();
+  // in «Tutte» quelle di Natale escono solo a dicembre e a gennaio
+  const inverno = [0, 11].includes(new Date().getMonth());
+  const voci = una || Object.entries(T.data.canzoni).flatMap(([k, l]) => k === 'Natale e feste' && !inverno ? [] : l);
   const mazzo = T.deck('canzoni:' + (una ? cfg.cat : 'Tutte'), voci);
   const res = [];
   let [titolo, chiLaCanta] = mazzo.next(), left = cfg.t, id = null, lock = false;

@@ -1,33 +1,17 @@
 {
 // Briscola: il gioco di carte tradizionale (di nessuno), con le 40 carte
-// napoletane disegnate da noi: coppe, denari, bastoni e spade, un colore per
-// seme. Tre carte a testa; la carta scoperta sotto il mazzo fa la briscola, il
+// napoletane disegnate da noi (T.nap, in mazzi.js). Tre carte a testa; la carta scoperta sotto il mazzo fa la briscola, il
 // seme che batte tutti gli altri. Non serve rispondere al seme: prende la più
 // forte del seme di chi ha cominciato, o la briscola più forte. Su 120 punti
 // vince chi ne fa più di 60. In 4 a coppie (il 1° col 3°), in 3 si toglie un 2.
 // Un telefono solo come in Otto matto: le carte si vedono dopo "Vedi le tue
 // carte". La partita resta salvata (tavolata:briscola).
-const SEMI = { c: 'coppe', d: 'denari', b: 'bastoni', s: 'spade' };
-const VAL = ['A', '2', '3', '4', '5', '6', '7', 'F', 'C', 'R'];
-const NOMI = { A: 'asso', F: 'fante', C: 'cavallo', R: 're' };
+const { kk, nome, seme } = T.nap;
 const FORZA = '24567FCR3A'; // dalla più debole alla più forte
 const PUNTI = { A: 11, 3: 10, R: 4, C: 3, F: 2 };
 const COL = ['lemon', 'sky', 'pink', 'mint'];
-// i semi, disegnati da noi in 100x100: coppa, moneta, bastone, spada
-const ICONA = {
-  c: 'M18 12h64c0 27-12 43-25 47v17h15v12H28V76h15V59C30 55 18 39 18 12z',
-  d: 'M50 6a44 44 0 1 1 0 88a44 44 0 1 1 0-88zm0 16a28 28 0 1 0 0 56a28 28 0 1 0 0-56zm0 16a12 12 0 1 1 0 24a12 12 0 1 1 0-24z',
-  b: 'M45 94l-1-58c-7-4-10-14-4-22 6-9 20-9 25 1 4 8 1 17-6 21l-4 58zM38 58a4 4 0 1 0 8 0a4 4 0 1 0-8 0zM54 74a4 4 0 1 0 8 0a4 4 0 1 0-8 0z',
-  s: 'M50 2l8 14v48H42V16zM26 64h48v10H26zM44 74h12v12H44zM43 91a7 7 0 1 0 14 0a7 7 0 1 0-14 0z'
-};
 const val = k => k[0], sem = k => k[1];
-const nome = k => `${NOMI[val(k)] || val(k)} di ${SEMI[sem(k)]}`;
-// la moneta ha i buchi (evenodd); il bastone no, se no i nodi bucano il bastone
-const icona = x => `<svg viewBox="0 0 100 100" aria-hidden="true"><path${x === 'd' ? ' fill-rule="evenodd"' : ''} d="${ICONA[x]}"/></svg>`;
-const faccia = k => `<b aria-hidden="true">${val(k)}</b>${icona(sem(k))}`;
-// la carta piccola dentro le frasi e quella disegnata
-const kk = k => `<b class="kk np s-${sem(k)}" role="img" aria-label="${nome(k)}">${val(k)}${icona(sem(k))}</b>`;
-const carta = (k, cl = '') => `<div class="oc np s-${sem(k)}${cl}" role="img" aria-label="${nome(k)}">${faccia(k)}</div>`;
+const carta = (k, cl = '') => `<div class="oc np${cl}" role="img" aria-label="${nome(k)}">${T.nap.svg(k)}</div>`;
 const forte = k => FORZA.indexOf(val(k));
 // in mano: per seme, dalla più debole alla più forte
 const ordine = k => 'cdbs'.indexOf(sem(k)) * 10 + forte(k);
@@ -43,8 +27,8 @@ const vince = (presa, br) => presa.reduce((w, p) => (sem(p.k) === sem(w.k) ? for
 
 const g = {
   id: 'briscola', min: 2, max: 4, squadre: 4, name: 'Briscola', color: 'lilac', meta: 'Da 2 a 4 · carte napoletane, in 4 a coppie',
-  icon: T.icon(`<path d="${ICONA.s}"/>`),
-  rules: '<ol><li>Tre carte a testa. La carta sotto il mazzo fa la <b>briscola</b>: il suo seme batte tutti gli altri.</li><li>A turno ognuno gioca una carta, <b>quella che vuole</b>: non serve rispondere al seme.</li><li>Prende la <b>più forte del seme di chi ha cominciato</b>, o la <b>briscola più forte</b>. Dalla più forte: <b>asso, 3, re, cavallo, fante</b>, 7, 6, 5, 4, 2. Chi prende pesca per primo e comincia.</li><li>Finite le carte si contano i punti: <b>asso 11, tre 10, re 4, cavallo 3, fante 2</b>. Su 120 vince chi ne fa <b>più di 60</b>.</li></ol><p>Sulle carte: <b>F</b> fante, <b>C</b> cavallo, <b>R</b> re. In 4 si gioca a coppie (il 1° col 3°); in 3 si toglie un 2.</p>'
+  icon: T.icon('<path d="M50 2l8 14v48H42V16zM26 64h48v10H26zM44 74h12v12H44zM43 91a7 7 0 1 0 14 0a7 7 0 1 0-14 0z"/>'),
+  rules: '<ol><li>Tre carte a testa. La carta sotto il mazzo fa la <b>briscola</b>: il suo seme batte tutti gli altri.</li><li>A turno ognuno gioca una carta, <b>quella che vuole</b>: non serve rispondere al seme.</li><li>Prende la <b>più forte del seme di chi ha cominciato</b>, o la <b>briscola più forte</b>. Dalla più forte: <b>asso, 3, re, cavallo, fante</b>, 7, 6, 5, 4, 2. Chi prende pesca per primo e comincia.</li><li>Finite le carte si contano i punti: <b>asso 11, tre 10, re 4, cavallo 3, fante 2</b>. Su 120 vince chi ne fa <b>più di 60</b>.</li></ol><p>In 4 si gioca a coppie (il 1° col 3°); in 3 si toglie un 2.</p>'
 };
 const salva = s => T.set('briscola', s);
 const piano = matchMedia('(prefers-reduced-motion: reduce)');
@@ -77,7 +61,7 @@ const setup = () => {
 
 const mano = (nomi, vinte = nomi.map(() => 0), primo = T.rnd(nomi.length)) => {
   // in 3 si toglie un 2 (39 carte, 13 giri): il 2 non vale punti
-  const m = T.shuffle(Object.keys(SEMI).flatMap(x => VAL.map(v => v + x)).filter(k => nomi.length !== 3 || k !== '2c'));
+  const m = T.shuffle(T.nap.tutte.filter(k => nomi.length !== 3 || k !== '2c'));
   const mani = nomi.map(() => m.splice(-3));
   // la briscola: scoperta sotto il mazzo, è l'ultima che si pesca
   const bri = m.pop(); m.unshift(bri);
@@ -132,7 +116,7 @@ const tavolo = (s, nuova, finito) => {
   for (let i = 0, x = presa.length ? presa[0].j : s.tocca; i < s.nomi.length; i++, x = dopo(s, x)) giro.push(x);
   const mazzo = s.mazzo.length
     ? `<figure><div class="oc dorso" role="img" aria-label="Mazzo: ${s.mazzo.length} carte"><span>${s.mazzo.length}</span></div><figcaption>Mazzo</figcaption></figure><figure>${carta(s.bri)}<figcaption>Briscola</figcaption></figure>`
-    : `<p class="otto-seme bri-seme s-${s.seme}">Briscola<b>${icona(s.seme)}</b>${SEMI[s.seme]}</p>`;
+    : `<p class="otto-seme bri-seme">Briscola<b>${seme(s.seme)}</b>${T.nap.semi[s.seme]}</p>`;
   return `<div class="bri-tav">${mazzo}</div><div class="bri-giro">${giro.map(x => {
     const p = presa.find(q => q.j === x), ultima = p && p === presa[presa.length - 1];
     return `<figure${fatto && x === s.ultima.w ? ' class="prende"' : ''} style="--c:var(--${COL[sq(s, x)]})">${p ? carta(p.k, nuova && ultima && !piano.matches ? ' nuova' : '') : `<div class="oc vuota${x === s.tocca && !fatto ? ' ora' : ''}"></div>`}<figcaption>${T.esc(s.nomi[x])}</figcaption></figure>`;
@@ -159,7 +143,7 @@ const turno = s => {
   const vai = () => sel ? `<button class="btn big" id="gioca">Gioca ${kk(sel)}</button>` : '<button class="btn big" id="gioca" disabled>Tocca una carta</button>';
   T.view(T.screen(g.name, `${tavolo(s)}
     <p class="otto-nota" aria-live="polite">${nota()}</p>
-    <div class="otto-mano bri-mano">${m.map(k => `<button class="oc np s-${sem(k)}${k === s.nuove[s.tocca] ? ' pescata' : ''}" data-k="${k}" aria-label="${nome(k)}" aria-pressed="false">${faccia(k)}</button>`).join('')}</div>`,
+    <div class="otto-mano bri-mano">${m.map(k => `<button class="oc np${k === s.nuove[s.tocca] ? ' pescata' : ''}" data-k="${k}" aria-label="${nome(k)}" aria-pressed="false">${T.nap.svg(k)}</button>`).join('')}</div>`,
     `<div id="az">${vai()}</div>`), el => {
     el.querySelector('.stage').classList.add('otto', 'bri');
     const az = el.querySelector('#az');

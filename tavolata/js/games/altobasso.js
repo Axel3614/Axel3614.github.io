@@ -4,12 +4,9 @@
 // o incassare e passare il telefono; una sbagliata fa perdere il piatto. Vince
 // chi arriva prima al traguardo. Senza nomi si gioca tutti insieme: la serie
 // più lunga, con il record che resta sul telefono.
-const SEMI = [['♠', 'n', 'picche'], ['♥', 'r', 'cuori'], ['♦', 'r', 'quadri'], ['♣', 'n', 'fiori']];
 const VALORI = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-const NOMI = { A: 'Asso', J: 'Fante', Q: 'Donna', K: 'Re' };
-// \uFE0E: il seme resta un carattere, non diventa un'emoji colorata
-const nuovoMazzo = () => T.shuffle(SEMI.flatMap(([s, c, nome]) => VALORI.map((v, i) => ({ v, n: i + 1, s: s + '\uFE0E', c, nome: `${NOMI[v] || v} di ${nome}` }))));
-const carta = (k, cls = '') => `<div class="carta ${k.c} ${cls}" role="img" aria-label="${k.nome}"><span class="ang" aria-hidden="true">${k.v}<br>${k.s}</span><span class="mid" aria-hidden="true"><b>${k.v}</b><i>${k.s}</i></span><span class="ang sotto" aria-hidden="true">${k.v}<br>${k.s}</span></div>`;
+const nuovoMazzo = () => T.shuffle([...'pcfq'].flatMap(s => VALORI.map((v, i) => ({ v, n: i + 1, s }))));
+const carta = (k, cls = '') => `<div class="carta ${cls}" role="img" aria-label="${T.fra.nome(k.v, k.s)}">${T.fra.svg(k.v, k.s)}</div>`;
 const dorso = '<div class="carta dorso" role="img" aria-label="Il mazzo"></div>';
 
 const g = {

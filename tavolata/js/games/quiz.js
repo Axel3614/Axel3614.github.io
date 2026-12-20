@@ -64,7 +64,7 @@ const partita = (cfg, membri) => {
   const una = cfg.cat !== 'Tutte' && T.data.quiz[cfg.cat];
   const voci = una ? T.data.quiz[cfg.cat].map(d => [cfg.cat, d]) : Object.entries(T.data.quiz).flatMap(([k, l]) => l.map(d => [k, d]));
   const mazzo = T.deck('quiz:' + (una ? cfg.cat : 'Tutte'), voci);
-  let turno = 0;
+  let turno = T.rnd(sq.length);
   T.inCorso = true;
   const tabellone = attiva => `<div class="tabq">${sq.map((s, j) => `<span class="${j === attiva ? 'on' : ''}" style="--c:var(--${s.c})"><small>${s.nome}</small><b>${punti[j]}</b></span>`).join('')}</div>`;
 

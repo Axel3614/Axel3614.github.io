@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.10.5';
+T.versione = '0.11.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -16,37 +16,95 @@ T.rnd = n => Math.floor(Math.random() * n);
 T.pick = a => a[T.rnd(a.length)];
 T.shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = T.rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-// mazzo senza ripetizioni: ricorda le carte già uscite anche tra una serata e l'altra.
-// Le carte dalla posizione base in poi sono quelle scritte da voi: finché ce n'è
-// qualcuna non ancora uscita, una volta su due esce una di quelle.
+// mazzo senza ripetizioni: ricorda le carte già uscite anche tra una serata e
+// l'altra. Le ricorda per contenuto, non per posizione: le carte si possono
+// aggiungere e rifare senza confondere la memoria, e i mazzi con la stessa
+// chiave la condividono. Finito il mazzo si ricomincia, mai dall'ultima uscita.
+// Le carte dalla posizione base in poi escono più spesso (quelle scritte da
+// voi): finché ce n'è una non ancora uscita, una volta su due tocca a loro.
+const firma = c => { let h = 5381; for (const x of JSON.stringify(c)) h = (Math.imul(h, 33) ^ x.codePointAt(0)) >>> 0; return h.toString(36); };
 T.deck = (id, items, base = items.length) => {
-  const key = 'deck:' + id;
-  let used = T.get(key, []).filter(i => i < items.length), ultima = -1;
+  const key = 'deck:' + id, firme = items.map(firma), used = new Set(T.get(key, []));
+  const libere = () => items.map((_, i) => i).filter(i => !used.has(firme[i]));
+  let ultima = -1;
   return {
     next() {
-      let free = [];
-      for (let i = 0; i < items.length; i++) if (!used.includes(i)) free.push(i);
-      if (!free.length) { used = []; free = items.map((_, i) => i); }
+      let free = libere();
+      if (!free.length) {
+        const u = [...used].pop();
+        firme.forEach(f => used.delete(f));
+        free = libere();
+        if (free.length > 1) free = free.filter(i => firme[i] !== u);
+      }
       const mie = free.filter(i => i >= base);
       const i = mie.length && Math.random() < .5 ? T.pick(mie) : T.pick(free);
-      used.push(i); T.set(key, used); ultima = i;
+      used.add(firme[i]); T.set(key, [...used]); ultima = i;
       return items[i];
     },
     // l'ultima carta uscita è una delle vostre?
     vostra: () => ultima >= base,
-    left() { return items.length - used.length; },
+    left: () => libere().length,
     size: items.length
   };
 };
+// fino alla 0.10 la memoria erano le posizioni (numeri): non vale più
+T.keys('deck:').forEach(k => { if (typeof T.get(k, [])[0] === 'number') T.del(k); });
+// nei file di js/data le carte si scrivono una per riga
+T.righe = t => t.trim().split('\n').map(x => x.trim());
 // le carte scritte da voi (www/js/vostre.js) e i mazzi che le mescolano alle altre
 T.mie = key => T.get('mie:' + key, []);
 T.mazzo = (id, key) => T.deck(id, T.data[key].concat(T.mie(key)), T.data[key].length);
-// le categorie di parole (Impostore, Chi sono), con le vostre se sono almeno 5
+
+// le categorie di parole (Impostore, Il falsario, Scarabocchi, Chi sono), con
+// le vostre se sono almeno 5. Quali usare si sceglie una volta per tutti i
+// giochi (l'utente: tutte, una, più di una, tutte tranne qualcuna). Si salvano
+// quelle spente, così una categoria nuova nasce accesa; di partenza sono spente
+// quelle da appassionati
+const VOSTRE = 'Le vostre parole', SPENTE = ['Videogiochi', 'Anime e manga', 'Sicilia'];
 T.categorie = () => {
   const c = Object.assign({}, T.data.cat), mie = T.mie('impostore');
-  if (mie.length >= 5) c['Le vostre parole'] = mie;
+  if (mie.length >= 5) c[VOSTRE] = mie;
   return c;
 };
+const spente = () => T.get('cat-spente', SPENTE);
+const accese = cats => { const k = Object.keys(cats), on = k.filter(x => !spente().includes(x)); return on.length ? on : k; };
+// il mazzo delle parole accese: carte [categoria, parola]. spesso: le categorie
+// che escono più spesso (le vostre; nel Mimo anche le azioni)
+T.parole = (id, cats = T.categorie(), spesso = [VOSTRE]) => {
+  const voci = accese(cats).flatMap(k => cats[k].map(w => [k, w]));
+  const altre = voci.filter(([k]) => !spesso.includes(k));
+  return T.deck(id, altre.concat(voci.filter(([k]) => spesso.includes(k))), altre.length);
+};
+// la riga "Parole" nelle impostazioni di un gioco e il suo foglio
+let catPagina = {};
+const elenco = l => l.join(', ').replace(/, ([^,]+)$/, ' e $1');
+const catTesto = () => {
+  const tutte = Object.keys(catPagina), on = accese(catPagina), off = tutte.filter(k => !on.includes(k));
+  return !off.length ? 'Tutte le categorie' : on.length <= 3 ? `Solo ${elenco(on)}` : off.length <= 4 ? `Tutte tranne ${elenco(off)}` : `${on.length} categorie su ${tutte.length}`;
+};
+T.catRiga = (cats = T.categorie()) => {
+  catPagina = cats;
+  return `<div class="row nomi"><span>Parole<small id="cat-t">${T.esc(catTesto())}</small></span><button class="btn alt" data-act="cat">Scegli</button></div>`;
+};
+T.catScegli = () => T.sheet(`<h3>Quali parole?</h3><p id="cat-n" role="status"></p>
+  <div class="seg" id="cats">${Object.keys(catPagina).map(k => `<button data-v="${T.esc(k)}" aria-pressed="${accese(catPagina).includes(k)}">${T.esc(k)}</button>`).join('')}</div>
+  <button class="btn alt" id="cat-tutte"></button><button class="btn" data-close>Fatto</button>`, 'Quali parole?', s => {
+  const bs = [...s.querySelectorAll('#cats button')], su = b => b.getAttribute('aria-pressed') === 'true';
+  const scrivi = () => {
+    const n = bs.filter(su).length;
+    s.querySelector('#cat-n').innerHTML = n ? `Accese: <b>${n}</b> su ${bs.length}. Toccale per accenderle o spegnerle.` : 'Nessuna accesa: <b>valgono tutte</b>.';
+    s.querySelector('#cat-tutte').textContent = n === bs.length ? 'Spegnile tutte' : 'Accendile tutte';
+    app.querySelector('#cat-t').textContent = catTesto();
+  };
+  const salva = () => {
+    // le spente di altri giochi (le azioni da mimare) restano come sono
+    T.set('cat-spente', [...spente().filter(k => !(k in catPagina)), ...bs.filter(b => !su(b)).map(b => b.dataset.v)]);
+    scrivi();
+  };
+  bs.forEach(b => b.onclick = () => { b.setAttribute('aria-pressed', !su(b)); salva(); });
+  s.querySelector('#cat-tutte').onclick = () => { const on = !bs.every(su); bs.forEach(b => b.setAttribute('aria-pressed', on)); salva(); };
+  scrivi();
+});
 T.tagVostra = '<span class="tag">scritta da voi</span>';
 
 // giocatori
@@ -55,6 +113,9 @@ T.setPlayers = l => T.set('players', l);
 T.names = n => { const p = T.players(); return Array.from({ length: n }, (_, i) => p[i] || 'Giocatore ' + (i + 1)); };
 // "ad Anna", "a Bruno": la d davanti ai nomi che cominciano per a
 T.ad = nome => /^a/i.test(String(nome).trim()) ? 'ad' : 'a';
+// a chi tocca quando lo sceglie l'app (lo psicologo, il delfino): a caso, ma
+// nessuno due volte finché non è toccato a tutti. Senza nomi: null
+T.aChi = id => { const p = T.players(); return p.length ? T.deck('turno:' + id, p).next() : null; };
 T.count = (min = 3) => Math.max(min, T.players().length || 6);
 // la riga dei nomi in cima ai giochi che li usano: si mettono o si cambiano
 // senza tornare alla home (l'utente: "sennò non si capisce nulla"). min: da
@@ -203,6 +264,7 @@ app.addEventListener('click', e => {
   const a = e.target.closest('[data-act]');
   if (a && a.dataset.act === 'back') T.indietro();
   if (a && a.dataset.act === 'nomi') T.cambiaNomi();
+  if (a && a.dataset.act === 'cat') T.catScegli();
   if (a && a.dataset.act === 'rules' && T.cur) T.rules(T.cur);
 });
 

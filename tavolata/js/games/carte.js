@@ -45,7 +45,7 @@ T.add({
   start() {
     const dv = T.mazzo('verita', 'verita'), dob = T.mazzo('obblighi', 'obblighi');
     const p = T.players();
-    let i = 0;
+    let i = T.rnd(p.length || 1);
     const who = () => p.length ? `<p class="lead">Tocca ${T.ad(p[i % p.length])}</p><p class="say">${T.esc(p[i % p.length])}</p>` : `<p class="say">Obbligo o verità?</p>`;
     // la prima volta anche la riga dei nomi, per metterli o cambiarli
     const choose = primo => T.view(T.screen(this.name, (primo === true ? T.nomiRiga(2) : '') + who(),

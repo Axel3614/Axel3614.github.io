@@ -16,7 +16,7 @@ const MAZZI = [
     pulisci: s => conFine(pulito(s), '?', /[?]$/) },
   { k: 'obblighi', nome: 'Obblighi', spiega: 'Una cosa da <b>fare stando seduti</b>', esempio: 'Canta il ritornello della tua canzone preferita.',
     pulisci: s => conFine(pulito(s), '.', /[.!?]$/) },
-  { k: 'questa', nome: 'Questa o quella', spiega: 'Due cose tra cui <b>scegliere</b>', esempio: ['Mare', 'Montagna'], due: true,
+  { k: 'questa', nome: 'Questa o quella', spiega: 'Due cose tra cui <b>scegliere</b>', esempio: ['Perdere il telefono', 'Perdere la voce'], due: true,
     pulisci: s => { s = pulito(s); return s.charAt(0).toUpperCase() + s.slice(1); } },
   { k: 'catena', nome: 'Catena', spiega: 'Frasi da disegnare per <b>Scarabocchi a catena</b>', esempio: 'Un criceto in palestra',
     pulisci: s => { s = via(pulito(s), /[.!]+$/); return s.charAt(0).toUpperCase() + s.slice(1); } },

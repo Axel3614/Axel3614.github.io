@@ -10,16 +10,18 @@ const g = {
 };
 const COL = ['lemon', 'sky', 'pink', 'mint', 'orange', 'lilac', 'sand', 'coral'];
 const OCHE = new Set([5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54, 59]);
+// le caselle speciali, disegnate a colori come le carte (mazzi.js): 100x100, contorno spesso perché si vedono a 25 px
 const ICONE = {
-  oca: '<path d="M8 52l18 6c6-4 14-6 24-5l10 1c4-8 3-16-1-22-4-8 1-18 10-18 7 0 12 5 12 11l15 5-15 4c-1 9-5 16-10 22 9 6 12 16 8 26-6 12-20 18-38 18-20 0-34-10-36-28-1-8 1-14 3-20z"/>',
-  ponte: '<path d="M4 34h92v14h-8C82 32 68 24 50 24S18 32 12 48H4z"/><path d="M4 48h10v36H4zM86 48h10v36H86z"/>',
-  locanda: '<path d="M50 10L6 46h12v42h24V64h16v24h24V46h12z"/>',
-  pozzo: '<path d="M18 30h64L72 12H28z"/><path d="M26 30h7v22h-7zM67 30h7v22h-7z"/><rect x="14" y="52" width="72" height="36" rx="8"/>',
-  labirinto: '<path d="M12 12h76v76H24V24h52v52H36V36h28v28H48" fill="none" stroke="currentColor" stroke-width="9"/>',
-  prigione: '<path d="M10 10h80v9H10zM10 81h80v9H10zM18 19h9v62h-9zM37 19h9v62h-9zM55 19h9v62h-9zM73 19h9v62h-9z"/>',
-  scheletro: '<path fill-rule="evenodd" d="M50 8C27 8 12 24 12 45c0 12 6 21 14 27v18h48V72c8-6 14-15 14-27C88 24 73 8 50 8zM28 46a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM54 46a9 9 0 1 0 18 0a9 9 0 1 0-18 0z"/>',
-  arrivo: '<path d="M50 4l13 29 31 3-23 21 7 31-28-17-28 17 7-31L6 36l31-3z"/>'
+  oca: '<path d="M8 50C8 80 24 92 52 92C76 92 90 80 86 64C84 56 78 52 71 50C76 40 75 32 74 25C72 13 62 7 53 10C43 13 41 23 45 33C48 41 47 47 43 52C34 50 27 54 23 58Z" fill="#fff"/><path d="M32 66C42 58 58 60 66 68C58 82 40 82 32 66Z" fill="#e3d6c6"/><path d="M73 17L95 25L73 33Z" fill="#ff8a1f"/><circle cx="62" cy="22" r="3.5" fill="#2a1216" stroke="none"/>',
+  ponte: '<path d="M3 84q12-9 24 0t24 0t24 0t22 0" fill="none" stroke="#1d4a91"/><path d="M3 36C22 20 78 20 97 36V72H80C80 54 66 46 50 46S20 54 20 72H3Z" fill="#e8c39a"/><path d="M3 36C22 20 78 20 97 36" fill="none"/><path d="M16 46v12M84 46v12M34 34v8M50 31v8M66 34v8" fill="none" stroke-width="4"/>',
+  locanda: '<path d="M18 44V90H82V44Z" fill="#fff8ef"/><path d="M50 8L6 48H94Z" fill="#e0332a"/><path d="M41 90V64H59V90Z" fill="#7d4a1f"/><path d="M24 56h12v14H24zM64 56h12v14H64z" fill="#ffe08a"/>',
+  pozzo: '<path d="M26 34V58M74 34V58" fill="none" stroke-width="9"/><path d="M50 6L14 36H86Z" fill="#bd7a3e"/><path d="M50 36V50" fill="none" stroke-width="4"/><path d="M42 48h16l-3 14H45z" fill="#c3cad6"/><path d="M14 60H86V92H14Z" fill="#c3cad6"/><path d="M14 76H86M38 60V76M62 60V76M50 76V92M26 76V92M74 76V92" fill="none" stroke-width="4"/>',
+  labirinto: '<path d="M13 13H87V87H25V25H74V74H38V38H61V61H50" fill="none" stroke-width="15"/><path d="M13 13H87V87H25V25H74V74H38V38H61V61H50" fill="none" stroke="#5fc46a" stroke-width="7"/>',
+  prigione: '<path d="M10 10H90V90H10Z" fill="#5a4240"/><path d="M30 10V90M50 10V90M70 10V90" fill="none" stroke-linecap="butt" stroke-width="13"/><path d="M30 10V90M50 10V90M70 10V90" fill="none" stroke-linecap="butt" stroke="#dfe5ee" stroke-width="6"/><path d="M10 10H90V90H10Z" fill="none" stroke-width="9"/>',
+  scheletro: '<path d="M50 7C26 7 10 23 10 45C10 58 17 67 27 72V92H73V72C83 67 90 58 90 45C90 23 74 7 50 7Z" fill="#fff"/><circle cx="34" cy="46" r="10" fill="#2a1216"/><circle cx="66" cy="46" r="10" fill="#2a1216"/><path d="M50 58L45 67H55Z" fill="#2a1216" stroke-width="3"/><path d="M42 78V92M58 78V92" fill="none" stroke-width="4"/>',
+  arrivo: '<path d="M50 5L63 35L95 38L71 59L78 91L50 74L22 91L29 59L5 38L37 35Z" fill="#ffc233"/>'
 };
+const disegno = k => `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#2a1216" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">${ICONE[k]}</g></svg>`;
 const SPECIALI = { 6: 'ponte', 19: 'locanda', 31: 'pozzo', 42: 'labirinto', 52: 'prigione', 58: 'scheletro', 63: 'arrivo' };
 const tipo = n => SPECIALI[n] || (OCHE.has(n) ? 'oca' : '');
 const COLORE = { oca: 'lemon', ponte: 'sky', locanda: 'orange', pozzo: 'lilac', labirinto: 'pink', prigione: 'coral', scheletro: 'sand', arrivo: 'mint' };
@@ -42,7 +44,7 @@ const setup = () => {
   const c = Object.assign({ n: 4 }, T.get('oca:opz', {}));
   T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}
     ${T.quanti('n', Math.max(2, Math.min(8, c.n)), 2, 8)}
-  </div><div class="oca-legenda">${Object.entries({ oca: 'Oca: altri passi', ponte: '6 Ponte', locanda: '19 Locanda', pozzo: '31 Pozzo', labirinto: '42 Labirinto', prigione: '52 Prigione', scheletro: '58 Scheletro', arrivo: '63 Arrivo' }).map(([k, t]) => `<span style="--c:var(--${COLORE[k]})"><svg viewBox="0 0 100 100" aria-hidden="true">${ICONE[k]}</svg>${t}</span>`).join('')}</div>`,
+  </div><div class="oca-legenda">${Object.entries({ oca: 'Oca: altri passi', ponte: '6 Ponte', locanda: '19 Locanda', pozzo: '31 Pozzo', labirinto: '42 Labirinto', prigione: '52 Prigione', scheletro: '58 Scheletro', arrivo: '63 Arrivo' }).map(([k, t]) => `<span style="--c:var(--${COLORE[k]})">${disegno(k)}${t}</span>`).join('')}</div>`,
   `<button class="btn big" id="go">Inizia</button>`), el => {
     el.querySelector('#go').onclick = () => {
       const n = T.num('n');
@@ -117,7 +119,7 @@ const avanti = s => {
 // ---- la partita: in alto a chi tocca e l'ultimo tiro, poi il tabellone, sotto "Tira i dadi"
 const casella = n => {
   const r = Math.floor(n / 8), c = r % 2 ? 7 - n % 8 : n % 8, t = n === 0 ? 'via' : tipo(n);
-  return `<div class="cas${t ? ' c-' + t : ''}${COLORE[t] ? ' sp' : ''}" data-n="${n}" style="grid-row:${8 - r};grid-column:${c + 1}${COLORE[t] ? `;--c:var(--${COLORE[t]})` : ''}"><span class="nr">${n === 0 ? 'Via' : n}</span>${ICONE[t] ? `<svg viewBox="0 0 100 100" aria-hidden="true">${ICONE[t]}</svg>` : ''}<span class="pd"></span></div>`;
+  return `<div class="cas${t ? ' c-' + t : ''}${COLORE[t] ? ' sp' : ''}" data-n="${n}" style="grid-row:${8 - r};grid-column:${c + 1}${COLORE[t] ? `;--c:var(--${COLORE[t]})` : ''}"><span class="nr">${n === 0 ? 'Via' : n}</span>${ICONE[t] ? disegno(t) : ''}<span class="pd"></span></div>`;
 };
 const pedina = (s, j) => `<i class="pedina${j === s.tocca ? ' ora' : ''}" data-p="${j}" style="--c:var(--${COL[j % COL.length]})"></i>`;
 

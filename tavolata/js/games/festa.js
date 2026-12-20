@@ -2,20 +2,27 @@
 // --- Chi è più propenso: versione Impostore ---
 const all = n => [...Array(n).keys()];
 const pi = {
-  id: 'propimp', min: 4, max: 30, name: 'Propenso: versione Impostore', color: 'coral', meta: 'Da 4 · uno ha una domanda diversa',
+  id: 'propimp', min: 4, max: 30, telefoni: true, name: 'Propenso: versione Impostore', color: 'coral', meta: 'Da 4 · uno ha una domanda diversa',
   icon: T.icon('<circle cx="34" cy="50" r="22"/><circle cx="72" cy="50" r="16" opacity=".55"/><path d="M50 8l7 18H43z"/>'),
   rules: '<ol><li>Il telefono passa a tutti: ognuno legge la domanda “Chi è più propenso a…”. L’impostore ne legge una <b>diversa</b>, ma non sa di essere l’impostore.</li><li>Al tre, tutti indicano qualcuno.</li><li>Poi si legge ad alta voce la domanda vera: chi ha indicato in modo strano?</li><li>Si vota l’impostore e si svela.</li></ol>'
 };
 pi.start = () => {
   const c = Object.assign({ n: T.count(4) }, T.get('propimp', {}));
   if (T.players().length >= 4) c.n = T.players().length;
-  T.view(T.screen(pi.name, `<div class="set">${T.nomiRiga(4)}${T.quanti('n', c.n, 4, 30)}</div>`,
+  T.view(T.screen(pi.name, `<div class="set">
+    <label class="row" for="tel"><span>Ognuno col suo telefono<small>Gli altri entrano col codice e leggono la domanda sul loro</small></span>${T.sw('tel', c.tel)}</label>
+    ${T.nomiRiga(4)}${T.quanti('n', c.n, 4, 30)}</div>`,
     `<button class="btn big" id="go">Inizia</button>`), el => {
-    el.querySelector('#go').onclick = () => { const cfg = { n: T.num('n') }; T.set('propimp', cfg); playPI(cfg); };
+    el.querySelector('#go').onclick = () => {
+      const cfg = { n: T.num('n'), tel: T.on('tel') };
+      T.set('propimp', cfg);
+      if (cfg.tel) T.rete.apri(pi, 4, (nomi, ids) => playPI(cfg, nomi, ids)); else playPI(cfg);
+    };
   });
 };
-const playPI = cfg => {
-  const n = cfg.n, names = T.names(n), d = T.deck('propenso', T.data.propenso);
+// con più telefoni nomi e ids vengono dalla stanza, in ordine di arrivo
+const playPI = (cfg, nomi, ids) => {
+  const names = nomi || T.names(cfg.n), n = names.length, d = T.mazzo('propenso', 'propenso');
   const q = d.next(), q2 = d.next(), imp = T.rnd(n);
   let i = 0;
   const pass = () => T.view(T.screen(pi.name, `<div class="who"><p class="lead">Passa il telefono ${T.ad(names[i])}</p><p class="n">${T.esc(names[i])}</p><p class="count">${i + 1} di ${n}</p></div>`,
@@ -27,10 +34,11 @@ const playPI = cfg => {
     el.querySelector('#q').onclick = () => T.view(T.screen(pi.name, `<div class="card" style="--c:var(--coral)"><span class="k">La domanda vera era</span><span class="t">Chi è più propenso a ${T.esc(q)}?</span></div><p class="lead">Discutete e votate l'impostore.</p>`,
       `<button class="btn big" id="rv">Svela l'impostore</button>`), e2 => {
       e2.querySelector('#rv').onclick = () => T.view(T.screen(pi.name, `<div class="reveal bad"><p>L'impostore era</p><p class="w">${T.esc(names[imp])}</p><p>La sua domanda: chi è più propenso a ${T.esc(q2)}?</p></div>`,
-        `<button class="btn big" id="again">Nuovo giro</button>`), e3 => { e3.querySelector('#again').onclick = () => playPI(cfg); });
+        `<button class="btn big" id="again">Nuovo giro</button>`), e3 => { e3.querySelector('#again').onclick = () => playPI(cfg, nomi, ids); });
     });
   });
-  pass();
+  if (ids) T.rete.segreti(pi, ids, names.map((_, j) => ({ lead: 'Chi è più propenso a…', w: `${j === imp ? q2 : q}?`, p: 'Pensa a chi indicheresti. Non dirlo!' })), point);
+  else pass();
 };
 T.add(pi);
 
@@ -38,13 +46,30 @@ T.add(pi);
 const mic = {
   id: 'microfono', min: 2, max: 30, name: 'Prendi il microfono', color: 'lilac', meta: 'Tutti · canta una canzone con la parola',
   icon: T.icon('<rect x="34" y="6" width="32" height="52" rx="16"/><path d="M22 44a28 28 0 0 0 56 0h-8a20 20 0 0 1-40 0z"/><rect x="46" y="70" width="8" height="18"/><rect x="30" y="86" width="40" height="8" rx="4"/>'),
-  rules: '<ol><li>Esce una parola.</li><li>Il primo che canta un pezzo di una canzone che contiene quella parola prende il telefono e fa un punto.</li><li>Niente canzoni già cantate in questa partita.</li><li>Vince chi arriva per primo a 10 punti, o chi fa ridere di più.</li></ol>'
+  rules: '<ol><li>Esce una parola.</li><li>Il primo che canta <b>cinque parole di fila</b> di una canzone che la contiene prende il punto: toccate il suo nome.</li><li>Niente canzoni già cantate in questa partita.</li><li>Nessuno ne trova una? Altra parola. Vince chi arriva a <b>5 punti</b>.</li></ol>'
 };
+const TRAGUARDO = 5;
 mic.start = () => {
-  const d = T.deck('microfono', T.data.microfono);
-  const show = () => T.view(T.screen(mic.name, `<div class="card" style="--c:var(--lilac);align-items:center;text-align:center"><span class="k">Canta una canzone con</span><span class="t" style="font-size:clamp(40px,13vw,64px)">${T.esc(d.next())}</span></div><p class="lead">Chi canta per primo prende il telefono!</p>`,
-    `<button class="btn big" id="nx">Prossima parola</button>`), el => { el.querySelector('#nx').onclick = () => { T.tone(660, .06); show(); }; });
-  show();
+  const d = T.deck('microfono', T.data.microfono), p = T.players(), punti = p.length >= 2 ? p.map(() => 0) : [];
+  T.inCorso = null;
+  const show = primo => T.view(T.screen(mic.name, `${primo === true ? T.nomiRiga(2) : ''}<div class="card canta" style="--c:var(--lilac)"><span class="k">Canta una canzone con</span><span class="t">${T.esc(d.next())}</span></div>
+    ${punti.length ? `<p class="lead">Chi l'ha cantata? Tocca il nome.</p><div class="scelte">${p.map((x, j) => `<button data-j="${j}">${T.esc(x)} <b class="num">${punti[j]}</b></button>`).join('')}</div>` : '<p class="lead">Chi canta per primo prende il telefono!</p>'}`,
+    `<button class="btn big" id="nx">${punti.length ? 'Nessuno: altra parola' : 'Prossima parola'}</button>`), el => {
+    el.querySelector('#nx').onclick = () => { T.tone(440, .06); show(); };
+    el.querySelectorAll('.scelte button').forEach(b => b.onclick = () => {
+      const j = +b.dataset.j;
+      T.inCorso = ++punti[j] < TRAGUARDO;
+      T.tone(880, .12); T.buzz(40);
+      T.inCorso ? show() : vince(j);
+    });
+  });
+  const vince = j => {
+    [523, 659, 784, 1046].forEach((f, k) => setTimeout(() => T.tone(f, .16), k * 120));
+    T.view(T.screen(mic.name, `<div class="who"><p class="lead">Vince il microfono</p><p class="n">${T.esc(p[j])}</p></div>
+      <ul class="res${p.length > 6 ? ' tanti' : ''}">${p.map((x, k) => `<li class="${k === j ? 'y' : ''}">${T.esc(x)} <b class="num">${punti[k]}</b></li>`).join('')}</ul>`,
+    `<button class="btn big" id="again">Nuova partita</button>`), el => { el.querySelector('#again').onclick = mic.start; });
+  };
+  show(true);
 };
 T.add(mic);
 
@@ -59,11 +84,12 @@ ff.start = () => {
   // {nome}: uno dei giocatori (sempre lo stesso nella storia), se no "qualcuno di noi"
   const chi = p.length ? T.pick(p) : 'qualcuno di noi';
   const story = d.next().replace(/\{nome\}/g, (m, i) => i === 0 ? chi[0].toUpperCase() + chi.slice(1) : chi);
+  const via = T.rnd(p.length || 1);
   let k = 0;
   const step = () => {
-    const good = k % 2 === 0, who = p.length ? p[k % p.length] : null;
+    const good = k % 2 === 0, who = p.length ? p[(via + k) % p.length] : null;
     T.view(T.screen(ff.name, `${k === 0 ? T.nomiRiga(2) : ''}<div class="card" style="--c:var(--sand);min-height:0"><span class="k">La storia</span><span class="t" style="font-size:clamp(20px,5.6vw,26px)">${T.esc(story)}</span></div>
-      <div class="who" style="background:var(${good ? '--lemon' : '--coral'});color:var(--wine)">${who ? `<p>Tocca ${T.ad(who)} <b>${T.esc(who)}</b></p>` : ''}<p class="n" style="color:var(--wine)">${good ? 'Per fortuna…' : 'Purtroppo…'}</p></div>`,
+      <div class="who" style="background:var(${good ? '--lemon' : '--coral'});color:var(--wine);padding:18px 20px">${who ? `<p>Tocca ${T.ad(who)} <b>${T.esc(who)}</b></p>` : ''}<p class="n" style="color:var(--wine)">${good ? 'Per fortuna…' : 'Purtroppo…'}</p></div>`,
       `<button class="btn big" id="nx">Fatto, avanti</button><button class="btn alt" id="new">Nuova storia</button>`), el => {
       el.querySelector('#nx').onclick = () => { k++; T.tone(good ? 520 : 780, .08); step(); };
       el.querySelector('#new').onclick = ff.start;
@@ -80,8 +106,7 @@ const df = {
   rules: '<ol><li>Si sceglie il delfino: si allontana o si tappa le orecchie.</li><li>Gli altri leggono l’azione segreta.</li><li>Il delfino torna e prova a fare cose a caso. Gli altri non parlano: dicono solo “Sì!” (o fischiano) quando si avvicina all’azione giusta.</li><li>Il delfino vince quando fa l’azione. Poi tocca a un altro.</li></ol>'
 };
 df.start = () => {
-  const d = T.deck('delfino', T.data.delfino), p = T.players();
-  const who = p.length ? T.pick(p) : null;
+  const d = T.deck('delfino', T.data.delfino), who = T.aChi('delfino');
   let a = d.next();
   const intro = () => T.view(T.screen(df.name, `${T.nomiRiga(2)}<div class="who"><p class="lead">Il delfino è</p><p class="n">${who ? T.esc(who) : 'chi volete voi'}</p><p>Delfino: tappati le orecchie e chiudi gli occhi.</p></div>`,
     `<button class="btn big" id="sh">Il delfino non guarda: mostra l'azione</button>`), el => { el.querySelector('#sh').onclick = show; });

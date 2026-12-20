@@ -8,15 +8,14 @@ const g = {
 };
 
 g.start = () => {
-  const c = Object.assign({ m: 'fronte', cat: 'Tutto', t: 60 }, T.get('chisono', {}));
-  const keys = Object.keys(cats());
+  const c = Object.assign({ m: 'fronte', t: 60 }, T.get('chisono', {}));
   T.view(T.screen(g.name, `<div class="set">
     <div class="blk"><span>Come si gioca</span>${T.seg('m', [['fronte', 'Chi sono? (sulla fronte)'], ['mimo', 'Mimo']], c.m)}</div>
-    <div class="blk"><span>Parole</span>${T.seg('cat', [['Tutto', 'Tutto'], ...keys.map(k => [k, k])], keys.includes(c.cat) ? c.cat : 'Tutto')}</div>
+    ${T.catRiga(cats())}
     <div class="blk"><span>Tempo</span>${T.seg('t', [[45, '45 secondi'], [60, '1 minuto'], [90, '1 minuto e mezzo']], c.t)}</div>
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
     el.querySelector('#go').onclick = () => {
-      const cfg = { m: T.segv('m') || 'fronte', cat: T.segv('cat') || 'Tutto', t: +(T.segv('t') || 60) };
+      const cfg = { m: T.segv('m') || 'fronte', t: +(T.segv('t') || 60) };
       T.set('chisono', cfg); ready(cfg);
     };
   });
@@ -41,11 +40,10 @@ const count = (cfg, n) => {
 };
 
 const play = cfg => {
-  const all = cats();
-  const pool = cfg.cat === 'Tutto' || !all[cfg.cat] ? Object.values(all).flat() : all[cfg.cat];
-  const deck = T.deck('chisono:' + cfg.cat, pool);
-  const res = [];
-  let word = deck.next(), left = cfg.t, id = null, lock = false;
+  // nel Mimo le azioni escono più spesso: sono le più belle da mimare
+  const deck = T.parole('chisono', cats(), cfg.m === 'mimo' ? ['Azioni da mimare', 'Le vostre parole'] : undefined);
+  const res = [], pesca = () => deck.next()[1];
+  let word = pesca(), left = cfg.t, id = null, lock = false;
   T.view(`<div class="hs" id="hs"><div class="hst" id="hst">${left}</div><p class="hsw" id="w">${T.esc(word)}</p>
     <button class="hsb no" id="no" aria-label="Passo">Passo</button><button class="hsb ok" id="ok" aria-label="Indovinata">Preso!</button></div>`, el => {
     const hs = el.querySelector('#hs'), w = el.querySelector('#w'), tt = el.querySelector('#hst');
@@ -56,7 +54,7 @@ const play = cfg => {
       hs.classList.add(ok ? 'flash-ok' : 'flash-no');
       T.mark(hs, ok);
       T.tone(ok ? 880 : 220, .15, ok ? 'sine' : 'square', .15); T.buzz(ok ? 60 : [40, 40, 40]);
-      setTimeout(() => { hs.classList.remove('flash-ok', 'flash-no'); word = deck.next(); w.textContent = word; lock = false; }, 450);
+      setTimeout(() => { hs.classList.remove('flash-ok', 'flash-no'); word = pesca(); w.textContent = word; lock = false; }, 450);
     };
     el.querySelector('#ok').onclick = () => next(true);
     el.querySelector('#no').onclick = () => next(false);

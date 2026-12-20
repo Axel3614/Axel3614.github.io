@@ -203,11 +203,12 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  'Novità grossa: <b>ognuno col suo telefono</b>. Nell\'Impostore e nella Spia accendete «Ognuno col suo telefono»: gli altri toccano <b>Entra con un codice</b> e vedono il segreto sul loro.',
-  'Gioco nuovo: la <b>Briscola</b>, con le carte napoletane. In 4 si gioca a coppie.',
-  'Nella home c\'è il filtro <b>Più telefoni</b>: i giochi da fare ognuno col suo telefono.'
+  '<b>Lupi</b>: 44 ruoli speciali da scegliere. Il telefono dice al narratore chi chiamare.',
+  '<b>Parole e domande rifatte</b>, e le carte da gioco adesso si capiscono.',
+  '<b>Regole come le scatole vere</b>: provate «Accuso!» nella Spia.',
+  '<b>Ognuno col suo telefono</b> anche in Falsario, Lupi e Propenso impostore.'
 ];
-// i giochi arrivati con questa versione e con la 0.9.0 (per chi l'ha saltata)
+// i giochi arrivati con le ultime versioni (per chi le ha saltate)
 const NUOVI = ['briscola', 'otto', 'oca', 'banca'];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');

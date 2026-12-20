@@ -2,7 +2,7 @@
 const g = {
   id: 'proibita', min: 4, max: 30, squadre: true, name: 'Parola proibita', color: 'orange', meta: 'A squadre · spiega senza dire le parole vietate',
   icon: T.icon('<circle cx="50" cy="50" r="40"/><rect x="18" y="43" width="64" height="14" rx="7" fill="var(--c)" style="fill:var(--c)"/>'),
-  rules: '<ol><li>Due squadre. A turno, uno della squadra prende il telefono e fa indovinare la parola ai compagni.</li><li>Non può dire la parola né le cinque parole vietate scritte sotto (nemmeno pezzi di parola).</li><li><b>Indovinata</b> vale +1. Se dice una parola vietata, gli avversari premono <b>Vietata!</b>: −1. <b>Passo</b> vale 0.</li><li>Quando finisce il tempo tocca all’altra squadra. Vince chi arriva prima al traguardo.</li></ol>'
+  rules: '<ol><li>Due squadre. A turno, uno della squadra prende il telefono e fa indovinare la parola ai compagni.</li><li>Non può dire la parola né le cinque vietate scritte sotto, nemmeno un pezzo. Niente gesti, niente “fa rima con…”.</li><li><b>Indovinata</b> vale un punto. Se scappa una <b>vietata</b>, o se si dice <b>passo</b>, il punto va agli avversari.</li><li>Quando finisce il tempo tocca all’altra squadra. Vince chi arriva prima al traguardo.</li></ol>'
 };
 
 g.start = () => {
@@ -31,34 +31,36 @@ const match = cfg => {
 
   const play = () => {
     prev = score.slice();
-    let left = cfg.t, card = deck.next(), id = null, got = 0;
+    let left = cfg.t, card = deck.next(), id = null, got = 0, loro = 0;
     const draw = () => `<div class="tab" style="--c:var(--orange)"><p class="tw">${T.esc(card[0])}</p><ul>${card[1].map(x => `<li>${T.esc(x)}</li>`).join('')}</ul></div>`;
-    T.view(T.screen(g.name, `<div class="timer" id="tm">${left}</div><p class="got">Punti di questo turno: <b id="got">0</b></p><div id="card" class="spot">${draw()}</div>`,
+    T.view(T.screen(g.name, `<div class="timer" id="tm">${left}</div><p class="got">A voi <b id="got">0</b> · a loro <b id="loro">0</b></p><div id="card" class="spot">${draw()}</div>`,
       `<div class="actions three" style="padding:0"><button class="btn alt" id="pa">Passo</button><button class="btn" id="vi" style="background:var(--red);color:#fff">Vietata!</button><button class="btn" id="ok">Indovinata</button></div>`, false), el => {
-      const box = el.querySelector('#card'), tm = el.querySelector('#tm'), gt = el.querySelector('#got');
-      const next = d => {
-        score[team] += d; got += d;
-        T.tone(d > 0 ? 880 : d < 0 ? 160 : 440, .12, d < 0 ? 'sawtooth' : 'sine', .15);
-        if (d < 0) T.buzz([80, 40, 80]);
+      const box = el.querySelector('#card'), tm = el.querySelector('#tm');
+      // il punto è di chi spiega o, se è vietata o passa, degli avversari
+      const next = (presa, vietata) => {
+        if (presa) { score[team]++; got++; } else { score[1 - team]++; loro++; }
+        T.tone(presa ? 880 : vietata ? 160 : 330, .12, vietata ? 'sawtooth' : 'sine', .15);
+        if (vietata) T.buzz([80, 40, 80]);
         card = deck.next(); box.innerHTML = draw();
-        if (d) T.mark(box, d > 0);
-        gt.textContent = (got > 0 ? '+' : '') + got;
+        T.mark(box, presa);
+        el.querySelector('#got').textContent = got; el.querySelector('#loro').textContent = loro;
       };
-      el.querySelector('#ok').onclick = () => next(1);
-      el.querySelector('#vi').onclick = () => next(-1);
-      el.querySelector('#pa').onclick = () => next(0);
+      el.querySelector('#ok').onclick = () => next(true);
+      el.querySelector('#vi').onclick = () => next(false, true);
+      el.querySelector('#pa').onclick = () => next(false);
       id = setInterval(() => {
         left--; tm.textContent = left;
         if (left <= 5 && left > 0) T.tone(900, .05, 'square', .1);
-        if (left <= 0) { clearInterval(id); id = null; done(got); }
+        if (left <= 0) { clearInterval(id); id = null; done(got, loro); }
       }, 1000);
       return () => clearInterval(id);
     });
   };
 
-  const done = got => {
+  const done = (got, loro) => {
     T.tone(300, .5, 'sawtooth', .15); T.buzz([300, 100, 300]);
-    const win = score.findIndex(s => s >= cfg.goal);
+    // nello stesso turno possono arrivarci tutte e due: vince chi ne ha di più, in parità si continua
+    const win = Math.max(...score) >= cfg.goal && score[0] !== score[1] ? +(score[1] > score[0]) : -1;
     // dopo il primo turno c'è un punteggio da non perdere: indietro chiede prima di uscire
     T.inCorso = win < 0;
     if (win >= 0) {
@@ -66,7 +68,7 @@ const match = cfg => {
       return T.view(T.screen(g.name, board() + `<div class="who"><p class="lead">Ha vinto la</p><p class="n">Squadra ${win + 1}</p></div>`,
         `<button class="btn big" id="again">Nuova partita</button>`), el => { el.querySelector('#again').onclick = () => match(cfg); });
     }
-    T.view(T.screen(g.name, board() + `<div class="who"><p class="lead">Tempo scaduto</p><p class="n">${got > 0 ? '+' : ''}${got} ${Math.abs(got) === 1 ? 'punto' : 'punti'}</p><p>Ora tocca alla Squadra ${team === 0 ? 2 : 1}.</p></div>`,
+    T.view(T.screen(g.name, board() + `<div class="who"><p class="lead">Tempo scaduto</p><p class="n">+${got} a voi, +${loro} a loro</p><p>Ora tocca alla Squadra ${team === 0 ? 2 : 1}.</p></div>`,
       `<button class="btn big" id="nx">Avanti</button>`), el => { el.querySelector('#nx').onclick = () => { team = 1 - team; turn(); }; });
   };
 
