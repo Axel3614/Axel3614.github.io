@@ -87,7 +87,7 @@ T.rete.apri = (g, min, poi) => {
   apriStanza(g.id).then(s => T.view(T.screen(g.name, `<div class="who corto entrano"><button class="qr" id="qr" aria-label="QR della stanza: ingrandisci">${T.qr(T.sito + '#' + s)}</button><div><p class="lead">Gli altri <b>inquadrano il QR</b> o scrivono</p><p class="n codice">${s}</p></div></div>
     <label class="blk"><span>Il tuo nome</span><input class="campo" id="mio" maxlength="30" value="${T.esc(mioNome())}"></label>
     <p class="nota" id="quanti"></p><ul class="res" id="gente"></ul>`,
-    `<div><button class="btn alt" id="coppie" hidden>Cambia coppie</button><button class="btn big" id="via" disabled>Comincia</button></div>`), el => {
+    `<div id="az"><button class="btn alt" id="coppie" hidden>Cambia coppie</button><button class="btn big" id="via" disabled>Comincia</button></div>`), el => {
     el.querySelector('#qr').onclick = () => T.sheet(`<h3>Inquadrate e siete dentro</h3><div class="qr grande">${T.qr(T.sito + '#' + s)}</div><p class="n codice">${s}</p><button class="btn" data-close>Fatto</button>`, 'QR della stanza');
     let l = [], giro = 0;
     const via = el.querySelector('#via'), gira = el.querySelector('#coppie');
