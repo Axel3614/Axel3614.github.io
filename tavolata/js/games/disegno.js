@@ -127,7 +127,9 @@ const lavagna = (el, opz = {}) => {
     // con più telefoni: i segni arrivati, il mio da mandare (x, y in proporzione), poi via dai miei
     metti: l => { fuori = l; rimetti(); ridisegna(); },
     mio: () => { const t = locali[locali.length - 1]; return t && t.p.map(([x, y]) => [x / r.width, (y - r.height / 2) / r.width]); },
-    inviato: () => { locali = []; storia.length = 0; }
+    inviato: () => { locali = []; storia.length = 0; },
+    // tutto il disegno (Telefono senza fili con più telefoni), in proporzione alla larghezza
+    tutti: () => tratti.map(t => ({ c: t.c, p: t.p.map(([x, y]) => [x / r.width, (y - r.height / 2) / r.width]) }))
   };
 };
 
@@ -240,25 +242,57 @@ T.add(g);
 
 // ======== Telefono senza fili disegnato
 const g2 = {
-  id: 'catena', min: 3, max: 12, name: 'Telefono senza fili disegnato', color: 'lemon', meta: 'Da 3 a 12 · disegna quello che leggi, scrivi quello che vedi',
+  id: 'catena', min: 3, max: 12, telefoni: true, name: 'Telefono senza fili disegnato', color: 'lemon', meta: 'Da 3 a 12 · disegna quello che leggi, scrivi quello che vedi',
   icon: T.icon('<g transform="rotate(-25 50 50)" fill-rule="evenodd"><path d="M24 32h18a18 18 0 0 1 0 36H24a18 18 0 0 1 0-36zm0 12a6 6 0 0 0 0 12h18a6 6 0 0 0 0-12z"/><path d="M58 32h18a18 18 0 0 1 0 36H58a18 18 0 0 1 0-36zm0 12a6 6 0 0 0 0 12h18a6 6 0 0 0 0-12z"/></g>'),
-  rules: '<ol><li>Il primo legge una <b>frase</b> e la disegna.</li><li>Il secondo vede solo il <b>disegno</b> e scrive cosa è.</li><li>Il terzo vede solo quella <b>scritta</b> e la disegna. E così via, passando il telefono.</li><li>Alla fine si guarda tutta la <b>catena</b> insieme, un pezzo alla volta.</li></ol>'
+  rules: '<ol><li>Il primo legge una <b>frase</b> e la disegna.</li><li>Il secondo vede solo il <b>disegno</b> e scrive cosa è.</li><li>Il terzo vede solo quella <b>scritta</b> e la disegna. E così via, passando il telefono.</li><li>Alla fine si guarda tutta la <b>catena</b> insieme, un pezzo alla volta.</li></ol><p><b>Ognuno col suo telefono</b>: una catena a testa e tutti insieme, come i quaderni della scatola. Ognuno disegna la sua frase, poi il quaderno passa al vicino. Alla fine ognuno mostra la sua.</p>'
 };
 
 g2.start = () => {
   T.inCorso = null;
   const c = Object.assign({ n: 6, t: 60 }, T.get('catena', {}));
-  const p = T.players(), conNomi = p.length >= 3;
-  T.view(T.screen(g2.name, `<div class="set">${T.nomiRiga(3)}
-    ${conNomi ? '' : `<div class="row"><span>Quanti siete?<small>Ognuno fa un pezzo di catena</small></span>${T.stepper('n', Math.max(3, Math.min(12, c.n)), 3, 12)}</div>`}
+  const p = T.players(), conNomi = p.length >= 3, meta = T.get('catena:tel');
+  T.view(T.screen(g2.name, `<div class="set">${T.rete.riga(c.tel, 'disegnano tutti insieme, ognuno sul suo')}<div class="senza-tel">${T.nomiRiga(3)}</div>
+    ${conNomi ? '' : `<div class="row senza-tel"><span>Quanti siete?<small>Ognuno fa un pezzo di catena</small></span>${T.stepper('n', Math.max(3, Math.min(12, c.n)), 3, 12)}</div>`}
     <div class="blk"><span>Secondi per ogni disegno</span>${T.seg('secondi', [[45, '45'], [60, '60'], [90, '90']], c.t)}</div>
-  </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
+  </div>`, `<button class="btn big" id="go">Inizia</button>${meta && Date.now() - meta.r < 6 * 3600e3 ? '<button class="btn alt" id="torna">Torna alla catena in corso</button>' : ''}`), el => {
     el.querySelector('#go').onclick = () => {
-      const cfg = { n: conNomi ? p.length : T.num('n'), t: +(T.segv('secondi') || 60) };
-      T.set('catena', cfg); catena(cfg, conNomi ? p : null, T.rnd(cfg.n));
+      const cfg = { n: conNomi ? p.length : T.num('n'), t: +(T.segv('secondi') || 60), tel: T.on('tel') };
+      T.set('catena', cfg);
+      if (cfg.tel) T.rete.apri(g2, 3, (nomi, ids, mio, stanza) => avvia(cfg, nomi, ids, mio, stanza));
+      else catena(cfg, conNomi ? p : null, T.rnd(cfg.n));
     };
+    T.rete.tasto(el, '#go', 'Inizia');
+    const torna = el.querySelector('#torna');
+    if (torna) torna.onclick = () => gioca(meta);
   });
 };
+
+// ---- le schermate di un pezzo, in comune coi telefoni: disegnare una frase in sec
+// secondi (fatto(lav, ok) col tasto o a tempo finito) e scrivere cosa è un disegno
+const disegnaFrase = (testo, sec, fatto) => T.view(T.screen(g2.name, lavagnaHtml(`<span class="lav-frase">${testo ? T.esc(testo) : 'Niente scritta: disegna quello che vuoi'}</span><span class="tempo num" id="tm">${sec}</span>`),
+  `<button class="btn big" id="ok">Fatto</button>`), el => {
+  const lav = lavagna(el), ok = el.querySelector('#ok');
+  const via = () => { crono.ferma(); fatto(lav, ok); };
+  const crono = cronometro(sec, el.querySelector('#tm'), via);
+  ok.onclick = via;
+  return () => { crono.ferma(); lav.ferma(); };
+});
+const scriviCosa = (img, fatto) => T.view(T.screen(g2.name, `${img ? `<img class="opera grande" src="${img}" alt="Il disegno da indovinare">` : '<p class="nota">Niente disegno: il tempo è finito prima. Inventa tu!</p>'}
+    <form class="scritta" id="f"><label for="cosa">Cos'è? Scrivilo</label><input id="cosa" type="text" maxlength="60" placeholder="Una frase breve" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></form>`,
+  `<button class="btn big" id="ok" disabled>Fatto</button>`), el => {
+  el.querySelector('.stage').classList.add('alto');
+  const inp = el.querySelector('#cosa'), ok = el.querySelector('#ok');
+  inp.addEventListener('input', () => { ok.disabled = !inp.value.trim(); });
+  const vai = e => {
+    if (e) e.preventDefault();
+    let v = inp.value.trim().replace(/\s+/g, ' ');
+    if (!v || ok.disabled) return;
+    v = v.charAt(0).toUpperCase() + v.slice(1);
+    inp.blur(); fatto(v, ok);
+  };
+  el.querySelector('#f').onsubmit = vai;
+  ok.onclick = () => vai();
+});
 
 const catena = (cfg, nomi, inizio) => {
   const n = cfg.n, frasi = T.mazzo('catena', 'catena');
@@ -276,43 +310,21 @@ const catena = (cfg, nomi, inizio) => {
   });
   const avanti = () => { k++; k < n ? passa() : svela(); };
 
-  // disegna l'ultima frase della catena
-  const disegna = () => {
-    const frase = pezzi[pezzi.length - 1];
-    T.view(T.screen(g2.name, lavagnaHtml(`<span class="lav-frase">${T.esc(frase.testo)}</span><span class="tempo num" id="tm">${cfg.t}</span>`),
-      `<button class="btn big" id="ok">Fatto</button>`), el => {
-      const lav = lavagna(el);
-      const fatto = () => { pezzi.push({ disegno: lav.foto(), da: chi(k) }); lav.ferma(); avanti(); };
-      const crono = cronometro(cfg.t, el.querySelector('#tm'), fatto);
-      el.querySelector('#ok').onclick = () => { crono.ferma(); fatto(); };
-      return () => { crono.ferma(); lav.ferma(); };
-    });
-  };
+  // disegna l'ultima frase della catena; scrive cosa vede nell'ultimo disegno
+  const disegna = () => disegnaFrase(pezzi[pezzi.length - 1].testo, cfg.t, lav => { pezzi.push({ disegno: lav.foto(), da: chi(k) }); avanti(); });
+  const scrivi = () => scriviCosa(pezzi[pezzi.length - 1].disegno, v => { pezzi.push({ testo: v, da: chi(k) }); avanti(); });
 
-  // scrive cosa vede nell'ultimo disegno
-  const scrivi = () => {
-    const d = pezzi[pezzi.length - 1].disegno;
-    T.view(T.screen(g2.name, `${d ? `<img class="opera grande" src="${d}" alt="Il disegno da indovinare">` : '<p class="nota">Niente disegno: il tempo è finito prima. Inventa tu!</p>'}
-      <form class="scritta" id="f"><label for="cosa">Cos'è? Scrivilo</label><input id="cosa" type="text" maxlength="60" placeholder="Una frase breve" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></form>`,
-    `<button class="btn big" id="ok" disabled>Fatto</button>`), el => {
-      el.querySelector('.stage').classList.add('alto');
-      const inp = el.querySelector('#cosa'), ok = el.querySelector('#ok');
-      inp.addEventListener('input', () => { ok.disabled = !inp.value.trim(); });
-      const vai = e => {
-        if (e) e.preventDefault();
-        let v = inp.value.trim().replace(/\s+/g, ' ');
-        if (!v) return;
-        v = v.charAt(0).toUpperCase() + v.slice(1);
-        inp.blur();
-        pezzi.push({ testo: v, da: chi(k) }); avanti();
-      };
-      el.querySelector('#f').onsubmit = vai;
-      ok.onclick = () => vai();
-    });
-  };
+  const svela = () => svelaCatena(pezzi, az => {
+    az.innerHTML = '<button class="btn big" id="again">Nuova catena</button><button class="btn alt" id="set">Impostazioni</button>';
+    az.querySelector('#again').onclick = () => catena(cfg, nomi, inizio + 1);
+    az.querySelector('#set').onclick = g2.start;
+  });
 
-  // ---- la catena svelata un pezzo alla volta
-  const svela = () => {
+  passa();
+};
+
+// ---- la catena svelata un pezzo alla volta; fine(az) mette i tasti in fondo
+const svelaCatena = (pezzi, fine) => {
     [523, 659, 784, 1047].forEach((f, j) => setTimeout(() => T.tone(f, .18), j * 120));
     const voce = (x, j) => j === 0
       ? `<li class="frase"><small>Si parte da</small><b>${T.esc(x.testo)}</b>${x.vostra ? T.tagVostra : ''}</li>`
@@ -324,12 +336,6 @@ const catena = (cfg, nomi, inizio) => {
       `<button class="btn big" id="ok">Avanti</button>`), el => {
       el.querySelector('.stage').classList.add('alto');
       const cat = el.querySelector('#cat'), ok = el.querySelector('#ok');
-      const fine = () => {
-        T.inCorso = null;
-        el.querySelector('.actions').innerHTML = '<button class="btn big" id="again">Nuova catena</button><button class="btn alt" id="set">Impostazioni</button>';
-        el.querySelector('#again').onclick = () => catena(cfg, nomi, inizio + 1);
-        el.querySelector('#set').onclick = g2.start;
-      };
       ok.onclick = () => {
         cat.insertAdjacentHTML('beforeend', voce(pezzi[v], v)); v++;
         T.tone(v % 2 ? 660 : 520, .1);
@@ -337,15 +343,120 @@ const catena = (cfg, nomi, inizio) => {
         const img = cat.lastElementChild.querySelector('img');
         const scorri = () => el.querySelector('.actions').scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         if (img && !img.complete) img.onload = scorri; else scorri();
-        if (v >= pezzi.length) fine();
+        if (v >= pezzi.length) { T.inCorso = null; fine(el.querySelector('.actions')); }
       };
     });
-  };
-
-  passa();
 };
 
 T.add(g2);
+
+// ---- ognuno col suo telefono (0.16.0): una catena a testa, tutte insieme, come i
+// quaderni della scatola. Al giro k chi è al posto p lavora sulla catena (p - k) mod n:
+// al giro 0 disegna la sua frase, poi a turno scrive cosa vede o disegna cosa legge.
+// I pezzi stanno in a/d<partita>_<catena>_<giro>_<parte> (lead: quante parti, n: la
+// partita): ognuno chiede al database solo il pezzo che gli serve, e alla fine la sua
+// catena torna da lui. Regole del database invariate.
+// shortcut: i pezzi delle catene finite restano nella stanza finché chi apre non la riapre; se pesano, cancellarli a ogni catena nuova
+// chi apre: una frase a testa, a ognuno il suo posto; poi gioca come gli altri
+const avvia = (cfg, nomi, ids, mio, stanza) => {
+  const frasi = T.mazzo('catena', 'catena'), x = { cfg, nomi, ids, mio, stanza, r: Date.now(), f: nomi.map(() => frasi.next()) };
+  T.set('catena:tel', x);
+  T.rete.tavolo(g2, ids, j => dati(x, j));
+  gioca(x);
+};
+const dati = (x, j) => ({ r: x.r, j, n: x.nomi.length, t: x.cfg.t, m: x.nomi.map(y => [...y].slice(0, 12).join('')), f: x.f[j] });
+const gioca = x => { T.inCorso = true; g2.tavolo(dati(x, x.mio), x.stanza, () => avvia(x.cfg, x.nomi, x.ids, x.mio, x.stanza)); };
+// tutto il disegno come testo: i tratti separati da un punto, ognuno col colore (0-3) e
+// poi i punti; al massimo 9000 lettere (15 posti): se no meno punti, poi meno tratti
+const disegnoATesto = tr => {
+  let s = '';
+  for (let passo = .01; passo < .2; passo *= 1.5) {
+    s = tr.map(t => Math.max(0, COLORI.findIndex(x => x[0] === t.c)) + aTesto(t.p, passo)).join('.');
+    if (s.length <= 9000) return s;
+  }
+  const l = s.split('.');
+  while (l.join('.').length > 9000) l.pop();
+  return l.join('.');
+};
+// un disegno arrivato come testo: un'immagine ritagliata come foto(), 600 punti per la
+// larghezza della lavagna di chi l'ha fatto
+const immagine = s => {
+  const tr = String(s || '').split('.').map(x => ({ c: (COLORI[+x[0]] || COLORI[0])[0], p: daTesto(x.slice(1)) })).filter(t => t.p.length);
+  if (!tr.length) return '';
+  const S = 600, m = (SPESSORE + 6) / 340, q = tr.flatMap(t => t.p), xs = q.map(a => a[0]), ys = q.map(a => a[1]);
+  const x0 = Math.min(...xs) - m, y0 = Math.min(...ys) - m;
+  const c = document.createElement('canvas'), ctx = c.getContext('2d'), stile = getComputedStyle(document.documentElement);
+  c.width = Math.max(1, Math.round((Math.max(...xs) + m - x0) * S)); c.height = Math.max(1, Math.round((Math.max(...ys) + m - y0) * S));
+  ctx.lineWidth = SPESSORE / 340 * S; ctx.lineCap = ctx.lineJoin = 'round';
+  tr.forEach(t => {
+    ctx.strokeStyle = ctx.fillStyle = stile.getPropertyValue('--' + t.c).trim() || '#fff';
+    const P = t.p.map(([u, v]) => [(u - x0) * S, (v - y0) * S]);
+    ctx.beginPath();
+    if (P.length === 1) { ctx.arc(P[0][0], P[0][1], ctx.lineWidth / 2, 0, 7); ctx.fill(); return; }
+    ctx.moveTo(...P[0]); P.forEach(a => ctx.lineTo(...a)); ctx.stroke();
+  });
+  return c.toDataURL('image/png');
+};
+// il testo intero di un pezzo (pre: d…_catena_giro_) della partita r, o null se manca una parte
+const intero = (v, pre, r) => {
+  const z = v[pre + '0'];
+  if (!z || z.n !== r) return null;
+  const tot = Math.min(20, +z.lead || 1), parti = [];
+  for (let i = 0; i < tot; i++) { const x = v[pre + i]; if (!x || x.n !== r) return null; parti.push(String(x.w || '') + String(x.p || '')); }
+  return parti.join('');
+};
+// d arriva da fuori: r la partita, j il mio posto, n quanti, t i secondi, m i nomi, f la
+// mia frase (numeri forzati, testi solo con T.esc). nuova(): solo chi apre, alla fine
+g2.tavolo = (d, stanza, nuova) => {
+  const n = Math.max(2, Math.min(12, d.n | 0)), j = Math.abs(d.j | 0) % n, r = +d.r || 0, sec = [45, 60, 90].includes(d.t) ? d.t : 60;
+  const m = Array.from({ length: n }, (_, q) => String((Array.isArray(d.m) && d.m[q]) || 'Giocatore ' + (q + 1)).slice(0, 14));
+  const frase = String(d.f || '').slice(0, 140) || 'Una cosa a scelta';
+  const base = 'd' + r.toString(36), cat = k => (j - k + n) % n, pre = (c, k) => `${base}_${c}_${k}_`;
+  const prima = m[(j - 1 + n) % n];
+  // il mio pezzo del giro k; se non parte si riprova dal tasto
+  const manda = (k, testo, ok) => {
+    ok.disabled = true;
+    T.rete.pezzo(stanza, pre(cat(k), k).slice(0, -1), r, testo).then(() => giro(k + 1), () => { T.avviso('Niente internet: riprova'); ok.disabled = false; });
+  };
+  const giro = k => {
+    if (k >= n) return finale();
+    if (!k) return disegnaFrase(frase, sec, (lav, ok) => manda(k, disegnoATesto(lav.tutti()), ok));
+    aspetta(k, testo => k % 2
+      ? scriviCosa(immagine(testo), (v, ok) => manda(k, v, ok))
+      : disegnaFrase(testo, sec, (lav, ok) => manda(k, disegnoATesto(lav.tutti()), ok)));
+  };
+  // il pezzo che mi serve lo fa chi mi sta prima (anche l'ultimo della mia catena); se
+  // non risponde, dopo un po' si può saltare: al suo posto va un pezzo vuoto
+  const salta = (el, k) => {
+    const b = el.querySelector('#salta'), t = setTimeout(() => { b.hidden = false; }, 25000);
+    b.onclick = () => T.rete.pezzo(stanza, pre(cat(k), k - 1).slice(0, -1), r, '').catch(() => T.avviso('Niente internet: riprova'));
+    return () => clearTimeout(t);
+  };
+  const tastoSalta = `<button class="btn alt" id="salta" hidden>Salta: ${T.esc(prima)} non risponde</button>`;
+  const aspetta = (k, fn) => T.view(T.screen(g2.name, `<div class="who"><p class="lead">Aspetta</p><p class="n">${T.esc(prima)}</p><p>${k % 2 ? 'sta disegnando' : 'sta scrivendo'}: poi tocca a te</p><p class="count">${k + 1} di ${n}</p></div>`, tastoSalta), el => {
+    const p = pre(cat(k), k - 1), ferma = salta(el, k);
+    const stop = T.rete.pezzi(stanza, p, v => { const x = intero(v, p, r); if (x != null) { stop(); fn(x); } });
+    return () => { ferma(); stop(); };
+  });
+  // alla fine la mia catena torna da me: la mostro io, un pezzo alla volta
+  const finale = () => T.view(T.screen(g2.name, `<div class="who"><p class="lead">Fatto!</p><p class="n">La tua catena sta tornando</p><p>Aspetta che finiscano tutti: poi la mostri agli altri, un pezzo alla volta.</p><p class="count" id="quanti"></p></div>`, tastoSalta), el => {
+    const ferma = salta(el, n);
+    const stop = T.rete.pezzi(stanza, `${base}_${j}_`, v => {
+      const l = Array.from({ length: n }, (_, k) => intero(v, pre(j, k), r)), ok = l.filter(x => x != null).length;
+      el.querySelector('#quanti').textContent = `${ok} di ${n} pezzi`;
+      if (ok < n) return;
+      stop(); ferma();
+      svelaCatena([{ testo: frase }, ...l.map((x, k) => k % 2 ? { testo: x || '(niente)', da: m[(j + k) % n] } : { disegno: immagine(x), da: m[(j + k) % n] })], az => {
+        az.innerHTML = nuova ? '<button class="btn big" id="again">Nuova catena</button><button class="btn alt" id="set">Impostazioni</button>' : '<p class="tocca">La prossima la fa partire chi ha aperto la stanza</p>';
+        // la mia catena è vista tutta: niente più «Torna alla catena in corso»
+        if (nuova) { T.set('catena:tel', null); az.querySelector('#again').onclick = nuova; az.querySelector('#set').onclick = g2.start; }
+      });
+    });
+    return () => { ferma(); stop(); };
+  });
+  // chi rientra (telefono spento, uscito per sbaglio) riparte dal primo pezzo suo che manca
+  T.rete.pezziOra(stanza, base + '_').then(v => { let k = 0; while (k < n && intero(v, pre(cat(k), k), r) != null) k++; giro(k); }, () => giro(0));
+};
 
 // ======== Il falsario: tutti sanno la parola tranne uno. Un segno a testa sullo
 // stesso disegno, ognuno col suo colore; alla fine si indica il falsario.
@@ -359,9 +470,9 @@ const pallino = c => `<span class="pall" style="--c:var(--${c})" aria-hidden="tr
 // posizioni l'una), un punto almeno ogni 1% della larghezza, al massimo 140 (sta in w e p)
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const cifra = v => { const q = Math.max(0, Math.min(4095, Math.round(v * 4095))); return B64[q >> 6] + B64[q & 63]; };
-const aTesto = p => {
+const aTesto = (p, passo = .01) => {
   let l = p.slice(0, 1);
-  for (const a of p.slice(1)) { const b = l[l.length - 1]; if (Math.hypot(a[0] - b[0], a[1] - b[1]) >= .01) l.push(a); }
+  for (const a of p.slice(1)) { const b = l[l.length - 1]; if (Math.hypot(a[0] - b[0], a[1] - b[1]) >= passo) l.push(a); }
   if (p.length > 1) l.push(p[p.length - 1]);
   if (l.length > 140) { const k = Math.ceil(l.length / 139); l = l.filter((_, i) => i % k === 0 || i === l.length - 1); }
   return l.map(([u, v]) => cifra(u) + cifra((v + 1) / 2)).join('');

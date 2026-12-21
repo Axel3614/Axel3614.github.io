@@ -633,10 +633,11 @@ label.row{cursor:pointer}
 .ctit{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;font-weight:800}
 .ctit .vinto{color:var(--lemon);font:700 20px var(--f1)}
 .cartella{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;padding:7px;border-radius:16px;background:var(--sand)}
-.cartella span,.cartella button{min-height:40px;border-radius:7px}
+.cartella span,.cartella button,.cartella b{min-height:40px;border-radius:7px}
 .cartella span{background:#2a0f1426}
-.cartella button{background:#fff8ef;color:var(--wine);font:700 clamp(15px,4.6vw,21px) var(--f1);font-variant-numeric:tabular-nums;transition:background .12s,color .12s}
-.cartella button.si{background:radial-gradient(circle,var(--red) 0 62%,#fff8ef 64%);color:#fff}
+.cartella b{display:grid;place-items:center}
+.cartella button,.cartella b{background:#fff8ef;color:var(--wine);font:700 clamp(15px,4.6vw,21px) var(--f1);font-variant-numeric:tabular-nums;transition:background .12s,color .12s}
+.cartella button.si,.cartella b.si{background:radial-gradient(circle,var(--red) 0 62%,#fff8ef 64%);color:#fff}
 .cartella.piena{background:var(--lemon)}
 /* Impostore: l'indizio dentro la scheda rossa */
 .reveal .indizio{margin-top:8px;background:rgba(255,255,255,.35);border-radius:18px;padding:12px 14px;display:grid;gap:2px;font-weight:800}

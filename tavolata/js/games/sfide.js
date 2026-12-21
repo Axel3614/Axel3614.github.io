@@ -1,48 +1,52 @@
 {
 // Sfide a due: giochi da tavoliere per due sullo stesso telefono (Tris
-// fantasma, Quattro in fila, Reversi, Mulino). Si scelgono i due tra i nomi
-// della serata; dopo ogni partita c'è la rivincita (comincia l'altro) o si
-// cambia coppia. Le vittorie si contano finché si resta nel gioco.
+// fantasma, Quattro in fila, Reversi, Mulino), o ognuno col suo (in fondo).
+// Si scelgono i due tra i nomi della serata; dopo ogni partita c'è la
+// rivincita (comincia l'altro) o si cambia coppia. Le vittorie si contano
+// finché si resta nel gioco.
 const COL = ['lemon', 'pink'];
 const SENZA = ['Giallo', 'Rosa'];
 
 // ---- chi gioca: due nomi tra i giocatori (con due nomi o nessuno non c'è da
 // scegliere); in cima la riga per mettere o cambiare i nomi
-const scegli = (g, gioca) => {
+const scegli = g => {
   T.inCorso = null;
   const p = T.players(), due = p.length === 2 ? p : SENZA;
   let sel = T.get('sfide:coppia', []).map(x => p.indexOf(x)).filter(i => i >= 0);
   if (sel.length !== 2) sel = [0, 1];
-  T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}${p.length > 2
+  T.view(T.screen(g.name, `<div class="set">${T.rete.riga(T.get('sfide:tel'), '', 'L\'altro inquadra un QR e gioca dal suo telefono')}<div class="senza-tel">${T.nomiRiga(2)}${p.length > 2
     ? `<div class="blk"><span>Chi gioca?<small>Toccate due nomi</small></span>
       <div class="chi2">${p.map((x, i) => `<button data-i="${i}">${T.esc(x)}</button>`).join('')}</div></div>`
-    : `<div class="blk"><span>Chi gioca?</span><p class="contro">${due.map((x, j) => `<b style="--c:var(--${COL[j]})">${T.esc(x)}</b>`).join('<i>contro</i>')}</p></div>`}</div>`,
+    : `<div class="blk"><span>Chi gioca?</span><p class="contro">${due.map((x, j) => `<b style="--c:var(--${COL[j]})">${T.esc(x)}</b>`).join('<i>contro</i>')}</p></div>`}</div></div>`,
   `<button class="btn big" id="go">Inizia</button>`), el => {
-    const go = el.querySelector('#go');
-    if (p.length <= 2) { go.onclick = () => serie(g, due, gioca); return; }
+    const go = el.querySelector('#go'), tel = () => T.on('tel');
+    T.rete.tasto(el, '#go', 'Inizia');
+    const via = c => { T.set('sfide:tel', tel()); if (tel()) apriTel(g); else serie(g, c, g.gioca); };
+    if (p.length <= 2) { go.onclick = () => via(due); return; }
     const segna = () => {
       el.querySelectorAll('.chi2 button').forEach(b => {
         const k = sel.indexOf(+b.dataset.i);
         b.setAttribute('aria-pressed', k >= 0);
         b.style.setProperty('--c', k >= 0 ? `var(--${COL[k]})` : '');
       });
-      go.disabled = sel.length !== 2;
+      go.disabled = !tel() && sel.length !== 2;
     };
+    el.querySelector('#tel').addEventListener('click', () => setTimeout(segna));
     el.querySelectorAll('.chi2 button').forEach(b => b.onclick = () => {
       const i = +b.dataset.i, k = sel.indexOf(i);
       if (k >= 0) sel.splice(k, 1); else { sel.push(i); if (sel.length > 2) sel.shift(); }
       segna();
     });
-    go.onclick = () => { const c = sel.map(i => p[i]); T.set('sfide:coppia', c); serie(g, c, gioca); };
+    go.onclick = () => { const c = sel.map(i => p[i]); if (!tel()) T.set('sfide:coppia', c); via(c); };
     segna();
   });
 };
 
 // ---- una serie di partite tra due: chi comincia si alterna, le vittorie si contano
-const serie = (g, nomi, gioca) => {
-  const ctx = { nomi, vinte: [0, 0], primo: T.rnd(2) };
+const serie = (g, nomi, gioca, tel) => {
+  const ctx = { nomi, vinte: [0, 0], primo: tel ? tel.p : T.rnd(2) };
   ctx.nome = j => `<b style="color:var(--${COL[j]})">${T.esc(nomi[j])}</b>`;
-  ctx.tocca = j => `Tocca ${T.ad(nomi[j])} ${ctx.nome(j)}`;
+  ctx.tocca = j => tel && j === tel.j ? '<b>Tocca a te!</b>' : `Tocca ${T.ad(nomi[j])} ${ctx.nome(j)}`;
   // la partita è finita: j vince (-1 pareggio)
   ctx.esito = j => {
     T.inCorso = null;
@@ -53,16 +57,61 @@ const serie = (g, nomi, gioca) => {
   ctx.vista = (cur, tav, stato, finita, bind) => T.view(T.screen(g.name,
     `<div class="duello">${nomi.map((n, j) => `<span class="${!finita && j === cur ? 'on' : ''}" style="--c:var(--${COL[j]})"><i></i><em>${T.esc(n)}</em><b class="num" aria-label="partite vinte">${ctx.vinte[j]}</b></span>`).join('')}</div>
     <p class="stato" aria-live="polite">${stato}</p><div class="tav">${tav}</div>`,
-  finita ? `<div class="pair"><button class="btn alt" id="altri">Cambia</button><button class="btn" id="ancora">Rivincita</button></div>` : ''), el => {
+  !finita ? '' : tel && !tel.host ? '<button class="btn big" id="ancora">Rivincita</button>' : `<div class="pair"><button class="btn alt" id="altri">Cambia</button><button class="btn" id="ancora">Rivincita</button></div>`), el => {
     el.querySelector('.stage').classList.add('alto');
     if (finita) {
       el.querySelector('#ancora').onclick = () => { ctx.primo = 1 - ctx.primo; T.inCorso = true; gioca(ctx); };
       const a = el.querySelector('#altri'); if (a) a.onclick = g.start;
     }
     if (bind) bind(el);
+    if (tel) return tel.lega(el, cur, finita);
   });
   T.inCorso = true;
   gioca(ctx);
+};
+
+// ---- ognuno col suo telefono (0.16.0): sui due telefoni gira la stessa partita. Ogni
+// tocco di chi è di turno (e la rivincita, di tutti e due) va in a/s<k> (T.rete.segno)
+// e l'altro telefono lo rifà uguale: le sfide non tirano a sorte, così restano uguali.
+// Chi rientra rifà tutti i tocchi dall'inizio, senza suoni. d arriva da fuori: r la
+// partita, j il mio posto, p chi comincia, m i nomi (testi solo con T.esc)
+// shortcut: chi apre e ricarica la pagina perde la serie (l'altro rientra col codice); se serve, «Torna alla sfida» come nel Telefono senza fili
+const apriTel = g => T.rete.apri(g, 2, (nomi, ids, mio, stanza) => {
+  const d = { r: Date.now(), p: T.rnd(2), m: nomi.map(x => [...x].slice(0, 14).join('')) };
+  T.rete.tavolo(g, ids, j => ({ ...d, j }));
+  g.tavolo({ ...d, j: mio }, stanza, true);
+});
+const inRete = (d, stanza, host) => {
+  const tel = { j: d.j === 1 ? 1 : 0, p: d.p === 1 ? 1 : 0, r: +d.r || 0, host, id: String(Math.random()).slice(2) };
+  let fatti = 0, rifai = {}, fuori = false, prima = true;
+  const scrivi = (k, q, n = 0) => T.rete.segno(stanza, tel.r, k, String(q)).catch(() => n < 5 ? setTimeout(() => scrivi(k, q, n + 1), 2000) : T.avviso('Niente internet: la mossa non arriva all\'altro telefono'));
+  const tocco = q => { scrivi(fatti++, q); rifai[q](); };
+  // i tasti del tavoliere in ordine (uguale sui due telefoni) e la rivincita
+  tel.lega = (el, cur, finita) => {
+    el.querySelector('.duello').dataset.serie = tel.id;
+    rifai = {};
+    el.querySelectorAll('.tav [data-i], .tav [data-c]').forEach((x, q) => {
+      const h = x.onclick;
+      if (!h) return;
+      rifai[q] = h;
+      x.onclick = () => { if (finita) return; if (cur !== tel.j) { T.tone(150, .12); T.buzz(30); return; } tocco(q); };
+    });
+    const a = el.querySelector('#ancora');
+    if (a) { rifai.R = a.onclick; a.onclick = () => tocco('R'); }
+    if (fuori && !finita && cur === tel.j) T.buzz([60, 40, 60]);
+    // fuori dalla serie (home, un altro gioco, la stanza riaperta) si smette di ascoltare
+    return () => setTimeout(() => { if (!document.querySelector(`.duello[data-serie="${tel.id}"]`)) stop(); });
+  };
+  const stop = T.rete.segni(stanza, tel.r, l => {
+    const muto = prima && l.length > fatti, opz = { ...T.opz };
+    prima = false;
+    if (muto) T.opz.suoni = T.opz.vibra = false;
+    fuori = true;
+    while (fatti < l.length) { const q = l[fatti++], h = rifai[q === 'R' ? q : +q]; if (h) h(); }
+    fuori = false;
+    if (muto) setTimeout(() => Object.assign(T.opz, opz), 600);
+  });
+  return tel;
 };
 const suona = j => { T.tone(j ? 440 : 587, .07); T.buzz(15); };
 
@@ -74,7 +123,7 @@ const tris = {
   icon: T.icon('<path d="M10 36H90M10 64H90M36 10V90M64 10V90" stroke="currentColor" stroke-width="7" fill="none"/><circle cx="23" cy="23" r="9"/><circle cx="77" cy="77" r="9" opacity=".4"/>'),
   rules: '<ol><li>A turno mettete il vostro segno: <b>tre in fila</b> (anche in diagonale) vince.</li><li>Ognuno ha solo <b>3 segni</b>: quando metti il quarto, il tuo più vecchio sparisce.</li><li>Il segno che sta per sparire diventa <b>trasparente</b>: occhio!</li><li>Non si pareggia mai: si va avanti finché qualcuno fa tris.</li></ol>'
 };
-tris.start = () => scegli(tris, ctx => {
+tris.gioca = ctx => {
   const cel = Array(9).fill(-1), storia = [[], []];
   let cur = ctx.primo;
   const fai = (riga, nuova) => {
@@ -93,7 +142,7 @@ tris.start = () => scegli(tris, ctx => {
     });
   };
   fai(null, -1);
-});
+};
 
 // ================= Quattro in fila =================
 const QC = 7, QR = 6;
@@ -102,7 +151,7 @@ const quattro = {
   icon: T.icon('<rect x="8" y="14" width="84" height="72" rx="12" opacity=".5"/><circle cx="30" cy="70" r="11"/><circle cx="50" cy="70" r="11"/><circle cx="70" cy="70" r="11"/><circle cx="50" cy="44" r="11"/>'),
   rules: '<ol><li>A turno scegliete una <b>colonna</b>: la pedina cade giù fino in fondo.</li><li><b>Quattro pedine in fila</b> vincono: in orizzontale, in verticale o in diagonale.</li><li>Tabellone pieno senza quattro in fila: <b>pareggio</b>.</li></ol>'
 };
-quattro.start = () => scegli(quattro, ctx => {
+quattro.gioca = ctx => {
   const cel = Array(QC * QR).fill(-1); // riga 0 in alto
   let cur = ctx.primo, mosse = 0;
   const fila = i => {
@@ -143,7 +192,7 @@ quattro.start = () => scegli(quattro, ctx => {
     });
   };
   fai(null, null, -1);
-});
+};
 
 // ================= Reversi =================
 const RN = 8, DIREZ = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
@@ -152,7 +201,7 @@ const ribalta = {
   icon: T.icon('<circle cx="30" cy="30" r="17"/><circle cx="70" cy="30" r="17" opacity=".45"/><circle cx="30" cy="70" r="17" opacity=".45"/><circle cx="70" cy="70" r="17"/>'),
   rules: '<ol><li>Metti una pedina in modo da <b>chiudere in mezzo</b> quelle dell\'altro, in fila dritta o in diagonale.</li><li>Quelle chiuse si <b>ribaltano</b> e diventano tue. I puntini mostrano dove puoi giocare.</li><li>Se non puoi giocare, <b>passi</b>.</li><li>Quando nessuno può più muovere, vince chi ha <b>più pedine</b>.</li></ol>'
 };
-ribalta.start = () => scegli(ribalta, ctx => {
+ribalta.gioca = ctx => {
   const cel = Array(RN * RN).fill(-1);
   // al centro due pedine a testa, in diagonale
   cel[27] = cel[36] = 1 - ctx.primo; cel[28] = cel[35] = ctx.primo;
@@ -192,7 +241,7 @@ ribalta.start = () => scegli(ribalta, ctx => {
     });
   };
   fai(null, '', -1, []);
-});
+};
 
 // ================= Mulino =================
 // 24 punti su tre quadrati; i mulini sono le 16 file da tre
@@ -205,7 +254,7 @@ const mulino = {
   icon: T.icon('<path d="M10 10H90V90H10ZM26 26H74V74H26ZM42 42H58V58H42ZM50 10V42M50 58V90M10 50H42M58 50H90" stroke="currentColor" stroke-width="5" fill="none"/><circle cx="10" cy="10" r="9"/><circle cx="50" cy="10" r="9"/><circle cx="90" cy="10" r="9"/>'),
   rules: '<ol><li>A turno mettete le vostre <b>9 pedine</b> sui punti liberi; poi a turno si spostano di un passo lungo le linee.</li><li><b>Tre in fila</b> su una linea fanno <b>mulino</b>: togli una pedina all\'altro (non da un suo mulino, se puoi).</li><li>Con solo <b>3 pedine</b> si vola: si può andare su qualsiasi punto libero.</li><li>Perde chi resta con <b>2 pedine</b> o non può più muoversi.</li></ol>'
 };
-mulino.start = () => scegli(mulino, ctx => {
+mulino.gioca = ctx => {
   const cel = Array(24).fill(-1), mano = [9, 9];
   let cur = ctx.primo, sel = -1, togli = false, calma = 0, nuova = -1, nota = '';
   const conta = j => cel.filter(v => v === j).length;
@@ -270,7 +319,12 @@ mulino.start = () => scegli(mulino, ctx => {
     }
   };
   fai(null);
-});
+};
 
-[tris, quattro, ribalta, mulino].forEach(g => T.add(g));
+[tris, quattro, ribalta, mulino].forEach(g => {
+  g.telefoni = true;
+  g.start = () => scegli(g);
+  g.tavolo = (d, stanza, host) => serie(g, [0, 1].map(k => String((Array.isArray(d.m) && d.m[k]) || SENZA[k]).slice(0, 14)), g.gioca, inRete(d, stanza, host));
+  T.add(g);
+});
 }

@@ -101,22 +101,38 @@ T.add(ff);
 
 // --- Addestratore di delfini ---
 const df = {
-  id: 'delfino', min: 4, max: 30, name: 'Addestratore di delfini', color: 'sky', meta: 'Da 4 · guidate il delfino con i “sì”',
+  id: 'delfino', min: 4, max: 30, telefoni: true, name: 'Addestratore di delfini', color: 'sky', meta: 'Da 4 · guidate il delfino con i “sì”',
   icon: T.icon('<path d="M8 62c18-34 58-44 84-22-10 0-16 4-20 10 6 6 8 14 6 22-8-8-18-10-28-8-14 4-28 6-42-2z"/><circle cx="72" cy="46" r="4" fill="var(--c)" style="fill:var(--c)"/>'),
   rules: '<ol><li>Si sceglie il delfino: si allontana o si tappa le orecchie.</li><li>Gli altri leggono l’azione segreta.</li><li>Il delfino torna e prova a fare cose a caso. Gli altri non parlano: dicono solo “Sì!” (o fischiano) quando si avvicina all’azione giusta.</li><li>Il delfino vince quando fa l’azione. Poi tocca a un altro.</li></ol>'
 };
 df.start = () => {
   const d = T.deck('delfino', T.data.delfino), who = T.aChi('delfino');
   let a = d.next();
-  const intro = () => T.view(T.screen(df.name, `${T.nomiRiga(2)}<div class="who"><p class="lead">Il delfino è</p><p class="n">${who ? T.esc(who) : 'chi volete voi'}</p><p>Delfino: tappati le orecchie e chiudi gli occhi.</p></div>`,
-    `<button class="btn big" id="sh">Il delfino non guarda: mostra l'azione</button>`), el => { el.querySelector('#sh').onclick = show; });
+  const intro = () => T.view(T.screen(df.name, `${T.nomiRiga(2)}${T.rete.riga(T.get('delfino', {}).tel, 'leggono l\'azione sul loro, il delfino no')}<div class="who"><p class="lead">Il delfino è</p><p class="n">${who ? T.esc(who) : 'chi volete voi'}</p><p>Delfino: tappati le orecchie e chiudi gli occhi.</p></div>`,
+    `<button class="btn big" id="sh">Il delfino non guarda: mostra l'azione</button>`), el => {
+    T.rete.tasto(el, '#sh', 'Il delfino non guarda: mostra l\'azione');
+    el.querySelector('#sh').onclick = () => {
+      T.set('delfino', { tel: T.on('tel') });
+      if (T.on('tel')) T.rete.apri(df, 4, tel); else show();
+    };
+  });
+  // ognuno col suo telefono: l'azione arriva a tutti tranne che al delfino
+  const tel = (nomi, ids) => {
+    const j = nomi.indexOf(T.deck('turno:delfino', nomi).next());
+    a = d.next();
+    T.rete.segreti(df, ids, nomi.map((_, k) => k === j
+      ? { lead: 'Sei', w: 'il delfino', p: 'Fai cose a caso e ascolta i «Sì!»: quando sei vicino all\'azione giusta, li senti.' }
+      : { lead: 'L\'azione segreta', w: a, p: `Il delfino è ${nomi[j]}: da ora parlate solo con «Sì!».` }), () => vai(() => tel(nomi, ids)));
+  };
+  // il delfino prova, poi si svela l'azione
+  const vai = ancora => T.view(T.screen(df.name, `<p class="say">Delfino, tocca a te!</p><p class="lead">Fai cose a caso e ascolta i “Sì!”.</p>`,
+    `<button class="btn big" id="rv">Svela l'azione</button>`), e2 => {
+    e2.querySelector('#rv').onclick = () => T.view(T.screen(df.name, `<div class="card" style="--c:var(--sky)"><span class="k">L'azione era</span><span class="t">${T.esc(a)}</span></div>`,
+      `<button class="btn big" id="again">Nuovo delfino</button>`), e3 => { e3.querySelector('#again').onclick = () => ancora(); });
+  });
   const show = () => T.view(T.screen(df.name, `<div class="card" style="--c:var(--sky)"><span class="k">Azione segreta</span><span class="t">${T.esc(a)}</span></div><p class="lead">Da ora parlate solo con “Sì!”.</p>`,
     `<button class="btn big" id="hd">Nascondi e chiama il delfino</button><button class="btn alt" id="ch">Cambia azione</button>`), el => {
-    el.querySelector('#hd').onclick = () => T.view(T.screen(df.name, `<p class="say">Delfino, tocca a te!</p><p class="lead">Fai cose a caso e ascolta i “Sì!”.</p>`,
-      `<button class="btn big" id="rv">Svela l'azione</button>`), e2 => {
-      e2.querySelector('#rv').onclick = () => T.view(T.screen(df.name, `<div class="card" style="--c:var(--sky)"><span class="k">L'azione era</span><span class="t">${T.esc(a)}</span></div>`,
-        `<button class="btn big" id="again">Nuovo delfino</button>`), e3 => { e3.querySelector('#again').onclick = df.start; });
-    });
+    el.querySelector('#hd').onclick = () => vai(df.start);
     el.querySelector('#ch').onclick = () => { a = d.next(); show(); };
   });
   intro();

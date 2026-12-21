@@ -165,7 +165,14 @@ const apriBusta = m => {
 const tuoTurno = (s, j) => { if (s.tocca === j && !['fine', 'conta'].includes(s.fase)) { T.buzz([60, 40, 60]); T.tone(660, .1); } };
 T.rete.tel = s => !!s.rete || T.rete.ospite(s);
 T.rete.ospite = s => s.io !== undefined;
-T.rete.riga = on => `<label class="row" for="tel"><span>Ognuno col suo telefono<small>Gli altri inquadrano un QR e hanno le carte sul loro</small></span>${T.sw('tel', on)}</label>`;
+T.rete.riga = (on, cosa = 'hanno le carte sul loro', testo = `Gli altri inquadrano un QR e ${cosa}`) => `<label class="row" for="tel"><span>Ognuno col suo telefono<small>${testo}</small></span>${T.sw('tel', on)}</label>`;
+// il tasto grande dice cosa succede: con l'interruttore acceso si apre la stanza
+T.rete.tasto = (el, sel, testo) => {
+  // .senza-tel: quello che serve solo col telefono che passa di mano (i nomi, quanti siete)
+  const b = el.querySelector(sel), scrivi = () => { const on = T.on('tel'); b.textContent = on ? 'Apri la stanza' : testo; el.querySelectorAll('.senza-tel').forEach(x => { x.hidden = on; }); };
+  el.querySelector('#tel').addEventListener('click', () => setTimeout(scrivi));
+  scrivi();
+};
 // in basso, al posto del tasto finché non si sceglie una carta
 T.rete.tocca = (s, j) => s.tocca === j ? '<p class="tocca io">Tocca a te!</p>' : `<p class="tocca">Tocca ${T.ad(s.nomi[s.tocca])} ${T.esc(s.nomi[s.tocca])}</p>`;
 
@@ -214,8 +221,12 @@ const TAVOLO = 'Aggiorna Tavolata per disegnare da qui';   // lo legge solo chi 
 T.rete.tavolo = (g, ids, dati) => {
   const n = Date.now();
   manda(mia.s + '/a', Object.fromEntries(ids.map((id, j) => [id, { n, lead: TAVOLO, ...spezza(JSON.stringify([g.id, dati(j)])) }]).filter(x => x[0] !== io)), 'PATCH')
-    .catch(() => T.avviso('Niente internet: gli altri non vedono il disegno'));
+    .catch(() => T.avviso('Niente internet: sugli altri telefoni non arriva'));
 };
+// la bacheca (Tombola, 2026-12-21): quello che chi apre scrive per tutti, in a/b;
+// n = la partita, così chi ha le cartelle di un'altra partita non la legge
+T.rete.bacheca = (n, testo) => manda(mia.s + '/a/b', { n, ...spezza(testo) }).catch(() => T.avviso('Niente internet: gli altri non vedono il numero'));
+T.rete.leggiBacheca = (stanza, fn) => ascolta(stanza + '/a/b', v => { if (v) fn(v.n, (v.w || '') + (v.p || '')); });
 // fn(i segni della partita r, in ordine, fino al primo che manca)
 T.rete.segni = (stanza, r, fn) => ascolta(stanza + '/a', v => {
   const l = [];
@@ -223,6 +234,16 @@ T.rete.segni = (stanza, r, fn) => ascolta(stanza + '/a', v => {
   fn(l);
 }, '?orderBy=%22%24key%22&startAt=%22s%22&endAt=%22s~%22');
 T.rete.segno = (stanza, r, k, testo) => manda(`${stanza}/a/s${k}`, { n: r, ...spezza(testo) });
+// i pezzi lunghi (Telefono senza fili, 2026-12-21): il testo in parti da 600 lettere,
+// in a/<nome>_0, a/<nome>_1… (lead: quante parti, n: la partita), tutte insieme.
+// pezzi/pezziOra: solo le chiavi che cominciano con pre (in diretta o una volta)
+T.rete.pezzo = (stanza, nome, r, testo) => {
+  const parti = testo.match(/[\s\S]{1,600}/g) || [''];
+  return manda(stanza + '/a', Object.fromEntries(parti.map((t, i) => [`${nome}_${i}`, { n: r, lead: String(parti.length), ...spezza(t) }])), 'PATCH');
+};
+const tra = pre => `?orderBy=%22%24key%22&startAt=%22${encodeURIComponent(pre)}%22&endAt=%22${encodeURIComponent(pre)}~%22`;
+T.rete.pezzi = (stanza, pre, fn) => ascolta(stanza + '/a', v => fn(v || {}), tra(pre));
+T.rete.pezziOra = (stanza, pre) => fetch(url(stanza + '/a') + tra(pre)).then(r => r.ok ? r.json() : Promise.reject(new Error('rete ' + r.status))).then(v => v || {});
 // chi entra: il disegno sul suo telefono
 const tavoloOspite = (s, m) => {
   let x = null;
