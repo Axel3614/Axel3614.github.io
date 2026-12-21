@@ -203,10 +203,10 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '<b>Il falsario, ognuno col suo telefono</b>: si disegna a turno sul proprio. E il falsario sa solo la categoria.',
   '<b>Carte, ognuno col suo telefono</b>: Scopa, Briscola e Otto matto. Gli amici entrano inquadrando un QR.',
   '<b>Scopa</b>, il gioco nuovo: da 2 a 4, si arriva a 11 punti.',
-  '<b>Lupi</b>: 44 ruoli speciali da scegliere. Il telefono dice al narratore chi chiamare.',
-  '<b>Parole, regole e carte da gioco rifatte</b>: provate «Accuso!» nella Spia.'
+  '<b>Lupi</b>: 44 ruoli speciali da scegliere. Il telefono dice al narratore chi chiamare.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
 const NUOVI = ['scopa', 'briscola', 'otto', 'oca', 'banca'];

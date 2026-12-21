@@ -15,8 +15,10 @@ if (!io) { io = crypto.randomUUID().replace(/-/g, '').slice(0, 20); T.set('io', 
 const url = p => `${DB}/stanze/${p}.json`;
 const manda = (p, v, method = 'PUT') => fetch(url(p), { method, body: JSON.stringify(v) }).then(r => { if (!r.ok) throw new Error('rete ' + r.status); });
 const leggi = p => fetch(url(p)).then(r => r.ok ? r.json() : Promise.reject(new Error('rete ' + r.status)));
+// un testo lungo nei posti di a, in w (200) e p (400): mai a metà di un'emoji
+const spezza = t => { const k = /[\ud800-\udbff]/.test(t[199]) ? 199 : 200; return { w: t.slice(0, k), p: t.slice(k) }; };
 // un pezzo della stanza in diretta: fn riceve il valore intero a ogni cambio
-const ascolta = (p, fn) => {
+const ascolta = (p, fn, q = '') => {
   let v = null;
   const metti = (path, d) => {
     const k = path.split('/').filter(Boolean);
@@ -29,7 +31,7 @@ const ascolta = (p, fn) => {
   let es, chiuso = false;
   const apri = () => {
     if (chiuso) return;
-    es = new EventSource(url(p));
+    es = new EventSource(url(p) + q);
     es.addEventListener('put', e => { const m = JSON.parse(e.data); metti(m.path, m.data); fn(v); });
     es.addEventListener('patch', e => { const m = JSON.parse(e.data); for (const k in m.data) metti(m.path + '/' + k, m.data[k]); fn(v); });
     es.addEventListener('cancel', () => fn(null));
@@ -51,7 +53,8 @@ let mia = T.get('mia-stanza');
 const apriStanza = async gioco => {
   if (mia && Date.now() - mia.t < ORE6) {
     const x = await leggi(mia.s);
-    if (x && x.host === io) { mia.t = Date.now(); T.set('mia-stanza', mia); await manda(mia.s, { gioco, t: mia.t }, 'PATCH'); return mia.s; }
+    // a: null: via segreti, carte e disegni di prima, e chi è dentro torna ad aspettare
+    if (x && x.host === io) { mia.t = Date.now(); T.set('mia-stanza', mia); await manda(mia.s, { gioco, t: mia.t, a: null }, 'PATCH'); return mia.s; }
   }
   for (;;) {
     const s = Array.from({ length: 4 }, () => LETTERE[T.rnd(LETTERE.length)]).join('');
@@ -152,8 +155,7 @@ const busta = (g, s, j, n) => {
   const v = { ...s, nomi, mani: s.mani.map((m, i) => i === j ? m : m.length), mazzo: s.mazzo.length, prese: undefined, rete: undefined, suonato: undefined, ...(g.nascondi ? g.nascondi(s, j) : {}), io: j };
   let t = JSON.stringify([g.id, v]);
   if (t.length > 599) t = JSON.stringify([g.id, { ...v, log: '', nota: '' }]);
-  const k = /[\ud800-\udbff]/.test(t[199]) ? 199 : 200;   // mai a metà di un'emoji
-  return { n, lead: CARTE, w: t.slice(0, k), p: t.slice(k) };
+  return { n, lead: CARTE, ...spezza(t) };
 };
 // arriva da fuori: tutto quello che non è un nome o una frase (li protegge T.esc) tiene solo lettere e numeri
 const apriBusta = m => {
@@ -203,7 +205,35 @@ const vistaOspite = (stanza, m) => {
   disegna(); tuoTurno(s, s.io);
 };
 
-// chi entra: codice e nome, poi aspetta i segreti (o le carte). Il codice è già
+// ---- il disegno di tutti, ognuno sul suo telefono (Il falsario, 2026-12-21). Chi
+// apre manda a ognuno la busta TAVOLO ([id del gioco, dati]) e chi entra fa
+// g.tavolo(dati, stanza). I segni stanno in a/s0, a/s1… (n = la partita): chi tocca
+// scrive il suo e tutti li ascoltano, chiedendo al database solo le chiavi che
+// cominciano con s (i segreti degli altri non arrivano). Regole del database invariate.
+const TAVOLO = 'Aggiorna Tavolata per disegnare da qui';   // lo legge solo chi ha una versione vecchia
+T.rete.tavolo = (g, ids, dati) => {
+  const n = Date.now();
+  manda(mia.s + '/a', Object.fromEntries(ids.map((id, j) => [id, { n, lead: TAVOLO, ...spezza(JSON.stringify([g.id, dati(j)])) }]).filter(x => x[0] !== io)), 'PATCH')
+    .catch(() => T.avviso('Niente internet: gli altri non vedono il disegno'));
+};
+// fn(i segni della partita r, in ordine, fino al primo che manca)
+T.rete.segni = (stanza, r, fn) => ascolta(stanza + '/a', v => {
+  const l = [];
+  for (let k = 0, x; (x = v && v['s' + k]) && x.n === r; k++) l.push((x.w || '') + (x.p || ''));
+  fn(l);
+}, '?orderBy=%22%24key%22&startAt=%22s%22&endAt=%22s~%22');
+T.rete.segno = (stanza, r, k, testo) => manda(`${stanza}/a/s${k}`, { n: r, ...spezza(testo) });
+// chi entra: il disegno sul suo telefono
+const tavoloOspite = (s, m) => {
+  let x = null;
+  try { x = JSON.parse(m.w + (m.p || '')); } catch (e) {}
+  const g = Array.isArray(x) && T.games.find(y => y.id === x[0]);
+  if (!g || !g.tavolo || !x[1] || typeof x[1] !== 'object') return T.avviso(TAVOLO);
+  T.cur = g;   // il ? mostra le regole di questo gioco
+  g.tavolo(x[1], s);
+};
+
+// chi entra: codice e nome, poi aspetta i segreti (o le carte, o il disegno). Il codice è già
 // scritto se arriva dal QR (tavolata/#ABCD) o dall'ultima stanza: chi esce per sbaglio rientra con un tocco
 T.rete.daQr = () => {
   const s = location.hash.slice(1);
@@ -231,27 +261,38 @@ T.rete.entra = daQr => T.view(T.screen('Entra con un codice', `<div class="set">
     T.set('mio-nome', nome);
     // rientrando si tiene il posto nella fila
     try { await manda(`${s}/gente/${io}`, { nome, t: (x.gente && x.gente[io] && x.gente[io].t) || Date.now() }); } catch (e) { return T.avviso('Niente internet: riprova'); }
-    ospite(s);
+    ospite(s, x.gioco);
   };
 });
 
-const ospite = s => {
-  let visto = 0, ultimo = null;
+const ospite = (s, gioco) => {
+  let visto = 0, ultimo = null, dopo = null, guarda = false, qui = false;
   T.set('ultima-stanza', { s, t: Date.now() });
-  const aspetta = () => T.view(T.screen('Tavolata', `<div class="who"><p class="lead">Sei nella stanza</p><p class="n codice">${s}</p><p>${ultimo ? 'Fatto! Ora si gioca tutti insieme' : 'Aspetta che si cominci'}</p></div>`,
-    ultimo ? '<button class="btn alt" id="rivedi">Rivedi il tuo segreto</button>' : '', false), el => {
-    const b = el.querySelector('#rivedi');
-    if (b) b.onclick = () => svela('Tavolata', ultimo, aspetta);
-  });
+  // il nome del gioco scelto da chi apre: la stanza cambia quando ne sceglie un altro
+  const nome = () => (T.games.find(g => g.id === gioco) || { name: 'Tavolata' }).name;
+  const aspetta = () => {
+    if (dopo) return dopo();
+    qui = true;
+    T.view(T.screen(nome(), `<div class="who"><p class="lead">Sei nella stanza</p><p class="n codice">${s}</p><p>${ultimo ? 'Fatto! Ora si gioca tutti insieme' : 'Aspetta che si cominci'}</p></div>`,
+      ultimo ? '<button class="btn alt" id="rivedi">Rivedi il tuo segreto</button>' : '', false), el => {
+      const b = el.querySelector('#rivedi');
+      if (b) b.onclick = () => { qui = false; guarda = true; svela(nome(), ultimo, () => { guarda = false; aspetta(); }); };
+    });
+  };
+  const rileggi = () => leggi(s + '/gioco').then(v => { if (v && v !== gioco) { gioco = v; if (qui) aspetta(); } }, () => {});
   T.rete.lascia();
   const stopA = ascolta(`${s}/a/${io}`, m => {
-    if (!m || !(m.n > visto)) return;
-    visto = m.n;
+    // il posto svuotato: chi apre ha riaperto la stanza (anche per un altro gioco), si torna ad aspettare
+    if (!m) { if (visto && (ultimo || dopo || !qui)) { ultimo = dopo = null; guarda = false; aspetta(); rileggi(); } return; }
+    if (!(m.n > visto)) return;
+    visto = m.n; qui = false;
     if (m.lead === CARTE) return vistaOspite(s, m);
-    ultimo = m; T.buzz([60, 40, 60]);
-    svela('Tavolata', m, () => { manda(`${s}/visto/${io}`, m.n).catch(() => {}); aspetta(); });
+    // il disegno aspetta che chi sta guardando il segreto lo nasconda
+    if (m.lead === TAVOLO) { dopo = () => tavoloOspite(s, m); if (!guarda) dopo(); return; }
+    ultimo = m; dopo = null; guarda = true; T.buzz([60, 40, 60]);
+    svela(nome(), m, () => { guarda = false; manda(`${s}/visto/${io}`, m.n).catch(() => {}); aspetta(); });
   });
-  const stopT = ascolta(`${s}/t`, t => { if (t === null) { T.rete.lascia(); T.avviso('La stanza è chiusa'); T.home(); } });
+  const stopT = ascolta(`${s}/t`, t => { if (t === null) { T.rete.lascia(); T.avviso('La stanza è chiusa'); T.home(); } else rileggi(); });
   fermo = () => { stopA(); stopT(); };
   aspetta();
 };
