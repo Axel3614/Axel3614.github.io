@@ -141,7 +141,8 @@ T.rete.segreti = (g, ids, lista, poi) => {
 // l'ascolto in corso (di chi entra, o di chi fa girare una partita a carte): si
 // ferma tornando alla home (T.home chiama T.rete.lascia)
 let fermo = null;
-T.rete.lascia = () => { viva = null; if (fermo) { fermo(); fermo = null; } };
+const smetti = () => { if (fermo) { fermo(); fermo = null; } };
+T.rete.lascia = () => { viva = null; smetti(); };
 // la stanza della partita in corso, di chi apre o di chi entra: col tasto indietro
 // la partita resta viva (T.pausa in core.js); nome() dice di che gioco è
 let viva = null;
@@ -328,10 +329,11 @@ const schermoVoto = (titolo, st, x, j, sopra, az) => {
 const contati = (st, x) => { const c = document.querySelector(`[data-urna="${st.r}"]`) && document.querySelector('#contati'); if (c) c.textContent = `${Object.keys(x).length} su ${st.d.length}`; };
 const scheda = (s, st, j, c) => manda(`${s}/a/u${st.r.toString(36)}_${j}`, { n: st.r, w: String(c) });
 // chi apre: apre il voto e vota anche lui, se è tra chi vota. o: {q, n, nomi, o, c, d (di solito
-// tutti), se, a, sopra (solo sul suo telefono)}. Tutti hanno votato, o «Chiudi il voto»:
-// poi(v, html) con i voti (posto → scelta, -1 nessuna) e il risultato (a chi apre sempre coi nomi)
+// tutti), se, a, b (pareggio: ballottaggio), peso (quanto vale il voto di ognuno), sopra (solo
+// sul suo telefono)}. Tutti hanno votato, o «Chiudi il voto»: poi(v, html) con i voti (posto →
+// scelta, -1 nessuna) e il risultato (a chi apre sempre coi nomi)
 T.rete.voto = (g, ids, o, poi) => {
-  T.rete.lascia();
+  smetti();   // solo l'ascolto di prima: la stanza resta viva, indietro mette in pausa anche qui
   const tutti = ids.map((_, k) => k), j = ids.indexOf(io), s = mia.s;
   const st = { r: Date.now(), q: o.q, n: o.n, nomi: o.nomi.map(String), i: ids.map(x => String(x).slice(0, 6)), o: o.o, c: o.c || tutti, d: o.d || tutti, se: !!o.se, a: !!o.a, v: null, f: null };
   let x = {}, mio = -1;
@@ -341,8 +343,16 @@ T.rete.voto = (g, ids, o, poi) => {
   const scrivi = () => T.rete.pezzo(s, 'u', st.r, JSON.stringify(st)).catch(() => T.avviso('Niente internet: sugli altri telefoni non arriva'));
   const chiudi = () => {
     if (st.v) return;
-    T.rete.lascia();
+    smetti();
     st.v = st.nomi.map((_, k) => k in x ? x[k] : -1);
+    // pari in testa (l'utente, 2026-12-21): ballottaggio, una volta sola. Chi è pari non vota, gli
+    // altri scelgono solo tra loro; se è ancora pari, il risultato resta pari e decide il gioco
+    const conta = st.c.map(c => st.v.reduce((t, w, k) => t + (w === c ? (o.peso ? o.peso[k] : 1) : 0), 0));
+    const pari = st.c.filter((_, i) => conta[i] && conta[i] === Math.max(...conta)), altri = st.d.filter(k => !pari.includes(k));
+    if (o.b && pari.length > 1 && altri.length) {
+      const l = pari.map(k => st.nomi[k]);
+      return T.rete.voto(g, ids, { ...o, b: false, c: pari, d: altri, n: `Pareggio tra ${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}: si rivota.` }, poi);
+    }
     scrivi(); T.tone(880, .1); T.buzz(40);
     poi(st.v, esito({ ...st, a: false }));
   };

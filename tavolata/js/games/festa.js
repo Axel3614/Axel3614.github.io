@@ -4,7 +4,7 @@ const all = n => [...Array(n).keys()];
 const pi = {
   id: 'propimp', min: 3, max: 30, telefoni: true, name: 'Propenso: versione Impostore', color: 'coral', meta: 'Da 3 · uno ha una domanda diversa',
   icon: T.icon('<circle cx="34" cy="50" r="22"/><circle cx="72" cy="50" r="16" opacity=".55"/><path d="M50 8l7 18H43z"/>'),
-  rules: '<ol><li>Il telefono passa a tutti: ognuno legge la domanda “Chi è più propenso a…”. L’impostore ne legge una <b>diversa</b>, ma non sa di essere l’impostore.</li><li>Al tre, tutti indicano qualcuno.</li><li>Poi si legge ad alta voce la domanda vera: chi ha indicato in modo strano?</li><li>Si vota l’impostore e si svela.</li></ol><p><b>Ognuno col suo telefono</b>: si indica e si vota dal telefono, e tutti vedono chi ha indicato chi.</p>'
+  rules: '<ol><li>Il telefono passa a tutti: ognuno legge la domanda “Chi è più propenso a…”. L’impostore ne legge una <b>diversa</b>, ma non sa di essere l’impostore.</li><li>Al tre, tutti indicano qualcuno.</li><li>Poi si legge ad alta voce la domanda vera: chi ha indicato in modo strano?</li><li>Si vota l’impostore e si svela. Pareggio? Si rivota solo tra loro, e loro non votano.</li></ol><p><b>Ognuno col suo telefono</b>: si indica e si vota dal telefono, e tutti vedono chi ha indicato chi.</p>'
 };
 pi.start = () => {
   const c = Object.assign({ n: T.count(3) }, T.get('propimp', {}));
@@ -36,7 +36,7 @@ const playPI = (cfg, nomi, ids) => {
     T.view(T.screen(pi.name, `<div class="card" style="--c:var(--coral)"><span class="k">La domanda vera era</span><span class="t">Chi è più propenso a ${T.esc(q)}?</span></div><p class="lead">Chi ha indicato in modo strano?</p>${html}`,
       `<button class="btn big" id="v2">Si vota l'impostore</button>`), el => { el.querySelector('#v2').onclick = impostore; });
   });
-  const impostore = () => T.rete.voto(pi, ids, { q: "Chi è l'impostore?", nomi: names, se: true }, (v, html) => T.view(T.screen(pi.name, `<p class="say">Chi è l'impostore?</p>${html}`,
+  const impostore = () => T.rete.voto(pi, ids, { q: "Chi è l'impostore?", nomi: names, se: true, b: true }, (v, html) => T.view(T.screen(pi.name, `<p class="say">Chi è l'impostore?</p>${html}`,
     `<button class="btn big" id="rv">Svela l'impostore</button>`), el => { el.querySelector('#rv').onclick = fine; }));
   const fine = () => {
     T.inCorso = null;

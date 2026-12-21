@@ -42,7 +42,7 @@ const pesca = (n, L, accesi) => {
 const g = {
   id: 'lupi', min: 6, max: 21, telefoni: true, name: 'Lupi', color: 'lilac', meta: 'Da 6 · un narratore e un villaggio di sospetti',
   icon: T.icon('<defs><mask id="luna-lupi"><rect width="100" height="100" fill="#fff"/><circle cx="70" cy="34" r="30" fill="#000"/></mask></defs><circle cx="46" cy="54" r="38" mask="url(#luna-lupi)"/>'),
-  rules: `<ol><li>Uno fa il <b>narratore</b>: non gioca, tiene il telefono e legge le frasi.</li><li>Gli altri guardano in segreto il loro <b>ruolo</b>. Quelli speciali sono ${SPECIALI.length}: scegliete voi quali.</li><li><b>Di notte</b> occhi chiusi: il narratore chiama i lupi, che indicano chi eliminare, poi gli altri ruoli. La prima notte non esce nessuno.</li><li><b>Di giorno</b> si vota chi buttare fuori. Il villaggio vince se trova tutti i lupi, i lupi se diventano tanti quanti gli altri.</li></ol><p><b>Ognuno col suo telefono</b>: il ruolo sul proprio telefono. Di giorno il narratore può far votare dai telefoni.</p>`
+  rules: `<ol><li>Uno fa il <b>narratore</b>: non gioca, tiene il telefono e legge le frasi.</li><li>Gli altri guardano in segreto il loro <b>ruolo</b>. Quelli speciali sono ${SPECIALI.length}: scegliete voi quali.</li><li><b>Di notte</b> occhi chiusi: il narratore chiama i lupi, che indicano chi eliminare, poi gli altri ruoli. La prima notte non esce nessuno.</li><li><b>Di giorno</b> si vota chi buttare fuori. Pareggio? Si rivota solo tra loro, e loro non votano. Il villaggio vince se trova tutti i lupi, i lupi se diventano tanti quanti gli altri.</li></ol><p><b>Ognuno col suo telefono</b>: il ruolo sul proprio telefono. Di giorno il narratore può far votare dai telefoni.</p>`
 };
 
 // la riga dei ruoli nelle impostazioni e il suo foglio. accesi: quelli scelti,
@@ -529,7 +529,7 @@ const play = (cfg, names, ids) => {
     const poteri = Object.keys(POTERI).filter(r => chi(r) >= 0 && !spento(chi(r)) && POTERI[r].ce());
     narra(oggi(), s.doppio && voti < 2 ? 'Il dispettoso ci ha messo lo zampino: <b>si vota ancora</b>. Chi esce?'
       : s.buio ? 'È calato il <b>buio</b>: si vota a occhi chiusi. Dico i nomi, alzate la mano per chi buttare fuori.' : 'Discutete: chi è un lupo? Poi votate chi buttare fuori.',
-    esito + note(['Tocca chi ha preso più voti.', s.buio && `I voti dei lupi valgono <b>doppio</b>: ${BB(lupiVivi())}.`,
+    esito + note(['Tocca chi ha preso più voti.', !esito && 'Pareggio? Si rivota solo tra loro, e loro non votano. Se è ancora pari, non esce nessuno.', s.buio && `I voti dei lupi valgono <b>doppio</b>: ${BB(lupiVivi())}.`,
       sind >= 0 && !spento(sind) && `Il sindaco è ${B(sind)}: se l'ha detto a tutti, il suo voto vale <b>doppio</b>.`, muti.length && `Non ${muti.length > 1 ? 'votano' : 'vota'}: ${BB(muti)}.`])
       + scelte(vivi(), -1, [[-1, 'Pareggio: nessuno', 'pari']])
       + poteri.map(r => `<button class="btn alt" data-p="${r}">${POTERI[r].tasto}</button>`).join('') + '<button class="btn alt num" id="tm">Timer discussione 3:00</button>'
@@ -537,7 +537,9 @@ const play = (cfg, names, ids) => {
     `<button class="btn big" id="ok" disabled>Conferma</button>`, el => {
       const ok = el.querySelector('#ok'), tm = el.querySelector('#tm'), dt = el.querySelector('#dalTel');
       // ognuno vota dal suo (chi non può votare no); al buio nessuno vede chi ha votato chi, il narratore sì
-      if (dt) dt.onclick = () => T.rete.voto(g, ids, { q: 'Chi buttate fuori?', n: s.buio ? 'Al buio: solo il narratore vede chi ha votato chi.' : '', nomi: names, c: vivi(), d: vivi().filter(j => !muti.includes(j)), se: true, a: !!s.buio }, (v, html) => voto(html));
+      if (dt) dt.onclick = () => T.rete.voto(g, ids, { q: 'Chi buttate fuori?', n: s.buio ? 'Al buio: solo il narratore vede chi ha votato chi.' : '', nomi: names, c: vivi(), d: vivi().filter(j => !muti.includes(j)), se: true, a: !!s.buio, b: true,
+        // shortcut: il sindaco svelato non vale doppio per il pareggio (l'app non sa se si è svelato), lo conta il narratore; se serve, un tasto «il sindaco si è svelato»
+        peso: s.buio && names.map((_, j) => lupiVivi().includes(j) ? 2 : 1) }, (v, html) => voto(html));
       tocca(el, j => {
         scelto = j; ok.disabled = false;
         ok.textContent = j < 0 ? 'Conferma: nessuno esce' : `Fuori ${names[j]}`;

@@ -207,9 +207,9 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Il tasto indietro non cancella più la partita</b>: resta in pausa, in ogni gioco. Dalla home tocca <b>Riprendi</b>.',
-  '<b>Con più telefoni</b>: chi apre la stanza può uscire e tornare, gli altri continuano a giocare. Vale anche per chi è entrato.',
-  'La partita finisce solo se lo scegli tu: <b>Nuova partita</b>, oppure apri un altro gioco.'
+  '<b>Ballottaggio</b>: se nel voto c\'è un pareggio, chi è pari non vota e gli altri rivotano solo tra loro.',
+  '<b>Con più telefoni</b> parte da solo: Impostore, Propenso impostore, Il falsario e Lupi.',
+  '<b>Chi è più propenso</b> e <b>Questa o quella</b> con più telefoni: il tasto indietro non chiude più la partita.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
 const NUOVI = ['scopa', 'briscola', 'otto', 'oca', 'banca'];
