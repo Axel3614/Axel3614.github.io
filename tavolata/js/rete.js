@@ -86,7 +86,7 @@ T.rete = {};
 // io, stanza), in ordine di arrivo: io è il posto di chi ha aperto la stanza
 T.rete.apri = (g, min, poi) => {
   T.rete.lascia();
-  mioSegreto = urna = null;
+  mioSegreto = urna = null; viva = { nome: () => g.name };
   T.view(T.screen(g.name, '<div class="who"><p class="lead">Apro la stanza…</p></div>', '', false));
   apriStanza(g.id).then(s => T.view(T.screen(g.name, `<div class="who corto entrano"><button class="qr" id="qr" aria-label="QR della stanza: ingrandisci">${T.qr(T.sito + '#' + s)}</button><div><p class="lead">Gli altri <b>inquadrano il QR</b> o scrivono</p><p class="n codice">${s}</p></div></div>
     <label class="blk"><span>Il tuo nome</span><input class="campo" id="mio" maxlength="30" value="${T.esc(mioNome())}"></label>
@@ -112,7 +112,7 @@ T.rete.apri = (g, min, poi) => {
     el.querySelector('#mio').addEventListener('change', e => { const n = e.target.value.trim(); if (n) { T.set('mio-nome', n); manda(`${s}/gente/${io}/nome`, n).catch(() => {}); } });
     via.onclick = () => { stop(); const f = fila(), ids = f.map(x => x[0]); poi(f.map(x => x[1].nome), ids, ids.indexOf(io), s); };
     return stop;
-  }), () => { T.avviso('Niente internet: la stanza non si apre'); g.start(); });
+  }), () => { viva = null; T.avviso('Niente internet: la stanza non si apre'); g.start(); });
 };
 
 // chi apre manda a ognuno il suo segreto ({lead, w, p}) e guarda il suo qui (se
@@ -141,7 +141,11 @@ T.rete.segreti = (g, ids, lista, poi) => {
 // l'ascolto in corso (di chi entra, o di chi fa girare una partita a carte): si
 // ferma tornando alla home (T.home chiama T.rete.lascia)
 let fermo = null;
-T.rete.lascia = () => { if (fermo) { fermo(); fermo = null; } };
+T.rete.lascia = () => { viva = null; if (fermo) { fermo(); fermo = null; } };
+// la stanza della partita in corso, di chi apre o di chi entra: col tasto indietro
+// la partita resta viva (T.pausa in core.js); nome() dice di che gioco è
+let viva = null;
+T.rete.viva = () => viva;
 
 // ---- le carte, ognuno con la sua mano sul suo telefono (2026-12-20). Chi apre fa
 // girare la partita: a ogni mossa manda a ognuno la sua vista (la sua mano; degli
@@ -374,10 +378,10 @@ T.rete.daQr = () => {
   if (!/^[A-Z]{4}$/.test(s)) return;
   // il codice resta nell'indirizzo solo dentro: ricaricando si rientra, dalla home è sparito
   history.replaceState(null, '', location.pathname); history.pushState({ tavolata: 'pagina' }, '', '#' + s);
-  T.rete.entra(s);
+  T.libero('Chiudila ed entra', () => T.rete.entra(s));
 };
 window.addEventListener('hashchange', () => T.rete.daQr());
-T.rete.entra = daQr => T.view(T.screen('Entra con un codice', `<div class="set">
+T.rete.entra = daQr => T.casa(T.screen('Entra con un codice', `<div class="set">
     <label class="blk"><span>Il codice della stanza</span><input class="campo codice-in" id="cod" maxlength="4" value="${daQr || (u => u && Date.now() - u.t < ORE6 ? T.esc(u.s) : '')(T.get('ultima-stanza'))}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
     <label class="blk"><span>Il tuo nome</span><input class="campo" id="mio" maxlength="30" value="${T.esc(T.get('mio-nome') || '')}"></label>
   </div><p class="nota">Il codice è sul telefono di chi apre la partita.</p>`,
@@ -439,7 +443,7 @@ const ospite = (s, gioco) => {
     if (st.v && !prima.v) { T.tone(880, .1); T.buzz(40); }
     votoOspite();
   });
-  T.rete.lascia();
+  T.chiudi(); viva = { nome };
   const stopA = ascolta(`${s}/a/${io}`, m => {
     // il posto svuotato: chi apre ha riaperto la stanza (anche per un altro gioco), si torna ad aspettare
     if (!m) { if (visto && (ultimo || dopo || !qui)) { ultimo = dopo = urnaSt = null; guarda = false; aspetta(); rileggi(); } return; }
@@ -451,7 +455,7 @@ const ospite = (s, gioco) => {
     ultimo = m; dopo = null; guarda = true; T.buzz([60, 40, 60]);
     svela(nome(), m, () => { guarda = false; manda(`${s}/visto/${io}`, m.n).catch(() => {}); aspetta(); });
   });
-  const stopT = ascolta(`${s}/t`, t => { if (t === null) { T.rete.lascia(); T.avviso('La stanza è chiusa'); T.home(); } else rileggi(); });
+  const stopT = ascolta(`${s}/t`, t => { if (t === null) { T.chiudi(); T.avviso('La stanza è chiusa'); T.home(); } else rileggi(); });
   fermo = () => { stopA(); stopT(); stopU(); };
   aspetta();
 };

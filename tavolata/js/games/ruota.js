@@ -22,6 +22,7 @@ g.start = () => {
 };
 
 const play = cfg => {
+  T.inCorso = true;   // anche il primo giro: indietro lo mette in pausa
   const names = T.names(cfg.n), deck = T.deck('ruota', T.data.ruota), L = T.data.lettere;
   const vinti = names.map(() => 0);
   let alive, cur, letters, cat, sec, left, run = false, id = null, beep = 0;

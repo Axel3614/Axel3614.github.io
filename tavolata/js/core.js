@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.18.0';
+T.versione = '0.19.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -148,8 +148,9 @@ T.opz = { suoni: T.get('suoni', true), vibra: T.get('vibra', true) };
 T.setOpz = (k, v) => { T.opz[k] = v; T.set(k, v); };
 let ac;
 const actx = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; };
+// una partita in pausa non suona e non vibra: si è nella home
 T.tone = (f = 440, d = .12, type = 'sine', vol = .18) => {
-  if (!T.opz.suoni) return;
+  if (!T.opz.suoni || T.pausa) return;
   try {
     const a = actx(), o = a.createOscillator(), g = a.createGain();
     o.type = type; o.frequency.value = f;
@@ -159,7 +160,7 @@ T.tone = (f = 440, d = .12, type = 'sine', vol = .18) => {
   } catch (e) {}
 };
 T.boom = () => {
-  if (!T.opz.suoni) return;
+  if (!T.opz.suoni || T.pausa) return;
   try {
     const a = actx(), n = Math.floor(a.sampleRate * 1.4), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * ((1 - i / n) ** 2);
@@ -168,22 +169,30 @@ T.boom = () => {
     s.connect(f).connect(a.destination); s.start();
   } catch (e) {}
 };
-T.buzz = p => { if (!T.opz.vibra) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+T.buzz = p => { if (!T.opz.vibra || T.pausa) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 let wl = null;
 T.awake = async () => { try { if ('wakeLock' in navigator && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } } catch (e) {} };
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && T.cur) T.awake(); });
 
-// schermate
-const app = document.getElementById('app');
-let cleanup = null;
-T.view = (html, mount) => {
-  if (cleanup) { try { cleanup(); } catch (e) {} cleanup = null; }
-  app.innerHTML = html;
-  window.scrollTo(0, 0);
-  if (mount) cleanup = mount(app) || null;
-  T.pills(app);
-  T.roll(app);
+// schermate, in due posti: #app per i giochi (T.view), #casa per la home e le pagine
+// fuori dai giochi (T.casa). Così una partita lasciata col tasto indietro resta viva,
+// nascosta (T.pausa), e si riprende com'era (l'utente, 2026-12-21)
+const app = document.getElementById('app'), casa = document.getElementById('casa');
+const via = {};   // la pulizia della schermata di ognuno dei due posti
+const disegna = (el, html, mount) => {
+  if (via[el.id]) { try { via[el.id](); } catch (e) {} via[el.id] = null; }
+  el.innerHTML = html;
+  if (!el.hidden) window.scrollTo(0, 0);
+  if (mount) via[el.id] = mount(el) || null;
+  T.pills(el);
+  T.roll(el);
 };
+// quando si vede il gioco, fuori non resta niente: niente id doppi
+const mostra = gioco => { app.hidden = !gioco; casa.hidden = gioco; if (gioco) disegna(casa, ''); };
+const qui = () => app.hidden ? casa : app;
+T.pausa = null;
+T.view = (html, mount) => { if (!T.pausa) mostra(true); disegna(app, html, mount); };
+T.casa = (html, mount) => { mostra(false); disegna(casa, html, mount); };
 
 // la pastiglia che scivola fra le scelte di un selettore (consigli-ui.md, primo reel, 4)
 T.pill = seg => {
@@ -201,7 +210,7 @@ T.pills = el => {
   all();
   if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(all);
 };
-window.addEventListener('resize', () => app.querySelectorAll('.seg').forEach(T.pill));
+window.addEventListener('resize', () => qui().querySelectorAll('.seg').forEach(T.pill));
 
 // la spunta (o la croce) che si disegna sopra a el (terzo reel, 1)
 T.mark = (el, ok) => {
@@ -253,11 +262,11 @@ T.stepper = (id, val, min, max) =>
 T.num = id => Number(document.getElementById(id).textContent);
 T.seg = (name, opts, val) =>
   `<div class="seg" data-seg="${name}">` + opts.map(([v, l]) => `<button data-v="${T.esc(v)}" aria-pressed="${String(v) === String(val)}">${T.esc(l)}</button>`).join('') + `</div>`;
-T.segv = name => { const b = app.querySelector(`[data-seg="${name}"] [aria-pressed="true"]`); return b ? b.dataset.v : null; };
+T.segv = name => { const b = qui().querySelector(`[data-seg="${name}"] [aria-pressed="true"]`); return b ? b.dataset.v : null; };
 T.sw = (id, on) => `<button class="sw" role="switch" id="${id}" aria-checked="${!!on}"><span hidden>${id}</span></button>`;
 T.on = id => document.getElementById(id).getAttribute('aria-checked') === 'true';
 
-app.addEventListener('click', e => {
+const tocchi = e => {
   T.awake();
   const s = e.target.closest('[data-s]');
   if (s) {
@@ -274,7 +283,9 @@ app.addEventListener('click', e => {
   if (a && a.dataset.act === 'nomi') T.cambiaNomi();
   if (a && a.dataset.act === 'cat') T.catScegli();
   if (a && a.dataset.act === 'rules' && T.cur) T.rules(T.cur);
-});
+};
+app.addEventListener('click', tocchi);
+casa.addEventListener('click', tocchi);
 
 // avvisi in alto che si impilano (secondo reel, 6): il più nuovo davanti, i
 // vecchi dietro più piccoli; un tocco sulla pila li apre. Con un tasto restano
@@ -342,20 +353,43 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') T.closeSheet
 // giocatori) è un passo nella cronologia, quindi indietro torna alla home
 // invece di uscire dall'app o dal sito; il ← dell'app fa lo stesso.
 T.dentro = () => { if (!(history.state && history.state.tavolata)) history.pushState({ tavolata: 'pagina' }, ''); };
+// T.inCorso: il gioco è a metà partita. Allora indietro non butta via niente: la
+// partita resta viva e nascosta (T.pausa) e dalla home si riprende. Lo stesso con
+// una stanza aperta, per chi apre e per chi entra (l'utente, 2026-12-21).
+T.inCorso = null;
+const esci = () => {
+  const v = T.rete.viva(), g = T.cur;
+  if (!T.pausa && ((g && T.inCorso) || v)) T.pausa = { g, nome: g ? () => g.name : v.nome };
+  T.cur = null; T.home();
+};
 T.indietro = () => {
   const dove = history.state && history.state.tavolata;
   if (dove === 'pagina' || dove === 'giocatori') history.back();
-  else { T.cur = null; T.home(); }
+  else esci();
 };
-// T.inCorso: un gioco lungo (Lupi) lo mette a metà partita; allora indietro
-// chiede prima "Uscire dalla partita?" invece di buttare via tutto.
-T.inCorso = null;
-T.chiediUscita = () => T.sheet(`<h3>Uscire dalla partita?</h3><p>Se esci, la partita in corso si perde.</p>
-  <div class="pair"><button class="btn alt" id="esci">Esci</button><button class="btn" id="resta">Resta</button></div>`, 'Uscire dalla partita?', s => {
-  s.querySelector('#esci').onclick = () => { T.inCorso = null; history.go(-2); };
-  s.querySelector('#resta').onclick = T.closeSheet;
-  s.querySelector('#resta').focus({ preventScroll: true });
-});
+T.riprendiPausa = () => {
+  const p = T.pausa;
+  if (!p) return;
+  T.pausa = null; T.cur = p.g;
+  T.dentro(); mostra(true); window.scrollTo(0, 0); T.pills(app); T.awake();
+};
+// la partita finisce davvero: solo aprendone un'altra, o se lo scegli
+T.chiudi = () => {
+  if (via.app) { try { via.app(); } catch (e) {} via.app = null; }
+  app.innerHTML = '';
+  T.rete.lascia();
+  T.pausa = T.cur = T.inCorso = null;
+};
+// prima di aprire altro con una partita in pausa: continuarla o chiuderla (tasto: cosa fa chiuderla)
+T.libero = (tasto, fn) => {
+  if (!T.pausa) return fn();
+  T.sheet(`<h3>C'è una partita a metà</h3><p><b>${T.esc(T.pausa.nome())}</b>: se la chiudi, si perde.</p>
+    <div class="actions" style="padding:0"><button class="btn" id="riprendi">Continua la partita</button><button class="btn alt" id="chiudi">${T.esc(tasto)}</button></div>`, "C'è una partita a metà", s => {
+    s.querySelector('#riprendi').onclick = () => T.dalFoglio(T.riprendiPausa);
+    s.querySelector('#chiudi').onclick = () => T.dalFoglio(() => { T.chiudi(); fn(); });
+    s.querySelector('#riprendi').focus({ preventScroll: true });
+  });
+};
 window.addEventListener('popstate', () => {
   chiudo = false;
   const dove = history.state && history.state.tavolata;
@@ -364,8 +398,7 @@ window.addEventListener('popstate', () => {
   // dai nomi aperti da un gioco: di nuovo al gioco
   if (T.ritorno && dove === 'pagina') { const f = T.ritorno; T.ritorno = null; f(); return; }
   if (dove) return;
-  if (T.cur && T.inCorso) { history.pushState({ tavolata: 'pagina' }, ''); T.chiediUscita(); return; }
-  T.cur = null; T.home();
+  esci();
 });
 // ricaricata a metà partita: si riparte dalla home
 if (history.state && history.state.tavolata) history.replaceState(null, '');

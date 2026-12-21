@@ -40,6 +40,7 @@ const count = (cfg, n) => {
 };
 
 const play = cfg => {
+  T.inCorso = true;   // indietro la mette in pausa (il tempo intanto corre)
   // nel Mimo le azioni escono più spesso: sono le più belle da mimare
   const deck = T.parole('chisono', cats(), cfg.m === 'mimo' ? ['Azioni da mimare', 'Le vostre parole'] : undefined);
   const res = [], pesca = () => deck.next()[1];
@@ -68,6 +69,7 @@ const play = cfg => {
 };
 
 const end = (cfg, res) => {
+  T.inCorso = null;
   T.tone(300, .5, 'sawtooth', .15); T.buzz([300, 100, 300]);
   const ok = res.filter(r => r[1]).length;
   T.view(T.screen(g.name, `<div class="who"><p class="lead">Tempo scaduto!</p><p class="n">${T.odo(ok, 0)} ${ok === 1 ? 'parola' : 'parole'}</p></div>

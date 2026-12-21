@@ -39,7 +39,7 @@ T.vostre = (k, msg = '', focus = false) => {
   const lista = T.mie(m.k);
   const testo = c => m.due ? `${T.esc(c[0])} <i>o</i> ${T.esc(c[1])}` : T.esc(c);
   const campo = (id, max, esempio) => `<input type="text" id="${id}" maxlength="${max}" placeholder="${T.esc(esempio)}" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-describedby="msg">`;
-  T.view(T.screen('Le vostre carte', `<div class="set">
+  T.casa(T.screen('Le vostre carte', `<div class="set">
     <div class="blk"><span>Per quale gioco?</span>${T.seg('mazzo', MAZZI.map(x => [x.k, x.nome]), m.k)}</div>
     <p class="spiega">${m.spiega}</p>
     <form class="field${m.due ? ' due' : ''}" id="f">${m.due ? campo('a', 40, m.esempio[0]) + '<i>o</i>' + campo('b', 40, m.esempio[1]) : campo('a', 140, m.esempio)}<button class="btn">Aggiungi</button></form>

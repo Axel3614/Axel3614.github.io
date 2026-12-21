@@ -22,6 +22,7 @@ pi.start = () => {
 };
 // con più telefoni nomi e ids vengono dalla stanza, in ordine di arrivo
 const playPI = (cfg, nomi, ids) => {
+  T.inCorso = true;   // indietro la mette in pausa: si riprende dalla home
   const names = nomi || T.names(cfg.n), n = names.length, d = T.mazzo('propenso', 'propenso');
   const q = d.next(), q2 = d.next(), imp = T.rnd(n);
   let i = 0;
@@ -38,6 +39,7 @@ const playPI = (cfg, nomi, ids) => {
   const impostore = () => T.rete.voto(pi, ids, { q: "Chi è l'impostore?", nomi: names, se: true }, (v, html) => T.view(T.screen(pi.name, `<p class="say">Chi è l'impostore?</p>${html}`,
     `<button class="btn big" id="rv">Svela l'impostore</button>`), el => { el.querySelector('#rv').onclick = fine; }));
   const fine = () => {
+    T.inCorso = null;
     if (ids) T.rete.finale({ lead: "L'impostore era", w: names[imp], p: `La sua domanda: chi è più propenso a ${q2}?`, bad: true });
     T.view(T.screen(pi.name, `<div class="reveal bad"><p>L'impostore era</p><p class="w">${T.esc(names[imp])}</p><p>La sua domanda: chi è più propenso a ${T.esc(q2)}?</p></div>`,
       `<button class="btn big" id="again">Nuovo giro</button>`), e3 => { e3.querySelector('#again').onclick = () => playPI(cfg, nomi, ids); });
@@ -100,6 +102,7 @@ ff.start = () => {
   let k = 0;
   const step = () => {
     const good = k % 2 === 0, who = p.length ? p[(via + k) % p.length] : null;
+    T.inCorso = k > 0;   // storia cominciata: indietro la mette in pausa
     T.view(T.screen(ff.name, `${k === 0 ? T.nomiRiga(2) : ''}<div class="card" style="--c:var(--sand);min-height:0"><span class="k">La storia</span><span class="t" style="font-size:clamp(20px,5.6vw,26px)">${T.esc(story)}</span></div>
       <div class="who" style="background:var(${good ? '--lemon' : '--coral'});color:var(--wine);padding:18px 20px">${who ? `<p>Tocca ${T.ad(who)} <b>${T.esc(who)}</b></p>` : ''}<p class="n" style="color:var(--wine)">${good ? 'Per fortuna…' : 'Purtroppo…'}</p></div>`,
       `<button class="btn big" id="nx">Fatto, avanti</button><button class="btn alt" id="new">Nuova storia</button>`), el => {
@@ -139,8 +142,9 @@ df.start = () => {
   // il delfino prova, poi si svela l'azione
   const vai = ancora => T.view(T.screen(df.name, `<p class="say">Delfino, tocca a te!</p><p class="lead">Fai cose a caso e ascolta i “Sì!”.</p>`,
     `<button class="btn big" id="rv">Svela l'azione</button>`), e2 => {
+    T.inCorso = true;   // indietro la mette in pausa: si riprende dalla home
     e2.querySelector('#rv').onclick = () => T.view(T.screen(df.name, `<div class="card" style="--c:var(--sky)"><span class="k">L'azione era</span><span class="t">${T.esc(a)}</span></div>`,
-      `<button class="btn big" id="again">Nuovo delfino</button>`), e3 => { e3.querySelector('#again').onclick = () => ancora(); });
+      `<button class="btn big" id="again">Nuovo delfino</button>`), e3 => { T.inCorso = null; e3.querySelector('#again').onclick = () => ancora(); });
   });
   const show = () => T.view(T.screen(df.name, `<div class="card" style="--c:var(--sky)"><span class="k">Azione segreta</span><span class="t">${T.esc(a)}</span></div><p class="lead">Da ora parlate solo con “Sì!”.</p>`,
     `<button class="btn big" id="hd">Nascondi e chiama il delfino</button><button class="btn alt" id="ch">Cambia azione</button>`), el => {

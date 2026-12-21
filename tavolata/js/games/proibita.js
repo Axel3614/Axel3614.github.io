@@ -33,6 +33,7 @@ const match = cfg => {
     `<button class="btn big" id="go">Via!</button>`), el => { el.querySelector('#go').onclick = play; });
 
   const play = () => {
+    T.inCorso = true;   // anche il primo turno: indietro lo mette in pausa
     prev = score.slice();
     let left = cfg.t, card = deck.next(), id = null, got = 0, loro = 0;
     const draw = () => `<div class="tab" style="--c:var(--orange)"><p class="tw">${T.esc(card[0])}</p><ul>${card[1].map(x => `<li>${T.esc(x)}</li>`).join('')}</ul></div>`;
@@ -64,7 +65,7 @@ const match = cfg => {
     T.tone(300, .5, 'sawtooth', .15); T.buzz([300, 100, 300]);
     // nello stesso turno possono arrivarci tutte e due: vince chi ne ha di più, in parità si continua
     const win = Math.max(...score) >= cfg.goal && score[0] !== score[1] ? +(score[1] > score[0]) : -1;
-    // dopo il primo turno c'è un punteggio da non perdere: indietro chiede prima di uscire
+    // partita vinta: indietro la chiude; se no la mette in pausa
     T.inCorso = win < 0;
     if (win >= 0) {
       [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => T.tone(f, .2), i * 140));

@@ -35,9 +35,10 @@ g.start = () => {
   const ask = (ancora = g.start) => T.view(T.screen(g.name,
     `<div class="who"><p class="lead">Psicologo, tocca a te</p><p class="n">Fai domande e scopri la regola</p><p>Pensi di averla capita? Dilla ad alta voce. Chi sbaglia a rispondere <b>cambia posto</b>.</p></div>`,
     `<button class="btn big" id="rv">Svela la regola</button>`), el => {
+    T.inCorso = true;   // indietro la mette in pausa: si riprende dalla home
     el.querySelector('#rv').onclick = () => T.view(T.screen(g.name,
       `<div class="card" style="--c:var(--ink)"><span class="k">La regola era</span><span class="t">${T.esc(r)}</span></div>`,
-      `<button class="btn big" id="again">Nuova partita</button>`), e2 => { e2.querySelector('#again').onclick = () => ancora(); });
+      `<button class="btn big" id="again">Nuova partita</button>`), e2 => { T.inCorso = null; e2.querySelector('#again').onclick = () => ancora(); });
   });
   intro();
 };

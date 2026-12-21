@@ -58,6 +58,7 @@ const sfida = m => {
 };
 
 const play = cfg => {
+  T.inCorso = true;   // anche il primo giro: indietro lo mette in pausa
   const [k, t] = sfida(cfg.m), chi = st.nomi[st.chi];
   const t0 = Date.now(), fine = t0 + miccia(), cambia = () => Date.now() + 2000 + Math.random() * 5000;
   let id = null, hi = false, ritmo = T.pick(RITMI), dopo = cambia();

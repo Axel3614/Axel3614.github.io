@@ -57,6 +57,7 @@ const scegli = tel => {
 
 // tel: ognuno col suo telefono, { nomi, ids, mio } dalla stanza (mio: il posto di chi l'ha aperta)
 const partita = (ed, lim, tel) => {
+  T.inCorso = true;   // anche il primo giro: indietro lo mette in pausa
   const m = mazzo(ed);
   const nomi = tel ? tel.nomi : T.players(), conNomi = nomi.length >= 2;
   const chi = () => nomi[turno % nomi.length];

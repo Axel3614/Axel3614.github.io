@@ -81,7 +81,8 @@ T.cambiaNomi = () => { const g = T.cur; T.playersView(g ? () => T.open(g) : null
 // apre un gioco: si ricorda qual è (per "Rigioca") e la prima volta mostra le regole
 // (gli strumenti da tavolo no: si capiscono da soli)
 T.open = g => {
-  T.inCorso = null; T.cur = g; if (!g.tool) T.set('ultimo', g.id);
+  if (T.pausa) return T.libero(T.pausa.g === g ? 'Nuova partita' : `Chiudila e apri ${g.name}`, () => T.open(g));
+  T.chiudi(); T.cur = g; if (!g.tool) T.set('ultimo', g.id);
   if (nuovi().includes(g.id)) T.set('nuovi', nuovi().filter(id => id !== g.id));
   T.dentro(); T.awake(); g.start(); if (!g.tool) T.firstRules(g);
 };
@@ -97,8 +98,8 @@ const installa = () => {
 };
 
 T.home = () => {
-  T.inCorso = null; T.rete.lascia();
-  const p = T.players(), seen = new Set();
+  if (!T.pausa) T.chiudi();
+  const p = T.players(), seen = new Set(), pausa = T.pausa;
   const last = T.games.find(g => g.id === T.get('ultimo'));
   let k = 0;
   const sections = GROUPS.map(([title, ids]) => {
@@ -108,9 +109,9 @@ T.home = () => {
   });
   const rest = T.games.filter(g => !seen.has(g.id));
   if (rest.length) sections.push(['Altri giochi', rest]);
-  T.view(`<header class="hero"><div class="wrap"><div class="hrow"><h1>Tavolata</h1><button class="ib opz" id="opz" aria-label="Impostazioni">${T.icon('<circle cx="50" cy="50" r="37" class="denti"/><circle cx="50" cy="50" r="24" class="anello"/>')}</button></div>
+  T.casa(`<header class="hero"><div class="wrap"><div class="hrow"><h1>Tavolata</h1><button class="ib opz" id="opz" aria-label="Impostazioni">${T.icon('<circle cx="50" cy="50" r="37" class="denti"/><circle cx="50" cy="50" r="24" class="anello"/>')}</button></div>
     <p>${T.games.filter(g => !g.tool).length} giochi da fare seduti a tavola, con un telefono solo.</p>
-    <div class="chips">${last ? `<button class="chip last" id="last" style="--c:var(--${last.color})"><span class="play" aria-hidden="true"></span>Rigioca ${T.esc(last.name)}</button>` : ''}
+    <div class="chips">${!pausa && last ? `<button class="chip last" id="last" style="--c:var(--${last.color})"><span class="play" aria-hidden="true"></span>Rigioca ${T.esc(last.name)}</button>` : ''}
     <button class="chip" id="pl">${p.length ? p.length + ' giocatori · modifica' : 'Aggiungi i giocatori'}</button>
     <button class="chip" id="entra">Entra con un codice</button></div></div></header>
     <main class="wrap home">${T.festa.scheda()}<div class="filtri" role="search">
@@ -120,13 +121,16 @@ T.home = () => {
       <div class="trovati" id="trovati" hidden><p id="trovati-t" role="status"></p><button class="btn alt" id="f-via">Togli i filtri</button></div></div>
     <section class="grp pref" id="pref"><h2 class="sec">I vostri preferiti</h2><div class="grid"></div></section>
     ${sections.map(([title, list]) => `<section class="grp"><h2 class="sec">${title}</h2><div class="grid">${list.map(g => card(g, k++)).join('')}</div></section>`).join('')}
-    ${installa()}<p class="foot">Le carte non si ripetono finché non le avete viste tutte.</p></main>`, el => {
+    ${installa()}<p class="foot">Le carte non si ripetono finché non le avete viste tutte.</p></main>
+    ${pausa ? `<div class="actions wrap"><button class="btn big" id="last">Riprendi ${T.esc(pausa.nome())}</button></div>` : ''}`, el => {
     el.querySelector('#pl').onclick = () => T.playersView();
-    el.querySelector('#entra').onclick = () => { T.dentro(); T.rete.entra(); };
+    el.querySelector('#entra').onclick = () => T.libero('Chiudila ed entra', () => { T.dentro(); T.rete.entra(); });
     const festa = el.querySelector('#festa');
     if (festa) festa.onclick = T.festa.apri;
     el.querySelector('#opz').onclick = T.opzioni;
-    if (last) el.querySelector('#last').onclick = () => T.open(last);
+    // la partita in pausa: il tasto grande in basso, sempre in vista anche tornando giù nella lista
+    if (pausa) el.querySelector('#last').onclick = T.riprendiPausa;
+    else if (last) el.querySelector('#last').onclick = () => T.open(last);
     const q = el.querySelector('#q'), x = el.querySelector('#q-x'), fn = el.querySelector('#f-n'), fsq = el.querySelector('#f-sq');
     // dal primo tocco sui filtri niente più entrate animate: una carta che
     // ricompare ripartirebbe col suo ritardo (fino a un secondo)
@@ -168,7 +172,7 @@ T.playersView = poi => {
   if (torna) { history.pushState({ tavolata: 'giocatori' }, ''); T.ritorno = poi; } else T.dentro();
   const draw = (focus, msg = '') => {
     const p = T.players();
-    T.view(T.screen('Giocatori', `<div class="set">
+    T.casa(T.screen('Giocatori', `<div class="set">
       <form class="field" id="f"><input type="text" id="nome" maxlength="18" placeholder="Scrivi un nome" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-describedby="msg"><button class="btn">Aggiungi</button></form>
       <p class="msg" id="msg" role="status">${msg}</p>
       <div class="list">${p.length
@@ -203,9 +207,9 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Si vota dal telefono</b>: Impostore, Spia, Il falsario, Lupi e Propenso versione Impostore. Tutti vedono chi ha votato chi.',
-  '<b>Chi è più propenso e Questa o quella, ognuno col suo</b>: la carta arriva a tutti e si vota dal proprio telefono.',
-  '<b>Il falsario</b>: puoi staccare il dito quante volte vuoi, finché c\'è inchiostro. E niente categoria: il falsario ha solo un indizio vago.'
+  '<b>Il tasto indietro non cancella più la partita</b>: resta in pausa, in ogni gioco. Dalla home tocca <b>Riprendi</b>.',
+  '<b>Con più telefoni</b>: chi apre la stanza può uscire e tornare, gli altri continuano a giocare. Vale anche per chi è entrato.',
+  'La partita finisce solo se lo scegli tu: <b>Nuova partita</b>, oppure apri un altro gioco.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
 const NUOVI = ['scopa', 'briscola', 'otto', 'oca', 'banca'];

@@ -38,6 +38,7 @@ g.start = () => {
 
 // con più telefoni nomi e ids vengono dalla stanza, in ordine di arrivo
 const play = (cfg, nomi, ids) => {
+  T.inCorso = true;   // indietro la mette in pausa: si riprende dalla home
   const names = nomi || T.names(cfg.n), n = names.length;
   const [cat, word] = T.parole('imp').next(), alt = T.simile(word, cat);
   const imps = new Set(T.shuffle(all(n)).slice(0, Math.min(cfg.k || auto(n), maxK(n))));
@@ -97,6 +98,7 @@ const play = (cfg, nomi, ids) => {
     `<button class="btn big" id="rv">Svela ${imps.size > 1 ? 'gli impostori' : "l'impostore"}</button>`), el => { el.querySelector('#rv').onclick = reveal; }));
 
   const reveal = () => {
+    T.inCorso = null;
     T.tone(200, .4, 'sawtooth', .15);
     if (ids) T.rete.finale({ lead: imps.size > 1 ? 'Gli impostori erano' : "L'impostore era", w: [...imps].map(x => names[x]).join(', '), bad: true,
       p: `La parola era: ${word}${cfg.under ? `. Gli impostori avevano: ${alt}` : indizio ? `. L'indizio era: ${indizio}` : ''}` });

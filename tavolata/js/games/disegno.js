@@ -195,6 +195,7 @@ const partita = cfg => {
   const mazzo = T.parole('disegno');
   const nomi = T.players(), conNomi = nomi.length >= 2, punti = nomi.map(() => 0);
   let turno = T.rnd(nomi.length || 1);
+  T.inCorso = true;   // anche il primo disegno: indietro lo mette in pausa
   const chi = () => turno % nomi.length;
 
   // ---- 1. chi disegna prende il telefono e guarda la parola
