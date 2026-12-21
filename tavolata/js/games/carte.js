@@ -1,17 +1,29 @@
 {
 const left = d => `<p class="count">${d.left()} carte nuove su ${d.size}</p>`;
 
-// gioco a carte semplice: una carta, "Prossima", senza ripetizioni
+// gioco a carte semplice: una carta, "Prossima", senza ripetizioni. Con g.voto(carta, nomi)
+// (Propenso, Questa o quella) anche ognuno col suo telefono: l'interruttore sulla prima
+// carta, poi ogni carta arriva a tutti e si vota dal proprio (l'utente, 2026-12-21)
 const cardGame = g => {
+  if (g.voto) g.telefoni = true;
   g.start = () => {
     const d = T.mazzo(g.id, g.key);
-    const show = () => {
-      const item = d.next();
-      T.view(T.screen(g.name, g.render(item, d.vostra() ? T.tagVostra : '') + left(d), `<button class="btn big" id="nx">Prossima</button>`), el => {
-        el.querySelector('#nx').onclick = () => { T.tone(660, .06); show(); };
+    let tel = null;   // con più telefoni: { nomi, ids }
+    const vota = item => T.rete.voto(g, tel.ids, g.voto(item, tel.nomi), (v, html) => T.view(T.screen(g.name, g.render(item, '', true) + html, '<button class="btn big" id="nx">Prossima</button>'), el => {
+      el.querySelector('#nx').onclick = () => { T.tone(660, .06); vota(d.next()); };
+    }));
+    const show = primo => {
+      const item = d.next(), on = primo && g.voto;
+      T.view(T.screen(g.name, (on ? T.rete.riga(T.get(g.id + ':tel', false), '', 'Gli altri inquadrano un QR e votano dal loro') : '') + g.render(item, d.vostra() ? T.tagVostra : '') + left(d), `<button class="btn big" id="nx">Prossima</button>`), el => {
+        el.querySelector('#nx').onclick = () => {
+          if (on) T.set(g.id + ':tel', T.on('tel'));
+          if (on && T.on('tel')) return T.rete.apri(g, 2, (nomi, ids) => { tel = { nomi, ids }; vota(item); });
+          T.tone(660, .06); show();
+        };
+        if (on) T.rete.tasto(el, '#nx', 'Prossima');
       });
     };
-    show();
+    show(true);
   };
   T.add(g);
 };
@@ -19,8 +31,9 @@ const cardGame = g => {
 cardGame({
   id: 'propenso', min: 2, max: 30, key: 'propenso', name: 'Chi è più propenso', color: 'coral', meta: 'Tutti · al tre si indica',
   icon: T.icon('<circle cx="50" cy="50" r="17"/><path d="M50 3l9 24H41zM97 50l-24 9V41zM3 50l24-9v18zM50 97l-9-24h18z"/>'),
-  rules: '<ol><li>Leggete la carta ad alta voce.</li><li>Al tre, tutti indicano chi è più propenso a farlo.</li><li>Chi riceve più dita si difende, o racconta l’aneddoto che tutti stanno pensando.</li></ol>',
-  render: (t, tag) => `<div class="card" style="--c:var(--coral)">${tag}<span class="k">Chi è più propenso a…</span><span class="t">${T.esc(t)}?</span></div><p class="lead">1… 2… 3… indicate!</p>`
+  rules: '<ol><li>Leggete la carta ad alta voce.</li><li>Al tre, tutti indicano chi è più propenso a farlo.</li><li>Chi riceve più dita si difende, o racconta l’aneddoto che tutti stanno pensando.</li></ol><p><b>Ognuno col suo telefono</b>: la carta arriva a tutti, si vota dal telefono e tutti vedono chi ha votato chi.</p>',
+  render: (t, tag, votato) => `<div class="card" style="--c:var(--coral)">${tag}<span class="k">Chi è più propenso a…</span><span class="t">${T.esc(t)}?</span></div>${votato ? '' : '<p class="lead">1… 2… 3… indicate!</p>'}`,
+  voto: (t, nomi) => ({ q: `Chi è più propenso a ${t}?`, nomi })
 });
 
 cardGame({
@@ -33,8 +46,9 @@ cardGame({
 cardGame({
   id: 'questa', min: 2, max: 30, key: 'questa', name: 'Questa o quella', color: 'sand', meta: 'Tutti · si vota con la mano',
   icon: T.icon('<path d="M50 6a44 44 0 0 0 0 88z"/><path d="M54 6a44 44 0 0 1 0 88z" opacity=".55"/>'),
-  rules: '<ol><li>Leggete le due scelte.</li><li>Al tre: mano alzata per quella in alto, mano sul tavolo per quella in basso.</li><li>Chi resta in minoranza spiega perché.</li></ol>',
-  render: ([a, b], tag) => `${tag ? `<p class="lead">${tag}</p>` : ''}<div class="duo"><div>${T.esc(a)}</div><i>oppure</i><div>${T.esc(b)}</div></div><p class="lead">Mano alzata = sopra · mano giù = sotto</p>`
+  rules: '<ol><li>Leggete le due scelte.</li><li>Al tre: mano alzata per quella in alto, mano sul tavolo per quella in basso.</li><li>Chi resta in minoranza spiega perché.</li></ol><p><b>Ognuno col suo telefono</b>: la carta arriva a tutti, si sceglie dal telefono e tutti vedono chi ha scelto cosa.</p>',
+  render: ([a, b], tag, votato) => `${tag ? `<p class="lead">${tag}</p>` : ''}<div class="duo"><div>${T.esc(a)}</div><i>oppure</i><div>${T.esc(b)}</div></div>${votato ? '' : '<p class="lead">Mano alzata = sopra · mano giù = sotto</p>'}`,
+  voto: ([a, b], nomi) => ({ q: 'Questa o quella?', nomi, o: [a, b], c: [0, 1] })
 });
 
 // Obbligo o verità: turni con i nomi, due mazzi

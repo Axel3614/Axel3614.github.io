@@ -48,6 +48,7 @@ const setup = () => {
     <label class="row" for="spec"><span>Carte speciali<small>Il 2 fa pescare due, l'asso fa saltare il turno, il fante cambia giro</small></span>${T.sw('spec', c.spec)}</label>${T.rete.riga(c.tel)}
   </div><p class="nota">7 carte a testa (<b>5</b> se siete più di 4). <span class="un-tel">Le carte si guardano solo al proprio turno.</span></p>`,
   `<button class="btn big" id="go">Inizia</button>`), el => {
+    T.rete.tasto(el, '#go', 'Inizia');   // con l'interruttore acceso il tasto dice «Apri la stanza»
     el.querySelector('#go').onclick = () => {
       const n = T.num('n'), spec = T.on('spec'), tel = T.on('tel');
       T.set('otto:opz', { n, spec, tel });

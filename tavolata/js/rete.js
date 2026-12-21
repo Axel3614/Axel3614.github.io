@@ -86,6 +86,7 @@ T.rete = {};
 // io, stanza), in ordine di arrivo: io è il posto di chi ha aperto la stanza
 T.rete.apri = (g, min, poi) => {
   T.rete.lascia();
+  mioSegreto = urna = null;
   T.view(T.screen(g.name, '<div class="who"><p class="lead">Apro la stanza…</p></div>', '', false));
   apriStanza(g.id).then(s => T.view(T.screen(g.name, `<div class="who corto entrano"><button class="qr" id="qr" aria-label="QR della stanza: ingrandisci">${T.qr(T.sito + '#' + s)}</button><div><p class="lead">Gli altri <b>inquadrano il QR</b> o scrivono</p><p class="n codice">${s}</p></div></div>
     <label class="blk"><span>Il tuo nome</span><input class="campo" id="mio" maxlength="30" value="${T.esc(mioNome())}"></label>
@@ -117,8 +118,8 @@ T.rete.apri = (g, min, poi) => {
 // chi apre manda a ognuno il suo segreto ({lead, w, p}) e guarda il suo qui (se
 // non gioca, come il narratore dei Lupi, non è tra gli ids); poi aspetta che lo vedano tutti ("Avanti lo stesso" se qualcuno si è perso)
 T.rete.segreti = (g, ids, lista, poi) => {
-  const s = mia.s, n = Date.now(), mio = lista[ids.indexOf(io)];
-  manda(s + '/a', Object.fromEntries(ids.map((id, i) => [id, { n, ...lista[i] }])), 'PATCH')
+  const s = mia.s, n = Date.now(), mio = mioSegreto = lista[ids.indexOf(io)] || null;
+  manda(s + '/a', { ...pulisci(), ...Object.fromEntries(ids.map((id, i) => [id, { n, ...lista[i] }])) }, 'PATCH')
     .catch(() => T.avviso('Niente internet: i segreti non sono partiti'));
   const attesa = () => T.view(T.screen(g.name, `<div class="who corto"><p class="lead">Ognuno guarda il suo telefono</p><p class="n" id="visti">…</p><p>hanno visto il segreto</p></div>`,
     `<button class="btn big" id="via">Avanti</button>${mio ? '<button class="btn alt" id="rivedi">Rivedi il tuo segreto</button>' : ''}`), el => {
@@ -220,7 +221,7 @@ const vistaOspite = (stanza, m) => {
 const TAVOLO = 'Aggiorna Tavolata per disegnare da qui';   // lo legge solo chi ha una versione vecchia
 T.rete.tavolo = (g, ids, dati) => {
   const n = Date.now();
-  manda(mia.s + '/a', Object.fromEntries(ids.map((id, j) => [id, { n, lead: TAVOLO, ...spezza(JSON.stringify([g.id, dati(j)])) }]).filter(x => x[0] !== io)), 'PATCH')
+  manda(mia.s + '/a', { ...pulisci(), ...Object.fromEntries(ids.map((id, j) => [id, { n, lead: TAVOLO, ...spezza(JSON.stringify([g.id, dati(j)])) }]).filter(x => x[0] !== io)) }, 'PATCH')
     .catch(() => T.avviso('Niente internet: sugli altri telefoni non arriva'));
 };
 // la bacheca (Tombola, 2026-12-21): quello che chi apre scrive per tutti, in a/b;
@@ -261,6 +262,110 @@ const tavoloOspite = (s, m) => {
   T.cur = g;   // il ? mostra le regole di questo gioco
   g.tavolo(x[1], s);
 };
+T.rete.svela = svela;
+
+// ---- il voto (2026-12-21): ognuno vota dal suo telefono e il risultato arriva a tutti
+// insieme, come quando si indica al tre. Chi apre scrive il voto nel pezzo u (a/u_0…):
+// {r, q la domanda, n una riga sotto, nomi, i (l'inizio dell'id di ognuno: chi entra trova il suo posto),
+// o le scelte (se no i nomi), c quelle votabili, d chi vota, se (niente voto a sé), a (non
+// si dice chi ha votato chi), v (a voto chiuso: posto → scelta, -1 nessuna), f (il finale
+// per tutti: {lead, w, p, bad})}. Le schede in a/u<r36>_<posto> (w: la scelta). Regole
+// del database invariate.
+let urna = null, mioSegreto = null;   // chi apre: il voto di questo giro e il suo segreto
+// segreti o tavolo nuovi: via il voto di prima (chi rientra non lo rivede, le schede non si accumulano)
+const pulisci = () => {
+  if (!urna) return {};
+  const st = urna.st, x = {};
+  urna = null;
+  for (let k = 0; k < 5; k++) x['u_' + k] = null;
+  st.d.forEach(j => { x[`u${st.r.toString(36)}_${j}`] = null; });
+  return x;
+};
+const leggiUrna = v => {
+  const z = v && v.u_0, t = z && T.rete.intero(v, 'u_', z.n);
+  try {
+    const st = t && JSON.parse(t);
+    return st && st.r === z.n && Array.isArray(st.nomi) && Array.isArray(st.i) && Array.isArray(st.c) && Array.isArray(st.d) ? st : null;
+  } catch (e) { return null; }
+};
+// le schede che valgono: posto → scelta
+const schede = (v, st) => {
+  const r36 = st.r.toString(36), x = {};
+  for (const k in v || {}) {
+    const m = k.match(/^u([0-9a-z]+)_(\d+)$/), j = m ? +m[2] : -1, c = m && m[1] === r36 && v[k] && v[k].n === st.r ? +v[k].w : NaN;
+    if (st.d.includes(j) && st.c.includes(c) && !(st.se && c === j)) x[j] = c;
+  }
+  return x;
+};
+const scelta = (st, k) => T.esc(String((st.o || st.nomi)[k] ?? ''));
+// il risultato, dal più votato, con chi l'ha votato (tranne a scrutinio segreto)
+const esito = st => {
+  const per = {};
+  st.v.forEach((c, j) => { if (c >= 0) (per[c] = per[c] || []).push(j); });
+  const l = Object.keys(per).sort((a, b) => per[b].length - per[a].length), top = l.length && per[l[0]].length;
+  return l.length ? `<ul class="voti">${l.map(c => `<li class="${per[c].length === top ? 'y' : ''}"><span>${scelta(st, c)}</span><b class="num">${per[c].length}</b>${st.a ? '' : `<small>${per[c].map(j => T.esc(String(st.nomi[j] ?? ''))).join(', ')}</small>`}</li>`).join('')}</ul>` : '<p class="lead">Nessuno ha votato</p>';
+};
+const finale = f => f && typeof f === 'object' ? `<div class="reveal${f.bad ? ' bad' : ''}" style="--c:var(--sky)">${f.lead ? `<p>${T.esc(String(f.lead))}</p>` : ''}<p class="w">${T.esc(String(f.w || ''))}</p>${f.p ? `<p>${T.esc(String(f.p))}</p>` : ''}</div>` : '';
+// la schermata del voto per il posto j, uguale per chi apre e chi entra: la scheda, poi
+// quanti hanno votato, a voto chiuso il risultato. az: vota(c), chiudi (chi apre), rivedi
+const schermoVoto = (titolo, st, x, j, sopra, az) => {
+  const vota = !st.v && st.d.includes(j) && !(j in x);
+  T.view(T.screen(titolo, `<i hidden data-urna="${st.r}"></i>${st.v ? '' : sopra || ''}${st.q ? `<p class="say">${T.esc(String(st.q))}</p>` : ''}${st.n && !st.v ? `<p class="lead">${T.esc(String(st.n))}</p>` : ''}${
+    st.v ? (st.d.length ? esito(st) : '') + finale(st.f)
+    : vota ? `<div class="scelte">${st.c.filter(c => !(st.se && c === j)).map(c => `<button data-c="${c}">${scelta(st, c)}</button>`).join('')}</div>`
+    : `<div class="who corto"><p class="lead">${j in x ? `Hai votato <b>${scelta(st, x[j])}</b>` : 'Votano gli altri'}</p><p class="n num" id="contati">${Object.keys(x).length} su ${st.d.length}</p><p>hanno votato</p></div>`}`,
+  (az.chiudi && !st.v && !vota ? '<button class="btn alt" id="chiudi">Chiudi il voto</button>' : '') + (az.rivedi ? '<button class="btn alt" id="rivedi">Rivedi il tuo segreto</button>' : ''), false), el => {
+    el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { T.tone(660, .06); T.buzz(20); az.vota(+b.dataset.c); });
+    const ch = el.querySelector('#chiudi'), rv = el.querySelector('#rivedi');
+    if (ch) ch.onclick = az.chiudi;
+    if (rv) rv.onclick = az.rivedi;
+  });
+};
+const contati = (st, x) => { const c = document.querySelector(`[data-urna="${st.r}"]`) && document.querySelector('#contati'); if (c) c.textContent = `${Object.keys(x).length} su ${st.d.length}`; };
+const scheda = (s, st, j, c) => manda(`${s}/a/u${st.r.toString(36)}_${j}`, { n: st.r, w: String(c) });
+// chi apre: apre il voto e vota anche lui, se è tra chi vota. o: {q, n, nomi, o, c, d (di solito
+// tutti), se, a, sopra (solo sul suo telefono)}. Tutti hanno votato, o «Chiudi il voto»:
+// poi(v, html) con i voti (posto → scelta, -1 nessuna) e il risultato (a chi apre sempre coi nomi)
+T.rete.voto = (g, ids, o, poi) => {
+  T.rete.lascia();
+  const tutti = ids.map((_, k) => k), j = ids.indexOf(io), s = mia.s;
+  const st = { r: Date.now(), q: o.q, n: o.n, nomi: o.nomi.map(String), i: ids.map(x => String(x).slice(0, 6)), o: o.o, c: o.c || tutti, d: o.d || tutti, se: !!o.se, a: !!o.a, v: null, f: null };
+  let x = {}, mio = -1;
+  // le schede del voto di prima (Propenso, Questa o quella: un voto a carta) non restano nella stanza
+  if (urna && urna.st.d.length) manda(s + '/a', Object.fromEntries(urna.st.d.map(k => [`u${urna.st.r.toString(36)}_${k}`, null])), 'PATCH').catch(() => {});
+  urna = { st };
+  const scrivi = () => T.rete.pezzo(s, 'u', st.r, JSON.stringify(st)).catch(() => T.avviso('Niente internet: sugli altri telefoni non arriva'));
+  const chiudi = () => {
+    if (st.v) return;
+    T.rete.lascia();
+    st.v = st.nomi.map((_, k) => k in x ? x[k] : -1);
+    scrivi(); T.tone(880, .1); T.buzz(40);
+    poi(st.v, esito({ ...st, a: false }));
+  };
+  const mostra = () => schermoVoto(g.name, st, x, j, o.sopra, {
+    vota: c => { mio = x[j] = c; mostra(); scheda(s, st, j, c).catch(() => { mio = -1; delete x[j]; T.avviso('Niente internet: riprova'); mostra(); }); },
+    chiudi, rivedi: mioSegreto && (() => svela(g.name, mioSegreto, mostra))
+  });
+  scrivi(); mostra();
+  const stop = T.rete.pezzi(s, 'u', v => {
+    if (st.v) return;
+    x = schede(v, st);
+    if (mio >= 0) x[j] = mio;
+    if (st.d.every(k => k in x)) chiudi(); else contati(st, x);
+  });
+  fermo = stop;
+};
+// chi apre: il finale sugli altri telefoni, sotto al risultato del voto di questo giro (se
+// in questo giro non si è votato, da solo)
+T.rete.finale = f => {
+  if (!mia) return;
+  if (!urna) urna = { st: { r: Date.now(), q: '', nomi: [], i: [], c: [], d: [], v: [], f: null } };
+  urna.st.f = f;
+  T.rete.pezzo(mia.s, 'u', urna.st.r, JSON.stringify(urna.st)).catch(() => T.avviso('Niente internet: sugli altri telefoni non arriva'));
+};
+// chi entra: quello che va sopra alla scheda (Il falsario: il disegno finito)
+let sopraOspite = '';
+T.rete.sopra = html => { sopraOspite = html; };
 
 // chi entra: codice e nome, poi aspetta i segreti (o le carte, o il disegno). Il codice è già
 // scritto se arriva dal QR (tavolata/#ABCD) o dall'ultima stanza: chi esce per sbaglio rientra con un tocco
@@ -300,6 +405,7 @@ const ospite = (s, gioco) => {
   // il nome del gioco scelto da chi apre: la stanza cambia quando ne sceglie un altro
   const nome = () => (T.games.find(g => g.id === gioco) || { name: 'Tavolata' }).name;
   const aspetta = () => {
+    if (urnaSt && urnaSt.r > visto) return votoOspite();
     if (dopo) return dopo();
     qui = true;
     T.view(T.screen(nome(), `<div class="who"><p class="lead">Sei nella stanza</p><p class="n codice">${s}</p><p>${ultimo ? 'Fatto! Ora si gioca tutti insieme' : 'Aspetta che si cominci'}</p></div>`,
@@ -309,12 +415,36 @@ const ospite = (s, gioco) => {
     });
   };
   const rileggi = () => leggi(s + '/gioco').then(v => { if (v && v !== gioco) { gioco = v; if (qui) aspetta(); } }, () => {});
+  // il voto e il finale: sopra a quello che c'era (l'attesa, il disegno), mai sopra al segreto aperto
+  let urnaSt = null, urnaX = {};
+  const votoOspite = () => {
+    const st = urnaSt, j = st.i.indexOf(io.slice(0, 6));
+    qui = false;
+    schermoVoto(nome(), st, urnaX, j, sopraOspite, {
+      vota: c => { urnaX = { ...urnaX, [j]: c }; votoOspite(); scheda(s, st, j, c).catch(() => { delete urnaX[j]; T.avviso('Niente internet: riprova'); votoOspite(); }); },
+      rivedi: ultimo && (() => { guarda = true; svela(nome(), ultimo, () => { guarda = false; aspetta(); }); })
+    });
+  };
+  const stopU = T.rete.pezzi(s, 'u', v => {
+    if (!v.u_0) { if (urnaSt) { urnaSt = null; if (document.querySelector('[data-urna]')) aspetta(); } return; }
+    const st = leggiUrna(v), prima = urnaSt;
+    if (!st || (prima && st.r < prima.r)) return;
+    // la mia scheda appena mandata resta, anche se il database non l'ha ancora ridata
+    const j = st.i.indexOf(io.slice(0, 6)), mio = prima && prima.r === st.r && j in urnaX ? urnaX[j] : -1;
+    urnaSt = st; urnaX = schede(v, st);
+    if (mio >= 0 && !(j in urnaX)) urnaX[j] = mio;
+    if (!prima || st.r > prima.r) { if (!guarda && st.r > visto) { T.buzz([60, 40, 60]); votoOspite(); } return; }
+    if (!document.querySelector(`[data-urna="${st.r}"]`)) return;
+    if (JSON.stringify([st.v, st.f]) === JSON.stringify([prima.v, prima.f])) return contati(st, urnaX);
+    if (st.v && !prima.v) { T.tone(880, .1); T.buzz(40); }
+    votoOspite();
+  });
   T.rete.lascia();
   const stopA = ascolta(`${s}/a/${io}`, m => {
     // il posto svuotato: chi apre ha riaperto la stanza (anche per un altro gioco), si torna ad aspettare
-    if (!m) { if (visto && (ultimo || dopo || !qui)) { ultimo = dopo = null; guarda = false; aspetta(); rileggi(); } return; }
+    if (!m) { if (visto && (ultimo || dopo || !qui)) { ultimo = dopo = urnaSt = null; guarda = false; aspetta(); rileggi(); } return; }
     if (!(m.n > visto)) return;
-    visto = m.n; qui = false;
+    visto = m.n; qui = false; sopraOspite = '';
     if (m.lead === CARTE) return vistaOspite(s, m);
     // il disegno aspetta che chi sta guardando il segreto lo nasconda
     if (m.lead === TAVOLO) { dopo = () => tavoloOspite(s, m); if (!guarda) dopo(); return; }
@@ -322,7 +452,7 @@ const ospite = (s, gioco) => {
     svela(nome(), m, () => { guarda = false; manda(`${s}/visto/${io}`, m.n).catch(() => {}); aspetta(); });
   });
   const stopT = ascolta(`${s}/t`, t => { if (t === null) { T.rete.lascia(); T.avviso('La stanza è chiusa'); T.home(); } else rileggi(); });
-  fermo = () => { stopA(); stopT(); };
+  fermo = () => { stopA(); stopT(); stopU(); };
   aspetta();
 };
 }

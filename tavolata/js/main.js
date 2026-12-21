@@ -203,10 +203,9 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Rubaquiz, ognuno col suo telefono</b>: la domanda arriva a tutti, risponde dal suo chi è di turno. Come i quiz in TV.',
-  '<b>Scarabocchi e Parola proibita, ognuno col suo</b>: il disegno cresce sui telefoni di chi indovina; la carta arriva agli avversari, che toccano «Vietata!».',
-  '<b>Banca, ognuno col suo conto</b>: chi apre fa la banca, gli altri incassano e pagano dal loro telefono.',
-  '<b>Segnapunti in vista a tutti</b>: i punti si vedono su ogni telefono.'
+  '<b>Si vota dal telefono</b>: Impostore, Spia, Il falsario, Lupi e Propenso versione Impostore. Tutti vedono chi ha votato chi.',
+  '<b>Chi è più propenso e Questa o quella, ognuno col suo</b>: la carta arriva a tutti e si vota dal proprio telefono.',
+  '<b>Il falsario</b>: puoi staccare il dito quante volte vuoi, finché c\'è inchiostro. E niente categoria: il falsario ha solo un indizio vago.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
 const NUOVI = ['scopa', 'briscola', 'otto', 'oca', 'banca'];

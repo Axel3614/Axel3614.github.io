@@ -6,7 +6,7 @@ const all = n => [...Array(n).keys()];
 const g = {
   id: 'impostore', min: 3, max: 30, telefoni: true, name: 'Impostore', color: 'pink', meta: 'Da 3 a 30 · bluff e parole segrete', wide: true,
   icon: T.icon('<path fill-rule="evenodd" d="M6 30c15-9 29-11 44-11s29 2 44 11c-2 27-15 47-44 51C21 77 8 57 6 30zM20 43a12 8 0 1 0 24 0a12 8 0 1 0-24 0zM56 43a12 8 0 1 0 24 0a12 8 0 1 0-24 0z"/>'),
-  rules: '<ol><li>Il telefono passa a tutti: ognuno vede la stessa parola segreta, tranne l’impostore.</li><li>A giro, ognuno dice <b>una parola</b> collegata a quella segreta, senza renderla troppo facile.</li><li>Dopo uno o due giri, al tre tutti indicano chi pensano sia l’impostore.</li><li>Se lo scoprite, l’impostore ha un’ultima possibilità: se indovina la parola, vince lui.</li></ol><p><b>Indizio:</b> l’impostore vede una parola collegata a quella segreta (per Pizza, per esempio, «Napoli»).</p><p><b>Undercover:</b> l’impostore riceve una parola simile e non sa di essere l’impostore.</p>'
+  rules: '<ol><li>Il telefono passa a tutti: ognuno vede la stessa parola segreta, tranne l’impostore.</li><li>A giro, ognuno dice <b>una parola</b> collegata a quella segreta, senza renderla troppo facile.</li><li>Dopo uno o due giri, al tre tutti indicano chi pensano sia l’impostore.</li><li>Se lo scoprite, l’impostore ha un’ultima possibilità: se indovina la parola, vince lui.</li></ol><p><b>Indizio:</b> l’impostore vede una parola collegata a quella segreta (per Pizza, per esempio, «Napoli»).</p><p><b>Undercover:</b> l’impostore riceve una parola simile e non sa di essere l’impostore.</p><p><b>Ognuno col suo telefono</b>: la parola arriva sul proprio telefono, e alla fine si vota dal telefono. Il risultato e l’impostore compaiono su tutti.</p>'
 };
 
 g.start = () => {
@@ -26,6 +26,7 @@ g.start = () => {
       const n = T.num('n'), o = el.querySelector('#k');
       o.dataset.max = maxK(n); o.textContent = Math.min(auto(n), maxK(n));
     });
+    T.rete.tasto(el, '#go', 'Inizia');   // con l'interruttore acceso il tasto dice «Apri la stanza»
     el.querySelector('#go').onclick = () => {
       // k 0: quello consigliato, per quanti siete davvero (nella stanza si sa solo dopo)
       const cfg = { n: T.num('n'), k: T.num('k') === auto(T.num('n')) ? 0 : T.num('k'), hint: T.on('hint'), under: T.on('under'), tel: T.on('tel') };
@@ -70,8 +71,8 @@ const play = (cfg, nomi, ids) => {
     // Solo senza indizio non tocca all'impostore: non saprebbe cosa dire
     const first = names[T.pick(cfg.under || indizio ? all(n) : all(n).filter(x => !imps.has(x)))];
     T.view(T.screen(g.name,
-      `<div class="who"><p class="lead">Tutti hanno visto. Comincia</p><p class="n">${T.esc(first)}</p><p>Una parola a testa, in senso orario. Poi si vota al tre.</p></div>`,
-      `<button class="btn alt num" id="tm">Timer discussione 2:00</button><button class="btn big" id="rv">Svela ${imps.size > 1 ? 'gli impostori' : "l'impostore"}</button>`), el => {
+      `<div class="who"><p class="lead">Tutti hanno visto. Comincia</p><p class="n">${T.esc(first)}</p><p>Una parola a testa, in senso orario. Poi si vota ${ids ? 'dal telefono' : 'al tre'}.</p></div>`,
+      `<button class="btn alt num" id="tm">Timer discussione 2:00</button><button class="btn big" id="rv">${ids ? 'Si vota' : `Svela ${imps.size > 1 ? 'gli impostori' : "l'impostore"}`}</button>`), el => {
       let id = null;
       const tm = el.querySelector('#tm');
       tm.onclick = () => {
@@ -85,13 +86,20 @@ const play = (cfg, nomi, ids) => {
           if (s <= 0) { clearInterval(id); id = null; tm.textContent = 'Tempo scaduto: votate!'; T.tone(300, .6, 'sawtooth'); T.buzz([300, 100, 300]); }
         }, 1000);
       };
-      el.querySelector('#rv').onclick = reveal;
+      el.querySelector('#rv').onclick = ids ? vota : reveal;
       return () => clearInterval(id);
     });
   };
 
+  // con più telefoni si vota dal proprio: il risultato arriva a tutti, poi si svela
+  const chi = imps.size > 1 ? 'Chi è un impostore?' : "Chi è l'impostore?";
+  const vota = () => T.rete.voto(g, ids, { q: chi, nomi: names, se: true }, (v, html) => T.view(T.screen(g.name, `<p class="say">${chi}</p>${html}`,
+    `<button class="btn big" id="rv">Svela ${imps.size > 1 ? 'gli impostori' : "l'impostore"}</button>`), el => { el.querySelector('#rv').onclick = reveal; }));
+
   const reveal = () => {
     T.tone(200, .4, 'sawtooth', .15);
+    if (ids) T.rete.finale({ lead: imps.size > 1 ? 'Gli impostori erano' : "L'impostore era", w: [...imps].map(x => names[x]).join(', '), bad: true,
+      p: `La parola era: ${word}${cfg.under ? `. Gli impostori avevano: ${alt}` : indizio ? `. L'indizio era: ${indizio}` : ''}` });
     T.view(T.screen(g.name,
       `<div class="reveal bad"><p>${imps.size > 1 ? 'Gli impostori erano' : "L'impostore era"}</p><p class="w">${[...imps].map(x => T.esc(names[x])).join(', ')}</p></div>
        <div class="reveal" style="--c:var(--sky)"><p>La parola era</p><p class="w">${T.esc(word)}</p>${cfg.under ? `<p>Gli impostori avevano: <b>${T.esc(alt)}</b></p>` : indizio ? `<p>L'indizio era: <b>${T.esc(indizio)}</b></p>` : ''}</div>`,

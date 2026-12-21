@@ -4,7 +4,7 @@ const all = n => [...Array(n).keys()];
 const pi = {
   id: 'propimp', min: 3, max: 30, telefoni: true, name: 'Propenso: versione Impostore', color: 'coral', meta: 'Da 3 · uno ha una domanda diversa',
   icon: T.icon('<circle cx="34" cy="50" r="22"/><circle cx="72" cy="50" r="16" opacity=".55"/><path d="M50 8l7 18H43z"/>'),
-  rules: '<ol><li>Il telefono passa a tutti: ognuno legge la domanda “Chi è più propenso a…”. L’impostore ne legge una <b>diversa</b>, ma non sa di essere l’impostore.</li><li>Al tre, tutti indicano qualcuno.</li><li>Poi si legge ad alta voce la domanda vera: chi ha indicato in modo strano?</li><li>Si vota l’impostore e si svela.</li></ol>'
+  rules: '<ol><li>Il telefono passa a tutti: ognuno legge la domanda “Chi è più propenso a…”. L’impostore ne legge una <b>diversa</b>, ma non sa di essere l’impostore.</li><li>Al tre, tutti indicano qualcuno.</li><li>Poi si legge ad alta voce la domanda vera: chi ha indicato in modo strano?</li><li>Si vota l’impostore e si svela.</li></ol><p><b>Ognuno col suo telefono</b>: si indica e si vota dal telefono, e tutti vedono chi ha indicato chi.</p>'
 };
 pi.start = () => {
   const c = Object.assign({ n: T.count(3) }, T.get('propimp', {}));
@@ -29,12 +29,24 @@ const playPI = (cfg, nomi, ids) => {
     `<button class="btn big" id="see">Sono io: mostra</button>`), el => { el.querySelector('#see').onclick = see; });
   const see = () => T.view(T.screen(pi.name, `<div class="card" style="--c:var(--coral)"><span class="k">Chi è più propenso a…</span><span class="t">${T.esc(i === imp ? q2 : q)}?</span></div><p class="lead">Pensa a chi indicheresti. Non dirlo!</p>`,
     `<button class="btn big" id="hide">Fatto, nascondi</button>`), el => { el.querySelector('#hide').onclick = () => { i++; i < n ? pass() : point(); }; });
-  const point = () => T.view(T.screen(pi.name, `<p class="say">1… 2… 3… indicate!</p><p class="lead">Poi leggete la domanda vera e cercate chi ha indicato in modo strano.</p>`,
+  // con più telefoni si indica dal telefono; poi la domanda vera su tutti, e si vota l'impostore
+  const vota = () => T.rete.voto(pi, ids, { q: 'Chi è più propenso?', n: 'Pensa alla tua domanda: chi indichi?', nomi: names }, (v, html) => {
+    T.rete.finale({ lead: 'La domanda vera era', w: `Chi è più propenso a ${q}?` });
+    T.view(T.screen(pi.name, `<div class="card" style="--c:var(--coral)"><span class="k">La domanda vera era</span><span class="t">Chi è più propenso a ${T.esc(q)}?</span></div><p class="lead">Chi ha indicato in modo strano?</p>${html}`,
+      `<button class="btn big" id="v2">Si vota l'impostore</button>`), el => { el.querySelector('#v2').onclick = impostore; });
+  });
+  const impostore = () => T.rete.voto(pi, ids, { q: "Chi è l'impostore?", nomi: names, se: true }, (v, html) => T.view(T.screen(pi.name, `<p class="say">Chi è l'impostore?</p>${html}`,
+    `<button class="btn big" id="rv">Svela l'impostore</button>`), el => { el.querySelector('#rv').onclick = fine; }));
+  const fine = () => {
+    if (ids) T.rete.finale({ lead: "L'impostore era", w: names[imp], p: `La sua domanda: chi è più propenso a ${q2}?`, bad: true });
+    T.view(T.screen(pi.name, `<div class="reveal bad"><p>L'impostore era</p><p class="w">${T.esc(names[imp])}</p><p>La sua domanda: chi è più propenso a ${T.esc(q2)}?</p></div>`,
+      `<button class="btn big" id="again">Nuovo giro</button>`), e3 => { e3.querySelector('#again').onclick = () => playPI(cfg, nomi, ids); });
+  };
+  const point = () => ids ? vota() : T.view(T.screen(pi.name, `<p class="say">1… 2… 3… indicate!</p><p class="lead">Poi leggete la domanda vera e cercate chi ha indicato in modo strano.</p>`,
     `<button class="btn big" id="q">Mostra la domanda vera</button>`), el => {
     el.querySelector('#q').onclick = () => T.view(T.screen(pi.name, `<div class="card" style="--c:var(--coral)"><span class="k">La domanda vera era</span><span class="t">Chi è più propenso a ${T.esc(q)}?</span></div><p class="lead">Discutete e votate l'impostore.</p>`,
       `<button class="btn big" id="rv">Svela l'impostore</button>`), e2 => {
-      e2.querySelector('#rv').onclick = () => T.view(T.screen(pi.name, `<div class="reveal bad"><p>L'impostore era</p><p class="w">${T.esc(names[imp])}</p><p>La sua domanda: chi è più propenso a ${T.esc(q2)}?</p></div>`,
-        `<button class="btn big" id="again">Nuovo giro</button>`), e3 => { e3.querySelector('#again').onclick = () => playPI(cfg, nomi, ids); });
+      e2.querySelector('#rv').onclick = fine;
     });
   });
   if (ids) T.rete.segreti(pi, ids, names.map((_, j) => ({ lead: 'Chi è più propenso a…', w: `${j === imp ? q2 : q}?`, p: 'Pensa a chi indicheresti. Non dirlo!' })), point);

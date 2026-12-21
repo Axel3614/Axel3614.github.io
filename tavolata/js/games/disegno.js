@@ -18,12 +18,14 @@ const lavagnaHtml = (su, attrezzi, sotto = '') => `<div class="lav">
   </div>`;
 
 // fa funzionare la lavagna; restituisce foto() (il disegno ritagliato) e ferma().
-// opz.unTratto (Il falsario): un segno solo, poi la lavagna si blocca finché
-// non si chiama prossimo(colore) o rifai(); opz.dopo() quando il segno è fatto,
-// opz.bloccata() se si prova a farne un altro. opz.inchiostro: quanto può essere
-// lungo un segno (1 = quanto è larga la lavagna), poi si ferma da solo;
-// opz.resta(x) dice quanto ne è rimasto, da 1 a 0. opz.cambia(): un segno finito,
-// annullato o cancellato (Scarabocchi con più telefoni lo manda agli altri).
+// opz.turni (Il falsario): si disegna solo nel proprio turno (prossimo(colore); prossimo(null):
+// ferma), con l'inchiostro del turno: opz.inchiostro, 1 = la larghezza della lavagna, e ogni
+// tocco ne costa un po'. Il dito si stacca quante volte si vuole (l'utente, 2026-12-21: col
+// segno unico, per tornare indietro si sprecava inchiostro); finito l'inchiostro la lavagna
+// si ferma. rifai() toglie i tratti del turno e riempie l'inchiostro; opz.dopo(finito) a ogni
+// tratto, opz.bloccata() se si prova a disegnare a lavagna ferma, opz.resta(x) quanto
+// inchiostro resta, da 1 a 0. opz.cambia(): un segno finito, annullato o cancellato
+// (Scarabocchi con più telefoni lo manda agli altri).
 const lavagna = (el, opz = {}) => {
   el.querySelector('.stage').classList.add('alto');
   const box = el.querySelector('.tela'), tela = el.querySelector('#tela'), ctx = tela.getContext('2d');
@@ -55,16 +57,21 @@ const lavagna = (el, opz = {}) => {
     ridisegna();
   };
   misura();
+  // a turni: l'inchiostro e i tratti del turno
+  let inchiostro = Infinity, turno = [];
+  const pieno = () => { inchiostro = opz.inchiostro ? opz.inchiostro * r.width : Infinity; turno = []; };
+  pieno();
   const ro = window.ResizeObserver ? new ResizeObserver(misura) : null;
   if (ro) ro.observe(box);
   const punto = e => [e.clientX - r.left, e.clientY - r.top];
   tela.addEventListener('pointerdown', e => {
     e.preventDefault();
-    if (opz.unTratto && (bloccata || vivi.size)) { if (bloccata && opz.bloccata) opz.bloccata(); return; }
+    if (opz.turni && (bloccata || vivi.size || inchiostro <= 0)) { if (!vivi.size && opz.bloccata) opz.bloccata(); return; }
     r = box.getBoundingClientRect();
     try { tela.setPointerCapture(e.pointerId); } catch (err) {}
-    const t = { c: colore, p: [punto(e)], resta: opz.inchiostro ? opz.inchiostro * r.width : Infinity };
-    tratti.push(t); storia.push(t); locali.push(t); vivi.set(e.pointerId, t);
+    const t = { c: colore, p: [punto(e)] };
+    if (opz.inchiostro) { inchiostro -= .02 * opz.inchiostro * r.width; if (opz.resta) opz.resta(Math.max(0, inchiostro / (opz.inchiostro * r.width))); }
+    tratti.push(t); storia.push(t); locali.push(t); turno.push(t); vivi.set(e.pointerId, t);
     puntino(t.c, t.p[0]);
   });
   tela.addEventListener('pointermove', e => {
@@ -74,17 +81,17 @@ const lavagna = (el, opz = {}) => {
     for (const ev of tutti.length ? tutti : [e]) {
       const a = t.p[t.p.length - 1];
       let q = punto(ev);
-      const d = Math.hypot(q[0] - a[0], q[1] - a[1]), finito = d >= t.resta;
-      if (finito) q = a.map((v, i) => v + (q[i] - v) * t.resta / d);
-      pezzo(t.c, a, q); t.p.push(q); t.resta -= d;
-      if (opz.resta) opz.resta(Math.max(0, t.resta / (opz.inchiostro * r.width)));
-      if (finito) { alza(e); break; }
+      const d = Math.hypot(q[0] - a[0], q[1] - a[1]), finito = d >= inchiostro;
+      if (finito) q = a.map((v, i) => v + (q[i] - v) * Math.max(0, inchiostro) / d);
+      pezzo(t.c, a, q); t.p.push(q); inchiostro -= d;
+      if (opz.resta) opz.resta(Math.max(0, inchiostro / (opz.inchiostro * r.width)));
+      if (finito) { inchiostro = 0; alza(e); break; }
     }
   });
   const alza = e => {
     const t = vivi.get(e.pointerId);
     vivi.delete(e.pointerId);
-    if (t && opz.unTratto) { bloccata = true; if (opz.dopo) opz.dopo(); }
+    if (t && opz.turni && opz.dopo) opz.dopo(inchiostro <= 0);
     if (t && opz.cambia) opz.cambia();
   };
   tela.addEventListener('pointerup', alza);
@@ -125,13 +132,18 @@ const lavagna = (el, opz = {}) => {
   };
   return {
     foto, ferma: () => { if (ro) ro.disconnect(); },
-    // un segno solo: rifai toglie il segno appena fatto, prossimo passa la mano
-    rifai: () => { if (bloccata) { annulla(); bloccata = false; } },
-    prossimo: c => { if (c) colore = c; bloccata = !c; },   // prossimo(null): bloccata finché non tocca a me
+    // a turni: rifai toglie i tratti del turno e riempie l'inchiostro, prossimo passa la mano
+    rifai: () => {
+      if (!turno.length || vivi.size) return;
+      tratti = tratti.filter(t => !turno.includes(t)); locali = locali.filter(t => !turno.includes(t));
+      storia.length = 0; pieno(); ridisegna();
+    },
+    prossimo: c => { if (c) { colore = c; pieno(); } bloccata = !c; },   // prossimo(null): ferma finché non tocca a me
+    blocca: on => { bloccata = on; },   // il turno è partito: niente altri tratti finché non arriva agli altri
     // con più telefoni: i segni arrivati, il mio da mandare (x, y in proporzione), poi via dai miei
     metti: l => { fuori = l; rimetti(); ridisegna(); },
-    mio: () => { const t = locali[locali.length - 1]; return t && t.p.map(([x, y]) => [x / r.width, (y - r.height / 2) / r.width]); },
-    inviato: () => { locali = []; storia.length = 0; },
+    mio: () => turno.map(t => t.p.map(([x, y]) => [x / r.width, (y - r.height / 2) / r.width])),
+    inviato: () => { locali = []; turno = []; storia.length = 0; },
     // tutto il disegno (Telefono senza fili con più telefoni), in proporzione alla larghezza
     tutti: () => tratti.map(t => ({ c: t.c, p: t.p.map(([x, y]) => [x / r.width, (y - r.height / 2) / r.width]) }))
   };
@@ -348,7 +360,7 @@ g.tavolo = (d, stanza, capo) => {
     const left = Math.max(1, Math.min(sec, Math.round(sec - (Date.now() - via.ts) / 1000) || sec));
     T.view(T.screen(g.name, segno + lavagnaHtml(`<span class="tempo num" id="tm">${left}</span><span class="lav-cat">${T.esc(via.c)}</span>`, ''), salta || '<p class="tocca">Indovinate ad alta voce!</p>'), el => {
       legaSalta(el);
-      lav = lavagna(el, { unTratto: true }); lav.prossimo(null);
+      lav = lavagna(el, { turni: true }); lav.prossimo(null);
       if (ultimo) lav.metti(tratti(ultimo));
       const crono = cronometro(left, el.querySelector('#tm'), () => {}), via2 = resta();
       return () => { crono.ferma(); lav.ferma(); lav = null; via2(); };
@@ -603,14 +615,18 @@ const daTesto = s => {
   for (let i = 0; i + 3 < s.length; i += 4) p.push([d(i), d(i + 2) * 2 - 1]);
   return p;
 };
-// il disegno finito, chi c'era coi suoi colori, la domanda
-const quadro = (foto, nomi) => `${foto ? `<img class="opera grande" src="${foto}" alt="Il disegno di tutti">` : ''}
-    <ul class="res">${nomi.map((x, j) => `<li>${pallino(PALETTE[j])} ${T.esc(x)}</li>`).join('')}</ul>
-    <div class="who"><p class="n">Chi è il falsario?</p><p>Discutete, poi contate fino a tre e indicatelo tutti insieme. Se c'è un pareggio, <b>la scampa</b>.</p></div>`;
+// i tratti di un turno (Il falsario), uno dopo l'altro separati da un punto: al massimo
+// 600 lettere (il posto in w e p), se no punti più radi
+const turnoTesto = l => { for (let passo = .01; ; passo *= 1.6) { const s = l.map(p => aTesto(p, passo)).join('.'); if (s.length <= 600 || passo > 2) return s.slice(0, 600); } };
+// il disegno finito e chi c'era coi suoi colori; quadro anche la domanda
+const opera = (foto, nomi) => `${foto ? `<img class="opera grande" src="${foto}" alt="Il disegno di tutti">` : ''}
+    <ul class="res">${nomi.map((x, j) => `<li>${pallino(PALETTE[j])} ${T.esc(x)}</li>`).join('')}</ul>`;
+// con i telefoni niente riga sotto (che si vota lo dice il tasto, il pareggio la scheda): a 360x640 sta sotto al disegno
+const quadro = (foto, nomi, tel) => opera(foto, nomi) + `<div class="who"><p class="n">Chi è il falsario?</p>${tel ? '' : '<p>Discutete, poi contate fino a tre e indicatelo tutti insieme. Se c\'è un pareggio, <b>la scampa</b>.</p>'}</div>`;
 const g3 = {
-  id: 'falsario', min: 3, max: 10, telefoni: true, name: 'Il falsario', color: 'mint', meta: 'Da 3 a 10 · un segno a testa, uno bluffa',
+  id: 'falsario', min: 3, max: 10, telefoni: true, name: 'Il falsario', color: 'mint', meta: 'Da 3 a 10 · poco inchiostro a testa, uno bluffa',
   icon: T.icon('<g transform="rotate(40 50 50)"><rect x="43" y="4" width="14" height="52" rx="7"/><path d="M38 60h24v6c0 16-5 26-12 30-7-4-12-14-12-30z"/></g>'),
-  rules: '<ol><li>Tutti vedono la <b>parola segreta</b>, tranne il <b>falsario</b>: lui sa solo la <b>categoria</b>.</li><li>A turno, ognuno fa <b>un solo segno</b> sullo stesso disegno, senza staccare il dito. L\'inchiostro è <b>poco</b>: finita la barra, il segno è fatto.</li><li>Finiti i giri, al tre tutti indicano il <b>falsario</b>. Se c\'è un pareggio, la scampa.</li><li>Se lo scoprite ha un\'ultima possibilità: se indovina la parola, vince lui.</li></ol>'
+  rules: '<ol><li>Tutti vedono la <b>parola segreta</b>, tranne il <b>falsario</b>: lui ha solo un <b>indizio</b> vago.</li><li>A turno, ognuno disegna sullo stesso foglio: puoi staccare il dito, ma l\'inchiostro è <b>poco</b>. Poi tocca al prossimo.</li><li>Finiti i giri, al tre tutti indicano il <b>falsario</b>. Se c\'è un pareggio, la scampa.</li><li>Se lo scoprite ha un\'ultima possibilità: se indovina la parola, vince lui.</li></ol><p><b>Ognuno col suo telefono</b>: ognuno disegna sul suo quando tocca a lui, poi si vota dal telefono.</p>'
 };
 
 g3.start = () => {
@@ -624,6 +640,7 @@ g3.start = () => {
     ${T.catRiga(facili())}
     <div class="blk"><span>Segni a testa</span>${T.seg('giri', [[2, '2'], [3, '3']], c.giri)}</div>
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
+    T.rete.tasto(el, '#go', 'Inizia');   // con l'interruttore acceso il tasto dice «Apri la stanza»
     el.querySelector('#go').onclick = () => {
       const cfg = { n: conNomi ? p.length : T.num('n'), giri: +(T.segv('giri') || 2), tel: T.on('tel') };
       T.set('falsario', cfg);
@@ -633,10 +650,11 @@ g3.start = () => {
 };
 
 // con più telefoni gente viene dalla stanza, in ordine di arrivo; tel: { ids, mio (il
-// posto di chi apre), stanza }. Il falsario sa solo la categoria, come nel gioco da
-// tavolo (l'utente, 2026-12-21: con anche l'indizio era troppo facile)
+// posto di chi apre), stanza }. Il falsario ha solo un indizio vago, quello dell'Impostore, e
+// la categoria non la vede nessuno (l'utente, 2026-12-21: indizio più categoria era troppo
+// facile; la categoria da sola o troppo facile, «Mezzi» per il treno, o troppo difficile)
 const falsario = (cfg, gente, tel) => {
-  const nomi = gente || T.names(cfg.n), n = nomi.length, [cat, parola] = T.parole('falsario', facili()).next();
+  const nomi = gente || T.names(cfg.n), n = nomi.length, [, parola] = T.parole('falsario', facili()).next(), indizio = T.indizio(parola);
   const fals = T.rnd(n);
   let i = 0;
   T.inCorso = true;
@@ -651,33 +669,33 @@ const falsario = (cfg, gente, tel) => {
     const io = i === fals;
     T.tone(660, .1); // suono e colore uguali per tutti: diversi svelerebbero il falsario
     T.view(T.screen(g3.name, (io
-      ? `<div class="reveal" style="--c:var(--mint)"><p>Sei</p><p class="w">il falsario</p><p>Categoria: <b>${T.esc(cat)}</b></p><p class="fa">Non sai la parola: disegna come se la sapessi!</p></div>`
-      : `<div class="reveal" style="--c:var(--mint)"><p>Categoria: ${T.esc(cat)}</p><p class="w">${T.esc(parola)}</p><p class="fa">Un segno a testa: né troppo facile, né troppo difficile.</p></div>`)
+      ? `<div class="reveal" style="--c:var(--mint)"><p>Sei</p><p class="w">il falsario</p>${indizio ? `<p>Il tuo indizio: <b>${T.esc(indizio)}</b></p>` : ''}<p class="fa">Non sai la parola: disegna come se la sapessi!</p></div>`
+      : `<div class="reveal" style="--c:var(--mint)"><p>La parola segreta è</p><p class="w">${T.esc(parola)}</p><p class="fa">Disegna qualcosa che c'entri: né troppo facile, né troppo difficile.</p></div>`)
       + `<p class="lead">Il tuo colore ${pallino(PALETTE[i])}</p>`,
     `<button class="btn big" id="hide">Fatto, nascondi</button>`), el => {
       el.querySelector('#hide').onclick = () => { i++; i < n ? passa() : disegno(); };
     });
   };
 
-  // ---- 2. il disegno comune: un segno a testa, il telefono gira
+  // ---- 2. il disegno comune: un po' d'inchiostro a testa, il telefono gira
   const disegno = () => {
     const primo = T.rnd(n), tot = n * cfg.giri;
     const chi = k => (primo + k) % n;
     let k = 0;
-    T.view(T.screen(g3.name, lavagnaHtml(`<span class="lav-turno" id="turno"></span><span class="lav-cat">${T.esc(cat)}</span>`,
-      '<div class="attrezzi"><button class="btn alt" id="rifai" disabled>Rifai il segno</button></div>', '<div class="inchiostro" id="inc" aria-hidden="true"></div>'),
+    T.view(T.screen(g3.name, lavagnaHtml('<span class="lav-turno" id="turno"></span>',
+      '<div class="attrezzi"><button class="btn alt" id="rifai" disabled>Rifai</button></div>', '<div class="inchiostro" id="inc" aria-hidden="true"></div>'),
     `<button class="btn big" id="fatto" disabled></button>`), el => {
       const fatto = el.querySelector('#fatto'), rifai = el.querySelector('#rifai'), inc = el.querySelector('#inc');
       const pronto = on => { fatto.disabled = !on; rifai.disabled = !on; };
       const lav = lavagna(el, {
-        unTratto: true, colore: PALETTE[chi(0)], inchiostro: 1, resta: x => inc.style.setProperty('--i', x),
-        dopo: () => { pronto(true); T.tone(520, .06); },
-        // un segno solo: il tasto si scuote per dire "passa il telefono"
+        turni: true, colore: PALETTE[chi(0)], inchiostro: 1, resta: x => inc.style.setProperty('--i', x),
+        dopo: finito => { pronto(true); if (finito) T.tone(520, .06); },
+        // inchiostro finito: il tasto si scuote per dire "passa il telefono"
         bloccata: () => { T.buzz(40); fatto.classList.remove('shake'); void fatto.offsetWidth; fatto.classList.add('shake'); }
       });
       const scrivi = () => {
         const j = chi(k), dopo = chi(k + 1);
-        el.querySelector('#turno').innerHTML = `${pallino(PALETTE[j])} ${T.esc(nomi[j])}<small>giro ${Math.floor(k / n) + 1} di ${cfg.giri} · un segno solo</small>`;
+        el.querySelector('#turno').innerHTML = `${pallino(PALETTE[j])} ${T.esc(nomi[j])}<small>giro ${Math.floor(k / n) + 1} di ${cfg.giri}</small>`;
         fatto.textContent = k === tot - 1 ? 'Fatto: disegno finito' : `Fatto: passa ${T.ad(nomi[dopo])} ${nomi[dopo]}`;
         inc.style.cssText = `--c:var(--${PALETTE[j]});--i:1`;
         pronto(false);
@@ -695,23 +713,30 @@ const falsario = (cfg, gente, tel) => {
 
   // ---- 2b. ognuno col suo telefono: si disegna sul proprio (g3.tavolo), si vota da chi apre
   const tavolo = () => {
-    const d = { r: Date.now(), q: T.rnd(n), t: n * cfg.giri, c: cat, m: nomi.map(x => [...x].slice(0, 12).join('')) };
+    const d = { r: Date.now(), q: T.rnd(n), t: n * cfg.giri, m: nomi.map(x => [...x].slice(0, 12).join('')) };
     T.rete.tavolo(g3, tel.ids, j => ({ ...d, j }));
     g3.tavolo({ ...d, j: tel.mio }, tel.stanza, vota);
   };
 
-  // ---- 3. si vota, poi si svela
-  const vota = foto => T.view(T.screen(g3.name, quadro(foto, nomi),
-  `<button class="btn big" id="sv">Svela il falsario</button>`), el => {
+  // ---- 3. si vota, poi si svela. Con più telefoni si vota dal proprio, col disegno sopra:
+  // scoperto se il falsario ha più voti di ognuno degli altri (a pari, la scampa)
+  const vota = foto => T.view(T.screen(g3.name, quadro(foto, nomi, !!tel),
+  `<button class="btn big" id="sv">${tel ? 'Si vota' : 'Svela il falsario'}</button>`), el => {
     el.querySelector('.stage').classList.add('alto');
-    el.querySelector('#sv').onclick = () => svela(foto);
+    el.querySelector('#sv').onclick = () => tel ? T.rete.voto(g3, tel.ids, { q: 'Chi è il falsario?', n: "Se c'è un pareggio, la scampa.", nomi, se: true, sopra: opera(foto, nomi) }, (v, html) => {
+      const conta = nomi.map((_, k) => v.filter(c => c === k).length), preso = conta.every((x, k) => k === fals || x < conta[fals]);
+      T.view(T.screen(g3.name, `<p class="say">Chi è il falsario?</p>${html}`, '<button class="btn big" id="sv">Svela il falsario</button>'), e2 => { e2.querySelector('#sv').onclick = () => svela(preso); });
+    }) : svela();
   });
 
-  const svela = foto => {
+  // preso: com'è andato il voto dai telefoni (col telefono solo lo dite voi)
+  const svela = preso => {
     T.tone(200, .4, 'sawtooth', .15);
+    if (tel) T.rete.finale({ lead: 'Il falsario era', w: nomi[fals], bad: true, p: preso ? 'Scoperto! Ora prova a dire la parola.' : 'Non l\'avete scoperto!' });
     T.view(T.screen(g3.name, `<div class="reveal bad"><p>Il falsario era</p><p class="w">${pallino(PALETTE[fals])} ${T.esc(nomi[fals])}</p></div>
-      <p class="say">L'avevate scoperto?</p>`,
-    `<div class="pair"><button class="btn" id="si">Sì</button><button class="btn alt" id="no">No</button></div>`), el => {
+      <p class="say">${tel ? preso ? 'Scoperto!' : 'Non l\'avete scoperto!' : 'L\'avevate scoperto?'}</p>`,
+    tel ? `<button class="btn big" id="ok">${preso ? 'Ultima possibilità' : 'Avanti'}</button>` : `<div class="pair"><button class="btn" id="si">Sì</button><button class="btn alt" id="no">No</button></div>`), el => {
+      if (tel) { el.querySelector('#ok').onclick = () => preso ? ultima() : fine(true, 'Non l\'avete scoperto!'); return; }
       el.querySelector('#si').onclick = ultima;
       el.querySelector('#no').onclick = () => fine(true, 'Non l\'avete scoperto!');
     });
@@ -719,20 +744,24 @@ const falsario = (cfg, gente, tel) => {
   const ultima = () => T.view(T.screen(g3.name, `<div class="who"><p class="lead">Ultima possibilità</p><p class="n">${T.esc(nomi[fals])}</p>
     <p>Di' ad alta voce qual era la parola. Poi svelatela.</p></div>`,
   `<button class="btn big" id="pw">Svela la parola</button>`), el => {
-    el.querySelector('#pw').onclick = () => T.view(T.screen(g3.name, `<div class="reveal" style="--c:var(--mint)"><p>La parola era</p><p class="w">${T.esc(parola)}</p></div>
+    el.querySelector('#pw').onclick = () => {
+      if (tel) T.rete.finale({ lead: 'La parola era', w: parola });
+      T.view(T.screen(g3.name, `<div class="reveal" style="--c:var(--mint)"><p>La parola era</p><p class="w">${T.esc(parola)}</p></div>
       <p class="say">${T.esc(nomi[fals])} l'ha detta giusta?</p>`,
-    `<div class="pair"><button class="btn" id="si">Sì</button><button class="btn alt" id="no">No</button></div>`), e2 => {
-      e2.querySelector('#si').onclick = () => fine(true, 'Scoperto, ma ha indovinato la parola!');
-      e2.querySelector('#no').onclick = () => fine(false, 'Scoperto, e la parola non la sapeva!');
-    });
+      `<div class="pair"><button class="btn" id="si">Sì</button><button class="btn alt" id="no">No</button></div>`), e2 => {
+        e2.querySelector('#si').onclick = () => fine(true, 'Scoperto, ma ha indovinato la parola!');
+        e2.querySelector('#no').onclick = () => fine(false, 'Scoperto, e la parola non la sapeva!');
+      });
+    };
   });
 
   const fine = (vinceLui, perche) => {
     T.inCorso = null;
     if (vinceLui) T.tone(300, .5, 'sawtooth', .15); else [523, 659, 784, 1046].forEach((f, j) => setTimeout(() => T.tone(f, .15), j * 110));
     T.buzz(vinceLui ? [300, 100, 300] : 80);
+    if (tel) T.rete.finale({ lead: perche, w: vinceLui ? `Vince ${nomi[fals]}` : 'Vincono gli artisti', bad: vinceLui, p: `La parola era: ${parola}${indizio ? `. L'indizio del falsario: ${indizio}` : ''}` });
     T.view(T.screen(g3.name, `<div class="who"><p class="lead">${perche}</p><p class="n">${vinceLui ? `Vince ${T.esc(nomi[fals])}` : 'Vincono gli artisti'}</p>
-      <p>La parola era <b>${T.esc(parola)}</b></p></div>`,
+      <p>La parola era <b>${T.esc(parola)}</b>${indizio ? `. L'indizio del falsario: <b>${T.esc(indizio)}</b>` : ''}</p></div>`,
     `<button class="btn big" id="again">Nuova partita</button><button class="btn alt" id="set">Impostazioni</button>`), el => {
       el.querySelector('#again').onclick = () => falsario(cfg, gente, tel);
       el.querySelector('#set').onclick = g3.start;
@@ -741,39 +770,39 @@ const falsario = (cfg, gente, tel) => {
 
   // il segreto di ognuno sul suo telefono, come in guarda()
   const segreto = j => j === fals
-    ? { lead: 'Sei', w: 'il falsario', p: `Categoria: ${cat}. Non sai la parola: disegna come se la sapessi!` }
-    : { lead: `Categoria: ${cat}`, w: parola, p: 'Un segno a testa: né troppo facile, né troppo difficile.' };
+    ? { lead: 'Sei', w: 'il falsario', p: `${indizio ? `Il tuo indizio: ${indizio}. ` : ''}Non sai la parola: disegna come se la sapessi!` }
+    : { lead: 'La parola segreta è', w: parola, p: 'Disegna qualcosa che c\'entri: né troppo facile, né troppo difficile.' };
   if (tel) T.rete.segreti(g3, tel.ids, nomi.map((_, j) => segreto(j)), tavolo); else passa();
 };
 
 // ---- con più telefoni (chi apre e chi entra): ognuno fa il suo segno sul suo quando
 // tocca a lui, e vede arrivare quelli degli altri. d arriva da fuori: r la partita,
-// j chi sono, q chi comincia, t quanti segni in tutto, c la categoria, m i nomi (numeri
-// forzati, testi solo con T.esc). poi(foto) solo per chi apre: si vota e si svela da lui
+// j chi sono, q chi comincia, t quanti turni in tutto, m i nomi (numeri forzati, testi
+// solo con T.esc). poi(foto) solo per chi apre: si vota e si svela da lui
 g3.tavolo = (d, stanza, poi) => {
   const m = (Array.isArray(d.m) ? d.m : []).slice(0, PALETTE.length).map(String), n = Math.max(1, m.length), io = d.j | 0;
   const chi = k => ((d.q | 0) + k) % n, tot = Math.min(d.t | 0, 3 * n), giri = Math.ceil(tot / n);
   let fatti = -1;
-  T.view(T.screen(g3.name, lavagnaHtml(`<span class="lav-turno" id="turno"></span><span class="lav-cat">${T.esc(d.c)}</span>`,
-    '<div class="attrezzi"><button class="btn alt" id="rifai" disabled>Rifai il segno</button></div>', '<div class="inchiostro" id="inc" aria-hidden="true"></div>'),
+  T.view(T.screen(g3.name, lavagnaHtml('<span class="lav-turno" id="turno"></span>',
+    '<div class="attrezzi"><button class="btn alt" id="rifai" disabled>Rifai</button></div>', '<div class="inchiostro" id="inc" aria-hidden="true"></div>'),
   '<p class="tocca" id="tocca">Un attimo…</p><button class="btn big" id="fatto" hidden></button>'), el => {
     const fatto = el.querySelector('#fatto'), rifai = el.querySelector('#rifai'), inc = el.querySelector('#inc'), tocca = el.querySelector('#tocca');
     const pronto = on => { fatto.disabled = !on; rifai.disabled = !on; };
     const lav = lavagna(el, {
-      unTratto: true, colore: PALETTE[io], inchiostro: 1, resta: x => inc.style.setProperty('--i', x),
-      dopo: () => { pronto(true); T.tone(520, .06); },
-      // non tocca a te, o il tuo segno l'hai fatto: la riga in basso si scuote
+      turni: true, colore: PALETTE[io], inchiostro: 1, resta: x => inc.style.setProperty('--i', x),
+      dopo: finito => { pronto(true); if (finito) T.tone(520, .06); },
+      // non tocca a te, o l'inchiostro è finito: la riga in basso si scuote
       bloccata: () => { T.buzz(40); const b = fatto.hidden ? tocca : fatto; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
     });
     lav.prossimo(null);
     const stop = T.rete.segni(stanza, d.r, l => {
       if (l.length !== fatti) lav.inviato();   // il mio è arrivato: ora è tra quelli di tutti
-      lav.metti(l.map((s, k) => ({ c: PALETTE[chi(k)], p: daTesto(s) })));
+      lav.metti(l.flatMap((s, k) => s.split('.').map(x => ({ c: PALETTE[chi(k)], p: daTesto(x) }))).filter(t => t.p.length));
       if (l.length === fatti) return;
       fatti = l.length;
       if (fatti >= tot) { stop(); const f = lav.foto(); return poi ? poi(f) : fineOspite(f, m); }
       const j = chi(fatti), mio = j === io, dopo = m[chi(fatti + 1)];
-      el.querySelector('#turno').innerHTML = `${pallino(PALETTE[j])} ${mio ? 'Tocca a te!' : T.esc(m[j])}<small>giro ${Math.floor(fatti / n) + 1} di ${giri} · un segno solo</small>`;
+      el.querySelector('#turno').innerHTML = `${pallino(PALETTE[j])} ${mio ? 'Tocca a te!' : T.esc(m[j])}<small>giro ${Math.floor(fatti / n) + 1} di ${giri}</small>`;
       inc.style.cssText = `--c:var(--${PALETTE[j]});--i:1`;
       fatto.textContent = fatti === tot - 1 ? 'Fatto: disegno finito' : `Fatto: tocca ${T.ad(dopo)} ${dopo}`;
       tocca.textContent = `Tocca ${T.ad(m[j])} ${m[j]}`;
@@ -784,16 +813,18 @@ g3.tavolo = (d, stanza, poi) => {
     rifai.onclick = () => { lav.rifai(); inc.style.setProperty('--i', 1); pronto(false); };
     fatto.onclick = () => {
       const p = lav.mio();
-      if (!p) return;
-      pronto(false);
-      T.rete.segno(stanza, d.r, fatti, aTesto(p)).catch(() => { T.avviso('Niente internet: riprova'); pronto(true); });
+      if (!p.length) return;
+      pronto(false); lav.blocca(true);
+      T.rete.segno(stanza, d.r, fatti, turnoTesto(p)).catch(() => { T.avviso('Niente internet: riprova'); pronto(true); lav.blocca(false); });
     };
     return () => { stop(); lav.ferma(); };
   });
 };
-// chi entra, a disegno finito: si discute e si indica, svela chi ha aperto la stanza
-const fineOspite = (foto, m) => T.view(T.screen(g3.name, quadro(foto, m), '<p class="tocca">Lo svela chi ha aperto la stanza</p>'),
-  el => { el.querySelector('.stage').classList.add('alto'); });
+// chi entra, a disegno finito: si discute, poi il voto arriva da chi ha aperto la stanza, col disegno sopra
+const fineOspite = (foto, m) => {
+  T.rete.sopra(opera(foto, m));
+  T.view(T.screen(g3.name, quadro(foto, m, true), '<p class="tocca">Tra poco si vota</p>'), el => { el.querySelector('.stage').classList.add('alto'); });
+};
 
 T.add(g3);
 }
