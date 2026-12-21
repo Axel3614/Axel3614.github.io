@@ -1,4 +1,4 @@
-// Canticchia: canzoni da canticchiare senza parole. [titolo, chi la canta]
+// Indovina la canzone: canzoni da canticchiare senza parole. [titolo, chi la canta]
 // (vuoto quando è una sigla, un tema o una canzone di tutti).
 T.data.canzoni = {
   'Italiane': [

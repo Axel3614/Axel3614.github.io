@@ -9,6 +9,8 @@
 html,body{height:100%;margin:0}
 html{scroll-padding-bottom:110px}
 body{background:var(--bg);color:var(--ink);font:500 17px/1.5 var(--f2);overflow-x:clip;-webkit-user-select:none;user-select:none}
+/* parole lunghe scritte da voi (nomi, frasi, risposte): vanno a capo invece di uscire dallo schermo */
+#app,#sheet,#avvisi{overflow-wrap:anywhere}
 input{-webkit-user-select:text;user-select:text}
 h1,h2,h3{font-family:var(--f1);line-height:1.05;margin:0;font-weight:700}
 p{margin:0}

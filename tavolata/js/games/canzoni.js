@@ -1,11 +1,11 @@
 {
-// Canticchia: chi ha il telefono vede una canzone e la canticchia senza
+// Indovina la canzone: chi ha il telefono vede una canzone e la canticchia senza
 // parole (a bocca chiusa, con «na na na» o fischiando); gli altri indovinano
 // il titolo. Un minuto a testa, come Mimo: a destra presa, a sinistra passo.
 // Con i nomi fa i turni e la classifica delle canzoni fatte indovinare.
 let punti = {}, turno = 0;
 const g = {
-  id: 'canzoni', min: 3, max: 30, name: 'Canticchia', color: 'orange', meta: 'Da 3 · canta senza parole, gli altri indovinano',
+  id: 'canzoni', min: 3, max: 30, name: 'Indovina la canzone', color: 'orange', meta: 'Da 3 · canta senza parole, gli altri indovinano',
   icon: T.icon('<path d="M38 14 86 4v58a13 11 0 1 1-8-10V22L46 29v43a13 11 0 1 1-8-10z"/>'),
   rules: '<ol><li>Chi canta guarda la <b>canzone</b> sul telefono, senza farla vedere.</li><li>La canticchia <b>senza parole</b>: a bocca chiusa, con «na na na» o fischiando.</li><li>Gli altri gridano il titolo. Presa? Tocca la metà <b>destra</b>. Troppo difficile? La metà <b>sinistra</b> per passare.</li><li>Più canzoni fai indovinare prima che finisca il tempo, più punti.</li></ol>'
 };

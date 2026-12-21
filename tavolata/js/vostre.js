@@ -18,7 +18,7 @@ const MAZZI = [
     pulisci: s => conFine(pulito(s), '.', /[.!?]$/) },
   { k: 'questa', nome: 'Questa o quella', spiega: 'Due cose tra cui <b>scegliere</b>', esempio: ['Perdere il telefono', 'Perdere la voce'], due: true,
     pulisci: s => { s = pulito(s); return s.charAt(0).toUpperCase() + s.slice(1); } },
-  { k: 'catena', nome: 'Catena', spiega: 'Frasi da disegnare per <b>Scarabocchi a catena</b>', esempio: 'Un criceto in palestra',
+  { k: 'catena', nome: 'Catena', spiega: 'Frasi da disegnare per il <b>Telefono senza fili disegnato</b>', esempio: 'Un criceto in palestra',
     pulisci: s => { s = via(pulito(s), /[.!]+$/); return s.charAt(0).toUpperCase() + s.slice(1); } },
   { k: 'personaggi', nome: 'Personaggi', spiega: 'Personaggi per <b>Indovina chi sono</b>: con 3 nasce l\'edizione «I vostri personaggi»', esempio: 'Il prof di matematica',
     gia: () => T.data.edizioni.flatMap(e => e.chi), soglia: 3, nasce: "l'edizione",

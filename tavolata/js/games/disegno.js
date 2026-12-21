@@ -2,7 +2,7 @@
 // Due giochi con la lavagna (disegnare col dito sullo schermo):
 // - Scarabocchi: chi ha il telefono disegna la parola segreta, gli altri
 //   indovinano ad alta voce. Con i nomi fa i turni e tiene i punti.
-// - Scarabocchi a catena: il telefono senza fili coi disegni. Una frase, il
+// - Telefono senza fili disegnato: il telefono senza fili coi disegni. Una frase, il
 //   primo la disegna, il secondo vede solo il disegno e scrive cosa è, il
 //   terzo disegna quella scritta... alla fine si guarda tutta la catena.
 const COLORI = [['ink', 'Bianco'], ['lemon', 'Giallo'], ['coral', 'Rosso'], ['sky', 'Azzurro']];
@@ -238,9 +238,9 @@ const partita = cfg => {
 
 T.add(g);
 
-// ======== Scarabocchi a catena
+// ======== Telefono senza fili disegnato
 const g2 = {
-  id: 'catena', min: 3, max: 12, name: 'Scarabocchi a catena', color: 'lemon', meta: 'Da 3 a 12 · il telefono senza fili, coi disegni',
+  id: 'catena', min: 3, max: 12, name: 'Telefono senza fili disegnato', color: 'lemon', meta: 'Da 3 a 12 · disegna quello che leggi, scrivi quello che vedi',
   icon: T.icon('<g transform="rotate(-25 50 50)" fill-rule="evenodd"><path d="M24 32h18a18 18 0 0 1 0 36H24a18 18 0 0 1 0-36zm0 12a6 6 0 0 0 0 12h18a6 6 0 0 0 0-12z"/><path d="M58 32h18a18 18 0 0 1 0 36H58a18 18 0 0 1 0-36zm0 12a6 6 0 0 0 0 12h18a6 6 0 0 0 0-12z"/></g>'),
   rules: '<ol><li>Il primo legge una <b>frase</b> e la disegna.</li><li>Il secondo vede solo il <b>disegno</b> e scrive cosa è.</li><li>Il terzo vede solo quella <b>scritta</b> e la disegna. E così via, passando il telefono.</li><li>Alla fine si guarda tutta la <b>catena</b> insieme, un pezzo alla volta.</li></ol>'
 };

@@ -1,6 +1,6 @@
 {
 // Sfide a due: giochi da tavoliere per due sullo stesso telefono (Tris
-// fantasma, Quattro in fila, Ribalta, Mulino). Si scelgono i due tra i nomi
+// fantasma, Quattro in fila, Reversi, Mulino). Si scelgono i due tra i nomi
 // della serata; dopo ogni partita c'è la rivincita (comincia l'altro) o si
 // cambia coppia. Le vittorie si contano finché si resta nel gioco.
 const COL = ['lemon', 'pink'];
@@ -145,10 +145,10 @@ quattro.start = () => scegli(quattro, ctx => {
   fai(null, null, -1);
 });
 
-// ================= Ribalta =================
+// ================= Reversi =================
 const RN = 8, DIREZ = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
 const ribalta = {
-  id: 'ribalta', min: 2, max: 2, name: 'Ribalta', color: 'mint', meta: 'In 2 · chiudi in mezzo e ribalta le pedine',
+  id: 'ribalta', min: 2, max: 2, name: 'Reversi', color: 'mint', meta: 'In 2 · chiudi in mezzo e ribalta le pedine',
   icon: T.icon('<circle cx="30" cy="30" r="17"/><circle cx="70" cy="30" r="17" opacity=".45"/><circle cx="30" cy="70" r="17" opacity=".45"/><circle cx="70" cy="70" r="17"/>'),
   rules: '<ol><li>Metti una pedina in modo da <b>chiudere in mezzo</b> quelle dell\'altro, in fila dritta o in diagonale.</li><li>Quelle chiuse si <b>ribaltano</b> e diventano tue. I puntini mostrano dove puoi giocare.</li><li>Se non puoi giocare, <b>passi</b>.</li><li>Quando nessuno può più muovere, vince chi ha <b>più pedine</b>.</li></ol>'
 };

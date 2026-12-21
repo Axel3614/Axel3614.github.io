@@ -1,4 +1,4 @@
-// Scarabocchi a catena: le frasi da cui parte la catena (da disegnare).
+// Telefono senza fili disegnato: le frasi da cui parte la catena (da disegnare).
 // Brevi, buffe e disegnabili. Le nuove in fondo (T.deck ricorda le posizioni).
 T.data.catena = [
   "Un gatto che fa surf", "La nonna in discoteca", "Un pinguino in vacanza ai Caraibi", "Un dinosauro in bicicletta",
