@@ -210,8 +210,8 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Squadre e ordine di gioco</b>: tocca due nomi e si scambiano di posto.',
-  'Vale nei <b>Giocatori</b>, nella <b>stanza</b> con più telefoni, in <b>Rubaquiz</b> e in <b>Squadre a caso</b>.',
+  '<b>Parola proibita</b>: ogni turno hai 3 «Passo» gratis, che non danno punti agli avversari. Finiti quelli, non si passa più.',
+  '<b>Squadre e ordine di gioco</b>: tocca due nomi e si scambiano di posto (Giocatori, stanza con più telefoni, Rubaquiz, Squadre a caso).',
   '<b>Ballottaggio</b>: se nel voto c\'è un pareggio, chi è pari non vota e gli altri rivotano solo tra loro.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
