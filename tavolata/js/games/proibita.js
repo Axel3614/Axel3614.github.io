@@ -220,6 +220,7 @@ g.tavolo = (d, stanza, capo) => {
     if (x == null) return;
     const prima = st;
     st = leggi(x);
+    if (st.c[0]) T.vista(String(st.c[0]));   // avversari e compagni: non gli torna quando spiegano loro
     if (st.fine) { if (!prima || !prima.fine) fineTurno(); return; }
     if (!prima) guarda(); else aggiorna(prima);
   });

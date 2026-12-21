@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.22.0';
+T.versione = '0.23.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -24,11 +24,13 @@ T.shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const
 // voi): finché ce n'è una non ancora uscita, una volta su due tocca a loro.
 const firma = c => { let h = 5381; for (const x of JSON.stringify(c)) h = (Math.imul(h, 33) ^ x.codePointAt(0)) >>> 0; return h.toString(36); };
 T.deck = (id, items, base = items.length) => {
-  const key = 'deck:' + id, firme = items.map(firma), used = new Set(T.get(key, []));
+  const key = 'deck:' + id, firme = items.map(firma);
+  let used = new Set(T.get(key, []));
   const libere = () => items.map((_, i) => i).filter(i => !used.has(firme[i]));
   let ultima = -1;
   return {
     next() {
+      used = new Set(T.get(key, []));   // la stessa memoria la cambiano anche altri mazzi e T.vista
       let free = libere();
       if (!free.length) {
         const u = [...used].pop();
@@ -49,6 +51,8 @@ T.deck = (id, items, base = items.length) => {
 };
 // fino alla 0.10 la memoria erano le posizioni (numeri): non vale più
 T.keys('deck:').forEach(k => { if (typeof T.get(k, [])[0] === 'number') T.del(k); });
+// fino alla 0.22 ogni gioco di parole aveva la sua memoria: ora una sola (T.parole)
+['imp', 'falsario', 'disegno', 'chisono'].forEach(k => { const v = T.get('deck:' + k); if (v) { T.set('deck:parole', [...new Set(T.get('deck:parole', []).concat(v))]); T.del('deck:' + k); } });
 // nei file di js/data le carte si scrivono una per riga
 T.righe = t => t.trim().split('\n').map(x => x.trim());
 // le carte scritte da voi (www/js/vostre.js) e i mazzi che le mescolano alle altre
@@ -69,11 +73,21 @@ T.categorie = () => {
 const spente = () => T.get('cat-spente', SPENTE);
 const accese = cats => { const k = Object.keys(cats), on = k.filter(x => !spente().includes(x)); return on.length ? on : k; };
 // il mazzo delle parole accese: carte [categoria, parola]. spesso: le categorie
-// che escono più spesso (le vostre; nel Mimo anche le azioni)
-T.parole = (id, cats = T.categorie(), spesso = [VOSTRE]) => {
+// che escono più spesso (le vostre; nel Mimo anche le azioni). La memoria è una sola
+// per Impostore, Il falsario, Scarabocchi e Chi sono: una parola uscita in uno non
+// torna negli altri (l'utente: «stiamo trovando sempre le stesse»)
+T.parole = (cats = T.categorie(), spesso = [VOSTRE]) => {
   const voci = accese(cats).flatMap(k => cats[k].map(w => [k, w]));
   const altre = voci.filter(([k]) => !spesso.includes(k));
-  return T.deck(id, altre.concat(voci.filter(([k]) => spesso.includes(k))), altre.length);
+  return T.deck('parole', altre.concat(voci.filter(([k]) => spesso.includes(k))), altre.length);
+};
+// una parola vista su questo telefono, anche nella stanza di un altro: qui non esce
+// più. Ognuno ha il suo telefono, così chi ha già giocato insieme non la rivede,
+// chiunque apra la stanza. t: la parola, o un testo che comincia con la parola e un punto
+T.vista = t => {
+  const e = w => t === w || t.startsWith(w + '.'), c = Object.entries(T.categorie()).find(([, l]) => l.some(e));
+  [['parole', c && [c[0], c[1].find(e)]], ['spia', T.data.spia.find(x => e(x[0]))], ['proibita', T.data.proibita.find(x => e(x[0]))]]
+    .forEach(([id, x]) => { if (x) { const k = 'deck:' + id; T.set(k, [...new Set(T.get(k, [])).add(firma(x))]); } });
 };
 // la riga "Parole" nelle impostazioni di un gioco e il suo foglio
 let catPagina = {};

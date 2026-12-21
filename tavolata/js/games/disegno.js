@@ -192,7 +192,7 @@ g.start = () => {
 };
 
 const partita = cfg => {
-  const mazzo = T.parole('disegno');
+  const mazzo = T.parole();
   const nomi = T.players(), conNomi = nomi.length >= 2, punti = nomi.map(() => 0);
   let turno = T.rnd(nomi.length || 1);
   T.inCorso = true;   // anche il primo disegno: indietro lo mette in pausa
@@ -266,7 +266,7 @@ const partita = cfg => {
 // (la categoria e l'ora), e l'esito (chi l'ha presa, in quanti secondi, la parola).
 // shortcut: chi apre e ricarica la pagina perde i punti (si riapre la stanza); se serve, «Torna» come nel Telefono senza fili
 const turniTel = (cfg, nomi, ids, mio, stanza) => {
-  const mazzo = T.parole('disegno'), r = Date.now(), m = nomi.map(x => [...x].slice(0, 14).join('')), punti = nomi.map(() => 0);
+  const mazzo = T.parole(), r = Date.now(), m = nomi.map(x => [...x].slice(0, 14).join('')), punti = nomi.map(() => 0);
   let k = 0, d = T.rnd(nomi.length);
   T.inCorso = true;
   const turno = () => {
@@ -303,6 +303,7 @@ g.tavolo = (d, stanza, capo) => {
   const resta = () => () => setTimeout(() => { if (!document.querySelector(`[data-turno="${id}"]`)) stop(); });
   let ultimo = '';
   const risultato = e => {
+    T.vista(e.w);
     if (e.s >= 0) { [523, 659, 784].forEach((f, q) => setTimeout(() => T.tone(f, .15), q * 110)); T.buzz(60); }
     const dopo = m[(dis + 1) % n];
     T.view(T.screen(g.name, segno + `<div class="who"><p class="lead">${e.s < 0 ? 'Tempo scaduto! Era' : e.g >= 0 ? `${T.esc(m[e.g])} l'ha presa in ${e.s} ${e.s === 1 ? 'secondo' : 'secondi'}!` : `Indovinata in ${e.s} ${e.s === 1 ? 'secondo' : 'secondi'}!`}</p><p class="n">${T.esc(e.w)}</p></div>
@@ -319,6 +320,7 @@ g.tavolo = (d, stanza, capo) => {
     '<button class="btn big" id="see">Mostra la parola</button>'), el => { el.querySelector('#see').onclick = () => parola(testo(d.c), testo(d.w), true); return resta(); });
   const parola = (cat, w, cambio) => T.view(T.screen(g.name, segno + `<div class="reveal" style="--c:var(--sky)"><p>${T.esc(cat)}</p><p class="w">${T.esc(w)}</p><p class="fa">Niente lettere, niente numeri, non si parla.</p></div>`,
     `<button class="btn big" id="via">Via! Disegna</button>${cambio && d.w2 ? '<button class="btn alt" id="ch">Cambia parola</button>' : ''}`), el => {
+    T.vista(w);
     el.querySelector('#via').onclick = () => { T.rete.pezzo(stanza, pre + 'v', r, JSON.stringify({ c: cat, ts: Date.now() })).catch(() => T.avviso('Niente internet: gli altri non vedono il disegno')); lavagnaMia(cat, w); };
     const ch = el.querySelector('#ch');
     if (ch) ch.onclick = () => parola(testo(d.c2), testo(d.w2), false);
@@ -655,7 +657,7 @@ g3.start = () => {
 // la categoria non la vede nessuno (l'utente, 2026-12-21: indizio più categoria era troppo
 // facile; la categoria da sola o troppo facile, «Mezzi» per il treno, o troppo difficile)
 const falsario = (cfg, gente, tel) => {
-  const nomi = gente || T.names(cfg.n), n = nomi.length, [, parola] = T.parole('falsario', facili()).next(), indizio = T.indizio(parola);
+  const nomi = gente || T.names(cfg.n), n = nomi.length, [, parola] = T.parole(facili()).next(), indizio = T.indizio(parola);
   const fals = T.rnd(n);
   let i = 0;
   T.inCorso = true;

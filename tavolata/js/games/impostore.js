@@ -40,7 +40,8 @@ g.start = () => {
 const play = (cfg, nomi, ids) => {
   T.inCorso = true;   // indietro la mette in pausa: si riprende dalla home
   const names = nomi || T.names(cfg.n), n = names.length;
-  const [cat, word] = T.parole('imp').next(), alt = T.simile(word, cat);
+  const [cat, word] = T.parole().next(), alt = T.simile(word, cat);
+  if (cfg.under) T.vista(alt);   // chi è impostore la vede: non torna
   const imps = new Set(T.shuffle(all(n)).slice(0, Math.min(cfg.k || auto(n), maxK(n))));
   // l'indizio è una parola collegata, uguale per tutti gli impostori (le vostre parole non ce l'hanno)
   const indizio = cfg.hint && !cfg.under ? T.indizio(word) : '';

@@ -112,6 +112,128 @@ T.data.chisono = {
     Svegliarsi vampiro
     Camminare sulla Luna
     Disinnescare una bomba
+    Lavare la macchina
+    Spingere una macchina in panne
+    Cambiare una gomma bucata
+    Fare il pieno di benzina
+    Cercare parcheggio
+    Fare la spesa con un carrello che va storto
+    Stendere i panni
+    Piegare un lenzuolo da soli
+    Innaffiare le piante
+    Tagliare l'erba
+    Raccogliere le mele dall'albero
+    Mungere una mucca
+    Dare da mangiare alle galline
+    Girare una frittata al volo
+    Rompere un uovo
+    Montare la panna
+    Assaggiare la minestra bollente
+    Mangiare un gelato che cola
+    Sbucciare una banana
+    Mangiare una fetta di anguria
+    Aprire una noce di cocco
+    Bere un caffè bollente
+    Aprire una lattina che spruzza
+    Fare un brindisi
+    Ordinare al ristorante
+    Portare tanti piatti da cameriere
+    Fare una grigliata
+    Spalmare la crema solare sulla schiena
+    Camminare sulla sabbia che scotta
+    Gonfiare un materassino
+    Tuffarsi dal trampolino
+    Montare l'ombrellone
+    Pescare con la canna
+    Remare in gondola
+    Giocare a bowling
+    Giocare a ping pong
+    Giocare a freccette
+    Fare canestro
+    Fare la ruota
+    Fare le flessioni
+    Saltare la corda
+    Correre una maratona
+    Fare il tifo allo stadio
+    Fare la ola allo stadio
+    Arbitrare una partita
+    Giocare a scacchi
+    Mescolare le carte
+    Tirare i dadi
+    Fare il giocoliere
+    Tirare fuori un coniglio dal cappello
+    Ballare il valzer
+    Ballare la breakdance
+    Fare l'hula hoop
+    Ballare un lento
+    Fare il trenino a una festa
+    Suonare il pianoforte
+    Suonare la tromba
+    Suonare l'arpa
+    Cantare sotto la doccia
+    Fare una serenata sotto il balcone
+    Dirigere il traffico
+    Fare una multa
+    Arrestare un ladro
+    Spegnere un incendio
+    Salvare un gatto sull'albero
+    Operare un paziente
+    Tagliare i capelli
+    Mettere lo smalto
+    Fare un massaggio
+    Fare una foto di gruppo
+    Rispondere a una videochiamata
+    Giocare alla console
+    Stampare un foglio che si inceppa
+    Firmare un autografo
+    Sfilare in passerella
+    Fare l'autostop
+    Chiedere indicazioni a un passante
+    Fare le valigie
+    Passare il controllo in aeroporto
+    Lanciarsi col paracadute
+    Andare sulle montagne russe
+    Guidare l'autoscontro
+    Vincere un peluche al luna park
+    Decorare l'albero di Natale
+    Scendere dal camino come Babbo Natale
+    Intagliare una zucca
+    Lanciare i coriandoli
+    Fare una battaglia di palle di neve
+    Spalare la neve
+    Scivolare su una buccia di banana
+    Inciampare sulle scale
+    Lavare il cane
+    Accarezzare un gatto che graffia
+    Cavalcare un toro meccanico
+    Vestirsi in fretta perché si è in ritardo
+    Spegnere la sveglia e riaddormentarsi
+    Cercare il telecomando
+    Guardare un film horror
+    Piangere guardando un film
+    Fare le bolle di sapone
+    Lanciare un aeroplanino di carta
+    Far volare un aquilone
+    Giocare a campana
+    Fare una lotta di cuscini
+    Fare il bagnetto al neonato
+    Dare il biberon
+    Spingere un passeggino
+    Imboccare un bambino che non vuole mangiare
+    Andare sullo snowboard
+    Pattinare coi pattini a rotelle
+    Andare in skateboard
+    Fare il tiro alla fune
+    Fare una corsa nei sacchi
+    Fluttuare nello spazio
+    Muoversi come un robot
+    Camminare come uno zombie
+    Andare all'arrembaggio come un pirata
+    Combattere contro un drago
+    Volare come un supereroe
+    Fare un duello con le spade
+    Fare un discorso al matrimonio
+    Rompere la pignatta
   `)
 };
 
@@ -398,6 +520,386 @@ Cimitero: Morti, Tombe, Fiori, Croce, Fantasmi
 Oroscopo: Segno, Stelle, Futuro, Zodiaco, Leggere
 Gatto nero: Sfortuna, Strada, Attraversare, Superstizione, Animale
 Macchina del tempo: Passato, Futuro, Viaggiare, Dinosauri, Delorean
+Spaghetti: Pasta, Forchetta, Pomodoro, Lunghi, Sugo
+Carbonara: Uovo, Guanciale, Pecorino, Roma, Pasta
+Risotto: Milano, Zafferano, Brodo, Mescolare, Funghi
+Polenta: Mais, Gialla, Nord, Montagna, Farina
+Gnocchi: Patate, Giovedì, Farina, Morbidi, Sorrentina
+Frittata: Uova, Padella, Girare, Cipolla, Avanzi
+Pancake: Sciroppo, Colazione, America, Padella, Frittella
+Cornetto: Bar, Colazione, Cappuccino, Marmellata, Brioche
+Cappuccino: Caffè, Latte, Schiuma, Colazione, Bar
+Tè: Bustina, Inglesi, Tazza, Limone, Caldo
+Spremuta: Arancia, Succo, Colazione, Vitamine, Bicchiere
+Coca-Cola: Bollicine, Rossa, Lattina, Zucchero, Bibita
+Acqua: Bere, Bottiglia, Rubinetto, Sete, Frizzante
+Ghiaccio: Freddo, Cubetti, Freezer, Scivolare, Bibita
+Popcorn: Cinema, Mais, Scoppiare, Burro, Salati
+Nutella: Cioccolato, Nocciole, Barattolo, Pane, Spalmare
+Pomodoro: Rosso, Sugo, Insalata, Salsa, Orto
+Patata: Fritte, Purè, Terra, Forno, Buccia
+Carota: Arancione, Coniglio, Vista, Orto, Verdura
+Mela: Rossa, Albero, Adamo, Torta, Biancaneve
+Arancia: Spremuta, Vitamina, Agrumi, Colore, Succo
+Ciliegia: Rossa, Nocciolo, Coppia, Primavera, Torta
+Cocco: Palma, Tropicale, Bianco, Spiaggia, Duro
+Ananas: Pizza, Tropicale, Giallo, Spine, Frutto
+Kiwi: Verde, Peloso, Uccello, Nuova Zelanda, Frutto
+Melanzana: Parmigiana, Viola, Verdura, Grigliata, Fritta
+Zucca: Halloween, Arancione, Cenerentola, Semi, Intagliare
+Funghi: Bosco, Velenosi, Porcini, Raccogliere, Autunno
+Olio: Oliva, Extravergine, Friggere, Bottiglia, Insalata
+Sale: Pepe, Mare, Cucina, Bianco, Pressione
+Zucchero: Dolce, Bianco, Caffè, Cucchiaino, Diabete
+Pepe: Sale, Nero, Starnuto, Macinare, Piccante
+Ketchup: Pomodoro, Patatine, Rosso, Salsa, Hamburger
+Maionese: Salsa, Uova, Bianca, Patatine, Tubetto
+Burro: Grasso, Pane, Panna, Coltello, Spalmare
+Yogurt: Bianco, Vasetto, Frutta, Colazione, Greco
+Biscotto: Latte, Inzuppare, Colazione, Nonna, Briciole
+Torta: Compleanno, Candeline, Forno, Fetta, Dolce
+Pandoro: Natale, Zucchero a velo, Verona, Stella, Panettone
+Colomba: Pasqua, Uccello, Pace, Bianca, Dolce
+Kebab: Carne, Notte, Turchia, Panino, Salsa
+Piadina: Romagna, Prosciutto, Spiaggia, Riccione, Arrotolata
+Mozzarella: Bufala, Bianca, Pizza, Caprese, Napoli
+Parmigiano: Grattugiato, Formaggio, Reggio, Emilia, Crosta
+Prosciutto: Crudo, Cotto, Parma, Maiale, Melone
+Salame: Fette, Maiale, Merenda, Piccante, Panino
+Bistecca: Fiorentina, Carne, Griglia, Sangue, Coltello
+Cucina: Fornelli, Cuoco, Pentole, Mangiare, Stanza
+Bagno: Doccia, Water, Sapone, Asciugamano, Specchio
+Tavolo: Sedie, Mangiare, Legno, Gambe, Tovaglia
+Sedia: Gambe, Tavolo, Schienale, Legno, Poltrona
+Cuscino: Letto, Dormire, Morbido, Testa, Piume
+Coperta: Letto, Freddo, Lana, Inverno, Divano
+Armadio: Vestiti, Ante, Camera, Grucce, Legno
+Lampadina: Luce, Accendere, Watt, Idea, Fulminata
+Interruttore: Luce, Accendere, Spegnere, Muro, Corrente
+Porta: Chiave, Bussare, Aprire, Maniglia, Entrare
+Campanello: Suonare, Porta, Ospiti, Citofono, Din don
+Tappeto: Pavimento, Polvere, Volante, Persiano, Salotto
+Rubinetto: Acqua, Lavandino, Gocciolare, Aprire, Idraulico
+Lavastoviglie: Piatti, Cucina, Pastiglia, Sporchi, Bicchieri
+Scopa: Pulire, Pavimento, Strega, Polvere, Paletta
+Secchio: Acqua, Straccio, Pavimento, Spiaggia, Paletta
+Spugna: Piatti, Lavare, Bob, Gialla, Assorbire
+Sapone: Mani, Bolle, Lavare, Schiuma, Profumo
+Asciugamano: Doccia, Bagno, Spugna, Telo, Mare
+Termosifone: Caldo, Inverno, Riscaldamento, Muro, Calorifero
+Condizionatore: Freddo, Estate, Caldo, Aria, Bolletta
+Ventilatore: Pale, Estate, Caldo, Aria, Girare
+Bolletta: Luce, Gas, Pagare, Mese, Cara
+Affitto: Casa, Padrone, Mese, Pagare, Inquilino
+Trasloco: Scatoloni, Casa, Nuova, Camion, Spostare
+Giardino: Fiori, Erba, Prato, Albero, Annaffiare
+Balcone: Terrazzo, Piante, Stendere, Panni, Affacciarsi
+Cantina: Sotto, Vino, Buio, Scale, Polvere
+Soffitta: Polvere, Sopra, Vecchio, Bauli, Tetto
+Camino: Fuoco, Legna, Babbo Natale, Fumo, Inverno
+Culla: Neonato, Dondolare, Ninna nanna, Bambino, Lettino
+Internet: Rete, Wi-Fi, Navigare, Google, Connessione
+Wi-Fi: Internet, Password, Rete, Segnale, Senza fili
+Google: Cercare, Internet, Motore, Ricerca, Gmail
+Email: Posta, Indirizzo, Chiocciola, Messaggio, Inviare
+Tastiera: Lettere, Computer, Scrivere, Mouse, Pianoforte
+Mouse: Computer, Topo, Cliccare, Freccia, Tappetino
+Stampante: Carta, Inchiostro, Foglio, Computer, Ufficio
+Cuffie: Musica, Orecchie, Ascoltare, Bluetooth, Volume
+Batteria: Carica, Scarica, Telefono, Percentuale, Strumento
+Fotocamera: Scatto, Obiettivo, Telefono, Flash, Ricordi
+Messaggio: Scrivere, Telefono, Vocale, WhatsApp, Risposta
+Vocale: Messaggio, WhatsApp, Registrare, Ascoltare, Lungo
+Notifica: Telefono, Suono, App, Avviso, Messaggio
+App: Telefono, Scaricare, Icona, Store, Programma
+Like: Mi piace, Cuore, Instagram, Foto, Pollice
+Follower: Instagram, Seguire, Influencer, Profilo, Social
+Podcast: Ascoltare, Puntate, Microfono, Parlare, Spotify
+Spotify: Musica, Playlist, Canzoni, App, Ascoltare
+Playlist: Canzoni, Musica, Spotify, Ascoltare, Festa
+Satellite: Spazio, Orbita, Antenna, Terra, Segnale
+Drone: Volare, Telecomando, Foto, Elica, Cielo
+Intelligenza artificiale: Robot, Computer, ChatGPT, Futuro, Macchine
+Realtà virtuale: Visore, Occhiali, Gioco, Finto, Mondo
+Bancomat: Soldi, Prelevare, Carta, Pin, Sportello
+Metropolitana: Sotto terra, Milano, Fermata, Treno, Binari
+Taxi: Giallo, Autista, Tassametro, Città, Pagare
+Tram: Binari, Città, Elettrico, Fermata, Milano
+Nave: Mare, Porto, Capitano, Crociera, Galleggiare
+Barca: Mare, Remi, Vela, Lago, Pescatore
+Elicottero: Pale, Volare, Pilota, Atterrare, Soccorso
+Mongolfiera: Pallone, Aria calda, Volare, Cesto, Cielo
+Razzo: Spazio, Lancio, Luna, Astronauta, Fuoco
+Monopattino: Elettrico, Città, Ruote, Marciapiede, Casco
+Camion: Grande, Autostrada, Merci, Rimorchio, Trasporto
+Trattore: Campi, Contadino, Verde, Lento, Ruote
+Autostrada: Casello, Pedaggio, Corsia, Veloce, Uscita
+Parcheggio: Posto, Macchina, Strisce, Ticket, Girare
+Rotonda: Precedenza, Girare, Incrocio, Uscita, Strada
+Incidente: Macchina, Botto, Ambulanza, Assicurazione, Feriti
+Benzinaio: Pompa, Pieno, Macchina, Carburante, Diesel
+Stazione: Treno, Binario, Biglietto, Partenza, Ritardo
+Biglietto: Treno, Pagare, Controllore, Cinema, Timbrare
+Ritardo: Treno, Orario, Aspettare, Scusa, Puntuale
+Marciapiede: Camminare, Strada, Pedoni, Bordo, Città
+Strisce pedonali: Attraversare, Strada, Bianche, Zebre, Semaforo
+Ponte: Fiume, Attraversare, Sopra, Lungo, Venezia
+Galleria: Buio, Montagna, Tunnel, Macchina, Arte
+Grattacielo: Alto, Piani, New York, Ascensore, Palazzo
+Fontana: Acqua, Piazza, Monete, Trevi, Roma
+Piazza: Centro, Città, Fontana, Gente, Chiesa
+Chiesa: Messa, Prete, Campane, Domenica, Pregare
+Mercato: Bancarelle, Frutta, Comprare, Sabato, Piazza
+Edicola: Giornali, Riviste, Figurine, Chiosco, Comprare
+Pizzeria: Forno, Margherita, Sabato, Cameriere, Napoli
+Gelateria: Cono, Coppetta, Gusti, Estate, Panna
+Parco giochi: Altalena, Scivolo, Bambini, Sabbia, Giostra
+Luna park: Giostre, Montagne russe, Zucchero filato, Autoscontri, Divertimento
+Zoo: Animali, Gabbie, Leoni, Visita, Elefante
+Infermiere: Ospedale, Siringa, Medico, Malati, Cura
+Veterinario: Animali, Cane, Gatto, Dottore, Vaccino
+Farmacista: Medicine, Ricetta, Camice, Croce verde, Bancone
+Panettiere: Forno, Mattina presto, Farina, Cornetti, Focaccia
+Macellaio: Carne, Bistecca, Coltello, Grembiule, Salumi
+Pescatore: Barca, Rete, Canna, Mare, Amo
+Muratore: Mattoni, Cemento, Casa, Cantiere, Casco
+Meccanico: Macchina, Officina, Motore, Riparare, Olio
+Giardiniere: Piante, Fiori, Erba, Tagliare, Prato
+Pilota: Aereo, Volare, Cabina, Formula 1, Comandante
+Hostess: Aereo, Volo, Sicurezza, Steward, Carrello
+Cassiera: Supermercato, Scontrino, Soldi, Resto, Fila
+Barista: Caffè, Bancone, Cappuccino, Cocktail, Bicchieri
+Chef: Cucina, Cappello, Ristorante, Stelle, Piatto
+Calciatore: Pallone, Squadra, Gol, Stadio, Ronaldo
+Allenatore: Squadra, Panchina, Partita, Tattica, Mister
+Attore: Film, Recitare, Teatro, Cinema, Oscar
+Cantante: Microfono, Voce, Palco, Sanremo, Concerto
+Regista: Film, Ciak, Attori, Cinema, Set
+Giornalista: Notizie, Intervista, Microfono, Scrivere, TG
+Maestra: Scuola, Elementari, Bambini, Lavagna, Insegnare
+Bidello: Scuola, Corridoio, Campanella, Pulire, Porta
+Vigile: Multa, Fischietto, Strada, Traffico, Divisa
+Carabiniere: Polizia, Divisa, Arresto, Barzellette, Pattuglia
+Soldato: Esercito, Guerra, Divisa, Fucile, Caserma
+Re: Corona, Regina, Trono, Castello, Scacchi
+Regina: Re, Corona, Inghilterra, Elisabetta, Trono
+Papa: Vaticano, Chiesa, Roma, Bianco, Pontefice
+Sindaco: Comune, Città, Elezioni, Fascia, Paese
+Testimone: Matrimonio, Tribunale, Anelli, Giurare, Vedere
+Turista: Foto, Viaggio, Mappa, Vacanza, Straniero
+Vegano: Carne, Animali, Verdure, Latte, Dieta
+Nonno: Anziano, Pensione, Nipoti, Bastone, Vecchio
+Neonato: Bambino, Pannolino, Piangere, Culla, Latte
+Gemelli: Uguali, Fratelli, Due, Nati, Somiglianza
+Fidanzato: Coppia, Amore, Ragazza, Anello, Uscire
+Felicità: Contento, Sorriso, Gioia, Allegro, Stare bene
+Tristezza: Piangere, Lacrime, Giù di morale, Malinconia, Pioggia
+Rabbia: Urlare, Nervoso, Rosso, Pugni, Calmarsi
+Noia: Sbadiglio, Domenica, Niente da fare, Lunga, Pioggia
+Fame: Mangiare, Pancia, Brontolare, Cibo, Pranzo
+Sete: Bere, Acqua, Caldo, Deserto, Gola
+Freddo: Inverno, Brividi, Neve, Giacca, Gelare
+Caldo: Estate, Sudare, Sole, Afa, Ventilatore
+Stanchezza: Sonno, Dormire, Sfinito, Sbadiglio, Riposo
+Fretta: Veloce, Tardi, Correre, Ritardo, Orologio
+Imbarazzo: Vergogna, Rosso, Figuraccia, Arrossire, Timido
+Figuraccia: Vergogna, Brutta, Imbarazzo, Gaffe, Ridere
+Coraggio: Paura, Eroe, Forte, Leone, Audace
+Fortuna: Quadrifoglio, Sorte, Vincere, Dea, Cornetto
+Sfortuna: Gatto nero, Specchio rotto, Iella, Venerdì 17, Corna
+Superstizione: Gatto nero, Scale, Sale, Cornetto, Tocca ferro
+Promessa: Giurare, Mantenere, Parola, Mignolo, Impegno
+Sorpresa: Regalo, Inaspettato, Festa, Uovo di Pasqua, Spavento
+Litigio: Discussione, Urlare, Arrabbiati, Fare pace, Coppia
+Pace: Guerra, Colomba, Bandiera bianca, Tranquillità, Ulivo
+Guerra: Soldati, Pace, Battaglia, Armi, Mondiale
+Amicizia: Fiducia, Compagnia, Migliore, Insieme, Fedeltà
+Luna di miele: Viaggio, Sposi, Matrimonio, Dopo, Romantico
+Addio al celibato: Festa, Amici, Sposo, Ultima notte, Matrimonio
+Pensione: Lavoro, Anziani, Vecchiaia, Riposo, Nonno
+Colloquio di lavoro: Curriculum, Domande, Assunzione, Capo, Agitazione
+Stipendio: Soldi, Mese, Lavoro, Busta paga, Aumento
+Sciopero: Lavoro, Protesta, Treni, Sindacato, Fermo
+Sauna: Caldo, Sudare, Vapore, Finlandia, Asciugamano
+Massaggio: Schiena, Rilassarsi, Mani, Olio, Spa
+Pisolino: Dormire, Pomeriggio, Divano, Breve, Riposino
+Insonnia: Notte, Dormire, Pecore, Sveglio, Occhi aperti
+Incubo: Sogno, Brutto, Notte, Paura, Svegliarsi
+Naso: Annusare, Odori, Faccia, Pinocchio, Raffreddore
+Orecchio: Sentire, Udito, Testa, Ascoltare, Cerume
+Dente: Bocca, Spazzolino, Mordere, Fata, Molare
+Cuore: Battito, Amore, Petto, Sangue, Rosso
+Mano: Dita, Cinque, Braccio, Stringere, Guanto
+Piede: Scarpa, Dita, Camminare, Calzino, Gamba
+Capelli: Testa, Pettine, Parrucchiere, Lunghi, Shampoo
+Ginocchio: Gamba, Piegare, Sbucciato, Rotula, Menisco
+Raffreddore: Naso, Starnuto, Fazzoletto, Inverno, Tosse
+Tosse: Gola, Sciroppo, Raffreddore, Bocca, Fumo
+Vaccino: Puntura, Siringa, Braccio, Malattia, Medico
+Puntura: Ago, Siringa, Zanzara, Dolore, Infermiere
+Gesso: Rotto, Braccio, Firme, Ospedale, Bianco
+Occhio: Vedere, Vista, Ciglia, Palpebra, Pupilla
+Bocca: Labbra, Denti, Lingua, Parlare, Baciare
+Sudore: Caldo, Palestra, Ascelle, Puzza, Fronte
+Lacrime: Piangere, Occhi, Triste, Cipolla, Fazzoletto
+Pallavolo: Rete, Schiacciata, Muro, Battuta, Spiaggia
+Rugby: Ovale, Mischia, Meta, Inghilterra, Placcaggio
+Golf: Buca, Mazza, Pallina, Prato, Ricchi
+Boxe: Pugni, Guantoni, Ring, Knockout, Rocky
+Ciclismo: Giro d'Italia, Tour de France, Pedalare, Maglia rosa, Salita
+Formula 1: Ferrari, Gara, Pilota, Pit stop, Monza
+Ferrari: Rossa, Macchina, Maranello, Formula 1, Cavallino
+Pallone: Calcio, Rotondo, Gonfiare, Calciare, Rigore
+Rigore: Dischetto, Portiere, Calcio, Penalty, Tirare
+Portiere: Guanti, Parare, Calcio, Numero uno, Pali
+Gol: Rete, Segnare, Calcio, Esultare, Porta
+Mondiali: Calcio, Coppa, Nazionale, Quattro anni, Italia
+Tifoso: Stadio, Squadra, Sciarpa, Urlare, Curva
+Stadio: Partita, Tifosi, Calcio, Spalti, San Siro
+Medaglia: Oro, Argento, Bronzo, Vincere, Olimpiadi
+Allenamento: Palestra, Sudare, Esercizi, Fatica, Squadra
+Yoga: Respirare, Tappetino, Posizioni, Rilassarsi, India
+Corsa: Scarpe, Fiato, Veloce, Traguardo, Jogging
+Campeggio: Tenda, Sacco a pelo, Natura, Fuoco, Roulotte
+Montagna: Neve, Sci, Alta, Vetta, Arrampicare
+Lago: Acqua, Dolce, Como, Garda, Barca
+Fiume: Acqua, Ponte, Scorre, Tevere, Argine
+Mare: Onde, Spiaggia, Sale, Pesci, Azzurro
+Bosco: Alberi, Funghi, Foglie, Cappuccetto Rosso, Lupo
+Picnic: Prato, Coperta, Cestino, Panini, Pasquetta
+Granita: Ghiaccio, Limone, Estate, Brioche, Caffè
+Carte: Mazzo, Scopa, Briscola, Mescolare, Poker
+Dadi: Tirare, Sei, Facce, Fortuna, Gioco da tavolo
+Poker: Carte, Bluff, Fiches, Scala reale, Casinò
+Casinò: Roulette, Fiches, Las Vegas, Scommesse, Vincere
+Bowling: Birilli, Palla, Strike, Pista, Scarpe
+Biliardo: Stecca, Palle, Buca, Tavolo verde, Gesso
+Freccette: Bersaglio, Lanciare, Centro, Pub, Punti
+Cruciverba: Parole, Caselle, Orizzontali, Verticali, Settimana enigmistica
+Sudoku: Numeri, Caselle, Nove, Giapponese, Righe
+Lego: Mattoncini, Costruire, Colorati, Pestarli, Bambini
+Bambola: Barbie, Giocattolo, Capelli, Vestitini, Porcellana
+Giostra: Cavalli, Girare, Luna park, Bambini, Gettone
+Scivolo: Parco giochi, Scendere, Bambini, Piscina, Acquapark
+Trampolino: Saltare, Piscina, Tuffo, Elastico, Alto
+Tuffo: Piscina, Acqua, Trampolino, Splash, Mare
+Maschera: Carnevale, Viso, Nascondere, Sub, Zorro
+Sub: Bombole, Sott'acqua, Pinne, Maschera, Immergersi
+Surf: Onde, Tavola, Oceano, California, Muta
+Skateboard: Tavola, Ruote, Salti, Parco, Rampa
+Albero: Foglie, Tronco, Rami, Radici, Bosco
+Fiore: Petali, Profumo, Giardino, Rosa, Primavera
+Rosa: Fiore, Spine, Rossa, San Valentino, Profumo
+Girasole: Giallo, Semi, Campo, Alto, Van Gogh
+Erba: Prato, Verde, Tagliare, Mucca, Giardino
+Foglia: Albero, Autunno, Verde, Cadere, Ramo
+Primavera: Fiori, Marzo, Stagione, Rondini, Allergia
+Autunno: Foglie, Stagione, Castagne, Settembre, Pioggia
+Inverno: Freddo, Neve, Stagione, Natale, Cappotto
+Vento: Aria, Soffiare, Mulino, Tempesta, Capelli
+Tempesta: Pioggia, Vento, Fulmini, Tuoni, Mare
+Stella: Cielo, Notte, Cadente, Desiderio, Brillare
+Pianeta: Terra, Marte, Sistema solare, Spazio, Orbita
+Marte: Pianeta, Rosso, Spazio, Alieni, Guerra
+Gufo: Notte, Uccello, Occhi, Saggio, Uh uh
+Aquila: Volare, Becco, Artigli, Montagna, Uccello
+Gabbiano: Mare, Spiaggia, Uccello, Bianco, Rubare
+Piccione: Piazza, Città, Uccello, Grigio, Briciole
+Delfino: Mare, Intelligente, Saltare, Pinna, Flipper
+Balena: Enorme, Mare, Pinocchio, Blu, Mammifero
+Polpo: Tentacoli, Otto, Mare, Inchiostro, Ventose
+Medusa: Mare, Pizzicare, Trasparente, Tentacoli, Bruciore
+Granchio: Chele, Spiaggia, Laterale, Mare, Rosso
+Lumaca: Lenta, Guscio, Bava, Corna, Insalata
+Riccio: Spine, Palla, Mare, Capelli, Bosco
+Topo: Formaggio, Trappola, Gatto, Piccolo, Squittire
+Volpe: Furba, Rossa, Coda, Bosco, Gallina
+Zebra: Strisce, Bianca, Nera, Africa, Cavallo
+Canguro: Australia, Saltare, Marsupio, Cucciolo, Coda
+Panda: Bianco, Nero, Bambù, Cina, Orso
+Koala: Australia, Albero, Eucalipto, Dormire, Orsetto
+Ippopotamo: Grande, Acqua, Fiume, Africa, Bocca
+Struzzo: Testa, Sabbia, Uccello, Corre, Uova
+Pavone: Coda, Ruota, Piume, Vanitoso, Colori
+Cigno: Lago, Bianco, Collo, Brutto anatroccolo, Elegante
+Pulcino: Gallina, Giallo, Uovo, Pio pio, Piccolo
+Mosca: Ronzare, Insetto, Fastidiosa, Russia, Ali
+Scarafaggio: Insetto, Schifo, Nero, Cucina, Scappare
+Lucciola: Notte, Insetto, Estate, Brillare, Prato
+Roma: Capitale, Colosseo, Papa, Italia, Lupa
+Milano: Duomo, Moda, Nebbia, Lombardia, Navigli
+Napoli: Pizza, Vesuvio, Maradona, Sud, Golfo
+Firenze: Toscana, Duomo, David, Ponte Vecchio, Arno
+Londra: Inghilterra, Big Ben, Regina, Pioggia, Tamigi
+New York: Statua della Libertà, America, Grattacieli, Manhattan, Times Square
+Egitto: Piramidi, Faraoni, Nilo, Cairo, Deserto
+Piramide: Egitto, Faraone, Triangolo, Mummia, Deserto
+Statua della Libertà: New York, Fiaccola, America, Verde, Francia
+Torre Eiffel: Parigi, Francia, Ferro, Alta, Monumento
+Dante: Divina Commedia, Inferno, Poeta, Firenze, Beatrice
+Leonardo da Vinci: Gioconda, Inventore, Pittore, Genio, Rinascimento
+Gioconda: Leonardo, Sorriso, Quadro, Louvre, Monna Lisa
+Cristoforo Colombo: America, Navi, 1492, Scoperta, Genova
+Napoleone: Francia, Imperatore, Basso, Waterloo, Elba
+Giulio Cesare: Roma, Imperatore, Bruto, Idi di marzo, Senato
+Romani: Antichi, Impero, Gladiatori, Colosseo, Latino
+Gladiatore: Arena, Combattere, Colosseo, Spada, Leone
+Cavaliere: Armatura, Spada, Medioevo, Tavola rotonda, Principessa
+Vichinghi: Elmo, Corna, Nord, Navi, Guerrieri
+Cowboy: Cavallo, Cappello, Far West, Pistola, Ranch
+Ninja: Giappone, Nero, Spada, Silenzioso, Tartarughe
+Samurai: Giappone, Spada, Guerriero, Onore, Katana
+Renna: Babbo Natale, Slitta, Rudolph, Naso rosso, Corna
+Elfo: Orecchie a punta, Babbo Natale, Folletto, Piccolo, Aiutante
+Angelo: Ali, Cielo, Aureola, Custode, Paradiso
+Diavolo: Corna, Inferno, Rosso, Forcone, Coda
+Paradiso: Cielo, Angeli, Inferno, Dio, Nuvole
+Inferno: Diavolo, Fuoco, Dante, Peccatori, Paradiso
+Fata: Bacchetta, Magia, Ali, Turchina, Madrina
+Gigante: Grande, Alto, Enorme, Fagiolo magico, Golia
+Nano: Piccolo, Biancaneve, Sette, Basso, Barba
+Cappuccetto Rosso: Lupo, Nonna, Bosco, Cestino, Fiaba
+Peter Pan: Isola che non c'è, Capitan Uncino, Volare, Trilli, Bambino
+Superman: Mantello, Volare, Kryptonite, Clark Kent, Rosso e blu
+Batman: Pipistrello, Gotham, Joker, Robin, Mascherato
+Spiderman: Ragno, Ragnatela, New York, Peter Parker, Arrampicarsi
+Topolino: Disney, Minnie, Orecchie, Pippo, Paperino
+Paperino: Disney, Arrabbiato, Qui Quo Qua, Topolino, Marinaio
+Shrek: Orco, Verde, Ciuchino, Fiona, Palude
+Simpson: Homer, Gialli, Bart, Springfield, Cartone
+Frozen: Elsa, Ghiaccio, Anna, Olaf, Let it go
+Il Re Leone: Simba, Mufasa, Africa, Hakuna Matata, Disney
+Star Wars: Jedi, Spada laser, Darth Vader, Forza, Galassia
+Sanremo: Festival, Canzoni, Febbraio, Ariston, Liguria
+Eurovision: Canzoni, Gara, Paesi, Votare, Måneskin
+Telegiornale: Notizie, Sera, Conduttore, TG, Cronaca
+Pubblicità: Spot, Televisione, Comprare, Interruzione, Prodotto
+Fumetto: Nuvolette, Disegni, Topolino, Supereroi, Strisce
+Libro: Pagine, Leggere, Biblioteca, Autore, Copertina
+Dizionario: Parole, Significato, Alfabeto, Libro, Vocabolario
+Poesia: Rime, Versi, Leopardi, Imparare a memoria, Strofa
+Teatro: Palco, Sipario, Attori, Spettacolo, Applausi
+Applauso: Mani, Battere, Fine, Pubblico, Bravo
+Quadro: Pittore, Cornice, Muro, Museo, Dipinto
+Statua: Marmo, Scultore, Museo, Piazza, Immobile
+Mappa: Cartina, Strada, Tesoro, Orientarsi, Geografia
+Bussola: Nord, Ago, Orientarsi, Magnete, Sud
+Tesoro: Pirati, Forziere, Mappa, Oro, X
+Bandiera: Tricolore, Nazione, Vento, Asta, Colori
+Inno di Mameli: Fratelli d'Italia, Canzone, Nazionale, Partita, Cantare
+Elezioni: Votare, Politica, Partiti, Scheda, Urna
+Tasse: Pagare, Stato, Soldi, Commercialista, Evasione
+Euro: Soldi, Moneta, Banconote, Lira, Centesimi
+Salvadanaio: Porcellino, Monete, Risparmiare, Rompere, Soldi
+Mutuo: Casa, Banca, Rate, Prestito, Anni
+Shopping: Negozi, Comprare, Saldi, Borse, Centro commerciale
+Saldi: Sconti, Negozi, Gennaio, Prezzi, Shopping
+Scontrino: Cassa, Pagare, Ricevuta, Spesa, Fiscale
+Carrello: Supermercato, Spesa, Ruote, Moneta, Spingere
+Fila: Coda, Aspettare, Posto, Poste, Numero
+Ufficio postale: Fila, Lettere, Pacchi, Francobolli, Bollette
+Francobollo: Lettera, Busta, Collezione, Posta, Leccare
+Lettera: Busta, Scrivere, Postino, Alfabeto, Francobollo
 `).map(r => { const [p, v] = r.split(': '); return [p, v.split(', ')]; });
 
 // La spia: i luoghi con i ruoli di chi non è la spia
@@ -447,6 +949,70 @@ Teatro: Attore, Regista, Suggeritore, Spettatore, Maschera, Costumista
 Fattoria: Contadino, Veterinario, Bambino in gita, Trattorista, Casaro, Venditore di uova
 Castello medievale: Re, Regina, Cavaliere, Giullare, Cuoco di corte, Prigioniero nella torre
 Autobus: Autista, Controllore, Studente, Signora con la spesa, Turista perso, Passeggero che dorme
+Farmacia: Farmacista, Cliente con la ricetta, Anziana che chiede consigli, Commesso, Rappresentante di medicine, Mamma col bambino malato
+Chiesa: Prete, Chierichetto, Sposi, Fedele, Turista, Organista
+Pista di pattinaggio: Pattinatore esperto, Principiante che cade, Istruttore, Bambino, Coppia, Addetto alla pista
+Stazione dei treni: Capotreno, Viaggiatore in ritardo, Edicolante, Controllore, Pendolare, Turista con la valigia
+Nave pirata: Capitano, Pirata con la benda, Mozzo, Prigioniero, Cuoco di bordo, Vedetta
+Polo Nord: Esploratore, Babbo Natale, Elfo, Scienziato, Cane da slitta, Turista infreddolito
+Deserto: Esploratore, Cammelliere, Turista assetato, Archeologo, Fotografo, Guida
+Isola deserta: Naufrago, Pirata, Cercatore di tesori, Pescatore, Turista perso, Pilota caduto
+Giungla: Esploratore, Guida, Fotografo, Cacciatore, Scienziato, Turista punto dalle zanzare
+Laboratorio scientifico: Scienziato, Assistente, Professore, Studente, Addetto alle pulizie, Volontario per gli esperimenti
+Caserma dei pompieri: Pompiere, Caposquadra, Autista dell'autopompa, Recluta, Cuoco della caserma, Cittadino che chiede aiuto
+Officina: Meccanico, Cliente, Apprendista, Gommista, Venditore di ricambi, Proprietario
+Cantiere: Muratore, Ingegnere, Gruista, Capocantiere, Geometra, Passante curioso
+Ufficio: Capo, Impiegato, Segretaria, Stagista, Collega pettegolo, Addetto alla fotocopiatrice
+Fabbrica di cioccolato: Operaio, Assaggiatore, Visitatore, Bambino goloso, Direttore, Magazziniere
+Gelateria: Gelataio, Cliente indeciso, Bambino, Coppia, Turista, Cassiere
+Pasticceria: Pasticciere, Cliente, Commessa, Sposa che sceglie la torta, Bambino goloso, Fornitore
+Negozio di vestiti: Commessa, Cliente indeciso, Fidanzato che aspetta, Cassiere, Vetrinista, Ladro
+Centro commerciale: Commesso, Guardia, Famiglia con i bambini, Gruppo di ragazzi, Addetto alle pulizie, Babbo Natale
+Negozio di animali: Commesso, Bambino che vuole un cane, Genitore, Veterinario, Fornitore, Cliente col gatto
+Canile: Volontario, Veterinario, Famiglia che adotta, Bambino, Addetto, Accalappiacani
+Carcere: Guardia, Detenuto, Direttore, Avvocato, Parente in visita, Cuoco
+Casa di riposo: Anziano, Infermiere, Nipote in visita, Animatore, Cuoco, Medico
+Asilo: Maestra, Bambino che piange, Genitore, Cuoca, Bidella, Bambino che morde
+Università: Professore, Studente, Matricola, Bibliotecaria, Laureando, Rettore
+Esame della patente: Esaminatore, Candidato agitato, Istruttore, Vigile, Pedone, Mamma che aspetta
+Ascensore bloccato: Tecnico, Condomino, Signora col cane, Fattorino, Bambino, Portiere
+Sala d'attesa del medico: Medico, Segretaria, Paziente, Anziano, Mamma col bambino, Rappresentante
+Battesimo: Prete, Neonato, Padrino, Madrina, Mamma, Nonna emozionata
+Festa di laurea: Laureato, Genitori, Amico, Professore, Nonna, Fotografo
+Gita scolastica: Professore, Studente, Autista del pullman, Guida, Studente che si perde, Bidello
+Taxi: Tassista, Cliente di fretta, Turista, Coppia, Uomo d'affari, Vigile
+Metropolitana: Macchinista, Pendolare, Turista, Musicista di strada, Controllore, Studente
+Acquapark: Bagnino, Bambino, Genitore, Ragazzo sullo scivolo, Venditore di gelati, Addetto alle piscine
+Pista da sci: Maestro di sci, Principiante, Addetto alla seggiovia, Snowboarder, Soccorritore, Turista
+Parco: Runner, Signora col cane, Bambino sull'altalena, Venditore di palloncini, Coppia, Giardiniere
+Mercatino di Natale: Venditore, Babbo Natale, Turista, Bambino, Coppia, Musicista
+Autodromo: Pilota, Meccanico, Tifoso, Commissario di gara, Giornalista, Fotografo
+Sala giochi: Ragazzo, Gestore, Bambino, Genitore, Coppia, Cassiere
+Karaoke: Cantante stonato, Presentatore, Barista, Timido, Gruppo di amici, Fan
+Escape room: Gestore, Gruppo di amici, Chi trova gli indizi, Chi ha paura, Capo squadra, Attore travestito
+Casinò: Croupier, Giocatore fortunato, Giocatore sfortunato, Guardia, Cameriere, Turista
+Studio televisivo: Presentatore, Cameraman, Ospite famoso, Pubblico, Truccatrice, Regista
+Radio: Speaker, Ospite, Tecnico del suono, Ascoltatore al telefono, Cantante, Produttore
+Redazione di un giornale: Giornalista, Direttore, Fotografo, Stagista, Grafico, Fattorino
+Ambulanza: Infermiere, Autista, Medico, Paziente, Parente, Volontario
+Studio del veterinario: Veterinario, Assistente, Padrone del cane, Bambino col criceto, Signora col gatto, Segretaria
+Centro estetico: Estetista, Cliente, Massaggiatore, Sposa, Segretaria, Uomo timido
+Lavanderia a gettoni: Studente, Mamma, Gestore, Anziano, Turista, Ragazzo che legge
+Agenzia di viaggi: Agente, Coppia in luna di miele, Famiglia, Pensionato, Studente, Uomo d'affari
+Galleria d'arte: Artista, Critico, Visitatore, Guardiano, Collezionista, Fotografo
+Acquario: Biologo, Visitatore, Bambino, Guida, Sub, Addetto alle vasche
+Vendemmia: Contadino, Vendemmiatore, Enologo, Turista, Proprietario, Bambino
+Miniera: Minatore, Caposquadra, Ingegnere, Geologo, Visitatore, Cercatore d'oro
+Faro: Guardiano del faro, Marinaio, Turista, Pescatore, Fotografo, Pittore
+Caserma: Generale, Soldato, Recluta, Cuoco, Sentinella, Pilota
+Villaggio turistico: Animatore, Turista, Bagnino, Cuoco, Bambino al miniclub, Receptionist
+Scuola di ballo: Maestro di ballo, Allievo imbranato, Coppia, Bambina, Anziano, Musicista
+Festa di Halloween: Strega, Vampiro, Fantasma, Bambino travestito, Padrone di casa, Zombie
+Festa di Capodanno: Padrone di casa, Ospite, Chi fa il conto alla rovescia, Chi apre lo spumante, Vicino arrabbiato, DJ
+Riunione di condominio: Amministratore, Condomino arrabbiato, Signora del piano di sopra, Portiere, Nuovo inquilino, Anziano
+Pescheria: Pescivendolo, Cliente, Cuoco, Pescatore, Turista, Signora anziana
+Sala operatoria: Chirurgo, Anestesista, Infermiere, Paziente, Specializzando, Primario
+Terme: Massaggiatore, Cliente, Bagnino, Receptionist, Coppia, Anziano
 `).map(r => { const [p, v] = r.split(': '); return [p, v.split(', ')]; });
 
 // Prendi il microfono: parole che stanno in tante canzoni

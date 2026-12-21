@@ -42,7 +42,7 @@ const count = (cfg, n) => {
 const play = cfg => {
   T.inCorso = true;   // indietro la mette in pausa (il tempo intanto corre)
   // nel Mimo le azioni escono più spesso: sono le più belle da mimare
-  const deck = T.parole('chisono', cats(), cfg.m === 'mimo' ? ['Azioni da mimare', 'Le vostre parole'] : undefined);
+  const deck = T.parole(cats(), cfg.m === 'mimo' ? ['Azioni da mimare', 'Le vostre parole'] : undefined);
   const res = [], pesca = () => deck.next()[1];
   let word = pesca(), left = cfg.t, id = null, lock = false;
   T.view(`<div class="hs" id="hs"><div class="hst" id="hst">${left}</div><p class="hsw" id="w">${T.esc(word)}</p>

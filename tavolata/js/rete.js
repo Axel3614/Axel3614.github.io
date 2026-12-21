@@ -73,7 +73,7 @@ const svela = (titolo, m, fatto) => T.view(T.screen(titolo,
   `<button class="btn big" id="see">Mostra</button>`, false), el => {
   el.querySelector('#see').onclick = () => {
     // suono, vibrazione e colore uguali per tutti: chi è vicino capirebbe chi è il cattivo
-    T.tone(660, .1); T.buzz(20);
+    T.tone(660, .1); T.buzz(20); T.vista(String(m.w || ''));
     T.view(T.screen(titolo, `<div class="reveal" style="--c:var(--sky)">${m.lead ? `<p>${T.esc(m.lead)}</p>` : ''}<p class="w${(m.w || '').length > 26 ? ' lunga' : ''}">${T.esc(m.w || '')}</p>${m.p ? `<p>${T.esc(m.p)}</p>` : ''}</div><p class="lead">Memorizza e non farti vedere.</p>`,
       `<button class="btn big" id="hide">Fatto, nascondi</button>`, false), el2 => { el2.querySelector('#hide').onclick = fatto; });
   };
@@ -321,6 +321,8 @@ const esito = st => {
   const l = Object.keys(per).sort((a, b) => per[b].length - per[a].length), top = l.length && per[l[0]].length;
   return l.length ? `<ul class="voti">${l.map(c => `<li class="${per[c].length === top ? 'y' : ''}"><span>${scelta(st, c)}</span><b class="num">${per[c].length}</b>${st.a ? '' : `<small>${per[c].map(j => T.esc(String(st.nomi[j] ?? ''))).join(', ')}</small>`}</li>`).join('')}</ul>` : '<p class="lead">Nessuno ha votato</p>';
 };
+// le parole della fine (La parola era: …, Il luogo era …) restano nella memoria di chi entra
+const vistaFine = f => [f.w, ...String(f.p || '').split(/(?:La parola era:?|Gli impostori avevano:|Il luogo era) /).slice(1)].forEach(t => T.vista(String(t || '')));
 const finale = f => f && typeof f === 'object' ? `<div class="reveal${f.bad ? ' bad' : ''}" style="--c:var(--sky)">${f.lead ? `<p>${T.esc(String(f.lead))}</p>` : ''}<p class="w">${T.esc(String(f.w || ''))}</p>${f.p ? `<p>${T.esc(String(f.p))}</p>` : ''}</div>` : '';
 // la schermata del voto per il posto j, uguale per chi apre e chi entra: la scheda, poi
 // quanti hanno votato, a voto chiuso il risultato. az: vota(c), chiudi (chi apre), rivedi
@@ -454,6 +456,7 @@ const ospite = (s, gioco) => {
     if (!v.u_0) { if (urnaSt) { urnaSt = null; if (document.querySelector('[data-urna]')) aspetta(); } return; }
     const st = leggiUrna(v), prima = urnaSt;
     if (!st || (prima && st.r < prima.r)) return;
+    if (st.f && typeof st.f === 'object') vistaFine(st.f);
     // la mia scheda appena mandata resta, anche se il database non l'ha ancora ridata
     const j = st.i.indexOf(io.slice(0, 6)), mio = prima && prima.r === st.r && j in urnaX ? urnaX[j] : -1;
     urnaSt = st; urnaX = schede(v, st);
