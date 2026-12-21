@@ -5,7 +5,7 @@
 
 // ---------- Segnapunti: la partita resta salvata finché non ne fate una nuova
 const punti = {
-  id: 'punti', min: 2, max: 12, squadre: true, name: 'Segnapunti', color: 'lilac', tool: true, meta: 'Per ogni gioco · i punti li tiene lui',
+  id: 'punti', min: 2, max: 12, squadre: true, telefoni: true, name: 'Segnapunti', color: 'lilac', tool: true, meta: 'Per ogni gioco · i punti li tiene lui',
   icon: T.icon('<rect x="14" y="16" width="11" height="68" rx="5.5"/><rect x="33" y="16" width="11" height="68" rx="5.5"/><rect x="52" y="16" width="11" height="68" rx="5.5"/><rect x="71" y="16" width="11" height="68" rx="5.5"/><rect x="2" y="44.5" width="96" height="11" rx="5.5" transform="rotate(-28 50 50)"/>')
 };
 const salvaPunti = s => T.set('punti', s);
@@ -17,12 +17,14 @@ punti.start = () => {
   if (s && s.names && s.names.length > 1) tabellone(s); else nuovaPartita();
 };
 
+// i punti sugli altri telefoni: la partita (s.tel) che questa pagina scrive in bacheca
+let inStanza = 0;
 const nuovaPartita = () => {
-  const vecchi = (T.get('punti') || {}).names || [], base = vecchi.length ? vecchi : T.players();
+  const vecchia = T.get('punti') || {}, vecchi = vecchia.names || [], base = vecchi.length ? vecchi : T.players();
   const nome = i => base[i] || 'Giocatore ' + (i + 1);
   const n = Math.max(2, Math.min(12, base.length || 2));
   const campi = l => l.map((v, i) => `<input type="text" class="campo" value="${T.esc(v)}" maxlength="18" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Nome ${i + 1}">`).join('');
-  T.view(T.screen(punti.name, `<div class="set">
+  T.view(T.screen(punti.name, `<div class="set">${T.rete.riga(vecchia.tel, '', 'Gli altri vedono i punti sul loro telefono')}
     <div class="row"><span>Chi segna i punti?<small>Persone o squadre: tocca un nome per cambiarlo</small></span>${T.stepper('n', n, 2, 12)}</div>
     <div class="campi" id="campi">${campi(Array.from({ length: n }, (_, i) => nome(i)))}</div></div>`,
   `<button class="btn big" id="go">Inizia da zero</button>`, false), el => {
@@ -36,10 +38,14 @@ const nuovaPartita = () => {
     });
     // il nome intero si seleziona al tocco: si scrive sopra senza cancellare
     box.addEventListener('focusin', e => { if (e.target.select) e.target.select(); });
+    T.rete.tasto(el, '#go', 'Inizia da zero');
     el.querySelector('#go').onclick = () => {
       const names = letti().map((v, i) => v.trim().replace(/\s+/g, ' ') || 'Giocatore ' + (i + 1));
-      const s = { names, score: names.map(() => 0), step: (T.get('punti') || {}).step || 1 };
-      salvaPunti(s); tabellone(s);
+      const s = { names, score: names.map(() => 0), step: vecchia.step || 1, tel: T.on('tel') ? Date.now() : 0 };
+      salvaPunti(s);
+      if (!s.tel) return tabellone(s);
+      // chi entra riceve la busta col numero della partita, poi legge i punti in bacheca
+      T.rete.apri({ ...punti, max: 12 }, 2, (nomi, ids) => { inStanza = s.tel; T.rete.tavolo(punti, ids, () => ({ r: s.tel })); tabellone(s); });
     };
   });
 };
@@ -52,10 +58,12 @@ const tabellone = s => {
   `<div class="pair"><button class="btn alt" id="nuova">Nuova partita</button><button class="btn alt" id="zero">Tieni premuto: azzera</button></div>`, false), el => {
     alto(el);
     const tp = el.querySelector('#tp');
-    // chi è in testa si colora (se sono tutti pari, nessuno)
+    // chi è in testa si colora (se sono tutti pari, nessuno); con più telefoni i punti vanno in bacheca
+    // shortcut: chi tiene i punti e ricarica la pagina non li manda più agli altri; se serve, un tasto per riaprire la stanza
     const capo = () => {
       const max = Math.max(...s.score), min = Math.min(...s.score);
       tp.querySelectorAll('li').forEach(li => li.classList.toggle('top', max > min && s.score[+li.dataset.i] === max));
+      if (s.tel && s.tel === inStanza) T.rete.bacheca(s.tel, JSON.stringify([s.names, s.score]));
     };
     tp.addEventListener('click', e => {
       const b = e.target.closest('.pm');
@@ -72,6 +80,25 @@ const tabellone = s => {
     el.querySelector('#nuova').onclick = nuovaPartita;
     T.hold(el.querySelector('#zero'), () => { s.score = s.score.map(() => 0); salvaPunti(s); tabellone(s); });
     capo();
+  });
+};
+// chi entra: i punti di chi li tiene, in diretta, solo da guardare (d.r: la partita; dalla
+// bacheca nomi e punti, da fuori: tagliati e forzati a numeri, mostrati con T.esc)
+punti.tavolo = (d, stanza) => {
+  const r = +d.r || 0;
+  let prima = [];
+  T.view(T.screen(punti.name, '<ol class="tabp" id="tp"><li><span class="nm">Un attimo…</span></li></ol>', '<p class="tocca">I punti li segna chi ha aperto la stanza</p>', false), el => {
+    alto(el);
+    const tp = el.querySelector('#tp');
+    return T.rete.leggiBacheca(stanza, (n, t) => {
+      if (n !== r) return;
+      let x = []; try { x = JSON.parse(t) || []; } catch (e) {}
+      const names = (Array.isArray(x[0]) ? x[0] : []).slice(0, 12).map(v => String(v).slice(0, 18));
+      const score = names.map((_, i) => Math.round(+(Array.isArray(x[1]) && x[1][i])) || 0), max = Math.max(...score), min = Math.min(...score);
+      tp.innerHTML = names.map((nm, i) => `<li class="${max > min && score[i] === max ? 'top' : ''}"><span class="nm">${T.esc(nm)}</span><b class="pt">${T.odo(score[i], prima[i] ?? score[i])}</b></li>`).join('');
+      tp.querySelectorAll('.pt').forEach((b, i) => { if (prima[i] != null && prima[i] !== score[i]) T.roll(b); });
+      prima = score;
+    });
   });
 };
 

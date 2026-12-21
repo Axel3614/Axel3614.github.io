@@ -22,7 +22,8 @@ const lavagnaHtml = (su, attrezzi, sotto = '') => `<div class="lav">
 // non si chiama prossimo(colore) o rifai(); opz.dopo() quando il segno è fatto,
 // opz.bloccata() se si prova a farne un altro. opz.inchiostro: quanto può essere
 // lungo un segno (1 = quanto è larga la lavagna), poi si ferma da solo;
-// opz.resta(x) dice quanto ne è rimasto, da 1 a 0.
+// opz.resta(x) dice quanto ne è rimasto, da 1 a 0. opz.cambia(): un segno finito,
+// annullato o cancellato (Scarabocchi con più telefoni lo manda agli altri).
 const lavagna = (el, opz = {}) => {
   el.querySelector('.stage').classList.add('alto');
   const box = el.querySelector('.tela'), tela = el.querySelector('#tela'), ctx = tela.getContext('2d');
@@ -84,6 +85,7 @@ const lavagna = (el, opz = {}) => {
     const t = vivi.get(e.pointerId);
     vivi.delete(e.pointerId);
     if (t && opz.unTratto) { bloccata = true; if (opz.dopo) opz.dopo(); }
+    if (t && opz.cambia) opz.cambia();
   };
   tela.addEventListener('pointerup', alza);
   tela.addEventListener('pointercancel', alza);
@@ -97,12 +99,14 @@ const lavagna = (el, opz = {}) => {
     if (!u) return;
     if (Array.isArray(u)) tratti = u; else { tratti.splice(tratti.lastIndexOf(u), 1); locali = locali.filter(x => x !== u); }
     ridisegna();
+    if (opz.cambia) opz.cambia();
   };
   const an = el.querySelector('#annulla'), pu = el.querySelector('#pulisci');
   if (an) an.onclick = annulla;
   if (pu) pu.onclick = () => {
     if (!tratti.length) return;
     storia.push(tratti); tratti = []; ridisegna(); T.buzz(30);
+    if (opz.cambia) opz.cambia();
   };
   // il disegno per le schermate dopo: solo la parte disegnata, ritagliata
   const foto = () => {
@@ -154,19 +158,23 @@ const cronometro = (sec, tm, fine) => {
 const g = {
   id: 'disegno', min: 3, max: 30, name: 'Scarabocchi', color: 'sky', meta: 'Da 3 · disegna col dito, gli altri indovinano',
   icon: T.icon('<g transform="rotate(-40 50 50)"><rect x="8" y="38" width="60" height="24" rx="5"/><path d="M72 38 94 50 72 62Z"/></g>'),
-  rules: '<ol><li>Chi disegna guarda la <b>parola</b> di nascosto.</li><li><b>Via!</b> Disegna col dito sullo schermo. Niente lettere, niente numeri, non si parla.</li><li>Gli altri indovinano ad alta voce. Presa? Tocca <b>Indovinata!</b></li><li>Con i nomi dei giocatori: un punto a chi indovina e uno a chi ha disegnato.</li></ol>'
+  rules: '<ol><li>Chi disegna guarda la <b>parola</b> di nascosto.</li><li><b>Via!</b> Disegna col dito sullo schermo. Niente lettere, niente numeri, non si parla.</li><li>Gli altri indovinano ad alta voce. Presa? Tocca <b>Indovinata!</b></li><li>Con i nomi dei giocatori: un punto a chi indovina e uno a chi ha disegnato.</li></ol><p><b>Ognuno col suo telefono</b>: chi disegna lo fa sul suo, gli altri vedono il disegno crescere sul loro. Solo chi disegna vede la parola.</p>'
 };
 
 g.start = () => {
   T.inCorso = null;
   const c = Object.assign({ t: 90 }, T.get('disegno', {}));
-  T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}
+  T.view(T.screen(g.name, `<div class="set">${T.rete.riga(c.tel, 'vedono il disegno sul loro')}<div class="senza-tel">${T.nomiRiga(2)}</div>
     ${T.catRiga()}
     <div class="blk"><span>Minuti per disegnare</span>${T.seg('minuti', [[60, '1'], [90, '1 e ½'], [120, '2']], c.t)}</div>
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
+    T.rete.tasto(el, '#go', 'Inizia');
     el.querySelector('#go').onclick = () => {
-      const cfg = { t: +(T.segv('minuti') || 90) };
-      T.set('disegno', cfg); partita(cfg);
+      const cfg = { t: +(T.segv('minuti') || 90), tel: T.on('tel') };
+      T.set('disegno', cfg);
+      // con più telefoni al massimo 12: i nomi di tutti stanno nella busta di ognuno
+      if (cfg.tel) T.rete.apri({ ...g, max: 12 }, 3, (nomi, ids, mio, stanza) => turniTel(cfg, nomi, ids, mio, stanza));
+      else partita(cfg);
     };
   });
 };
@@ -238,6 +246,124 @@ const partita = cfg => {
   passa();
 };
 
+// ---- ognuno col suo telefono (0.16.0): chi disegna lo fa sul suo, il disegno cresce
+// sui telefoni degli altri. Chi apre fa girare i turni e tiene i punti: a ognuno manda
+// la sua busta (solo chi disegna ha la parola). Del turno k, in a/q<partita>_<k>_…
+// (T.rete.pezzo): d il disegno intero (dopo ogni segno, annulla o cancella), v il via
+// (la categoria e l'ora), e l'esito (chi l'ha presa, in quanti secondi, la parola).
+// shortcut: chi apre e ricarica la pagina perde i punti (si riapre la stanza); se serve, «Torna» come nel Telefono senza fili
+const turniTel = (cfg, nomi, ids, mio, stanza) => {
+  const mazzo = T.parole('disegno'), r = Date.now(), m = nomi.map(x => [...x].slice(0, 14).join('')), punti = nomi.map(() => 0);
+  let k = 0, d = T.rnd(nomi.length);
+  T.inCorso = true;
+  const turno = () => {
+    const [c, w] = mazzo.next(), [c2, w2] = mazzo.next();
+    const busta = j => ({ r, k, j, m, p: punti, d, t: cfg.t, ...(j === d ? { c, w, c2, w2 } : {}) });
+    T.rete.tavolo(g, ids, busta);
+    g.tavolo(busta(mio), stanza, { avanti });
+  };
+  // l'esito lo manda chi disegna; i punti li conta chi apre (null: turno saltato)
+  const avanti = e => {
+    if (e && e.s >= 0 && e.g >= 0 && e.g < nomi.length && e.g !== d) { punti[e.g]++; punti[d]++; }
+    k++; d = (d + 1) % nomi.length; turno();
+  };
+  turno();
+};
+// d arriva da fuori: r la partita, k il turno, j il mio posto, m i nomi, p i punti, d chi
+// disegna, t i secondi; chi disegna ha anche c, w (categoria e parola) e c2, w2 per
+// cambiarla (testi solo con T.esc). capo.avanti(esito): solo chi apre, a turno finito
+g.tavolo = (d, stanza, capo) => {
+  const n = Math.max(2, Math.min(12, Array.isArray(d.m) ? d.m.length : 0)), j = Math.abs(d.j | 0) % n, dis = Math.abs(d.d | 0) % n;
+  const r = +d.r || 0, sec = [60, 90, 120].includes(d.t) ? d.t : 90, pre = `q${r.toString(36)}_${Math.abs(d.k | 0)}_`;
+  const m = Array.from({ length: n }, (_, q) => String((Array.isArray(d.m) && d.m[q]) || 'Giocatore ' + (q + 1)).slice(0, 14));
+  const p = Array.from({ length: n }, (_, q) => Math.max(0, Math.min(999, (Array.isArray(d.p) && +d.p[q]) || 0)));
+  const testo = x => String(x || '').slice(0, 60);
+  // l'esito arriva da fuori: numeri controllati
+  const esito = x => { let e = {}; try { e = JSON.parse(x) || {}; } catch (err) {} const s = Math.round(+e.s); return { s: s >= 0 && s <= sec ? s : -1, g: Number.isInteger(e.g) && e.g >= 0 && e.g < n && e.g !== dis ? e.g : -1, w: testo(e.w) }; };
+  const classifica = e => {
+    const q = p.map((v, i) => v + (e && e.s >= 0 && e.g >= 0 && (i === e.g || i === dis) ? 1 : 0)), top = Math.max(...q);
+    return top ? `<ul class="res">${m.map((x, i) => [x, q[i]]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).map(([x, v]) => `<li class="${v === top ? 'y' : ''}">${T.esc(x)} <b class="num">${v}</b></li>`).join('')}</ul>` : '';
+  };
+  // il segno di questo turno nella pagina: cambiando schermata fuori dal turno si smette di ascoltare
+  const id = pre + j, segno = `<i hidden data-turno="${id}"></i>`;
+  let stop = () => {};
+  const resta = () => () => setTimeout(() => { if (!document.querySelector(`[data-turno="${id}"]`)) stop(); });
+  let ultimo = '';
+  const risultato = e => {
+    if (e.s >= 0) { [523, 659, 784].forEach((f, q) => setTimeout(() => T.tone(f, .15), q * 110)); T.buzz(60); }
+    const dopo = m[(dis + 1) % n];
+    T.view(T.screen(g.name, segno + `<div class="who"><p class="lead">${e.s < 0 ? 'Tempo scaduto! Era' : e.g >= 0 ? `${T.esc(m[e.g])} l'ha presa in ${e.s} ${e.s === 1 ? 'secondo' : 'secondi'}!` : `Indovinata in ${e.s} ${e.s === 1 ? 'secondo' : 'secondi'}!`}</p><p class="n">${T.esc(e.w)}</p></div>
+      ${ultimo ? `<img class="opera" src="${immagine(ultimo)}" alt="Il disegno">` : ''}${classifica(e)}`,
+    capo ? `<button class="btn big" id="ok">Tocca ${T.ad(dopo)} ${T.esc(dopo)}</button>` : '<p class="tocca">Il prossimo turno lo fa partire chi ha aperto la stanza</p>'), el => {
+      el.querySelector('.stage').classList.add('alto');
+      if (capo) el.querySelector('#ok').onclick = () => capo.avanti(e);
+      return resta();
+    });
+  };
+
+  // ---- chi disegna: la parola, la lavagna, chi l'ha presa
+  const mia = () => T.view(T.screen(g.name, segno + `<div class="who"><p class="lead">Tocca a te</p><p class="n">Disegni tu</p><p>Gli altri vedono il disegno sul loro telefono.</p></div>${classifica()}`,
+    '<button class="btn big" id="see">Mostra la parola</button>'), el => { el.querySelector('#see').onclick = () => parola(testo(d.c), testo(d.w), true); return resta(); });
+  const parola = (cat, w, cambio) => T.view(T.screen(g.name, segno + `<div class="reveal" style="--c:var(--sky)"><p>${T.esc(cat)}</p><p class="w">${T.esc(w)}</p><p class="fa">Niente lettere, niente numeri, non si parla.</p></div>`,
+    `<button class="btn big" id="via">Via! Disegna</button>${cambio && d.w2 ? '<button class="btn alt" id="ch">Cambia parola</button>' : ''}`), el => {
+    el.querySelector('#via').onclick = () => { T.rete.pezzo(stanza, pre + 'v', r, JSON.stringify({ c: cat, ts: Date.now() })).catch(() => T.avviso('Niente internet: gli altri non vedono il disegno')); lavagnaMia(cat, w); };
+    const ch = el.querySelector('#ch');
+    if (ch) ch.onclick = () => parola(testo(d.c2), testo(d.w2), false);
+    return resta();
+  });
+  const lavagnaMia = (cat, w) => T.view(T.screen(g.name, segno + lavagnaHtml(`<span class="tempo num" id="tm">${sec}</span><span class="lav-cat">${T.esc(cat)}</span>`),
+    '<button class="btn big" id="presa">Indovinata!</button>'), el => {
+    let tm = null;
+    // il disegno intero, al massimo ogni 300 ms
+    const manda = () => { tm = null; ultimo = disegnoATesto(lav.tutti()); T.rete.pezzo(stanza, pre + 'd', r, ultimo).catch(() => {}); };
+    const lav = lavagna(el, { cambia: () => { if (!tm) tm = setTimeout(manda, 300); } });
+    const chiudi = s => { crono.ferma(); clearTimeout(tm); manda(); lav.ferma(); s < 0 ? fine({ s, g: -1, w }) : chi(s, w); };
+    const crono = cronometro(sec, el.querySelector('#tm'), () => chiudi(-1));
+    el.querySelector('#presa').onclick = () => chiudi(sec - crono.resta());
+    const via = resta();
+    return () => { crono.ferma(); clearTimeout(tm); lav.ferma(); via(); };
+  });
+  const chi = (s, w) => T.view(T.screen(g.name, segno + `<div class="who"><p class="lead">Indovinata in ${s} ${s === 1 ? 'secondo' : 'secondi'}!</p><p class="n">${T.esc(w)}</p></div>
+    <p class="nota">Chi l'ha indovinata? Tocca il nome.</p><div class="scelte">${m.map((x, i) => i === j ? '' : `<button data-j="${i}" aria-pressed="false">${T.esc(x)}</button>`).join('')}</div>`,
+  '<button class="btn big" id="ok">Fatto</button>'), el => {
+    el.querySelector('.stage').classList.add('alto');
+    let preso = -1;
+    el.querySelectorAll('.scelte button').forEach(b => b.onclick = () => { el.querySelectorAll('.scelte button').forEach(x => x.setAttribute('aria-pressed', x === b)); preso = +b.dataset.j; });
+    el.querySelector('#ok').onclick = e => { e.target.disabled = true; fine({ s, g: preso, w }, e.target); };
+    return resta();
+  });
+  // senza rete: col tasto si riprova; a tempo scaduto si riprova da soli, poi si va avanti lo stesso
+  const fine = (e, b, n = 0) => T.rete.pezzo(stanza, pre + 'e', r, JSON.stringify(e)).then(() => risultato(e), () => {
+    T.avviso('Niente internet: riprova');
+    if (b) b.disabled = false; else if (n < 4) setTimeout(() => fine(e, null, n + 1), 2000); else risultato(e);
+  });
+
+  // ---- chi indovina: aspetta il via, guarda il disegno crescere, poi l'esito
+  const salta = capo ? '<button class="btn alt" id="salta">Salta questo turno</button>' : '';
+  const legaSalta = el => { const b = el.querySelector('#salta'); if (b) b.onclick = () => capo.avanti(null); };
+  let lav = null, via = null, finito = false;
+  const aspetta = () => T.view(T.screen(g.name, segno + `<div class="who"><p class="lead">Disegna</p><p class="n">${T.esc(m[dis])}</p><p>Il disegno arriva qui: indovinate ad alta voce!</p></div>${classifica()}`, salta),
+    el => { legaSalta(el); return resta(); });
+  const guarda = () => {
+    const left = Math.max(1, Math.min(sec, Math.round(sec - (Date.now() - via.ts) / 1000) || sec));
+    T.view(T.screen(g.name, segno + lavagnaHtml(`<span class="tempo num" id="tm">${left}</span><span class="lav-cat">${T.esc(via.c)}</span>`, ''), salta || '<p class="tocca">Indovinate ad alta voce!</p>'), el => {
+      legaSalta(el);
+      lav = lavagna(el, { unTratto: true }); lav.prossimo(null);
+      if (ultimo) lav.metti(tratti(ultimo));
+      const crono = cronometro(left, el.querySelector('#tm'), () => {}), via2 = resta();
+      return () => { crono.ferma(); lav.ferma(); lav = null; via2(); };
+    });
+  };
+  if (j === dis) return T.rete.pezziOra(stanza, pre + 'e_').then(v => { const x = intero(v, pre + 'e_', r); if (x != null) risultato(esito(x)); else mia(); }, mia);
+  aspetta();
+  stop = T.rete.pezzi(stanza, pre, v => {
+    const t = intero(v, pre + 'd_', r), x = intero(v, pre + 'v_', r), e = intero(v, pre + 'e_', r);
+    if (t != null && t !== ultimo) { ultimo = t; if (lav) lav.metti(tratti(t)); }
+    if (e != null) { if (!finito) { finito = true; risultato(esito(e)); } return; }
+    if (x != null && !via) { try { via = JSON.parse(x); } catch (err) {} via = { c: testo(via && via.c), ts: +(via && via.ts) || Date.now() }; guarda(); }
+  });
+};
+g.telefoni = true;
 T.add(g);
 
 // ======== Telefono senza fili disegnato
@@ -380,8 +506,9 @@ const disegnoATesto = tr => {
 };
 // un disegno arrivato come testo: un'immagine ritagliata come foto(), 600 punti per la
 // larghezza della lavagna di chi l'ha fatto
+const tratti = s => String(s || '').split('.').map(x => ({ c: (COLORI[+x[0]] || COLORI[0])[0], p: daTesto(x.slice(1)) })).filter(t => t.p.length);
 const immagine = s => {
-  const tr = String(s || '').split('.').map(x => ({ c: (COLORI[+x[0]] || COLORI[0])[0], p: daTesto(x.slice(1)) })).filter(t => t.p.length);
+  const tr = tratti(s);
   if (!tr.length) return '';
   const S = 600, m = (SPESSORE + 6) / 340, q = tr.flatMap(t => t.p), xs = q.map(a => a[0]), ys = q.map(a => a[1]);
   const x0 = Math.min(...xs) - m, y0 = Math.min(...ys) - m;
@@ -398,13 +525,7 @@ const immagine = s => {
   return c.toDataURL('image/png');
 };
 // il testo intero di un pezzo (pre: d…_catena_giro_) della partita r, o null se manca una parte
-const intero = (v, pre, r) => {
-  const z = v[pre + '0'];
-  if (!z || z.n !== r) return null;
-  const tot = Math.min(20, +z.lead || 1), parti = [];
-  for (let i = 0; i < tot; i++) { const x = v[pre + i]; if (!x || x.n !== r) return null; parti.push(String(x.w || '') + String(x.p || '')); }
-  return parti.join('');
-};
+const intero = T.rete.intero;
 // d arriva da fuori: r la partita, j il mio posto, n quanti, t i secondi, m i nomi, f la
 // mia frase (numeri forzati, testi solo con T.esc). nuova(): solo chi apre, alla fine
 g2.tavolo = (d, stanza, nuova) => {

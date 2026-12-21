@@ -243,6 +243,14 @@ T.rete.pezzo = (stanza, nome, r, testo) => {
 };
 const tra = pre => `?orderBy=%22%24key%22&startAt=%22${encodeURIComponent(pre)}%22&endAt=%22${encodeURIComponent(pre)}~%22`;
 T.rete.pezzi = (stanza, pre, fn) => ascolta(stanza + '/a', v => fn(v || {}), tra(pre));
+// il testo intero di un pezzo (pre: il nome col _ in fondo) della partita r, o null se manca una parte
+T.rete.intero = (v, pre, r) => {
+  const z = v[pre + '0'];
+  if (!z || z.n !== r) return null;
+  const tot = Math.min(20, +z.lead || 1), parti = [];
+  for (let i = 0; i < tot; i++) { const x = v[pre + i]; if (!x || x.n !== r) return null; parti.push(String(x.w || '') + String(x.p || '')); }
+  return parti.join('');
+};
 T.rete.pezziOra = (stanza, pre) => fetch(url(stanza + '/a') + tra(pre)).then(r => r.ok ? r.json() : Promise.reject(new Error('rete ' + r.status))).then(v => v || {});
 // chi entra: il disegno sul suo telefono
 const tavoloOspite = (s, m) => {

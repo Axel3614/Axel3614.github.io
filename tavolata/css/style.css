@@ -476,6 +476,7 @@ label.row{cursor:pointer}
 .risposte .sbagliata{background:var(--red);color:#fff}
 .risposte .sbagliata span{text-decoration:line-through}
 .risposte button:disabled:not(.giusta):not(.sbagliata){opacity:.4}
+.risposte button.scelta:disabled:not(.giusta):not(.sbagliata){opacity:1;box-shadow:inset 0 0 0 3px var(--lemon)}
 .qesito{margin:0;min-height:1.3em;text-align:center;font:700 22px/1.3 var(--f1)}
 .qesito b{color:var(--lemon)}
 .who .n.vince{color:var(--c)}
