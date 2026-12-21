@@ -2,7 +2,7 @@
 const g = {
   id: 'proibita', min: 4, max: 30, squadre: true, telefoni: true, name: 'Parola proibita', color: 'orange', meta: 'A squadre · spiega senza dire le parole vietate',
   icon: T.icon('<circle cx="50" cy="50" r="40"/><rect x="18" y="43" width="64" height="14" rx="7" fill="var(--c)" style="fill:var(--c)"/>'),
-  rules: '<ol><li>Due squadre. A turno, uno della squadra prende il telefono e fa indovinare la parola ai compagni.</li><li>Non può dire la parola né le cinque vietate scritte sotto, nemmeno un pezzo. Niente gesti, niente “fa rima con…”.</li><li><b>Indovinata</b> vale un punto. Se scappa una <b>vietata</b>, o se si dice <b>passo</b>, il punto va agli avversari.</li><li>Quando finisce il tempo tocca all’altra squadra. Vince chi arriva prima al traguardo.</li></ol><p><b>Ognuno col suo telefono</b>: chi spiega usa il suo, gli avversari vedono la stessa carta sul loro e toccano «Vietata!». Le squadre sono a posti alterni, nell’ordine in cui si entra nella stanza.</p>'
+  rules: '<ol><li>Due squadre. A turno, uno della squadra prende il telefono e fa indovinare la parola ai compagni.</li><li>Non può dire la parola né le cinque vietate scritte sotto, nemmeno un pezzo. Niente gesti, niente “fa rima con…”.</li><li><b>Indovinata</b> vale un punto. Se scappa una <b>vietata</b>, o se si dice <b>passo</b>, il punto va agli avversari.</li><li>Quando finisce il tempo tocca all’altra squadra. Vince chi arriva prima al traguardo.</li></ol><p><b>Ognuno col suo telefono</b>: chi spiega usa il suo, gli avversari vedono la stessa carta sul loro e toccano «Vietata!». Le squadre sono a posti alterni: chi apre la stanza le cambia toccando due nomi.</p>'
 };
 
 g.start = () => {
@@ -18,7 +18,7 @@ g.start = () => {
       const cfg = { t: +(T.segv('t') || 60), goal: +(T.segv('goal') || 20), tel: T.on('tel') };
       T.set('proibita', cfg);
       // con più telefoni al massimo 12: i nomi di tutti stanno nella busta di ognuno
-      if (cfg.tel) T.rete.apri({ ...g, max: 12 }, 4, (nomi, ids, mio, stanza) => turniTel(cfg, nomi, ids, mio, stanza));
+      if (cfg.tel) T.rete.apri({ ...g, max: 12, alterni: true }, 4, (nomi, ids, mio, stanza) => turniTel(cfg, nomi, ids, mio, stanza));
       else match(cfg);
     };
   });
@@ -81,8 +81,8 @@ const match = cfg => {
 
 // ---- ognuno col suo telefono (0.17.0): chi spiega usa il suo, gli avversari vedono la
 // stessa carta sul loro (e fischiano «Vietata!»), i compagni solo il tempo e i punti.
-// Squadre a posti alterni, nell'ordine della stanza; comincia la squadra di chi apre, che
-// fa girare i turni e tiene i punti. Le carte le pesca chi spiega, dal suo mazzo. Del
+// Squadre a posti alterni, nell'ordine della stanza (chi apre lo cambia toccando due nomi);
+// comincia la squadra del primo. Chi apre fa girare i turni e tiene i punti. Le carte le pesca chi spiega, dal suo mazzo. Del
 // turno k, in a/p<partita>_<k>_… (T.rete.pezzo): s com'è il turno (la carta, i punti,
 // l'ora, la fine: lo scrive chi spiega), f l'ultimo fischio degli avversari.
 // shortcut: chi apre e ricarica la pagina perde i punti (si riapre la stanza); se serve, «Torna» come nel Telefono senza fili

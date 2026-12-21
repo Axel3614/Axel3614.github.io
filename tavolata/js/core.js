@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.20.0';
+T.versione = '0.21.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -255,6 +255,19 @@ T.top = (title, rules = true) =>
   (rules ? `<button class="ib" data-act="rules" aria-label="Regole">?</button>` : `<span class="ib ghost"></span>`) + `</header>`;
 T.screen = (title, stage, actions = '', rules = true) =>
   T.top(title, rules) + `<main class="stage wrap">${stage}</main>` + (actions ? `<div class="actions wrap">${actions}</div>` : '');
+
+// tocca un nome, poi un altro: si scambiano di posto (l'utente, 2026-12-21: «decidere le
+// squadre come sono formate, o l'ordine di gioco»). I nomi sono T.scambia.nome dentro el: il
+// primo toccato resta acceso (aria-pressed) finché si tocca il secondo, o di nuovo lui
+T.scambia = (el, fatto) => el.addEventListener('click', e => {
+  const b = e.target.closest('[data-sc]'), a = el.querySelector('[data-sc][aria-pressed="true"]');
+  if (!b) return;
+  T.tone(660, .05); T.buzz(15);
+  if (a) a.setAttribute('aria-pressed', 'false');
+  if (!a) b.setAttribute('aria-pressed', 'true');
+  else if (a !== b) fatto(a.dataset.sc, b.dataset.sc);
+});
+T.scambia.nome = (k, html, acceso) => `<button class="nome" data-sc="${k}" aria-pressed="${!!acceso}">${html}</button>`;
 
 // controlli riutilizzabili
 T.stepper = (id, val, min, max) =>

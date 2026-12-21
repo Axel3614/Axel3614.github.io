@@ -216,7 +216,7 @@ squadre.start = () => {
     return;
   }
   const max = Math.max(2, Math.min(TEAM.length, Math.floor(p.length / 2)));
-  let k = Math.min(max, Math.max(2, T.get('squadre', 2))), fatte = null;
+  let k = Math.min(max, Math.max(2, T.get('squadre', 2))), fatte = null, fermo = false;
   const fai = () => {
     const t = Array.from({ length: k }, () => []);
     T.shuffle(p).forEach((nm, i) => t[i % k].push(nm));
@@ -225,13 +225,19 @@ squadre.start = () => {
   };
   const disegna = () => T.view(T.screen(squadre.name,
     `${max > 2 ? `<div class="blk"><span>Quante squadre?</span>${T.seg('k', Array.from({ length: max - 1 }, (_, i) => [i + 2, String(i + 2)]), k)}</div>` : ''}
-     ${fatte ? `<div class="teams">${fatte.map((t, i) => `<section class="team" style="--c:var(--${TEAM[i][1]});--i:${i}"><h3>${TEAM[i][0]}</h3><ul>${t.map((nm, j) => `<li style="--j:${j}">${T.esc(nm)}</li>`).join('')}</ul></section>`).join('')}</div>`
+     ${fatte ? `<div class="teams${fermo ? ' fermo' : ''}">${fatte.map((t, i) => `<section class="team" style="--c:var(--${TEAM[i][1]});--i:${i}"><h3>${TEAM[i][0]}</h3><ul>${t.map((nm, j) => `<li style="--j:${j}">${T.scambia.nome(i + '-' + j, T.esc(nm))}</li>`).join('')}</ul></section>`).join('')}</div><p class="nota">Tocca due nomi per scambiarli</p>`
        : `${T.nomiRiga(3)}<div class="who"><p class="n">${p.length} giocatori</p><p class="lead">Tocca il tasto: si dividono in ${k} squadre a caso.</p></div>`}`,
     `<button class="btn big" id="go">${fatte ? 'Rimescola' : 'Fai le squadre'}</button>`, false), el => {
     alto(el);
     const s = el.querySelector('[data-seg="k"]');
-    if (s) s.addEventListener('change', () => { k = +T.segv('k'); T.set('squadre', k); if (fatte) fatte = fai(); disegna(); });
-    el.querySelector('#go').onclick = () => { fatte = fai(); disegna(); [392, 523, 659].forEach((f, i) => setTimeout(() => T.tone(f, .14), i * 90)); };
+    if (s) s.addEventListener('change', () => { k = +T.segv('k'); T.set('squadre', k); if (fatte) fatte = fai(); fermo = false; disegna(); });
+    el.querySelector('#go').onclick = () => { fatte = fai(); fermo = false; disegna(); [392, 523, 659].forEach((f, i) => setTimeout(() => T.tone(f, .14), i * 90)); };
+    // due nomi toccati si scambiano di squadra (senza rifare l'entrata delle squadre)
+    if (fatte) T.scambia(el.querySelector('.teams'), (a, b) => {
+      const [qa, ja] = a.split('-').map(Number), [qb, jb] = b.split('-').map(Number);
+      [fatte[qa][ja], fatte[qb][jb]] = [fatte[qb][jb], fatte[qa][ja]];
+      fermo = true; disegna();
+    });
   });
   disegna();
 };

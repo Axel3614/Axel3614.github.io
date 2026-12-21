@@ -176,8 +176,9 @@ T.playersView = poi => {
       <form class="field" id="f"><input type="text" id="nome" maxlength="18" placeholder="Scrivi un nome" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-describedby="msg"><button class="btn">Aggiungi</button></form>
       <p class="msg" id="msg" role="status">${msg}</p>
       <div class="list">${p.length
-        ? p.map((n, i) => `<span class="pill">${T.esc(n)}<button data-x="${i}" aria-label="Togli ${T.esc(n)}">×</button></span>`).join('')
+        ? p.map((n, i) => `<span class="pill">${T.scambia.nome(i, T.esc(n))}<button data-x="${i}" aria-label="Togli ${T.esc(n)}">×</button></span>`).join('')
         : '<p class="empty">Nessun nome ancora. Servono per i turni, ma si gioca anche senza.</p>'}</div>
+      ${p.length > 1 ? '<p class="nota">Tocca due nomi per scambiarli: è l\'ordine di gioco</p>' : ''}
       ${p.length > 1 ? `<div class="actions two" style="padding:0"><button class="btn alt" id="mix">Mescola l'ordine</button><button class="btn alt" id="clr">Tieni premuto: togli tutti</button></div>` : ''}</div>`,
       `<button class="btn" ${poi && !torna ? 'id="fatto"' : 'data-act="back"'}>Fatto (${p.length})</button>`, false), el => {
       if (poi && !torna) el.querySelector('#fatto').onclick = () => poi();
@@ -194,6 +195,8 @@ T.playersView = poi => {
         l.push(v); T.setPlayers(l); draw(true);
       };
       el.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const l = T.players(); l.splice(+b.dataset.x, 1); T.setPlayers(l); draw(); });
+      // l'ordine di gioco (l'utente, 2026-12-21): due nomi toccati si scambiano di posto
+      if (p.length > 1) T.scambia(el.querySelector('.list'), (a, b) => { const l = T.players(); [l[a], l[b]] = [l[b], l[a]]; T.setPlayers(l); draw(); });
       const m = el.querySelector('#mix');
       if (m) m.onclick = () => { T.setPlayers(T.shuffle(T.players())); draw(); };
       const c = el.querySelector('#clr');
@@ -207,9 +210,9 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Ballottaggio</b>: se nel voto c\'è un pareggio, chi è pari non vota e gli altri rivotano solo tra loro.',
-  '<b>Con più telefoni</b> parte da solo: Impostore, Propenso impostore, Il falsario e Lupi.',
-  '<b>Chi è più propenso</b> e <b>Questa o quella</b> con più telefoni: il tasto indietro non chiude più la partita.'
+  '<b>Squadre e ordine di gioco</b>: tocca due nomi e si scambiano di posto.',
+  'Vale nei <b>Giocatori</b>, nella <b>stanza</b> con più telefoni, in <b>Rubaquiz</b> e in <b>Squadre a caso</b>.',
+  '<b>Ballottaggio</b>: se nel voto c\'è un pareggio, chi è pari non vota e gli altri rivotano solo tra loro.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
 const NUOVI = ['scopa', 'briscola', 'otto', 'oca', 'banca'];

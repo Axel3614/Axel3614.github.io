@@ -879,3 +879,15 @@ label.row{cursor:pointer}
 .fq-a{font:600 clamp(24px,7vw,30px)/1.15 var(--f1);color:var(--lemon)}
 .fq-car{font:800 17px var(--f2);color:var(--coral)}
 .fq-fine{font-weight:700;font-size:19px}
+
+/* i nomi da scambiare (T.scambia): si toccano due nomi, il primo si accende */
+.nome{border-radius:999px}
+.res li:has(.nome){padding:0;display:flex;align-items:center}
+.res .nome{padding:8px 14px;min-height:40px}
+.res li:has(.nome) .via{margin:0 8px 0 -6px}
+.res li:has(.nome[aria-pressed=true]),.pill:has(.nome[aria-pressed=true]){box-shadow:0 0 0 3px var(--ink)}
+.pill:has(.nome){padding-left:0}
+.pill .nome{width:auto;height:auto;align-self:stretch;padding:0 4px 0 16px;background:none;border-radius:999px 0 0 999px}
+.team .nome{display:block;width:calc(100% + 12px);text-align:left;border-radius:10px;padding:4px 6px;margin:0 -6px}
+.team .nome[aria-pressed=true]{background:var(--wine);color:var(--c)}
+.teams.fermo .team,.teams.fermo li{animation:none}

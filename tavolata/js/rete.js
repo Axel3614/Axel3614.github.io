@@ -91,24 +91,35 @@ T.rete.apri = (g, min, poi) => {
   apriStanza(g.id).then(s => T.view(T.screen(g.name, `<div class="who corto entrano"><button class="qr" id="qr" aria-label="QR della stanza: ingrandisci">${T.qr(T.sito + '#' + s)}</button><div><p class="lead">Gli altri <b>inquadrano il QR</b> o scrivono</p><p class="n codice">${s}</p></div></div>
     <label class="blk"><span>Il tuo nome</span><input class="campo" id="mio" maxlength="30" value="${T.esc(mioNome())}"></label>
     <p class="nota" id="quanti"></p><ul class="res" id="gente"></ul>`,
-    `<div id="az"><button class="btn alt" id="coppie" hidden>Cambia coppie</button><button class="btn big" id="via" disabled>Comincia</button></div>`), el => {
+    `<button class="btn big" id="via" disabled>Comincia</button>`), el => {
     el.querySelector('#qr').onclick = () => T.sheet(`<h3>Inquadrate e siete dentro</h3><div class="qr grande">${T.qr(T.sito + '#' + s)}</div><p class="n codice">${s}</p><button class="btn" data-close>Fatto</button>`, 'QR della stanza');
-    let l = [], giro = 0;
-    const via = el.querySelector('#via'), gira = el.querySelector('#coppie');
-    // in 4 a coppie (Briscola, Scopa) il 1° gioca col 3°: gli altri tre girano finché le coppie vanno bene
-    const coppie = () => g.squadre === 4 && l.length === 4, fila = () => coppie() ? [l[0], ...l.slice(1 + giro), ...l.slice(1, 1 + giro)] : l;
+    let l = [];
+    const via = el.querySelector('#via'), gente = el.querySelector('#gente'), nome = x => T.esc(x[1].nome);
+    // l'ordine di gioco lo decide chi apre (l'utente, 2026-12-21): tocca due nomi e si scambiano.
+    // Chi entra dopo va in fondo; l'ordine resta finché resta la stanza, anche cambiando gioco.
+    // In 4 a coppie (Briscola, Scopa) il 1° gioca col 3°; a squadre alterne (g.alterni,
+    // Parola proibita) i posti dispari contro i pari
+    if (ordine.s !== s) ordine = { s, ids: [] };
+    const posto = id => { const i = ordine.ids.indexOf(id); return i < 0 ? 1e9 : i; };
+    const fila = () => [...l].sort((a, b) => posto(a[0]) - posto(b[0]));
+    const coppie = () => g.squadre === 4 && l.length === 4;
     const scrivi = () => {
-      gira.hidden = !coppie(); gira.parentNode.className = coppie() ? 'pair' : '';
-      el.querySelector('#quanti').innerHTML = coppie() ? T.coppie.testo(fila().map(x => T.esc(x[1].nome))) : `Dentro: <b>${l.length}</b>${l.length < min ? ` · ne servono almeno ${min}` : l.length > g.max ? ` · al massimo ${g.max}` : ''}`;
+      const f = fila(), sc = gente.querySelector('[aria-pressed="true"]'), pochi = l.length < min || l.length > g.max;
+      gente.innerHTML = f.map(([id, x], i) => `<li class="${id === io ? 'y' : ''}">${T.scambia.nome(id, `${i + 1}. ${T.esc(x.nome)}`, sc && sc.dataset.sc === id)}${id === io ? '' : `<button class="via" data-via="${id}" aria-label="Togli ${T.esc(x.nome)}">×</button>`}</li>`).join('');
+      // le squadre in una riga, come le coppie: «Anna e Carla contro Bruno e Dario»
+      const e = x => x.length > 1 ? `${x.slice(0, -1).join(', ')} e ${x[x.length - 1]}` : x.join('');
+      const sq = (coppie() || g.alterni && !pochi) && [0, 1].map(q => `<b>${e(f.filter((_, i) => i % 2 === q).map(nome))}</b>`).join(' contro ');
+      el.querySelector('#quanti').innerHTML = (sq || `Dentro: <b>${l.length}</b>${l.length < min ? ` · ne servono almeno ${min}` : l.length > g.max ? ` · al massimo ${g.max}` : ''}`)
+        + (l.length > 1 ? '<br>Tocca due nomi per scambiarli di posto' : '');
+      via.disabled = pochi;
     };
-    gira.onclick = () => { giro = (giro + 1) % 3; scrivi(); };
-    const stop = ascolta(s + '/gente', v => {
-      l = Object.entries(v || {}).sort((a, b) => a[1].t - b[1].t);
-      el.querySelector('#gente').innerHTML = l.map(([id, x]) => `<li class="${id === io ? 'y' : ''}">${T.esc(x.nome)}${id === io ? '' : ` <button class="via" data-via="${id}" aria-label="Togli ${T.esc(x.nome)}">×</button>`}</li>`).join('');
-      via.disabled = l.length < min || l.length > g.max;
-      scrivi();
+    T.scambia(gente, (a, b) => {
+      const f = fila().map(x => x[0]), i = f.indexOf(a), j = f.indexOf(b);
+      if (i < 0 || j < 0) return scrivi();
+      [f[i], f[j]] = [f[j], f[i]]; ordine.ids = f; scrivi();
     });
-    el.querySelector('#gente').onclick = e => { const b = e.target.closest('[data-via]'); if (b) manda(`${s}/gente/${b.dataset.via}`, null).catch(() => {}); };
+    const stop = ascolta(s + '/gente', v => { l = Object.entries(v || {}).sort((a, b) => a[1].t - b[1].t); scrivi(); });
+    gente.onclick = e => { const b = e.target.closest('[data-via]'); if (b) manda(`${s}/gente/${b.dataset.via}`, null).catch(() => {}); };
     el.querySelector('#mio').addEventListener('change', e => { const n = e.target.value.trim(); if (n) { T.set('mio-nome', n); manda(`${s}/gente/${io}/nome`, n).catch(() => {}); } });
     via.onclick = () => { stop(); const f = fila(), ids = f.map(x => x[0]); poi(f.map(x => x[1].nome), ids, ids.indexOf(io), s); };
     return stop;
@@ -145,7 +156,7 @@ const smetti = () => { if (fermo) { fermo(); fermo = null; } };
 T.rete.lascia = () => { viva = null; smetti(); };
 // la stanza della partita in corso, di chi apre o di chi entra: col tasto indietro
 // la partita resta viva (T.pausa in core.js); nome() dice di che gioco è
-let viva = null;
+let viva = null, ordine = { s: null, ids: [] };   // ordine: chi gioca dopo chi, deciso nella stanza s
 T.rete.viva = () => viva;
 
 // ---- le carte, ognuno con la sua mano sul suo telefono (2026-12-20). Chi apre fa

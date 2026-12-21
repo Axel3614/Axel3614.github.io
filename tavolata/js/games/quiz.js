@@ -38,7 +38,8 @@ g.start = () => {
   });
 };
 
-const elenco = membri => `<div class="teams">${membri.map((l, j) => `<div class="team" style="--c:var(--${SQ[j].c});--i:${j}"><h3>${SQ[j].nome}</h3><ul>${l.map((x, k) => `<li style="--j:${k}">${T.esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+// le squadre; con le chiavi (ch[squadra][posto]) i nomi si toccano per scambiarli (T.scambia)
+const elenco = (membri, ch) => `<div class="teams">${membri.map((l, j) => `<div class="team" style="--c:var(--${SQ[j].c});--i:${j}"><h3>${SQ[j].nome}</h3><ul>${l.map((x, k) => `<li style="--j:${k}">${ch ? T.scambia.nome(ch[j][k], T.esc(x)) : T.esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>`;
 const tabella = (sq, punti, attiva) => `<div class="tabq">${sq.map((s, j) => `<span class="${j === attiva ? 'on' : ''}" style="--c:var(--${s.c})"><small>${s.nome}</small><b>${punti[j]}</b></span>`).join('')}</div>`;
 // le domande della categoria scelta, senza ripetizioni anche tra serate
 const domande = cfg => {
@@ -47,16 +48,22 @@ const domande = cfg => {
   return T.deck('quiz:' + (una ? cfg.cat : 'Tutte'), voci);
 };
 
-// con abbastanza nomi le squadre si fanno a caso (si può rimescolare)
-const squadre = cfg => {
-  const p = T.players();
+// con abbastanza nomi le squadre si fanno a caso: si rimescolano, o si toccano due nomi per
+// scambiarli (membri: le squadre di prima, dopo uno scambio)
+const squadre = (cfg, membri) => {
+  const p = T.players(), fermo = !!membri;
   if (p.length < cfg.sq * 2) return partita(cfg, null);
-  const membri = SQ.slice(0, cfg.sq).map(() => []);
-  T.shuffle(p).forEach((x, k) => membri[k % cfg.sq].push(x));
-  T.view(T.screen(g.name, `<p class="fase giorno">Le squadre</p>${elenco(membri)}`,
+  if (!membri) { membri = SQ.slice(0, cfg.sq).map(() => []); T.shuffle(p).forEach((x, k) => membri[k % cfg.sq].push(x)); }
+  T.view(T.screen(g.name, `<p class="fase giorno">Le squadre</p>${elenco(membri, membri.map((l, q) => l.map((_, k) => q + '-' + k)))}<p class="nota">Tocca due nomi per scambiarli</p>`,
     `<button class="btn big" id="via">Via con le domande</button><button class="btn alt" id="mix">Rimescola</button>`), el => {
+    if (fermo) el.querySelector('.teams').classList.add('fermo');
     el.querySelector('#via').onclick = () => partita(cfg, membri);
     el.querySelector('#mix').onclick = () => squadre(cfg);
+    T.scambia(el.querySelector('.teams'), (a, b) => {
+      const [qa, ka] = a.split('-').map(Number), [qb, kb] = b.split('-').map(Number);
+      [membri[qa][ka], membri[qb][kb]] = [membri[qb][kb], membri[qa][ka]];
+      squadre(cfg, membri);
+    });
   });
 };
 
@@ -178,6 +185,8 @@ const turniTel = (cfg, nomi, ids, mio, stanza) => {
   };
   const capo = {
     mescola, domanda,
+    // due nomi toccati da chi apre si scambiano la squadra: le squadre nuove a tutti
+    scambia: (a, b) => { [s[a], s[b]] = [s[b], s[a]]; manda({ o: 'sq', e: 1 }); },
     // com'è finita la domanda kk (lo stesso tocco non conta due volte): i punti, poi la prossima o chi ha vinto
     avanti: (kk, v) => {
       if (kk !== k) return;
@@ -203,9 +212,10 @@ g.tavolo = (d, stanza, capo) => {
   const membri = sq.map((_, q) => m.filter((_, i) => s[i] === q)), sei = `Sei ${sq[mia].i === 'gli' ? 'degli' : 'dei'} ${sq[mia].nome}`;
   const aspetta = cosa => `<p class="tocca">${cosa} lo fa partire chi ha aperto la stanza</p>`;
 
-  if (d.o === 'sq') return T.view(T.screen(g.name, `<p class="fase giorno">Le squadre</p>${elenco(membri)}<p class="nota">${sei}</p>`,
+  if (d.o === 'sq') return T.view(T.screen(g.name, `<p class="fase giorno">Le squadre</p>${elenco(membri, capo && sq.map((_, q) => m.map((_, i) => i).filter(i => s[i] === q)))}<p class="nota">${sei}</p>${capo ? '<p class="nota">Tocca due nomi per scambiarli</p>' : ''}`,
     capo ? '<button class="btn big" id="via">Via con le domande</button><button class="btn alt" id="mix">Rimescola</button>' : aspetta('Il via')), el => {
-    if (capo) { el.querySelector('#via').onclick = capo.domanda; el.querySelector('#mix').onclick = capo.mescola; }
+    if (d.e) el.querySelector('.teams').classList.add('fermo');   // dopo uno scambio niente entrata
+    if (capo) { el.querySelector('#via').onclick = capo.domanda; el.querySelector('#mix').onclick = capo.mescola; T.scambia(el.querySelector('.teams'), (a, b) => capo.scambia(+a, +b)); }
   });
   if (d.o === 'v') {
     const w = Math.abs(d.w | 0) % n;
