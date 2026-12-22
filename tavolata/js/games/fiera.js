@@ -242,7 +242,7 @@ sm.scena = (st, j, capo) => {
   return [`${testa}<p class="frase">${T.detto(st.log)}</p>
     <div class="sm-mia">${carta(l[0], w, ' cop')}${l.slice(1).map((c, i) => carta(c, w, i === l.length - 2 && mia ? ' nuova' : '')).join('')}</div>
     <p class="sm-tot">${tot > MEZZO ? 'Hai sballato' : `Hai <b>${dice(tot)}</b>`}</p>
-    ${banco ? '<p class="nota">Fai tu il <b>banco</b>: a pari vinci tu</p>' : !mia ? '' : `<div class="sm-punta" data-vivo><span>Quanto punti?</span>${[1, 2, 5, 10].map(p => `<button data-x="p ${p}" aria-pressed="${st.punta[k] === p}"${mia && !st.carte[k].length ? '' : ' disabled'}>${p}</button>`).join('')}</div>`}${j === null ? '' : tavolo}`,
+    ${banco ? '<p class="nota">Fai tu il <b>banco</b>: a pari vinci tu</p>' : !mia ? '' : `<div class="sm-punta" data-vivo><span>Quanto scommetti?</span>${[1, 2, 5, 10].map(p => `<button data-x="p ${p}" aria-pressed="${st.punta[k] === p}"${mia && !st.carte[k].length ? '' : ' disabled'}>${p}</button>`).join('')}</div>`}${j === null ? '' : tavolo}`,
   mia ? '<div class="duo2"><button class="btn big" id="carta" data-x="carta">Carta</button><button class="btn big alt" id="sto" data-x="sto">Sto</button></div>' : T.toccaRiga(st),
   el => { el.querySelector('.stage').classList.add('alto'); }];
 };

@@ -1031,3 +1031,67 @@ label.row{cursor:pointer}
 .sm-punta button[aria-pressed=true]{background:var(--lemon);color:var(--wine)}
 .sm-punta button:disabled:not([aria-pressed=true]){opacity:.4}
 .duo2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* L'impiccato: il disegno, la parola nascosta, le lettere già dette */
+.imp-testa{display:grid;grid-template-columns:116px minmax(0,1fr);gap:12px;align-items:center}
+.imp-testa>div{display:grid;gap:6px}
+.imp-testa .lead,.imp-testa .frase{text-align:left}
+.forca{width:116px;height:106px;fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.forca .ultimo{stroke:var(--coral);animation:pop .3s var(--ease) both;transform-box:fill-box;transform-origin:center}
+.nascosta{--l:min(38px,calc((100vw - 40px)/var(--n) - 4px));display:flex;flex-wrap:wrap;justify-content:center;gap:10px calc(var(--l)*.6)}
+.nascosta span{display:flex;gap:4px}
+.nascosta i{width:var(--l);height:calc(var(--l)*1.25);border-bottom:4px solid var(--mut);display:grid;place-items:center;font:700 calc(var(--l)*.86)/1 var(--f1)}
+.nascosta i.c{border-color:var(--lemon);color:var(--lemon)}
+.nascosta i.s{border-color:#0000;width:calc(var(--l)*.5)}
+.tastiera .si{background:var(--mint);color:var(--wine);opacity:1}
+.tastiera .no{opacity:.28}
+.tastiera.spenta{opacity:.6}
+/* Dubito: il mucchio, cosa è stato detto, la mano */
+.dub{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;min-height:100px}
+.dub .frase,.dub .nota,.dub-n{text-align:left}
+.dub-n{margin:2px 0 0;font:700 28px/1.1 var(--f1)}
+.dub-n b{color:var(--lemon)}
+.dub-mano{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.dub-mano .oc{--w:56px;padding:0;transition:transform .12s}
+.dub-mano.tante .oc{--w:46px}
+.dub-mano .oc:disabled{opacity:1}
+.dub-mano .oc.sel{transform:translateY(-8px);box-shadow:0 0 0 4px var(--lemon),0 6px 14px #0008}
+/* Battaglia navale */
+.mare{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;padding:5px;border-radius:16px;background:#14506e;width:min(100%,440px,calc(100vh - 392px));width:min(100%,440px,calc(100dvh - 392px));margin:0 auto}
+.mare>*{aspect-ratio:1;border-radius:6px;background:#1f7299;display:grid;place-items:center;padding:0}
+.mare>:disabled{opacity:1}
+.mare .nave{background:#d9e2e8}
+.mare .a::after{content:"";width:30%;aspect-ratio:1;border-radius:50%;background:#bfe6f7}
+.mare .a{background:#175a7a}
+.mare .c,.mare .x{background:var(--orange)}
+.mare .x{background:var(--red)}
+.mare .c::after,.mare .x::after{content:"×";color:#fff;font:700 clamp(12px,6vw,30px)/0 var(--f1)}
+.mare .ult{outline:3px solid var(--lemon);outline-offset:-1px;animation:pop .3s var(--ease) both}
+.mare .sel{background:var(--lemon)}
+.mare.piccolo{width:100%;max-width:200px;gap:1px;padding:4px;border-radius:12px}
+.mare.piccolo>*{border-radius:3px}
+.mare.piccolo .c::after,.mare.piccolo .x::after{font-size:14px}
+.sotto{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:start}
+.sotto .lead,.mari .lead{margin:0 0 4px;font-size:16px;line-height:1.2}
+.flotta{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px}
+.flotta span{display:flex;gap:2px}
+.flotta i{width:18px;height:18px;border-radius:4px;background:#d9e2e8}
+.flotta .giu i{background:var(--red);opacity:.55}
+/* Dama */
+.dama{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:6px;border-radius:16px;background:var(--bg3);width:min(100%,440px,calc(100vh - 324px));width:min(100%,440px,calc(100dvh - 324px))}
+.dama>*{aspect-ratio:1;display:grid;place-items:center;padding:0;background:#e9d3b4}
+.dama button{background:#8a5a3c;position:relative}
+.dama.gira,.dama.gira b{transform:rotate(180deg)}
+.dama b{width:80%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 -4px 0 #0004,0 2px 3px #0006;display:grid;place-items:center;color:var(--wine)}
+.dama b.c0{background:var(--lemon)}
+.dama b.c1{background:var(--pink)}
+.dama b.re::after{content:"♛";font:400 clamp(16px,7vw,30px)/1 var(--f2)}
+.dama .ult{background:#a87450}
+.dama .sel b,.dama .deve b{box-shadow:0 0 0 3px var(--ink),inset 0 -4px 0 #0004}
+.dama .deve b{animation:batti .6s ease-in-out infinite alternate}
+.dama .via b{opacity:.35}
+.dama .meta::after{content:"";position:absolute;width:36%;aspect-ratio:1;border-radius:50%;background:var(--c)}
+/* «Scegli tu!» */
+.fl.caso{background:var(--sky);color:var(--wine);box-shadow:none}
+.scelto{display:grid;justify-items:center;text-align:center;gap:4px}
+.scelto svg{width:84px;height:84px;color:var(--c);fill:currentColor;animation:pop .3s var(--ease) both}
+#sheet .scelto h3{margin:6px 0 0;font-size:34px}

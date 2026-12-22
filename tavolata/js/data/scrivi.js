@@ -127,6 +127,106 @@ Vituperio = insulto pesante
 Zigare = il verso del coniglio
 Zirlare = il verso del tordo
 Zuzzurellone = adulto che ha sempre voglia di giocare
+Abbacinare = accecare con una luce troppo forte
+Abulia = mancanza totale di volontà
+Accidia = pigrizia che toglie la voglia di tutto
+Afflato = ispirazione, soffio poetico
+Algido = freddo come il ghiaccio
+Alterco = litigio violento a parole
+Ammennicolo = accessorio di poca importanza
+Anacoreta = chi vive da solo nel deserto a pregare
+Antifona = canto breve prima di un salmo
+Arcigno = severo e poco amichevole
+Astruso = difficile da capire
+Attagliarsi = essere proprio adatto
+Balzano = strano, bizzarro
+Bazzecola = cosa da nulla
+Becero = volgare e sguaiato
+Belletto = il trucco per il viso di una volta
+Berciare = urlare in modo sguaiato
+Bislacco = strambo, fuori dal comune
+Bizantinismo = pignoleria complicata e inutile
+Blandire = convincere con le lusinghe
+Bofonchiare = parlare tra i denti brontolando
+Buggerare = imbrogliare
+Caduco = destinato a durare poco
+Cagionevole = che si ammala facilmente
+Cincischiare = perdere tempo senza combinare niente
+Circonfuso = avvolto tutto intorno dalla luce
+Corrusco = che manda lampi di luce
+Crasso = grossolano, detto di un errore
+Crogiolarsi = godersi una situazione comoda
+Derelitto = abbandonato da tutti
+Desueto = che non si usa più
+Diafano = così chiaro che ci passa la luce
+Diatriba = discussione accesa
+Dirimere = risolvere una lite
+Dirimpettaio = chi abita di fronte
+Egida = protezione, difesa
+Elucubrare = pensare troppo a una cosa
+Empireo = il cielo più alto
+Epigono = chi imita un maestro venuto prima
+Esacerbare = far diventare una cosa ancora peggiore
+Esecrabile = da condannare senza dubbi
+Estemporaneo = fatto lì per lì, senza prepararsi
+Fandonia = grossa bugia
+Farragine = mucchio confuso di cose
+Fatuo = vuoto e superficiale
+Foriero = che annuncia qualcosa che arriverà
+Frusto = consumato dal troppo uso
+Fustigare = colpire con la frusta
+Gabellare = far passare una cosa per un'altra
+Geremiade = lamentela lunga e noiosa
+Granciporro = grosso granchio, o grosso errore
+Grifagno = con lo sguardo da uccello rapace
+Idiosincrasia = forte antipatia per qualcosa
+Imberbe = che non ha ancora la barba
+Impervio = dove è difficile passare
+Incunabolo = libro stampato nel Quattrocento
+Irretire = far cadere in trappola con l'inganno
+Istrione = chi recita sempre, anche nella vita
+Labile = che svanisce facilmente
+Laconico = che usa pochissime parole
+Lapalissiano = così evidente che fa ridere
+Lesina = il ferro appuntito del calzolaio
+Livore = rancore pieno di invidia
+Luculliano = detto di un pranzo ricchissimo
+Madido = bagnato di sudore
+Manicaretto = piatto molto gustoso
+Manigoldo = furfante, delinquente
+Maramaldo = chi se la prende coi più deboli
+Nababbo = persona ricchissima
+Nicchiare = esitare, non decidersi
+Opimo = grasso, abbondante
+Orpello = ornamento inutile
+Panegirico = discorso pieno di lodi
+Panzana = storia inventata di sana pianta
+Parvenu = chi si è arricchito da poco e si vede
+Peregrino = detto di un'idea strana e poco sensata
+Perorare = difendere una causa a parole
+Pleonastico = che non aggiunge niente di utile
+Plumbeo = grigio e pesante come il piombo
+Querulo = che si lamenta sempre
+Redarguire = rimproverare con severità
+Risibile = che fa ridere per quanto è assurdo
+Satrapo = governatore nell'antica Persia
+Sbertucciare = prendere in giro
+Sbilenco = storto, che pende da una parte
+Scaramuccia = piccolo scontro
+Sciorinare = mostrare una cosa dopo l'altra per vantarsi
+Sicumera = sicurezza di sé esagerata
+Sinecura = lavoro pagato dove non si fa niente
+Soverchiare = superare con la forza
+Spocchia = aria da persona superiore
+Tergiversare = prendere tempo per non rispondere
+Torvo = minaccioso, detto di uno sguardo
+Vacuo = vuoto, senza idee
+Vegliardo = vecchio degno di rispetto
+Veemente = pieno di forza e passione
+Vessillo = bandiera, insegna
+Vetusto = molto antico
+Zefiro = vento leggero di primavera
+Zimbello = chi viene preso in giro da tutti
 `).map(x => x.split(' = '));
 
 // Botta e risposta: si completa o si risponde, vince la risposta che piace di più
@@ -272,6 +372,114 @@ Cosa c'è sotto il letto?
 La foto che non pubblicherei mai
 Un'arma segreta contro le zanzare
 La prima regola della nostra tavola
+Il peggior posto dove fare la proposta di matrimonio
+Cosa farebbe un robot nel suo giorno libero?
+Il nome del gruppo WhatsApp dei parenti
+La cosa più inutile da insegnare a scuola
+Un cibo che dovrebbe essere illegale
+Il peggior superpotere per un supereroe timido
+Cosa c'è scritto sulla lapide di uno zombi?
+Il primo messaggio mandato da Marte
+La scusa del ladro trovato in cucina
+Un nome nuovo per il lunedì
+Cosa dice il navigatore quando è innamorato?
+Il peggior consiglio di un nutrizionista
+Il titolo del diario segreto della maestra
+La vera ricetta della nonna, quella che non dice
+Un lavoro che un bradipo farebbe benissimo
+L'ultima moda dell'anno 2100
+Cosa si dicono i piccioni in piazza?
+Il peggior slogan per un dentista
+Il peggior slogan per una compagnia aerea
+Un'aggiunta ai dieci comandamenti
+La cosa più sospetta da comprare tutta insieme
+Il peggior regalo per la prima comunione
+Cosa succede se premi il bottone rosso?
+La frase scritta sul muro del castello infestato
+Il nome di una medicina contro la noia
+Una domanda da fare a un cammello
+Il primo giorno di scuola di un vampiro
+La parte peggiore di essere invisibili
+Come si saluta il re delle galline?
+Un oggetto che la strega terrebbe in borsetta
+Il peggior nome per un cucciolo di tigre
+La scusa di chi non risponde al telefono da tre giorni
+Il vero motivo per cui la Gioconda sorride
+Un reato che dovrebbe esistere
+La multa più assurda che si possa prendere
+Cosa manca alla nostra città?
+La cosa peggiore da dire al funerale di uno sconosciuto
+Il titolo di una lezione tenuta da un pirata
+Un ingrediente segreto della pozione d'amore
+Cosa fa la fatina dei denti con tutti quei denti?
+La recensione di un fantasma all'albergo dove abita
+Il peggior posto per nascondere un tesoro
+Il discorso di chi arriva ultimo
+La prima cosa che farebbe un cane col pollice
+Un hobby da non mettere nel curriculum
+Il soprannome di un cuoco pessimo
+Come spiegheresti il Natale a un marziano?
+La cosa più imbarazzante da far cadere in chiesa
+Il titolo di un documentario su di noi
+Cosa c'è nel menù degli gnomi?
+Il messaggio in segreteria di Cappuccetto Rosso
+La nuova canzone di Natale che nessuno voleva
+Un modo per svegliare chi dorme sul divano
+La frase che rovina una cena
+Il peggior ripieno per un cioccolatino
+Il cartello all'entrata del paese più noioso del mondo
+Cosa farebbe un dinosauro al supermercato?
+La cosa che nessuno ammette di fare al mare
+Il primo esame della scuola per clown
+Un nome per una barca che affonda
+Cosa pensa il telecomando quando sparisce?
+Il tema della festa peggiore di sempre
+L'inno nazionale del divano comincia così
+La cosa più strana da mettere in valigia
+Una parola nuova e che cosa vuol dire
+Il peggior soprannome per la fidanzata
+Cosa fa un arbitro quando torna a casa?
+La scusa di chi ha mangiato tutti i biscotti
+Il nome di uno yogurt al gusto sbagliato
+La regola numero uno della palestra dei pigri
+Un titolo di giornale su questo tavolo
+Il tasto che manca sulla tastiera
+Il primo comandamento della suocera
+La cosa che farei se domani non ci fosse internet
+Cosa direbbe la torta alle candeline?
+Il ballo che inventerei stasera
+Una frase che suona male anche detta bene
+Il motivo per cui le mucche guardano i treni
+Un museo che nessuno visiterebbe
+Il peggior momento per finire la carta igienica
+La pubblicità di un ombrello bucato
+Cosa succede al Polo Nord il 26 dicembre?
+Il mio discorso da presidente comincia con…
+Mi sono perso al supermercato e…
+Il gatto ha aperto un'attività: vende…
+Per fare pace con me basta…
+Ieri notte ho sognato che…
+Il mio angelo custode si lamenta perché…
+Nel mio testamento lascio…
+La mia auto fa un rumore strano, tipo…
+Se vinco questa partita…
+Quando nessuno mi vede…
+Il dottore mi ha vietato…
+C'era una volta un principe che…
+Ho aperto l'armadio e…
+Sono arrivato tardi perché un cinghiale…
+Il cameriere si è avvicinato e ha detto…
+Alla fine del film si scopre che…
+Mio nonno, da giovane, era famoso per…
+Can che abbaia…
+Chi va piano…
+Una rondine non fa…
+L'erba del vicino…
+Il lupo perde il pelo ma non…
+Tra i due litiganti…
+Occhio non vede…
+Chi fa da sé…
+Quando il gatto non c'è…
 `);
 
 // Chi l'ha scritto?: domande su di voi, poi si indovina di chi è la risposta
@@ -376,6 +584,106 @@ Un posto segreto dove ti nascondevi
 La foto più bella che hai nel telefono
 Il messaggio che non hai mai mandato
 Una promessa per l'anno nuovo
+La cosa più buona che hai mangiato quest'anno
+Il primo concerto o spettacolo che hai visto
+Una cosa che fai di nascosto
+L'ultima bugia che hai detto
+Il regalo più bello che hai ricevuto
+Una cosa che ti annoia a morte
+Il posto più strano dove hai dormito
+Un capo di vestiario che non butteresti mai
+La tua merenda da piccolo
+Una cosa che fai in modo diverso da tutti
+Il primo telefono che hai avuto
+Un film che piace a tutti tranne che a te
+La cosa più difficile che hai fatto quest'anno
+Il giocattolo che volevi e non hai mai avuto
+Chi ti piaceva alle medie, anche senza il nome
+Una cosa che ti spaventa ancora adesso
+L'ultima foto che hai scattato
+Il tuo record: qualcosa che hai fatto più di tutti
+La canzone che metteresti al tuo ingresso
+Un animale che ti fa schifo
+Una cosa che non mangi per principio
+Il giorno che rivivresti
+La tua scusa per non fare sport
+Una cosa che hai rubato, anche piccola
+Il parente più strano che hai
+L'ultima volta che ti sei perso
+Un ristorante o un bar dove torneresti sempre
+Quello che fai quando non riesci a dormire
+Una cosa che compreresti anche subito
+La gita scolastica che non dimentichi
+Il peggior lavoro o compito che hai fatto
+Una cosa che ti hanno proibito da piccolo
+L'acquisto che hai restituito
+Un consiglio che non hai seguito
+Il cartone o il film che ti faceva paura
+Una cosa che sai fare grazie a un parente
+La tua bevanda preferita
+Quanti cuscini usi e come dormi
+La cosa che controlli sempre prima di uscire
+Un mestiere che faresti per un giorno solo
+Il tuo posto preferito in casa
+Una cosa che ti emoziona ogni volta
+L'ultima cosa che hai rotto
+Il sogno più strano che ricordi
+Una parola che ti fa ridere
+Quello che facevi nell'intervallo a scuola
+Una cosa che hai imparato da internet
+La persona a cui assomigli di più
+Un film di cui sai le battute a memoria
+La cosa più lontana da casa che hai visto
+Il tuo peggior taglio di capelli
+Una promessa che non hai mantenuto
+La cosa che porteresti su un'isola deserta
+Quello che non manca mai nel tuo frigo
+Una cosa che fai quando sei nervoso
+Il primo viaggio che ricordi
+La serata più bella con gli amici
+Un errore in cucina che non dimentichi
+Il personaggio di un film che vorresti essere
+La cosa che ti dicono tutti di te
+Un'occasione che hai perso
+Una cosa che ti fa sentire vecchio
+Il tuo gelato: quali gusti
+Una volta che hai avuto molta fortuna
+Il messaggio che ricevi più spesso
+La cosa che non ti stancherebbe mai
+Una frase che direbbe tua madre di te
+Il tuo posto fisso a tavola e perché
+La cosa più brutta che hai cucinato
+Uno sport che guardi volentieri in TV
+Quello che regaleresti a tutti qui
+Il primo soldo guadagnato: come
+Una cosa che cambieresti di te
+La cosa che cambieresti del mondo
+Un posto dove ti annoi sempre
+L'invenzione che non potresti perdere
+Una cosa che facevi sempre con i nonni
+Il compito che nessuno in casa vuole fare
+La tua frase quando qualcosa va storto
+Una cosa che ti ha detto un bambino
+Il peggior posto dove hai mangiato
+La tua mania
+Una cosa che hai fatto una volta e mai più
+Il numero che ti porta fortuna
+L'ultima cosa che hai regalato
+Un vicino di casa indimenticabile
+Quello che guardi in TV e non lo dici
+La cosa che ti sveglia di buon umore
+Un oggetto che parla di te
+La tua giornata perfetta in tre parole
+Un ballo o una canzone che ti vergogni di amare
+La cosa che ti riesce meglio dopo mezzanotte
+Un mito che ti è crollato
+Quello che farai domani mattina
+La prima cosa che noti in una persona
+Il tuo rapporto con le piante di casa
+Una cosa che hai fatto per scommessa
+Il dolce a cui non dici mai di no
+L'ora della giornata in cui non bisogna parlarti
+Una cosa che speri di trovare stasera a tavola
 `);
 
 // Due verità e una bugia: gli spunti per chi non sa cosa scrivere
@@ -404,4 +712,30 @@ Un concerto o una partita
 Una coincidenza incredibile
 Una cosa che non hai mai fatto
 Un oggetto che hai costruito
+Un soprannome che hai avuto
+Un piatto che hai rovinato
+Una volta che ti sei perso
+Un vicino di casa
+Una gita scolastica
+Un capo di vestiario ridicolo
+Una multa o un rimprovero
+Una scusa che ha funzionato
+Una cosa che hai rotto
+Un film che hai visto troppe volte
+Una lingua o un dialetto che capisci
+Un compleanno
+Una volta che hai avuto fortuna
+Una cosa che collezioni
+Un mestiere che volevi fare da piccolo
+Una notte in un posto strano
+Un messaggio mandato alla persona sbagliata
+Una volta che ti hanno scambiato per un altro
+Un gioco a cui sei imbattibile
+Una cosa che hai imparato da solo
+Una cosa che hai fatto prima dei dieci anni
+Una figuraccia
+Un taglio di capelli
+Un mezzo di trasporto insolito
+Una cosa che fai prima di dormire
+Un professore che non dimentichi
 `);

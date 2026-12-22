@@ -5,11 +5,11 @@ T.icon = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${d}</svg>`;
 const GROUPS = [
   ['Bluff e indagini', ['impostore', 'falsario', 'spia', 'lupi', 'propimp', 'psicologo', 'bugia']],
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa', 'firma', 'botta']],
-  ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'proibita', 'dizionario', 'lettere', 'fortuna', 'microfono']],
+  ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'proibita', 'impiccato', 'dizionario', 'lettere', 'fortuna', 'microfono']],
   ['Mimo, disegni e risate', ['indovina', 'chisono', 'canzoni', 'disegno', 'catena', 'delfino']],
   ['Quiz e numeri', ['quiz', 'occhio', 'primadopo']],
-  ['Carte e tabelloni', ['fiera', 'settemezzo', 'briscola', 'scopa', 'otto', 'altobasso', 'tombola', 'oca']],
-  ['Sfide a due', ['tris', 'quattro', 'ribalta', 'mulino']],
+  ['Carte e tabelloni', ['fiera', 'settemezzo', 'briscola', 'scopa', 'otto', 'dubito', 'altobasso', 'tombola', 'oca']],
+  ['Sfide a due', ['battaglia', 'dama', 'quattro', 'ribalta', 'tris', 'mulino']],
   ['Strumenti da tavolo', ['punti', 'banca', 'primo', 'squadre', 'dadi', 'clessidra']]
 ];
 
@@ -59,6 +59,22 @@ const filtra = el => {
   el.querySelector('#trovati').hidden = !on;
   el.querySelector('#trovati-t').innerHTML = giochi ? quanti(giochi, 'gioco', 'giochi') + (strumenti ? ` e ${strumenti} ${strumenti === 1 ? 'strumento' : 'strumenti'}` : '')
     : strumenti ? quanti(strumenti, 'strumento', 'strumenti') : '<b>Nessun gioco</b> così';
+};
+// «Scegli tu!»: un gioco a caso tra quelli che si vedono, adatto a quanti siete (coi filtri spenti
+// contano i nomi dei giocatori). Gli ultimi 8 usciti no, così non torna sempre lo stesso
+const scegliTu = () => {
+  const n = F.n || T.players().length, usciti = T.get('scelti', []);
+  const vanno = T.games.filter(g => !g.tool && passa(g, true) && (n < 2 || (g.min || 1) <= n && n <= (g.max || 99))), nuovi = vanno.filter(g => !usciti.includes(g.id));
+  if (!vanno.length) return T.avviso('Nessun gioco così: togliete un filtro');
+  const l = nuovi.length ? nuovi : vanno, g = l[T.rnd(l.length)];
+  T.set('scelti', [g.id, ...usciti.filter(x => x !== g.id)].slice(0, 8));
+  T.tone(660, .08);
+  T.sheet(`<div class="scelto" style="--c:var(--${g.color})">${g.icon}<h3>${g.name}</h3><p>${g.meta}</p></div><div class="actions" style="padding:0"><button class="btn" id="si">Giochiamo!</button><button class="btn alt" id="altro">Un altro</button></div>`, 'Il gioco scelto', s => {
+    // con una partita in pausa T.open chiede prima, in questo stesso foglio
+    s.querySelector('#si').onclick = () => T.pausa ? T.open(g) : T.dalFoglio(() => T.open(g));
+    s.querySelector('#altro').onclick = scegliTu;
+    s.querySelector('#si').focus({ preventScroll: true });
+  });
 };
 const disegnaPref = el => {
   el.querySelector('#pref .grid').innerHTML = pref().map(gioco).filter(Boolean).map(card).join('');
@@ -123,7 +139,7 @@ T.home = () => {
     <button class="chip" id="entra">Entra con un codice</button></div></div></header>
     <main class="wrap home">${T.festa.scheda()}<div class="filtri" role="search">
       <label class="cerca">${LENTE}<input type="search" id="q" value="${T.esc(F.q)}" placeholder="Cerca un gioco" autocomplete="off" enterkeyhint="search" aria-label="Cerca un gioco"><button class="x" id="q-x" aria-label="Cancella la ricerca"${F.q ? '' : ' hidden'}>×</button></label>
-      <div class="fl-row"><button class="fl" id="f-n" aria-pressed="false">Quanti siete?</button><button class="fl" id="f-sq" aria-pressed="false">A squadre</button><button class="fl" id="f-tel" aria-pressed="false">Più telefoni</button></div>
+      <div class="fl-row"><button class="fl" id="f-n" aria-pressed="false">Quanti siete?</button><button class="fl" id="f-sq" aria-pressed="false">A squadre</button><button class="fl" id="f-tel" aria-pressed="false">Più telefoni</button><button class="fl caso" id="f-caso">Scegli tu!</button></div>
       <div class="row f-quanti" id="f-quanti" hidden><span>Quanti siete?</span>${T.stepper('fn', F.n || (p.length >= 2 ? Math.min(30, p.length) : 4), 2, 30)}</div>
       <div class="trovati" id="trovati" hidden><p id="trovati-t" role="status"></p><button class="btn alt" id="f-via">Togli i filtri</button></div></div>
     <section class="grp pref" id="pref"><h2 class="sec">I vostri preferiti</h2><div class="grid"></div></section>
@@ -161,6 +177,7 @@ T.home = () => {
     el.querySelector('#fn').addEventListener('change', () => { F.n = T.num('fn'); aggiorna(); });
     fsq.onclick = () => { F.sq = !F.sq; aggiorna(); };
     el.querySelector('#f-tel').onclick = () => { F.tel = !F.tel; aggiorna(); };
+    el.querySelector('#f-caso').onclick = scegliTu;
     el.querySelector('#f-via').onclick = () => { F.q = q.value = ''; F.n = 0; F.sq = false; F.tel = false; aggiorna(); };
     el.querySelector('main').addEventListener('click', e => {
       const s = e.target.closest('[data-fav]');
@@ -220,13 +237,14 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Per Natale</b>: Mercante in fiera e Sette e mezzo, con monete finte.',
-  '<b>Si scrive</b>: Nomi, cose, città · Il dizionario · Botta e risposta · Chi l\'ha scritto? · Due verità e una bugia.',
-  '<b>Numeri e date</b>: A occhio e croce · Prima o dopo?',
-  'Tutti e nove con <b>un telefono solo</b> o <b>ognuno col suo</b>.'
+  '<b>In due</b>: Battaglia navale e Dama. Nelle sfide si può <b>annullare la mossa</b>.',
+  '<b>Per Natale</b>: Mercante in fiera, Sette e mezzo e Dubito.',
+  '<b>Si scrive</b>: L\'impiccato, Nomi cose città, Il dizionario e altri tre.',
+  '<b>Indovina chi sono</b>: sei edizioni nuove, anche Natale.',
+  'Non sapete a cosa giocare? Toccate <b>Scegli tu!</b>'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
-const NUOVI = ['fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo'];
+const NUOVI = ['fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama'];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');
   if (vista === T.versione) return;

@@ -1,6 +1,6 @@
 {
 // Sfide a due: giochi da tavoliere per due sullo stesso telefono (Tris
-// fantasma, Quattro in fila, Reversi, Mulino), o ognuno col suo (in fondo).
+// fantasma, Quattro in fila, Reversi, Dama, Mulino), o ognuno col suo.
 // Si scelgono i due tra i nomi della serata; dopo ogni partita c'è la
 // rivincita (comincia l'altro) o si cambia coppia. Le vittorie si contano
 // finché si resta nel gioco.
@@ -21,7 +21,7 @@ const scegli = g => {
   `<button class="btn big" id="go">Inizia</button>`), el => {
     const go = el.querySelector('#go'), tel = () => T.on('tel');
     T.rete.tasto(el, '#go', 'Inizia');
-    const via = c => { T.set('sfide:tel', tel()); if (tel()) apriTel(g); else serie(g, c, g.gioca); };
+    const via = c => { T.set('sfide:tel', tel()); if (tel()) apriTel(g); else solo(g, { p: T.rnd(2), m: c, q: [] }); };
     if (p.length <= 2) { go.onclick = () => via(due); return; }
     const segna = () => {
       el.querySelectorAll('.chi2 button').forEach(b => {
@@ -42,30 +42,39 @@ const scegli = g => {
   });
 };
 
+// in più di due chi vince resta: il prossimo è quello dopo chi ha perso, nell'ordine dei giocatori
+const prossimo = (vince, perde) => {
+  const l = T.players();
+  if (l.length < 3 || !l.includes(vince) || !l.includes(perde)) return null;
+  let i = l.indexOf(perde);
+  do i = (i + 1) % l.length; while (l[i] === vince);
+  return l[i];
+};
+
 // ---- una serie di partite tra due: chi comincia si alterna, le vittorie si contano
 const serie = (g, nomi, gioca, tel) => {
-  const ctx = { nomi, vinte: [0, 0], primo: tel ? tel.p : T.rnd(2) };
+  const ctx = { nomi, vinte: [tel.v || 0, 0], primo: tel.p, mio: tel.j };   // mio: null col telefono solo
   ctx.nome = j => `<b style="color:var(--${COL[j]})">${T.esc(nomi[j])}</b>`;
-  ctx.tocca = j => tel && j === tel.j ? '<b>Tocca a te!</b>' : `Tocca ${T.ad(nomi[j])} ${ctx.nome(j)}`;
+  ctx.tocca = j => j === tel.j ? '<b>Tocca a te!</b>' : `Tocca ${T.ad(nomi[j])} ${ctx.nome(j)}`;
   // la partita è finita: j vince (-1 pareggio)
   ctx.esito = j => {
-    T.inCorso = null;
+    T.inCorso = null; ctx.ha = j;
     if (j >= 0) { ctx.vinte[j]++; [523, 659, 784, 1046].forEach((f, k) => setTimeout(() => T.tone(f, .15), k * 110)); T.buzz([40, 40, 80]); }
     else T.tone(440, .3);
   };
   // la schermata: chi gioca in alto, cosa succede, il tavoliere; a fine partita la rivincita
-  ctx.vista = (cur, tav, stato, finita, bind) => T.view(T.screen(g.name,
+  ctx.vista = (cur, tav, stato, finita, bind) => { const altro = finita && tel.q && ctx.ha >= 0 ? prossimo(nomi[ctx.ha], nomi[1 - ctx.ha]) : null; T.view(T.screen(g.name,
     `<div class="duello">${nomi.map((n, j) => `<span class="${!finita && j === cur ? 'on' : ''}" style="--c:var(--${COL[j]})"><i></i><em>${T.esc(n)}</em><b class="num" aria-label="partite vinte">${ctx.vinte[j]}</b></span>`).join('')}</div>
     <p class="stato" aria-live="polite">${stato}</p><div class="tav">${tav}</div>`,
-  !finita ? '' : tel && !tel.host ? '<button class="btn big" id="ancora">Rivincita</button>' : `<div class="pair"><button class="btn alt" id="altri">Cambia</button><button class="btn" id="ancora">Rivincita</button></div>`), el => {
+  !finita ? (tel.q ? `<button class="btn alt" id="annulla"${!tel.q.length || tel.q[tel.q.length - 1] === 'R' ? ' disabled' : ''}>Annulla l'ultima mossa</button>` : '') : !tel.host ? '<button class="btn big" id="ancora">Rivincita</button>' : `<div class="pair"><button class="btn alt" id="altri">${altro ? `Avanti ${T.esc(altro)}` : 'Cambia'}</button><button class="btn" id="ancora">Rivincita</button></div>`), el => {
     el.querySelector('.stage').classList.add('alto');
     if (finita) {
       el.querySelector('#ancora').onclick = () => { ctx.primo = 1 - ctx.primo; T.inCorso = true; gioca(ctx); };
-      const a = el.querySelector('#altri'); if (a) a.onclick = g.start;
+      const a = el.querySelector('#altri'); if (a) a.onclick = altro ? () => { const m = [nomi[ctx.ha], altro]; T.set('sfide:coppia', m); solo(g, { p: 1, m, q: [], v: ctx.vinte[ctx.ha] }); } : g.start;
     }
     if (bind) bind(el);
-    if (tel) return tel.lega(el, cur, finita);
-  });
+    return tel.lega(el, cur, finita);
+  }); };
   T.inCorso = true;
   gioca(ctx);
 };
@@ -82,35 +91,73 @@ const avviaTel = g => (nomi, ids, mio, stanza) => {
   T.rete.ricorda(g, { d: { ...d, j: mio }, stanza });
   g.tavolo({ ...d, j: mio }, stanza, true);
 };
+// i tasti del tavoliere in ordine: ogni tocco è il suo numero (o R: la rivincita), così la partita si
+// rifà uguale sull'altro telefono, o dopo aver ricaricato. tocco(q): cosa fare quando uno tocca
+const tasti = (el, finita, tocco, puo = () => true) => {
+  const rifai = {};
+  el.querySelectorAll('.tav [data-i], .tav [data-c]').forEach((x, q) => {
+    const h = x.onclick;
+    if (!h) return;
+    rifai[q] = h;
+    x.onclick = () => { if (!finita && puo()) tocco(q); };
+  });
+  const a = el.querySelector('#ancora');
+  if (a) { rifai.R = a.onclick; a.onclick = () => tocco('R'); }
+  return rifai;
+};
+// si rifanno i tocchi in silenzio (rifai() dà i tasti di adesso)
+let voce = null, ridai = 0;   // com'erano suoni e vibrazione: due volte di fila non si perdono
+const muti = fn => {
+  voce = voce || { suoni: T.opz.suoni, vibra: T.opz.vibra };
+  T.opz.suoni = T.opz.vibra = false; fn();
+  clearTimeout(ridai); ridai = setTimeout(() => { Object.assign(T.opz, voce); voce = null; }, 600);
+};
+
+// ---- un telefono solo: i tocchi (q) restano salvati. Si annulla rifacendo la partita da capo senza
+// l'ultima mossa; ricaricata la pagina, dalla home si riprende (T.rete.torna)
+const solo = (g, d) => {
+  const q = [];
+  let rifai = {}, di = [];   // di: chi ha fatto ogni tocco
+  const salva = finita => finita ? T.rete.scorda() : T.rete.ricorda(g, { p: d.p, m: d.m, v: d.v, q }, true);
+  const fai = x => { const h = rifai[x]; if (!h) return; q.push(x); di.push(turno); h(); };
+  let turno = 0, muto = true;
+  const tel = { j: null, p: d.p, v: d.v, host: true, q };   // v: le vittorie di chi è rimasto dalla sfida prima
+  tel.lega = (el, cur, finita) => {
+    turno = cur;
+    rifai = tasti(el, finita, fai);
+    if (!muto) salva(finita);
+    const a = el.querySelector('#annulla');
+    if (a) a.onclick = () => {
+      // una mossa può essere di più tocchi (Dama, Mulino): si torna a quando toccava a chi l'ha fatta
+      const l = q.slice(), chi = di[l.length - 1];
+      do l.pop(); while (g.passi && l.length && l[l.length - 1] !== 'R' && di[l.length - 1] === chi);
+      T.tone(330, .08); T.buzz(20);
+      solo(g, { ...d, q: l });
+    };
+  };
+  const via = () => { serie(g, d.m, g.gioca, tel); d.q.forEach(fai); };
+  d.q.length ? muti(via) : via();
+  muto = false;
+  salva(false);
+};
 const inRete = (d, stanza, host) => {
   const tel = { j: d.j === 1 ? 1 : 0, p: d.p === 1 ? 1 : 0, r: +d.r || 0, host, id: String(Math.random()).slice(2) };
   let fatti = 0, rifai = {}, fuori = false, prima = true;
   const scrivi = (k, q, n = 0) => T.rete.segno(stanza, tel.r, k, String(q)).catch(() => n < 5 ? setTimeout(() => scrivi(k, q, n + 1), 2000) : T.avviso('Niente internet: la mossa non arriva all\'altro telefono'));
   const tocco = q => { scrivi(fatti++, q); rifai[q](); };
-  // i tasti del tavoliere in ordine (uguale sui due telefoni) e la rivincita
+  // chi non è di turno sente solo un no
   tel.lega = (el, cur, finita) => {
     el.querySelector('.duello').dataset.serie = tel.id;
-    rifai = {};
-    el.querySelectorAll('.tav [data-i], .tav [data-c]').forEach((x, q) => {
-      const h = x.onclick;
-      if (!h) return;
-      rifai[q] = h;
-      x.onclick = () => { if (finita) return; if (cur !== tel.j) { T.tone(150, .12); T.buzz(30); return; } tocco(q); };
-    });
-    const a = el.querySelector('#ancora');
-    if (a) { rifai.R = a.onclick; a.onclick = () => tocco('R'); }
+    rifai = tasti(el, finita, tocco, () => { if (cur === tel.j) return true; T.tone(150, .12); T.buzz(30); });
     if (fuori && !finita && cur === tel.j) T.buzz([60, 40, 60]);
     // fuori dalla serie (home, un altro gioco, la stanza riaperta) si smette di ascoltare
     return () => setTimeout(() => { if (!document.querySelector(`.duello[data-serie="${tel.id}"]`)) stop(); });
   };
   const stop = T.rete.segni(stanza, tel.r, l => {
-    const muto = prima && l.length > fatti, opz = { ...T.opz };
-    prima = false;
-    if (muto) T.opz.suoni = T.opz.vibra = false;
-    fuori = true;
-    while (fatti < l.length) { const q = l[fatti++], h = rifai[q === 'R' ? q : +q]; if (h) h(); }
+    const muto = prima && l.length > fatti, tutti = () => { while (fatti < l.length) { const q = l[fatti++], h = rifai[q === 'R' ? q : +q]; if (h) h(); } };
+    prima = false; fuori = true;
+    if (muto) muti(tutti); else tutti();
     fuori = false;
-    if (muto) setTimeout(() => Object.assign(T.opz, opz), 600);
   });
   return tel;
 };
@@ -244,6 +291,88 @@ ribalta.gioca = ctx => {
   fai(null, '', -1, []);
 };
 
+// ================= Dama =================
+// Dama italiana: si gioca sulle caselle scure (32), pedine in avanti di uno, si mangia in avanti
+// (la dama in tutti i versi), la pedina non mangia la dama. Mangiare è obbligatorio e si prende
+// dove se ne mangiano di più; a pari numero: con la dama, poi più dame, poi la dama prima.
+const DN = 8, QUIETE = 80; // mosse di fila senza mangiare né muovere pedine: pareggio
+const dama = {
+  id: 'dama', min: 2, max: 2, name: 'Dama', color: 'coral', meta: 'In 2 · mangia tutte le pedine dell\'altro',
+  icon: T.icon('<ellipse cx="50" cy="68" rx="38" ry="18" opacity=".45"/><ellipse cx="50" cy="54" rx="38" ry="18"/><path d="M34 36l-6-20 13 9 9-13 9 13 13-9-6 20z"/>'),
+  rules: '<ol><li>Le pedine vanno avanti di <b>una casella in diagonale</b>, sulle caselle scure.</li><li><b>Si mangia saltando</b> una pedina dell\'altro. Se puoi mangiare <b>devi</b> farlo, e dove ne mangi di più: le pedine giuste si accendono da sole.</li><li>In fondo la pedina diventa <b>dama</b>: va anche indietro. Una pedina non può mangiare una dama.</li><li>Vince chi le mangia tutte o blocca l\'altro.</li></ol>'
+};
+// le mosse di j su cel ({j, d: dama} o null): [{ da, passi: [caselle], prese: [caselle] }], solo quelle permesse
+dama.mosse = (cel, j) => {
+  const av = j === 0 ? -1 : 1, versi = p => (p.d ? [-1, 1] : [av]).flatMap(r => [[r, -1], [r, 1]]);
+  const vai = (i, [r, c], n) => { const a = Math.floor(i / DN) + r * n, b = i % DN + c * n; return a >= 0 && a < DN && b >= 0 && b < DN ? a * DN + b : -1; };
+  const salti = [], piane = [];
+  cel.forEach((p, i) => {
+    if (!p || p.j !== j) return;
+    const giro = (qui, passi, prese) => {
+      let ancora = false;
+      for (const v of versi(p)) {
+        const m = vai(qui, v, 1), a = vai(qui, v, 2), q = m >= 0 && cel[m];
+        if (a < 0 || !q || q.j === j || q.d && !p.d || prese.includes(m) || cel[a] && a !== i) continue;
+        ancora = true;
+        giro(a, [...passi, a], [...prese, m]);   // arrivata in fondo si ferma da sola: non ha altro davanti
+      }
+      if (!ancora && prese.length) salti.push({ da: i, passi, prese });
+    };
+    giro(i, [], []);
+    versi(p).forEach(v => { const a = vai(i, v, 1); if (a >= 0 && !cel[a]) piane.push({ da: i, passi: [a], prese: [] }); });
+  });
+  if (!salti.length) return piane;
+  // il voto di una presa: quante, con cosa, quante dame, e quanto presto la prima dama
+  const voto = m => [m.prese.length, cel[m.da].d ? 1 : 0, m.prese.filter(k => cel[k].d).length, ...m.prese.map(k => cel[k].d ? 1 : 0)];
+  const meglio = (a, b) => { const x = voto(a), y = voto(b), k = x.findIndex((v, i) => v !== y[i]); return k < 0 ? 0 : x[k] - y[k]; };
+  const top = salti.reduce((a, b) => meglio(b, a) > 0 ? b : a);
+  return salti.filter(m => !meglio(m, top));
+};
+dama.gioca = ctx => {
+  // il primo dei due sta sotto; la casella in basso a destra è scura, come nella dama italiana
+  const scura = i => (Math.floor(i / DN) + i % DN) % 2 === 0;
+  const cel = Array.from({ length: DN * DN }, (_, i) => !scura(i) || i >= 24 && i < 40 ? null : { j: i < 24 ? 1 : 0, d: false });
+  let cur = ctx.primo, sel = -1, fatti = [], calma = 0, ultima = [], nota = '';
+  const conta = j => cel.filter(p => p && p.j === j).length;
+  const fai = esito => {
+    const finita = esito != null, tutte = finita ? [] : dama.mosse(cel, cur), mangia = tutte.some(m => m.prese.length);
+    const segue = tutte.filter(m => m.da === sel && fatti.every((x, k) => m.passi[k] === x)), mete = segue.map(m => m.passi[fatti.length]);
+    const qui = fatti.length ? fatti[fatti.length - 1] : sel, via = segue.length && fatti.length ? segue[0].prese.slice(0, fatti.length) : [];
+    ctx.vista(cur, `<div class="dama${ctx.mio === 1 ? ' gira' : ''}" style="--c:var(--${COL[cur]})">${cel.map((_, i) => {
+      if (!scura(i)) return '<i></i>';
+      const p = i === qui ? cel[sel] : i === sel ? null : cel[i], cls = [mete.includes(i) ? 'meta' : '', i === qui && qui >= 0 ? 'sel' : '', !fatti.length && sel < 0 && mangia && tutte.some(m => m.da === i) ? 'deve' : '', ultima.includes(i) ? 'ult' : '', via.includes(i) ? 'via' : ''].filter(Boolean).join(' ');
+      return `<button data-i="${i}" class="${cls}" aria-label="Riga ${Math.floor(i / DN) + 1}, colonna ${i % DN + 1}${p ? `, ${p.d ? 'dama' : 'pedina'} ${p.j === cur ? 'tua' : 'dell\'altro'}` : mete.includes(i) ? ', puoi andare qui' : ''}">${p ? `<b class="c${p.j}${p.d ? ' re' : ''}${i === ultima[ultima.length - 1] ? ' nuova' : ''}"></b>` : ''}</button>`;
+    }).join('')}</div>`,
+    finita ? (esito >= 0 ? `Vince ${ctx.nome(esito)}!${nota ? `<small>${nota}</small>` : ''}` : `<b>Pareggio!</b><small>${QUIETE} mosse senza mangiare</small>`)
+      : ctx.tocca(cur) + `<small>${fatti.length ? 'continua a mangiare' : mangia ? 'devi mangiare' : sel < 0 ? 'scegli una pedina' : 'tocca dove va'}</small>`, finita, el => {
+      if (finita) return;
+      el.querySelectorAll('.dama button').forEach(b => b.onclick = () => {
+        const i = +b.dataset.i;
+        if (mete.includes(i)) return muovi(i);
+        if (fatti.length || !cel[i] || cel[i].j !== cur) return;
+        if (!tutte.some(m => m.da === i)) { T.tone(150, .12); T.buzz(30); if (mangia) T.avviso('Devi mangiare: tocca una pedina accesa'); return; }
+        sel = sel === i ? -1 : i; ultima = []; T.tone(660, .04); fai(null);
+      });
+    });
+    function muovi(i) {
+      fatti.push(i); suona(cur);
+      const m = segue.find(x => x.passi[fatti.length - 1] === i && x.passi.length === fatti.length);
+      if (!m) return fai(null);   // ne mangia ancora
+      const p = cel[sel];
+      cel[sel] = null; m.prese.forEach(k => { cel[k] = null; }); cel[i] = p;
+      calma = m.prese.length || !p.d ? 0 : calma + 1;
+      if (!p.d && Math.floor(i / DN) === (cur ? DN - 1 : 0)) { p.d = true; setTimeout(() => T.tone(988, .16), 110); }
+      if (m.prese.length) T.buzz([40, 30, 40]);
+      ultima = [sel, i]; sel = -1; fatti = [];
+      cur = 1 - cur;
+      if (!dama.mosse(cel, cur).length) { nota = conta(cur) ? `${T.esc(ctx.nomi[cur])} è bloccato` : ''; ctx.esito(1 - cur); return fai(1 - cur); }
+      if (calma >= QUIETE) { ctx.esito(-1); return fai(-1); }
+      fai(null);
+    }
+  };
+  fai(null);
+};
+
 // ================= Mulino =================
 // 24 punti su tre quadrati; i mulini sono le 16 file da tre
 const PM = [[0, 0], [3, 0], [6, 0], [1, 1], [3, 1], [5, 1], [2, 2], [3, 2], [4, 2], [0, 3], [1, 3], [2, 3], [4, 3], [5, 3], [6, 3], [2, 4], [3, 4], [4, 4], [1, 5], [3, 5], [5, 5], [0, 6], [3, 6], [6, 6]];
@@ -322,10 +451,11 @@ mulino.gioca = ctx => {
   fai(null);
 };
 
-[tris, quattro, ribalta, mulino].forEach(g => {
+dama.passi = mulino.passi = true;   // più tocchi per una mossa
+[tris, quattro, ribalta, dama, mulino].forEach(g => {
   g.telefoni = true;
   g.start = () => scegli(g);
-  g.riprendi = x => g.tavolo(x.d, x.stanza, true);
+  g.riprendi = x => x.stanza ? g.tavolo(x.d, x.stanza, true) : solo(g, x);
   g.tavolo = (d, stanza, host) => serie(g, [0, 1].map(k => String((Array.isArray(d.m) && d.m[k]) || SENZA[k]).slice(0, 14)), g.gioca, inRete(d, stanza, host));
   T.add(g);
 });
