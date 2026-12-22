@@ -3,11 +3,12 @@ T.icon = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${d}</svg>`;
 
 // la home divisa per tipo di gioco
 const GROUPS = [
-  ['Bluff e indagini', ['impostore', 'falsario', 'spia', 'lupi', 'propimp', 'psicologo']],
-  ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa']],
-  ['Parole e velocità', ['ruota', 'bomba', 'proibita', 'lettere', 'fortuna', 'microfono']],
+  ['Bluff e indagini', ['impostore', 'falsario', 'spia', 'lupi', 'propimp', 'psicologo', 'bugia']],
+  ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa', 'firma', 'botta']],
+  ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'proibita', 'dizionario', 'lettere', 'fortuna', 'microfono']],
   ['Mimo, disegni e risate', ['indovina', 'chisono', 'canzoni', 'disegno', 'catena', 'delfino']],
-  ['Quiz, carte e tabelloni', ['quiz', 'altobasso', 'otto', 'briscola', 'scopa', 'tombola', 'oca']],
+  ['Quiz e numeri', ['quiz', 'occhio', 'primadopo']],
+  ['Carte e tabelloni', ['fiera', 'settemezzo', 'briscola', 'scopa', 'otto', 'altobasso', 'tombola', 'oca']],
   ['Sfide a due', ['tris', 'quattro', 'ribalta', 'mulino']],
   ['Strumenti da tavolo', ['punti', 'banca', 'primo', 'squadre', 'dadi', 'clessidra']]
 ];
@@ -219,13 +220,13 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Tutti i giochi, ognuno col suo telefono</b>: anche Ruota, Bomba, Non ho mai, Obbligo o verità, Chi sono, Canzoni e Oca.',
-  '<b>Tocco sbagliato?</b> In Parola proibita, Rubaquiz, Chi sono e Canzoni ora si corregge.',
-  '<b>Esci un attimo</b> e il tempo si ferma. Chiudi tutto e dalla home «Riprendi»: vale anche per Impostore, Spia, Falsario e Lupi.',
-  '<b>Un amico è lontano?</b> Nella stanza tocca «Manda il link».'
+  '<b>Per Natale</b>: Mercante in fiera e Sette e mezzo, con monete finte.',
+  '<b>Si scrive</b>: Nomi, cose, città · Il dizionario · Botta e risposta · Chi l\'ha scritto? · Due verità e una bugia.',
+  '<b>Numeri e date</b>: A occhio e croce · Prima o dopo?',
+  'Tutti e nove con <b>un telefono solo</b> o <b>ognuno col suo</b>.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
-const NUOVI = ['scopa', 'briscola', 'otto', 'oca', 'banca'];
+const NUOVI = ['fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo'];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');
   if (vista === T.versione) return;

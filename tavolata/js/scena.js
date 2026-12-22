@@ -12,6 +12,7 @@
 //     (nomi presi dal motore: r, k, n, adesso, via)
 //   scena(st, j, capo) → [in mezzo, in basso, mount]. data-x="tocco" su un tasto lo manda; data-fine:
 //     i secondi che restano; data-p: --p da 1 a 0; data-vivo: pezzo che cambia senza rifare la schermata
+//   privato(st, j) → quello che vede solo il posto j (le sue carte): la scena lo trova in st.mio (0.27.0)
 //   salva(st): se il gioco si salva da solo e propone lui «Continua la partita» (Oca)
 //   effetto(el, st, j): dopo ogni stato nuovo, anche quando cambiano solo i pezzi vivi (il segno verde, i punti che girano)
 //   aggiungi(st, nome): chi arriva a partita avviata (se manca, aspetta la prossima)
@@ -28,6 +29,9 @@ const SUONI = {
   boom: () => { T.boom(); T.buzz([500, 100, 500]); }
 };
 // le frasi nello stato sono testo (da fuori non arriva mai HTML): *così* in evidenza
+// quello che uno sta scrivendo (k: per quale domanda): resta anche se la pagina si ricarica
+let bozza = T.get('bozza', { k: '', t: [] });
+T.bozza = (k, t) => { if (t) T.set('bozza', bozza = { k, t }); return bozza.k === k ? bozza.t : []; };
 T.detto = s => T.esc(String(s ?? '')).replace(/\*([^*]+)\*/g, '<b>$1</b>');
 const pulito = t => JSON.parse(t, (_, v) => typeof v === 'string' ? v.replace(/[<>]/g, '').replace(/"/g, '”') : v);
 const app = document.getElementById('app');
@@ -58,7 +62,8 @@ const spoglia = h => {
 let scarto = 0;
 const disegna = (g, st, j, capo, manda, sopra) => {
   const nuovo = !ora || ora.g !== g || ora.st.r !== st.r || ora.st.n !== st.n, prima = ora;
-  const [s, a = '', mount] = g.scena(st, j, capo), [html, vivi] = spoglia(`${s}<hr>${a}`);
+  // le carte coperte: a chi entra arrivano da sole in st.mio, chi apre le prende dal suo stato
+  const [s, a = '', mount] = g.scena(g.privato && st.mio === undefined ? { ...st, mio: g.privato(st, j) } : st, j, capo), [html, vivi] = spoglia(`${s}<hr>${a}`);
   if (nuovo && st.suono && SUONI[st.suono]) SUONI[st.suono]();
   if (nuovo && j !== null && !st.finita && st.tocca === j && !(prima && prima.st.r === st.r && prima.st.tocca === j)) { T.buzz([60, 40, 60]); T.tone(660, .1); }
   ora = { g, st, j, html, vivi };
@@ -124,7 +129,7 @@ T.scena.solo = (g, st) => {
 const palco = (g, st, ids, stanza) => {
   T.scena.spegni();
   scarto = 0;
-  const mio = ids.indexOf(T.get('io')), viste = {};
+  const mio = ids.indexOf(T.get('io')), viste = {}, mandati = {};   // mandati: le ultime carte coperte arrivate a ogni posto
   let vivo = true, invio = false, sporco = false, avvisato = false;
   st.r = st.r || Date.now(); st.k = st.k || 0;
   // uno alla volta e sempre l'ultimo: due invii insieme possono arrivare in disordine
@@ -133,8 +138,14 @@ const palco = (g, st, ids, stanza) => {
     invio = true;
     do {
       sporco = false;
-      const { segreto, ...pub } = st;
-      try { await T.rete.pezzo(stanza, 'g', st.n, JSON.stringify(pub)); avvisato = false; }
+      const { segreto, ...pub } = st, n = st.n;
+      // prima le carte coperte cambiate, ognuna al suo posto; mn dice a ognuno qual è l'ultima
+      const nuove = g.privato ? ids.flatMap((_, k) => { const t = JSON.stringify(g.privato(st, k) ?? null); return k === mio || mandati[k] && mandati[k].t === t ? [] : [[k, { t, n: Date.now() }]]; }) : [];
+      try {
+        await Promise.all(nuove.map(([k, x]) => T.rete.pezzo(stanza, 'm' + k, x.n, x.t).then(() => { mandati[k] = x; })));
+        if (g.privato) pub.mn = ids.map((_, k) => mandati[k] ? mandati[k].n : 0);
+        await T.rete.pezzo(stanza, 'g', n, JSON.stringify(pub)); avvisato = false;
+      }
       catch (e) {
         if (!avvisato && vivo) T.avviso('Niente internet: riprovo da solo');
         avvisato = sporco = true;
@@ -215,11 +226,17 @@ const platea = (g, d, stanza) => {
     T.rete.pezzo(stanza, 'h' + j, Date.now(), JSON.stringify([d.r, st.k, x])).catch(() => sveglia('Niente internet: riprova'));
   };
   T.view(T.screen(g.name, '<div class="who"><p class="lead">Si comincia…</p></div>'));
-  const stop = T.rete.pezzi(stanza, 'g', v => {
-    const t = v.g_0 && T.rete.intero(v, 'g_', v.g_0.n);
+  let vg = {}, vm = {};
+  const arriva = () => {
+    const t = vg.g_0 && T.rete.intero(vg, 'g_', vg.g_0.n);
     let x = null;
     try { x = t && pulito(t); } catch (e) {}
     if (!x || x.r !== d.r || !Array.isArray(x.nomi) || st && !(x.n > st.n)) return;
+    if (g.privato) {
+      const m = Array.isArray(x.mn) && T.rete.intero(vm, `m${j}_`, x.mn[j]);
+      if (!m) return;   // le sue carte non sono ancora arrivate: ci pensa l'altro ascolto
+      try { x.mio = pulito(m); } catch (e) { return; }
+    }
     st = x;
     // i telefoni hanno l'ora giusta quasi sempre: lo scarto conta solo oltre 5 secondi
     minimo = Math.min(minimo, Date.now() - x.adesso);
@@ -227,8 +244,9 @@ const platea = (g, d, stanza) => {
     clearTimeout(attesa);
     if (Array.isArray(x.viste)) x.viste.forEach(w => Array.isArray(w) && T.segna(String(w[0]), w[1]));
     disegna(g, st, j, false, manda);
-  });
-  spegni = () => { clearTimeout(attesa); stop(); };
+  };
+  const stop = T.rete.pezzi(stanza, 'g', v => { vg = v; arriva(); }), stopM = g.privato && T.rete.pezzi(stanza, `m${j}_`, v => { vm = v; arriva(); });
+  spegni = () => { clearTimeout(attesa); stop(); if (stopM) stopM(); };
 };
 
 // le squadre (st.m: i posti di ognuna): a caso, poi chi apre tocca due nomi e si scambiano (l'utente, 2026-12-21)

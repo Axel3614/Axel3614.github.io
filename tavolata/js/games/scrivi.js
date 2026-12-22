@@ -1,0 +1,248 @@
+{
+// I giochi in cui si scrive (0.27.0), a scena: tutti scrivono, poi si vota. Con un telefono solo passa
+// di mano per scrivere, poi si sceglie a voce. Cambia solo cosa si scrive e cosa si vota:
+//   Il dizionario: significati finti di una parola rara, in mezzo c'è quello vero
+//   Botta e risposta: la risposta che piace di più
+//   Chi l'ha scritto?: di chi è questa risposta
+//   Due verità e una bugia: qual è la bugia
+const LUNGO = 90;
+const via = (st, k) => (st.via || []).includes(k);
+const posti = st => st.nomi.map((_, k) => k);
+const elenco = l => l.join(', ').replace(/, ([^,]+)$/, ' e $1');
+
+// o: mazzo; giri (le scelte, se si gioca a giri); testo(st): cosa si legge mentre si scrive; campi: [[titolo, esempio]…];
+// voti(st, testi) → le votazioni [{ t: sopra, o: le scelte, g: la giusta (o niente), a: di chi è ogni scelta, di: di chi si parla }];
+// punti(v, voti, p): quanto prende ognuno; chiedi(st): la domanda del voto; tutti: vota anche chi è in ballo
+const fatto = (g, o) => {
+  const chiave = st => `${st.r}-${st.giro}`;
+  const nuova = st => {
+    const carta = o.mazzo && T.deck(o.mazzo, T.data[o.mazzo]).next();
+    Object.assign(st, { fase: 'scrivi', giro: st.giro + 1, carta: o.pesca ? o.pesca(carta) : carta, scritto: st.nomi.map(() => false), turno: 0, aperto: false, v: null });
+    st.segreto = { carta, testi: st.nomi.map(() => null), coda: [] };
+    return true;
+  };
+  // tutti hanno scritto: si vota; se le risposte sono troppo poche si cambia domanda
+  const pronti = st => {
+    st.segreto.coda = o.voti(st, st.segreto.testi);
+    if (st.segreto.coda.length) return prossima(st);
+    st.giro--;
+    return nuova(st);
+  };
+  const prossima = st => {
+    const v = st.segreto.coda.shift();
+    if (!v) {
+      if (o.giri && st.giro < st.cfg.giri) return nuova(st);
+      st.fase = 'fine'; st.finita = true; st.suono = 'vince';
+      return true;
+    }
+    // g (la giusta) e a (di chi è ogni scelta) restano da chi apre; mia: la scelta che ognuno non può votare
+    // shortcut: mia e di viaggiano a tutti (la schermata non li mostra): chi sa leggere il traffico della pagina bara
+    st.segreto.v = v;
+    st.v = { t: v.t, o: v.o, di: v.di === undefined ? -1 : v.di };
+    st.mia = posti(st).map(k => v.a ? v.a.indexOf(k) : -1);
+    st.voti = st.nomi.map(() => -1); st.fase = 'vota'; st.turno = primo(st, 0); st.suono = 'tic';
+    return true;
+  };
+  const vota = (st, k) => k < st.nomi.length && (o.tutti || k !== st.v.di);
+  const primo = (st, k) => { while (k < st.nomi.length && !vota(st, k)) k++; return k; };
+  const esito = st => {
+    const v = st.segreto.v, p = st.nomi.map(() => 0);
+    o.punti(v, st.voti, p, st);
+    p.forEach((x, k) => { st.punti[k] += x; });
+    // solo adesso: dentro c'è anche il significato vero
+    if (o.mazzo) st.viste = [[o.mazzo, st.segreto.carta]];
+    st.v = { ...v, p }; st.fase = 'esito'; st.suono = 'si';
+    return true;
+  };
+
+  g.inizia = (cfg, nomi) => { const st = { cfg, nomi, punti: nomi.map(() => 0), giro: 0 }; nuova(st); return st; };
+  g.aggiungi = (st, nome) => {
+    st.nomi.push(nome); st.punti.push(0); st.scritto.push(false); st.segreto.testi.push(null);
+    if (st.voti) { st.voti.push(-1); st.mia.push(-1); }
+  };
+  g.mancano = st => posti(st).filter(k => !via(st, k) && (st.fase === 'scrivi' ? !st.scritto[k] : st.fase === 'vota' && vota(st, k) && st.voti[k] < 0));
+  g.mossa = (st, j, x, capo) => {
+    if (st.fase === 'scrivi') {
+      if (x === 'salta') return pronti(st);
+      if (x === 'altra') return capo && o.mazzo && !st.scritto.some(Boolean) && (st.giro--, nuova(st));
+      if (x === 'io') { if (j !== null) return; st.aperto = true; return true; }
+      const k = j === null ? st.turno : j;
+      if (x === 'cambia') { if (j === null || !st.scritto[k]) return; st.scritto[k] = false; return 'resta'; }
+      if (!Array.isArray(x) || x[0] !== 't' || x.length !== o.campi.length + 1 || st.scritto[k]) return;
+      const t = x.slice(1).map(s => String(s).replace(/\s+/g, ' ').trim().slice(0, LUNGO));
+      if (t.some(s => !s)) return;
+      st.segreto.testi[k] = t; st.scritto[k] = true; st.suono = 'tic';
+      if (j === null) { st.turno++; st.aperto = false; return st.turno < st.nomi.length || pronti(st); }
+      return g.mancano(st).length ? 'resta' : pronti(st);
+    }
+    if (st.fase === 'vota') {
+      if (x === 'salta') return esito(st);
+      if (x === 'indietro') {
+        if (j !== null) return;
+        for (let k = st.turno - 1; k >= 0; k--) if (vota(st, k)) { st.turno = k; st.voti[k] = -1; return true; }
+        return;
+      }
+      const k = j === null ? st.turno : j, n = /^v \d+$/.test(x) ? +x.slice(2) : -1;
+      // col telefono solo si sceglie a voce: dire «è la tua» svelerebbe di chi è (il voto a sé non conta)
+      if (n < 0 || n >= st.v.o.length || !vota(st, k) || j !== null && st.mia[k] === n) return;
+      st.voti[k] = n;
+      if (j === null) { st.turno = primo(st, k + 1); st.suono = 'tic'; return st.turno < st.nomi.length || esito(st); }
+      return g.mancano(st).length ? 'resta' : esito(st);
+    }
+    if (st.fase === 'esito') return x === 'ok' && capo && prossima(st);
+  };
+
+  const giri = st => o.giri ? `<p class="fase giorno">${o.nomeGiro || 'Giro'} ${st.giro} di ${st.cfg.giri}</p>` : '';
+  const modulo = (st, j) => {
+    return [`${giri(st)}${o.testo(st)}${o.campi.map(([t, e], i) => `<label class="blk scrivo"><span>${t}</span><textarea class="campo" rows="2" maxlength="${LUNGO}" placeholder="${e}" enterkeyhint="${i < o.campi.length - 1 ? 'next' : 'done'}"></textarea></label>`).join('')}`,
+      '<button class="btn big" id="ok" disabled>Fatto</button>',
+      (el, tocca) => {
+        const l = [...el.querySelectorAll('textarea')], ok = el.querySelector('#ok');
+        const piene = () => { ok.disabled = l.some(t => !t.value.trim()); };
+        // col telefono solo niente bozza: la leggerebbe quello dopo
+        const mie = j === null ? [] : T.bozza(chiave(st)), testi = () => l.map(t => t.value);
+        const manda = () => { if (ok.disabled) return; ok.disabled = true; ok.dataset.fermo = 1; tocca(['t', ...testi()]); };
+        l.forEach((t, i) => { t.value = mie[i] || ''; t.oninput = () => { piene(); if (j !== null) T.bozza(chiave(st), testi()); }; t.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); l[i + 1] ? l[i + 1].focus() : manda(); } }; });
+        ok.onclick = manda; piene();
+        el.querySelector('.stage').classList.add('alto');
+      }];
+  };
+  const contano = (st, chi, cosa) => `<p class="nota" data-vivo>${chi.length ? `Manca${chi.length > 1 ? 'no' : ''} ${chi.length > 4 ? `<b>${chi.length}</b> persone` : `<b>${elenco(chi.map(k => T.esc(st.nomi[k])))}</b>`}` : cosa}</p>`;
+
+  g.scena = (st, j, capo) => {
+    if (st.fase === 'fine') {
+      const top = Math.max(...st.punti), w = posti(st).filter(k => st.punti[k] === top);
+      return [`<div class="who"><p class="lead">${w.length > 1 ? 'Vincono' : 'Vince'}</p><p class="n">${elenco(w.map(k => T.esc(st.nomi[k])))}</p></div>${T.punteggi(st, st.punti, w[0])}`, T.fineTasti(capo)];
+    }
+    if (st.fase === 'scrivi') {
+      if (j === null && !st.aperto) {
+        const x = st.nomi[st.turno];
+        return [`${giri(st)}<div class="who"><p class="lead">Passa il telefono ${T.ad(x)}</p><p class="n">${T.esc(x)}</p><p>Scrivi senza far vedere</p></div>`,
+          `<button class="btn big" id="io" data-x="io">Sono io</button>`];
+      }
+      const cambia = `<div class="gruppo" data-vivo>${capo && o.mazzo && !st.scritto.some(Boolean) ? '<button class="btn alt" id="altra" data-x="altra">Cambia domanda</button>' : ''}</div>`;
+      if (j === null || !st.scritto[j]) { const m = modulo(st, j); return j === null ? m : [m[0] + contano(st, g.mancano(st).filter(k => k !== j), 'Manchi solo tu!'), m[1] + cambia, m[2]]; }
+      return [`${giri(st)}${o.testo(st)}<div class="who"><p class="lead">Fatto! Hai scritto</p><p class="scritto">${T.bozza(chiave(st)).map(T.esc).join('<br>')}</p></div>${contano(st, g.mancano(st), 'Ci siete tutti')}`,
+        '<button class="btn alt" id="cambia" data-x="cambia">Correggi quello che hai scritto</button>', el => { el.querySelector('.stage').classList.add('alto'); }];
+    }
+    const v = st.v, sopra = `${giri(st)}${o.sopra(st, v)}`;
+    if (st.fase === 'vota') {
+      const k = j === null ? st.turno : j, puo = vota(st, k), nome = st.nomi[k];
+      return [`${sopra}<p class="say piccolo">${j === null ? `${T.esc(nome)}, ${o.chiedi(st)}` : puo ? `${o.chiedi(st)[0].toUpperCase()}${o.chiedi(st).slice(1)}` : 'Gli altri stanno scegliendo'}</p>
+        ${j !== null && o.nota && v.di === j ? `<p class="nota">${o.nota}</p>` : ''}
+        <div class="risposte" data-vivo>${v.o.map((t, i) => `<button data-x="v ${i}" class="${puo && st.voti[k] === i ? 'scelta' : ''}"${!puo || j !== null && st.mia[j] === i ? ' disabled' : ''}><i>${'ABCDEFGHIJKLM'[i]}</i><span>${T.esc(t)}${j !== null && st.mia[j] === i && !o.tutti ? '<small>è la tua</small>' : ''}</span></button>`).join('')}</div>
+        ${j === null ? '' : contano(st, g.mancano(st), '')}`,
+      j === null ? `<button class="btn alt" id="indietro" data-x="indietro"${posti(st).some(q => q < st.turno && vota(st, q)) ? '' : ' disabled'}>Torna indietro di uno</button>`
+        : `<p class="tocca" data-vivo>${!puo ? 'Non farti scoprire!' : st.voti[j] < 0 ? 'Scegli!' : 'Scelto: puoi ancora cambiare'}</p>`,
+      el => { el.querySelector('.stage').classList.add('alto'); }];
+    }
+    // com'è andata: chi ha votato cosa, di chi era ogni risposta, i punti presi
+    const nomi = l => elenco(l.map(k => T.esc(st.nomi[k]))), chi = i => posti(st).filter(k => st.voti[k] === i && (vota(st, k) && !(v.a && v.a[i] === k)) && !(o.tutti && k === v.di));
+    const piu = Math.max(1, ...v.o.map((_, i) => chi(i).length));
+    return [`${sopra}<div class="risposte">${v.o.map((t, i) => {
+      const c = chi(i), giusta = v.g === undefined ? c.length === piu : v.g === i;
+      return `<div class="op${giusta ? ' giusta' : ''}"><i>${'ABCDEFGHIJKLM'[i]}</i><span>${T.esc(t)}<small>${[o.dice(st, v, i), c.length && `${o.verbo || 'scelta da'} ${nomi(c)}`].filter(Boolean).join(' · ')}</small></span></div>`;
+    }).join('')}</div>
+      ${T.punteggi(st, st.punti.map((n, k) => v.p[k] ? `${n} (+${v.p[k]})` : n))}`,
+    capo ? '<button class="btn big" id="ok" data-x="ok">Avanti</button>' : '<p class="tocca">Va avanti chi ha aperto la stanza</p>',
+    el => { el.querySelector('.stage').classList.add('alto'); }];
+  };
+  if (o.giri) {
+    g.righe = c => `<div class="blk"><span>${o.quanti}</span>${T.seg('giri', o.giri.map(n => [n, String(n)]), c.giri || o.giri[1])}</div>`;
+    g.leggi = () => ({ giri: +(T.segv('giri') || o.giri[1]) });
+  }
+  T.scena.gioco(g);
+};
+
+const carta = (k, t) => `<div class="card scheda" style="--c:var(--lemon)">${k && `<span class="k">${k}</span>`}<span class="t">${T.esc(t)}</span></div>`;
+// come nel dizionario: minuscolo e senza punto, se no quello vero si riconosce
+const liscia = t => (/^[A-ZÀ-Ú][^A-ZÀ-Ú]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t).replace(/[\s.!;,]+$/, '') || t;
+// chi ha votato la giusta e chi si è fatto fregare
+const presi = (voti, g) => voti.flatMap((x, k) => x >= 0 && x !== g ? [k] : []);
+
+// ---- Il dizionario
+fatto({
+  id: 'dizionario', min: 3, max: 10, name: 'Il dizionario', color: 'sky', meta: 'Da 3 a 10 · parole vere, significati inventati',
+  icon: T.icon('<path d="M14 18c12-6 26-5 36 3 10-8 24-9 36-3v62c-12-6-26-5-36 3-10-8-24-9-36-3zM46 28c-7-4-15-5-23-3v44c8-1 16 0 23 4zM54 28v45c7-4 15-5 23-4V25c-8-2-16-1-23 3z" fill-rule="evenodd"/>'),
+  rules: '<ol><li>Esce una <b>parola rara</b>, ma vera. Ognuno inventa un <b>significato</b> che sembri quello del dizionario.</li><li>I significati si mescolano con <b>quello vero</b>. Leggeteli e scegliete.</li><li><b>2 punti</b> a chi trova quello vero, <b>1 punto</b> per ogni persona che crede al tuo.</li></ol>',
+  cosa: 'scrivono e votano dal loro'
+}, {
+  mazzo: 'dizionario', giri: [3, 5, 8], quanti: 'Quante parole?', nomeGiro: 'Parola',
+  pesca: c => c[0],
+  testo: st => carta('Cosa vuol dire?', st.carta),
+  campi: [['Inventa il significato', 'Come lo scriverebbe il dizionario']],
+  voti: (st, testi) => {
+    const l = T.shuffle([[-1, st.segreto.carta[1]], ...testi.flatMap((t, k) => t ? [[k, liscia(t[0])]] : [])]);
+    return l.length < 2 ? [] : [{ o: l.map(x => x[1]), a: l.map(x => x[0]), g: l.findIndex(x => x[0] < 0) }];
+  },
+  sopra: st => carta('', st.carta),
+  chiedi: () => 'qual è quello vero?',
+  punti: (v, voti, p) => voti.forEach((x, k) => { if (x === v.g) p[k] += 2; else if (x >= 0 && v.a[x] !== k) p[v.a[x]]++; }),
+  dice: (st, v, i) => i === v.g ? 'quello vero' : `di ${T.esc(st.nomi[v.a[i]])}`, verbo: 'scelto da'
+});
+
+// ---- Botta e risposta
+fatto({
+  id: 'botta', min: 3, max: 12, name: 'Botta e risposta', color: 'pink', meta: 'Da 3 a 12 · vince chi fa ridere di più',
+  icon: T.icon('<path d="M8 14h56a8 8 0 0 1 8 8v26a8 8 0 0 1-8 8H34L18 70V56H8a8 8 0 0 1-8-8V22a8 8 0 0 1 8-8z" transform="translate(4 0)"/><path d="M82 36h6a8 8 0 0 1 8 8v24a8 8 0 0 1-8 8h-6v14L66 76H44a8 8 0 0 1-7-5l9-7h24a12 12 0 0 0 12-12z"/>'),
+  rules: '<ol><li>Esce una <b>domanda</b> o una frase da finire.</li><li>Ognuno scrive la sua risposta: più fa <b>ridere</b>, meglio è.</li><li>Leggetele ad alta voce e votate la <b>migliore</b> (non la tua). Un punto per ogni voto.</li></ol>',
+  cosa: 'scrivono e votano dal loro'
+}, {
+  mazzo: 'botta', giri: [3, 5, 8], quanti: 'Quante domande?', nomeGiro: 'Domanda',
+  testo: st => carta('La domanda', st.carta),
+  campi: [['La tua risposta', 'Fai ridere il tavolo']],
+  voti: (st, testi) => {
+    const l = T.shuffle(testi.flatMap((t, k) => t ? [[k, t[0]]] : []));
+    return l.length < 2 ? [] : [{ o: l.map(x => x[1]), a: l.map(x => x[0]) }];
+  },
+  sopra: st => carta('', st.carta),
+  chiedi: () => 'qual è la migliore?',
+  punti: (v, voti, p) => voti.forEach((x, k) => { if (x >= 0 && v.a[x] !== k) p[v.a[x]]++; }),
+  dice: (st, v, i) => `di ${T.esc(st.nomi[v.a[i]])}`
+});
+
+// ---- Chi l'ha scritto? Al massimo 5 risposte a domanda, se no non finisce più
+fatto({
+  id: 'firma', min: 3, max: 12, name: 'Chi l\'ha scritto?', color: 'mint', meta: 'Da 3 a 12 · indovina di chi è la risposta',
+  icon: T.icon('<path d="M66 8l26 26-46 46-32 6 6-32zM18 92h64a4 4 0 0 0 0-8H50l-8 8z"/>'),
+  rules: '<ol><li>Una domanda su di voi: ognuno risponde <b>in segreto</b>, e la verità.</li><li>Le risposte escono una alla volta: <b>chi l\'ha scritta?</b> Vota anche chi l\'ha scritta, per finta.</li><li><b>1 punto</b> a chi indovina. Se non ti scopre nessuno, <b>2 punti</b> a te.</li></ol>',
+  cosa: 'scrivono e votano dal loro'
+}, {
+  mazzo: 'firma', giri: [2, 3, 5], quanti: 'Quante domande?', nomeGiro: 'Domanda', tutti: true,
+  testo: st => carta('Rispondi in segreto', st.carta),
+  campi: [['La tua risposta', 'La verità, in poche parole']],
+  voti: (st, testi) => {
+    const chi = T.shuffle(testi.flatMap((t, k) => t ? [k] : [])), tutti = posti(st).filter(k => !via(st, k) || testi[k]);
+    return chi.length < 2 ? [] : chi.slice(0, 5).map(k => ({ t: testi[k][0], o: tutti.map(q => st.nomi[q]), a: tutti, g: tutti.indexOf(k), di: k }));
+  },
+  sopra: (st, v) => carta(T.esc(st.carta), v.t),
+  chiedi: () => 'chi l\'ha scritto?',
+  nota: 'È la tua! Vota uno a caso, così non ti scoprono.',
+  punti: (v, voti, p) => {
+    const bravi = voti.flatMap((x, k) => x === v.g && k !== v.di ? [k] : []);
+    bravi.forEach(k => { p[k]++; });
+    if (!bravi.length) p[v.di] += 2;
+  },
+  dice: (st, v, i) => i === v.g ? 'ecco chi è!' : '', verbo: 'detto da'
+});
+
+// ---- Due verità e una bugia
+fatto({
+  id: 'bugia', min: 3, max: 12, name: 'Due verità e una bugia', color: 'coral', meta: 'Da 3 a 12 · quanto vi conoscete?', wide: true,
+  icon: T.icon('<circle cx="22" cy="50" r="18"/><circle cx="78" cy="50" r="18" opacity=".45"/><path d="M14 50l6 7 11-13" fill="none" stroke="var(--c)" stroke-width="6"/><path d="M71 43l14 14M85 43L71 57" stroke="var(--c)" stroke-width="6"/>'),
+  rules: '<ol><li>Ognuno scrive <b>due cose vere</b> su di sé e <b>una bugia</b>.</li><li>A turno si leggono le tre frasi, mescolate: qual è la bugia? Chi le ha scritte le racconta e fa il furbo.</li><li><b>1 punto</b> a chi la trova, <b>1 punto</b> a te per ogni persona che ci casca.</li></ol>',
+  cosa: 'scrivono e votano dal loro'
+}, {
+  pesca: () => T.shuffle(T.data.spunti).slice(0, 3).join(' · '),
+  testo: st => `<p class="nota">Non sai cosa scrivere? <b>${T.esc(st.carta)}</b></p>`,
+  campi: [['Una cosa vera', 'Meglio se sembra inventata'], ['Un\'altra cosa vera', 'Vera anche questa'], ['La bugia', 'Che sembri vera']],
+  voti: (st, testi) => T.shuffle(testi.flatMap((t, k) => t ? [k] : [])).map(k => {
+    const ord = T.shuffle([0, 1, 2]);
+    return { t: st.nomi[k], o: ord.map(i => testi[k][i]), g: ord.indexOf(2), di: k };
+  }),
+  sopra: (st, v) => `<div class="who corto"><p class="lead">Due verità e una bugia di</p><p class="n">${T.esc(v.t)}</p></div>`,
+  chiedi: () => 'qual è la bugia?',
+  punti: (v, voti, p) => { voti.forEach((x, k) => { if (x === v.g) p[k]++; }); p[v.di] += presi(voti, v.g).length; },
+  dice: (st, v, i) => i === v.g ? 'la bugia' : 'vera'
+});
+}
