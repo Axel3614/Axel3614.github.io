@@ -231,6 +231,234 @@ vivere un mese con 50 euro
 resistere una settimana senza telefono
 vincere una gara di sguardi
 iniziare dieci cose e non finirne una
+piangere al matrimonio di uno sconosciuto
+prendere il bouquet al volo spingendo gli altri
+dimenticare le fedi il giorno del matrimonio
+farsi venire i dubbi davanti all'altare
+invitare tutti gli ex al proprio matrimonio
+scegliere il nome dei figli al secondo appuntamento
+presentare ai genitori qualcuno conosciuto ieri
+portare un amico al primo appuntamento per paura
+addormentarsi durante un appuntamento
+scappare dal bagno durante un appuntamento
+parlare dell'ex per tutto il primo appuntamento
+mettersi con qualcuno solo per il suo cane
+farsi crescere i baffi per amore
+imparare una lingua per conquistare qualcuno
+prendere un aereo per dichiararsi a qualcuno
+rispondere «anche a te» a chi gli fa gli auguri di compleanno
+regalare una scopa elettrica a San Valentino
+riciclare la stessa lettera d'amore con tre persone
+fidanzarsi e non dirlo a nessuno per mesi
+scoprire per ultimo che due amici stanno insieme
+fare da terzo incomodo per anni
+dare consigli d'amore senza seguirne nemmeno uno
+innamorarsi di una voce al telefono
+essere ancora convinto che l'ex tornerà
+rovinare una proposta di matrimonio altrui
+diventare il migliore amico dei suoceri
+farsi odiare dai suoceri in dieci minuti
+confondere i gemelli e baciare quello sbagliato
+dare un soprannome imbarazzante a chi ama, in pubblico
+sparire per mesi e tornare con un bambino
+chiamare il figlio come il suo cantante preferito
+dimenticare il figlio al supermercato
+fare i compiti al posto dei figli, e sbagliarli
+mettersi a piangere al saggio di danza dei figli
+viziare i nipoti di nascosto
+diventare identico a sua madre
+diventare identico a suo padre
+nascondere una multa ai genitori
+farsi pagare il telefono dai genitori a cinquant'anni
+portare i panni sporchi alla mamma
+fare finta di niente quando i parenti chiedono del lavoro
+dire una parolaccia davanti alla nonna
+farsi dare i soldi dalla nonna a quarant'anni
+discutere di politica con lo zio a tavola
+sbagliare il nome di un cugino da anni
+presentarsi a cena dai parenti con la persona sbagliata
+fare la spia da piccolo e farla ancora adesso
+raccontare i fatti degli altri dal parrucchiere
+dire «non dirlo a nessuno» a dieci persone diverse
+ascoltare un vocale segreto in vivavoce per sbaglio
+promettere «ci sono sempre» e non rispondere
+dare buca con un messaggio lunghissimo
+fingere di aver capito e sbagliare tutto
+annuire per un'ora senza ascoltare niente
+cambiare argomento quando si parla di soldi
+interrompere un racconto per raccontarne uno suo
+prendersela per una battuta del 2015
+ricordarsi ogni torto dal primo giorno di scuola
+fare pace e ricominciare a litigare dopo un'ora
+difendere un amico anche quando ha torto marcio
+picchiare qualcuno per difendere un amico
+scoppiare a ridere mentre viene sgridato
+scoppiare a piangere mentre litiga
+dire una cattiveria e aggiungere «senza offesa»
+fare una lista di pro e contro per ogni cosa
+cambiare idea cento volte sul ristorante
+impiegare un'ora a scegliere cosa ordinare
+ordinare per ultimo e poi volere il piatto di un altro
+chiedere «me lo fai assaggiare?» e finirlo tutto
+ordinare un'insalata e mangiare le patatine di tutti
+mandare indietro il vino facendo finta di capirne
+fare la foto al piatto finché non è freddo
+mettere il ketchup su tutto
+mettere il parmigiano sulla pasta al tonno
+mangiare la Nutella col cucchiaio di nascosto
+mangiare il panettone fino a Pasqua
+leccare il piatto quando pensa di non essere visto
+mangiare un peperoncino per sfida e pentirsene
+far scattare l'allarme antincendio cucinando
+scambiare lo zucchero con il sale in un dolce
+avvelenare tutti con la sua cucina, per sbaglio
+servire un pollo ancora crudo
+vivere di surgelati per un mese
+aprire un ristorante e chiuderlo in una settimana
+vincere un programma di cucina senza saper cucinare
+litigare sulla ricetta della carbonara
+bere il caffè alle undici di sera e lamentarsi che non dorme
+diventare vegetariano per tre giorni
+nascondersi per mangiare da solo
+rubare il tavolo prenotato da un altro
+rubare la penna in banca
+prendere dieci bustine di zucchero al bar
+portarsi a casa il cibo del buffet nella borsa
+contrattare anche al supermercato
+fare la fila per ore per una cosa gratis
+saltare la fila facendo finta di niente
+comprare un biglietto del concerto per il giorno sbagliato
+comprare un animale esotico online
+comprare una bici da corsa e usarla come attaccapanni
+comprare un attrezzo dalla televendita
+vendere i regali ricevuti
+investire tutto in una cosa che non ha capito
+perdere al casinò i soldi del viaggio
+trovare un tesoro e perderlo tornando a casa
+vincere un'auto e distruggerla il giorno dopo
+diventare ricco e restare tirchio
+regalare tutto in beneficenza e pentirsene
+pagare il caffè con una banconota da cento
+lasciare la mancia in centesimi
+farsi rimborsare anche un euro
+dimenticare dove ha parcheggiato
+farsi rimuovere la macchina e credere che sia stata rubata
+restare senza benzina in autostrada
+cantare in macchina e farsi vedere al semaforo
+fare l'esame della patente cinque volte
+salire sul treno giusto, ma nella direzione sbagliata
+addormentarsi in treno e svegliarsi al capolinea
+perdere il passaporto il giorno della partenza
+partire senza la valigia
+prenotare l'albergo nella città sbagliata
+perdere il gruppo durante una gita
+farsi male il primo giorno di vacanza
+litigare con tutti il terzo giorno di vacanza
+fare il programma della vacanza minuto per minuto
+passare la vacanza intera a dormire
+farsi amici in ogni posto e non risentirli mai
+tornare dalle vacanze con un accento nuovo
+applaudire quando atterra l'aereo
+farsi il segno della croce a ogni turbolenza
+chiedere un'informazione e andare dalla parte opposta
+fare il bagno subito dopo aver mangiato
+perdere le ciabatte in spiaggia
+farsi pungere da una medusa e volere l'ambulanza
+montare una tenda per tre ore e poi dormire in macchina
+scambiare un cane per un lupo durante una passeggiata
+perdersi in un bosco a dieci metri dalla strada
+farsi mordere dal cane più buono del mondo
+dare un nome alla zanzara che lo tiene sveglio
+scappare per colpa di un piccione
+tenere un serpente in camera
+insegnare le parolacce a un pappagallo
+fare la festa di compleanno al gatto
+parlare con le piante, e farle morire lo stesso
+uccidere una pianta grassa
+pensare di avere la febbre a 36 e 8
+prendere una medicina senza leggere a cosa serve
+farsi accompagnare dal dentista a trent'anni
+svenire per un prelievo
+farsi male ballando
+farsi male mettendosi i calzini
+fare stretching una volta e restare bloccato
+correre una maratona senza allenarsi
+iscriversi a un corso e mollarlo dopo una lezione
+comprare tutto per uno sport e farlo una volta
+esultare per un gol nella porta sbagliata
+farsi espellere in una partita tra amici
+piangere per la squadra del cuore
+inventarsi un infortunio per non correre
+diventare campione in uno sport che non conosce nessuno
+fare il tifo più forte di tutti senza capire le regole
+rubare i soldi della banca in un gioco da tavolo
+rileggere le regole pur di avere ragione
+abbandonare il gioco a metà perché sta perdendo
+vincere sempre e dire che è fortuna
+uscire con la maglietta al contrario tutto il giorno
+uscire con l'etichetta ancora attaccata
+vestirsi estivo in pieno inverno
+mettersi il costume di Carnevale nel giorno sbagliato
+restare incastrato in un vestito nel camerino
+metterci due ore a prepararsi
+copiare il vestito di un amico
+farsi un taglio di capelli e portare il cappello per un mese
+mettersi in posa ogni volta che vede una telecamera
+farsi una foto con un sosia credendolo vero
+mandare una foto imbarazzante nel gruppo del lavoro
+mandare un cuore al capo
+rispondere a una mail con «ti amo» per abitudine
+fare una diretta senza accorgersene
+avere tremila mail non lette
+avere duecento schede aperte sul telefono
+dimenticare tutte le password
+usare «password» come password
+tenere lo schermo rotto per anni
+mandare venti messaggi al posto di uno
+scrivere un papiro e poi cancellarlo tutto
+leggere un messaggio e rispondere solo nella sua testa
+usare le emoji sbagliate senza saperlo
+litigare con un assistente vocale
+farsi convincere da un influencer
+aprire un canale e fare un video solo
+fare la recensione di una stella a tutto
+arrivare al lavoro nel giorno di festa
+fare finta di essere occupato quando passa il capo
+mandare il curriculum con un errore nel nome
+mangiare il pranzo di un collega dal frigo
+litigare con la stampante
+diventare il capo e far scappare tutti
+fare carriera senza sapere come
+andare in pensione il prima possibile
+lavorare anche il giorno di Natale
+vendere tutto e aprire un chiosco sulla spiaggia
+scrivere un libro e non finirlo mai
+parlare da solo e rispondersi
+credere agli alieni
+farsi rapire dagli alieni e tornare contento
+credere di essere stato un re in un'altra vita
+farsi leggere le carte e crederci
+evitare un gatto nero cambiando strada
+rompere uno specchio e avere paura per sette anni
+nascondersi sotto le coperte per un rumore
+entrare da solo in una casa abbandonata
+fare amicizia con un fantasma
+scoprire un passaggio segreto e restarci chiuso
+sopravvivere a un'apocalisse per pura fortuna
+essere il primo morso dagli zombie, e non dirlo agli altri
+tradire il gruppo per l'ultima scatoletta di tonno
+essere il cattivo di un film
+essere la spalla comica di un film
+avere un superpotere e usarlo per non fare la fila
+essere un agente segreto e raccontarlo a tutti
+confessare un delitto che non ha commesso
+ridere durante un interrogatorio
+farsi arrestare in vacanza
+nascondere un ricercato in casa per gentilezza
+diventare amico di chi lo sta derubando
+vincere un premio e dimenticare di ringraziare tutti
+fare una rivoluzione e stancarsi a metà
+restare bloccato in una porta girevole
 `);
 
 // dopo "Non ho mai…"
@@ -446,4 +674,221 @@ accettato una sfida di cui mi sono pentito subito
 chiesto scusa a un mobile dopo averci sbattuto contro
 pensato di cambiare città e ricominciare da capo
 mentito in questo gioco
+avuto una cotta per chi serviva al bar
+avuto una cotta per un personaggio dei cartoni
+avuto due cotte nello stesso momento
+baciato qualcuno e finto che non fosse successo
+baciato qualcuno più grande di me di dieci anni
+baciato qualcuno al mare di notte
+baciato qualcuno sotto la pioggia
+dato il primo bacio dopo i diciotto anni
+ricevuto un due di picche davanti a tutti
+rifiutato qualcuno e poi cambiato idea troppo tardi
+avuto una storia segreta
+avuto una storia d'estate mai più rivista
+avuto una storia a distanza
+avuto una relazione durata meno di una settimana
+fatto finta di amare la passione di chi mi piaceva
+imparato una canzone per fare colpo
+fatto una sorpresa romantica finita male
+ricevuto un regalo orribile da chi amavo
+tenuto un regalo di un ex
+buttato via tutte le cose di un ex
+fatto il giro sotto casa di qualcuno sperando di incontrarlo
+chiesto a un amico di indagare su chi mi piaceva
+fatto leggere a tutti il messaggio di chi mi piaceva
+fatto scrivere a un amico i messaggi al posto mio
+incontrato l'ex mentre ero conciato malissimo
+sognato qualcuno seduto a questo tavolo
+sognato di sposare la persona sbagliata
+raccontato un sogno imbarazzante al suo protagonista
+conosciuto i genitori di qualcuno mentre ero in pigiama
+mantenuto l'amicizia con un ex
+fatto da candela a una coppia per una sera intera
+fatto mettere insieme due amici
+fatto lasciare due persone
+detto a un amico che chi amava era pessimo
+smesso di parlare a un amico per colpa di un amore
+perso un amico per una sciocchezza
+fatto pace dopo anni con qualcuno
+letto una chat in cui si parlava male di me
+sentito qualcuno che parlava di me senza sapere che ero lì
+tolto il saluto a qualcuno senza dirgli il perché
+fatto finta di non sapere un segreto che sapevano già tutti
+sparso una voce su qualcuno
+inventato un pettegolezzo per vedere quanto girava
+presentato due persone sbagliando tutti e due i nomi
+detto «ci sentiamo presto» sapendo che non era vero
+silenziato il gruppo di questo tavolo
+abbandonato un gruppo e poi chiesto di rientrare
+risposto a un messaggio dopo più di un mese
+risposto «ahahah» senza ridere
+mandato uno screenshot proprio alla persona dello screenshot
+mandato un vocale e cancellato subito per la vergogna
+fatto partire una telefonata per sbaglio mentre parlavo di qualcuno
+risposto al telefono facendo finta di essere un altro
+fatto uno scherzo telefonico
+fatto una videochiamata vestito solo a metà
+scattato una foto di nascosto a uno sconosciuto
+fatto una foto finta per i social
+finto sui social di essere in un posto dove non ero
+usato una foto vecchia di anni come foto profilo
+pubblicato qualcosa solo per farlo vedere a una persona
+controllato chi aveva guardato le mie storie
+pianto guardando le mie vecchie foto
+cercato su Google come si fa una cosa banalissima
+cercato sintomi su Internet e avuto paura per giorni
+chiesto consigli d'amore a un'intelligenza artificiale
+creduto a una notizia falsa e difesa a spada tratta
+perso dei soldi in una truffa
+comprato qualcosa visto in una pubblicità e mai usato
+comprato un vestito e mai messo
+comprato una taglia più piccola «per quando dimagrisco»
+comprato un regalo per qualcuno e tenuto per me
+fatto un regalo comprato mezz'ora prima
+dato i soldi in una busta perché non sapevo cosa regalare
+dimenticato di pagare e uscito dal negozio
+guardato un prezzo e lasciato subito il negozio
+provato vestiti carissimi senza volerli comprare
+contato le monetine alla cassa con la fila dietro
+avuto la carta rifiutata davanti a tutti
+fatto il giro degli assaggi gratis al supermercato
+mangiato qualcosa al supermercato prima di pagarlo
+rubato la carta igienica in un bagno pubblico
+trovato un oggetto e tenuto sapendo di chi era
+venduto un regalo che mi avevano fatto
+scommesso soldi contro la mia squadra
+vinto qualcosa in un concorso o a una lotteria
+chiesto un aumento
+sbagliato il giorno o l'indirizzo di un colloquio
+fatto un colloquio senza sapere cosa facesse l'azienda
+detto di parlare una lingua che non parlo
+pianto dopo un colloquio o un esame
+fatto scena muta a un'interrogazione
+inventato tutto a un'interrogazione e preso un bel voto
+dato la colpa al cane per i compiti
+fatto fare i compiti a un altro
+suggerito la risposta sbagliata apposta
+passato un'ora in corridoio perché mi avevano cacciato dalla classe
+perso un anno di scuola o preso un debito
+finto di avere mal di pancia per saltare l'ora di ginnastica
+scritto qualcosa su un banco o su un muro
+avuto un soprannome che odiavo
+dato un soprannome cattivo a qualcuno
+preso in giro qualcuno e poi pentito
+avuto un insegnante che mi odiava
+incontrato un vecchio insegnante e cambiato strada
+fatto finta di essere più esperto di quello che sono
+criticato un film senza averlo visto
+consigliato un libro che non ho letto
+finto di conoscere una canzone muovendo solo la bocca
+cantato con le parole sbagliate per anni
+cantato sotto la doccia e scoperto che mi sentivano tutti
+ballato da solo in casa davanti allo specchio
+fatto finta di essere in un video musicale
+fatto un discorso da Oscar con lo shampoo in mano
+parlato con il navigatore come fosse una persona
+parlato con un animale per più di dieci minuti
+dato a una pianta un nome proprio
+fatto morire una pianta di qualcun altro
+perso un animale per qualche ora
+avuto paura di un animale piccolissimo
+urlato per un insetto e chiamato qualcuno a ucciderlo
+avuto un animale che mi inseguiva
+preso un morso da un animale
+mangiato un insetto, anche per sbaglio
+mangiato qualcosa senza sapere cos'era e poi pentito
+mangiato un'intera confezione di gelato da solo
+mangiato la cena di qualcuno e dato la colpa a un altro
+mangiato tanto da dover slacciare i pantaloni
+mangiato a una festa dove non ero invitato
+sputato qualcosa in un tovagliolo di nascosto
+fatto finta che un piatto mi piacesse e ricevuto il bis
+detto a un cuoco che il piatto era buono, e faceva schifo
+ordinato la cosa meno cara per paura del conto
+ordinato in un'altra lingua e ricevuto tutt'altro
+rovesciato un piatto intero al ristorante
+rotto un bicchiere e nascosto i pezzi
+bevuto dal bicchiere sbagliato
+bruciato qualcosa con il ferro da stiro
+allagato un bagno
+rovinato il bucato di qualcuno
+otturato il bagno a casa d'altri
+chiesto aiuto perché ero chiuso in un bagno
+usato il bagno sbagliato
+usato un bagno senza carta e scoperto troppo tardi
+fatto la doccia con il costume
+messo i vestiti al contrario tutto il giorno
+strappato i pantaloni in pubblico
+perso una scarpa in pubblico
+rotto un tacco, una suola o una cintura nel momento peggiore
+pestato qualcosa di schifoso a piedi nudi
+sbattuto contro un palo guardando il telefono
+inciampato e fatto finta di correre
+sfondato una sedia sedendomi
+fatto una caduta in bici da fermo
+rotto un osso
+avuto dei punti di sutura
+perso i sensi
+fatto una corsa al pronto soccorso per una cosa ridicola
+pianto dal dentista o dal medico
+avuto il singhiozzo nel momento peggiore
+starnutito in faccia a qualcuno
+sputato per sbaglio addosso a qualcuno parlando
+russato in un posto pubblico
+sbavato dormendo su un mezzo pubblico
+dormito sulla spalla di uno sconosciuto
+dormito in una tenda sotto il temporale
+dormito in un letto con più di tre persone
+dormito più di quindici ore di fila
+passato più di trenta ore senza dormire
+viaggiato con il biglietto di un altro
+avuto problemi ai controlli in aeroporto
+sbagliato casa, piano o campanello
+aperto la macchina di uno sconosciuto convinto che fosse la mia
+dimenticato dove avevo parcheggiato
+finito la benzina per strada
+spinto una macchina
+fatto l'autostop
+preso una multa in bici o a piedi
+sbagliato l'esame della patente
+sorpassato qualcuno solo per la rabbia
+litigato con un altro automobilista
+visto un concerto da solo
+visto un film al cinema da solo
+mangiato da solo al ristorante
+dormito durante un concerto o uno spettacolo
+lasciato il cinema a metà film
+incontrato per caso qualcuno dall'altra parte del mondo
+fatto il bagno di notte
+fatto il bagno senza costume
+rubato frutta da un albero
+scavalcato un cancello
+fatto suonare un allarme per sbaglio
+suonato ai campanelli e scappato
+tirato uova, gavettoni o farina a qualcuno
+passato dei minuti bloccato in un ascensore
+esplorato una casa abbandonata
+avuto paura a stare da solo in casa
+controllato sotto il letto o dentro l'armadio
+fatto un incubo e svegliato qualcuno
+creduto a un oroscopo che mi dava ragione
+espresso un desiderio che si è avverato
+fatto un rito portafortuna prima di una cosa importante
+scritto una lettera a me stesso
+tenuto un diario segreto
+pianto per la fine di un libro o di una serie
+visto lo stesso film più di dieci volte
+guardato un film per bambini da solo, da grande
+giocato con i giocattoli dopo i quindici anni
+dormito con un peluche dopo i quindici anni
+fatto i capricci da adulto
+aiutato uno sconosciuto e fatto tardi per quello
+ricevuto aiuto da uno sconosciuto e mai più rivisto
+fatto un complimento falso
+ricevuto un complimento e risposto male per l'imbarazzo
+applaudito da solo nel momento sbagliato
+abbracciato la persona sbagliata da dietro
+stretto la mano a chi voleva darmi un bacio sulla guancia
+risposto «altrettanto» a chi mi augurava buon compleanno
 `);

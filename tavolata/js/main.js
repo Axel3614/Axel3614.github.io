@@ -210,8 +210,9 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Tante parole nuove</b>: Impostore e giochi simili da 1115 a 2047, Parola proibita da 280 a 660, La spia da 45 a 109 luoghi, Mimo da 108 a 230.',
-  '<b>Meno ripetizioni</b>: una parola uscita in un gioco non torna negli altri. Ogni telefono ricorda anche le parole viste nella stanza di un altro.'
+  '<b>Il doppio delle carte</b> in Chi è più propenso, Non ho mai, Obbligo o verità e Questa o quella.',
+  '<b>Il doppio delle parole</b> in Impostore e giochi simili, Parola proibita, La spia e Mimo.',
+  '<b>Meno ripetizioni</b>: ogni telefono ricorda anche le parole e le carte viste nella stanza di un altro.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
 const NUOVI = ['scopa', 'briscola', 'otto', 'oca', 'banca'];

@@ -457,6 +457,7 @@ const ospite = (s, gioco) => {
     const st = leggiUrna(v), prima = urnaSt;
     if (!st || (prima && st.r < prima.r)) return;
     if (st.f && typeof st.f === 'object') vistaFine(st.f);
+    if (!prima || st.r > prima.r) [st.q, Array.isArray(st.o) && st.o.join(' / ')].forEach(t => T.vista(String(t || '')));   // la carta di Propenso o Questa o quella
     // la mia scheda appena mandata resta, anche se il database non l'ha ancora ridata
     const j = st.i.indexOf(io.slice(0, 6)), mio = prima && prima.r === st.r && j in urnaX ? urnaX[j] : -1;
     urnaSt = st; urnaX = schede(v, st);

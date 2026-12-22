@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.23.0';
+T.versione = '0.24.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -83,10 +83,13 @@ T.parole = (cats = T.categorie(), spesso = [VOSTRE]) => {
 };
 // una parola vista su questo telefono, anche nella stanza di un altro: qui non esce
 // più. Ognuno ha il suo telefono, così chi ha già giocato insieme non la rivede,
-// chiunque apra la stanza. t: la parola, o un testo che comincia con la parola e un punto
+// chiunque apra la stanza. t: la parola, o un testo che comincia con la parola e un punto;
+// anche la domanda di Propenso (intera o senza «Chi è più propenso a»), e le due scelte di
+// Questa o quella unite da « / »
 T.vista = t => {
   const e = w => t === w || t.startsWith(w + '.'), c = Object.entries(T.categorie()).find(([, l]) => l.some(e));
-  [['parole', c && [c[0], c[1].find(e)]], ['spia', T.data.spia.find(x => e(x[0]))], ['proibita', T.data.proibita.find(x => e(x[0]))]]
+  [['parole', c && [c[0], c[1].find(e)]], ['spia', T.data.spia.find(x => e(x[0]))], ['proibita', T.data.proibita.find(x => e(x[0]))],
+    ['propenso', T.data.propenso.find(x => t.replace('Chi è più propenso a ', '') === x + '?')], ['questa', T.data.questa.find(x => t === x.join(' / '))]]
     .forEach(([id, x]) => { if (x) { const k = 'deck:' + id; T.set(k, [...new Set(T.get(k, [])).add(firma(x))]); } });
 };
 // la riga "Parole" nelle impostazioni di un gioco e il suo foglio

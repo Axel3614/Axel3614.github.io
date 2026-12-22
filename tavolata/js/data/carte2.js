@@ -165,6 +165,120 @@ Con chi hai litigato per l'ultima volta, e chi aveva ragione?
 Qual è il consiglio peggiore che hai dato a un amico?
 Se il tavolo dovesse votare il peggiore tra noi, chi vincerebbe?
 Cosa hai pensato di questa serata, prima di venire?
+Chi di questo tavolo ti ha fatto battere il cuore, anche solo per un giorno?
+Hai mai sognato qualcuno seduto qui? Cosa succedeva?
+Qual è la cosa più romantica che hai fatto, e com'è finita?
+Qual è il due di picche che ti è bruciato di più?
+Chi hai rifiutato e poi rimpianto?
+Hai mai avuto una storia segreta? Con chi?
+Qual è il regalo peggiore che hai ricevuto da chi stava con te?
+Cosa conservi ancora di un tuo ex?
+Quanto tempo ci hai messo a dimenticare la persona più difficile?
+Hai mai chiesto a un amico di lasciare qualcuno al posto tuo?
+Qual è la scusa peggiore che ti hanno dato per lasciarti?
+In amore, sei quello che scappa o quello che insegue? Fai un esempio.
+Qual è il messaggio più sdolcinato che hai mandato? Se ce l'hai, leggilo.
+Chi ti piaceva a scuola, e non l'ha mai saputo?
+Cosa faresti se il tuo ex si sedesse adesso a questo tavolo?
+Qual è la bugia più grossa che hai detto a un primo appuntamento?
+Chi dei tuoi amici sceglie sempre le persone sbagliate?
+Quale tuo ex è piaciuto di meno ai tuoi amici?
+Quanto dura al massimo una tua cotta?
+Hai mai pianto per amore in un posto pubblico? Dove?
+Qual è la cosa più gelosa che hai fatto?
+Usciresti con una persona che nessuno dei tuoi amici sopporta?
+Chi di noi sarebbe il peggior fidanzato, e perché?
+Chi di noi sarebbe il miglior genitore, e chi il peggiore?
+Chi a questo tavolo ti ha fatto ridere di più in vita tua? Quando?
+Quale storia di questo gruppo non dovrebbe mai uscire da qui?
+Chi di noi chiami quando va tutto male, e chi quando va tutto bene?
+Chi di noi chiede più favori?
+Chi di noi non paga mai? Fai il nome.
+Chi a questo tavolo ti ha dato il consiglio peggiore?
+Con chi di noi hai litigato di più, e per cosa?
+Chi di noi ti ha mentito, e pensa che tu non lo sappia?
+Chi qui risponde ai messaggi dopo un secolo?
+A chi di noi affideresti tuo figlio, e a chi mai?
+Chi di noi durerebbe meno su un'isola deserta?
+Chi di noi diventerebbe insopportabile, da ricco?
+Qual è la cosa più fastidiosa che fa chi sta alla tua sinistra?
+Quale vestito di qualcuno qui faresti sparire?
+Se potessi cambiare una cosa di chi hai di fronte, quale sarebbe?
+Chi di noi ha la casa più in disordine?
+Quale tua abitudine dà più fastidio agli altri? Fai confermare al tavolo.
+Hai mai inventato una scusa per non vedere questo gruppo? Quale?
+Cosa hai detto di questa compagnia a chi non la conosce?
+C'è un messaggio di qualcuno qui a cui non hai mai risposto? Perché?
+Qual è la cosa più cara che ti ha prestato qualcuno, e non hai ridato?
+Qual è la cosa più meschina che hai fatto per soldi?
+Qual è l'acquisto di cui ti vergogni di più?
+Qual è la cifra più alta che hai perso, e come?
+Quale lavoro non faresti mai, nemmeno strapagato?
+Qual è la cosa peggiore che hai fatto sul lavoro o a scuola?
+Cosa pensi davvero del tuo capo, o del tuo insegnante peggiore?
+Hai mai preso il merito di una cosa fatta da un altro?
+Qual è la bugia più grossa del tuo curriculum?
+In cosa sei negato, ma fai finta di cavartela?
+Qual è il complimento che ti fanno, ma che non ti meriti?
+Quale film famoso fai finta di aver visto?
+Di quale tuo gusto ti vergogni di più?
+Qual è la cosa più da vecchio che fai?
+Qual è l'ultima cosa che hai fotografato? Fai vedere.
+Qual è l'ultimo messaggio vocale che hai mandato? Fallo sentire.
+Chi è in cima alle tue chat, e cosa vi siete detti?
+Qual è il contatto con il nome più strano in rubrica? Spiega.
+Qual è l'app che usi di più e non vorresti dirlo?
+Quale video hai guardato più volte di quanto ammetteresti?
+Qual è l'ultima cosa che hai comprato online? E ti serviva?
+Hai mai fatto finta sui social di divertirti? Quando?
+Cosa scriveresti sui social, se nessuno sapesse che sei tu?
+Qual è la foto di cui ti sei pentito?
+Chi hai smesso di seguire, e speri che non se ne sia accorto?
+Qual è la figuraccia più grossa che hai fatto a tavola?
+Quale parola hai detto sbagliata per anni?
+Qual è la cosa più stupida che hai creduto fino a grande?
+Qual è la cosa più assurda che hai fatto da solo per noia?
+Qual è il posto più strano in cui hai fatto pipì?
+Qual è la cosa più disgustosa che hai mangiato?
+Qual è il peggior piatto che hai cucinato, e chi l'ha mangiato?
+Cosa fai sotto la doccia, oltre a lavarti?
+Ogni quanto cambi le lenzuola? Di' la verità.
+Cosa c'è di più vecchio nel tuo frigo?
+Quale odore strano ti piace?
+Qual è la paura che hai avuto da piccolo, e che un po' hai ancora?
+Qual è il sogno più imbarazzante che hai fatto?
+Qual è l'incubo che ti torna più spesso?
+Di cosa sei più orgoglioso, e non lo racconti mai?
+Qual è la cosa più difficile che hai superato?
+Quando ti sei sentito più solo?
+Chi ti manca, stasera?
+A chi non hai mai detto grazie, e dovresti?
+Qual è la frase che ti ha cambiato di più?
+Cosa vorresti che si dicesse di te, quando non ci sei?
+Se domani potessi ricominciare da un'età, quale sarebbe?
+Cosa faresti, se sapessi di non poter fallire?
+Qual è il sogno a cui hai rinunciato?
+Di cosa ti sei pentito, quest'anno?
+Qual è la cosa più importante che hai imparato da un ex?
+Qual è la decisione più grossa che hai preso d'istinto?
+Cosa pensi di fare tra dieci anni, e con chi?
+Qual è la cosa che i tuoi genitori ti rinfacciano ancora?
+Quale segreto di famiglia puoi raccontare qui?
+Quale parente ti assomiglia di più, purtroppo?
+Hai mai dato la colpa a tuo fratello, a tua sorella o a un cugino? Di cosa?
+Qual è il regalo di Natale più brutto che hai ricevuto dai parenti?
+Come hai scoperto la verità su Babbo Natale?
+Qual è la cosa più pericolosa che hai fatto da piccolo?
+Cosa volevi fare da grande? E cosa direbbe di te quel bambino?
+Hai mai detto a qualcuno «ti odio»? A chi?
+Qual è la vendetta più piccola e più stupida che ti sei preso?
+Di chi non riesci a essere felice, quando gli va bene?
+Quale legge infrangeresti, se fosse permesso per un giorno?
+Terresti una borsa con diecimila euro trovata per strada?
+Se potessi sapere una sola verità su qualcuno qui, quale chiederesti?
+Se il tuo telefono potesse parlare, cosa racconterebbe per primo?
+Se stasera si votasse il più bugiardo, prenderesti dei voti? Perché?
+Qual è la domanda a cui non vuoi rispondere stasera? Ora rispondi.
 `);
 
 T.data.obblighi = T.righe(`
@@ -289,6 +403,120 @@ Fai il verso della gallina ogni volta che qualcuno ride, per un giro.
 Tieni un sorriso enorme fino al tuo prossimo turno.
 Metti in testa un oggetto strano e tienilo fino al tuo prossimo turno.
 Disegna il ritratto di chi sta alla tua destra in trenta secondi: lui deve tenerlo.
+Manda a un amico «Ho deciso: lo faccio» e non spiegare niente fino a domani.
+Chiama qualcuno in vivavoce e cantagli il ritornello di una canzone d'amore.
+Manda un vocale di dieci secondi in cui ridi e basta.
+Scrivi a un parente «Ti ho sognato stanotte» e leggi a tutti la risposta.
+Chiedi a un amico, per messaggio, un consiglio su un problema inventato dal gruppo.
+Manda l'ultima foto della galleria alla terza persona delle tue chat, senza spiegare.
+Fai scrivere al gruppo il tuo prossimo messaggio: scelgono loro anche a chi va.
+Fai scegliere al gruppo la suoneria del tuo telefono fino a domani.
+Fai vedere le tue emoji più usate e spiega le prime tre.
+Fai sentire l'ultima canzone che hai ascoltato e difendila davanti a tutti.
+Leggi il tuo ultimo messaggio con la voce di un telegiornale.
+Leggi un messaggio a caso di tua madre con la voce di un cattivo da film.
+Metti il telefono a faccia in giù: se lo tocchi prima di tre turni, rispondi a due verità.
+Scrivi il tuo nome con il naso sul telefono e fallo vedere.
+Fatti fare una foto dal gruppo nella posa che scelgono loro.
+Fai una foto con tutto il tavolo: la posa la decidi tu.
+Rifai la faccia che fai quando ti scatti una foto da solo.
+Conquista chi hai di fronte in trenta secondi, parlando solo di verdure.
+Prova la peggiore frase da rimorchio che conosci con chi sta alla tua destra.
+Lascia chi sta alla tua sinistra come se steste insieme da dieci anni.
+Fai pace con chi sta alla tua destra dopo una litigata terribile che inventi tu.
+Scrivi una lettera d'amore di tre righe a un piatto di pasta e leggila.
+Fai la dichiarazione d'amore più brutta della storia a una persona scelta dal gruppo.
+Presenta chi sta alla tua sinistra come se fosse un ospite famoso in TV.
+Racconta come vi siete conosciuti tu e chi hai di fronte, ma come in una favola.
+Inventa il titolo del film sulla vita di ogni persona al tavolo.
+Assegna a ognuno un lavoro in un circo e spiega perché.
+Assegna a ognuno un ruolo in una rapina in banca.
+Di' chi al tavolo sarebbe il re, chi il giullare e chi il traditore.
+Per ogni persona del tavolo di' che oggetto della cucina sarebbe.
+Dai a tutti un soprannome da pirata: vale fino al tuo prossimo turno.
+Fai a chi sta alla tua sinistra tre complimenti veri di fila, senza ridere.
+Di' la cosa che ti fa più ridere di ogni persona al tavolo.
+Racconta il ricordo più bello che hai con una persona di questo tavolo.
+Fai l'imitazione di chi sta alla tua destra quando è arrabbiato.
+Fai l'imitazione di qualcuno del tavolo che risponde al telefono.
+Imita un animale scelto dal gruppo finché qualcuno non ride.
+Imita un neonato che assaggia il limone.
+Imita un turista che si è perso e chiedi indicazioni a tutti.
+Imita la voce degli annunci in stazione e annuncia un ritardo assurdo.
+Imita un vecchio che si lamenta dei giovani, per trenta secondi.
+Imita una statua fino al tuo prossimo turno: se ti muovi, una verità.
+Fai la scena di chi beve un caffè buonissimo e scopre che è salato.
+Muori in modo drammatico, come alla fine di un'opera, restando sulla sedia.
+Fai finta di vincere un Oscar: ringrazia tutti e piangi.
+Fai finta che la tua sedia sia un cavallo al galoppo per venti secondi.
+Fai finta di essere sulle montagne russe per venti secondi.
+Fai il pilota: annuncia ai passeggeri che c'è un piccolo problema.
+Fai la guida turistica di questa stanza, come se fosse un museo.
+Fai l'avvocato difensore di chi sta alla tua sinistra: ha rubato una torta.
+Fai lo chef severo e giudica quello che c'è sul tavolo.
+Fai il detective: accusa qualcuno di un delitto e porta tre prove.
+Fai l'allenatore: carica la squadra prima della finale di raccolta dei bicchieri.
+Fai il professore: spiega in trenta secondi una materia che non sai.
+Fai il medico: visita chi sta alla tua destra e inventa una malattia ridicola.
+Fai l'indovino: di' a ognuno cosa gli succederà domani.
+Fai il mago: fai sparire qualcosa dal tavolo, anche malissimo.
+Fai il venditore del mercato: urla il prezzo di chi hai di fronte.
+Fai il documentario sugli animali parlando delle persone al tavolo mentre mangiano o bevono.
+Descrivi come fai il letto, ma come se fosse una missione segreta.
+Convinci il tavolo che la Terra è fatta di formaggio. Hai trenta secondi.
+Convinci chi hai di fronte a darti un euro. Se ci riesci, glielo ridai.
+Difendi per trenta secondi l'opinione contraria alla tua, su un tema scelto dal gruppo.
+Trova dieci modi diversi di usare una forchetta, in trenta secondi.
+Di' 5 parole che fanno rima con «cuore» in 10 secondi.
+Di' 7 animali con la stessa lettera iniziale in 20 secondi.
+Conta da 1 a 30 saltando i multipli di 3. Se sbagli, un'altra carta.
+Conta all'indietro da 50 di tre in tre mentre gli altri ti disturbano.
+Fai lo spelling al contrario del nome di chi sta alla tua sinistra.
+Ripeti a memoria una frase di dieci parole inventata dal gruppo, una parola a testa.
+Chiudi gli occhi e di' com'è vestito chi hai di fronte.
+Chiudi gli occhi: indovina chi ti tocca la spalla. Se sbagli, una verità.
+Chiudi gli occhi e riconosci tre oggetti del tavolo solo toccandoli.
+Chiudi gli occhi e disegna una casa con il sole e un albero.
+Disegna con la mano che non usi mai l'animale scelto dal gruppo.
+Scrivi il tuo nome in aria con il gomito, poi con la testa.
+Batti la mano sulla testa e gira l'altra sulla pancia, per venti secondi.
+Arrotola la lingua, muovi le orecchie o alza un sopracciglio. Se non ti riesce niente, una verità.
+Resta senza battere le ciglia più a lungo di chi hai di fronte.
+Fischia una canzone finché qualcuno non la indovina.
+Suona una canzone battendo sul tavolo finché qualcuno non la indovina.
+Canta il menù di una pizzeria come se fosse una ninna nanna.
+Canta «Fra Martino» in tre modi: rock, lirico e disperato.
+Canta una canzone scelta dal gruppo a bocca chiusa.
+Balla solo con le mani la canzone scelta dal gruppo.
+Balla solo con le spalle per trenta secondi.
+Mima un proverbio finché qualcuno non lo indovina.
+Mima il lavoro dei sogni di chi sta alla tua sinistra: deve indovinarlo lui.
+Mima come ti svegli la mattina, minuto per minuto.
+Aggiungi «purtroppo» alla fine di ogni frase fino al tuo prossimo turno.
+Comincia ogni frase con «Ai miei tempi…» fino al tuo prossimo turno.
+Finisci ogni frase con «e questo è un ordine» fino al tuo prossimo turno.
+Parla di te in terza persona fino al tuo prossimo turno.
+Parla lentissimo fino al tuo prossimo turno.
+Parla come un bambino di tre anni fino al tuo prossimo turno.
+Parla senza far vedere i denti fino al tuo prossimo turno.
+Applaudi ogni volta che qualcuno finisce una frase, fino al tuo prossimo turno.
+Ogni volta che qualcuno dice il tuo nome, fai un inchino. Vale fino a fine partita.
+Scegli una parola segreta: chi la dice per primo pesca una carta obbligo.
+Scegli un alleato: fino al tuo prossimo turno, gli obblighi li fate insieme.
+Tieni i gomiti incollati al corpo fino al tuo prossimo turno.
+Tieni le braccia incrociate fino al tuo prossimo turno. Se le sciogli, una verità.
+Tieni un tovagliolo in testa per tre turni: se cade, una verità.
+Bevi il prossimo sorso con la mano di chi sta alla tua destra.
+Costruisci in un minuto la torre più alta che puoi con quello che c'è sul tavolo.
+Fai un aeroplanino o una barchetta di carta con un tovagliolo, a occhi chiusi.
+Fai la pubblicità di chi sta alla tua destra: cosa fa, quanto costa, perché comprarlo.
+Racconta la trama della tua ultima settimana come se fosse una telenovela.
+Racconta un segreto finto in modo così convincente che qualcuno ci creda.
+Inventa un proverbio che sembri antico e spiegalo.
+Inventa una parola nuova, spiega cosa vuol dire e usala tre volte stasera.
+Inventa l'oroscopo di domani per chi hai di fronte.
+Fai una domanda imbarazzante a chi vuoi: se non risponde, l'obbligo tocca a lui.
+Passa questo obbligo a qualcuno: scegli tu cosa deve fare.
 `);
 
 T.data.questa = T.righe(`
@@ -448,6 +676,137 @@ Essere temuto / Essere preso in giro
 Sapere chi ti ha parlato alle spalle / Far sapere a tutti che non te ne importa
 Una cena con un personaggio famoso / Una cena con il tuo bisnonno a vent'anni
 Non poter più dire «scusa» / Non poter più dire «grazie»
+Sapere cosa pensa di te chi ti piace / Che lui sappia cosa pensi tu
+Un bacio da film davanti a tutti / Una lettera d'amore letta davanti a tutti
+Stare con uno che non sa mentire / Stare con uno che non sa dire la verità
+Chi ami parla sempre dell'ex / Chi ami esce ancora con l'ex, da amici
+Un amore da film che dura un mese / Un amore tranquillo per tutta la vita
+Dormire abbracciati ad agosto / Dormire in letti separati per sempre
+Chi ami non ride mai alle tue battute / Chi ami ride a tutto, anche ai funerali
+Rifare il primo appuntamento peggiore / Rifare la litigata peggiore
+Uno che ti scrive cento volte al giorno / Uno che ti scrive una volta a settimana
+Che chi ami dimentichi il tuo compleanno / Che dimentichi il tuo nome per un giorno
+Sposare un ricco che non ti ascolta / Sposare un povero che ti adora
+Un anello di plastica dalla persona giusta / Un diamante da quella sbagliata
+Farti lasciare per messaggio / Farti lasciare davanti a tutti
+Il tuo ex al tuo matrimonio / Tu al matrimonio del tuo ex
+Che i tuoi scelgano con chi ti sposi / Che lo scelgano i tuoi amici
+Conoscere i suoceri in costume da bagno / Conoscerli con la febbre a 39
+Dire sempre «ti amo» per sbaglio / Non riuscire mai a dirlo
+Un migliore amico che ruba / Un migliore amico che mente
+Un amico tirchio / Un amico sempre in ritardo
+Un amico che sparisce quando si fidanza / Un amico che porta sempre la fidanzata
+L'amico che si lamenta sempre / L'amico che si vanta sempre
+Che un amico copi tutto quello che fai / Che ti critichi per tutto quello che fai
+Perdere il ricordo di tutti i tuoi amici / Che loro perdano il ricordo di te
+Vivere con il tuo migliore amico / Lavorare con il tuo migliore amico
+Fare un viaggio con chi non paga mai / Farlo con chi si lamenta sempre
+Essere quello che organizza / Essere quello che dice sempre «per me è uguale»
+Sentire tutto quello che dicono di te / Sapere tutto quello che non ti dicono
+Che ti ridano dietro / Che ti ignorino
+Un segreto tuo in prima pagina / Un segreto del tuo migliore amico in prima pagina
+Tua madre che commenta ogni tua foto / Tuo padre che commenta ogni tuo fidanzato
+La nonna che risponde al tuo telefono / La nonna che legge le tue chat
+Un fratello più bello di te / Un fratello più ricco di te
+Essere il figlio preferito / Essere quello lasciato in pace
+Dormire una settimana sul divano dei tuoi / Averli una settimana sul tuo divano
+Un figlio identico a te / Un figlio identico a chi non sopporti
+Un figlio genio e antipatico / Un figlio somaro e simpaticissimo
+Tornare alle medie con i compagni di allora / Rifare la settimana peggiore del tuo lavoro
+Essere interrogato ogni mattina / Avere una verifica a sorpresa ogni venerdì
+Un colloquio in mutande / Un esame senza aver studiato niente
+Un collega che canta sempre / Un collega che mangia rumorosamente
+Lavorare quattro ore ma di notte / Lavorarne dodici ma di giorno
+Un lavoro noiosissimo e sicuro / Un lavoro bellissimo che può finire domani
+Essere il capo odiato da tutti / Essere il dipendente che fa tutto
+Tre mesi di ferie senza soldi / Una settimana di ferie da re
+Lavorare con l'ex / Lavorare con i tuoi genitori
+Un euro ogni volta che menti / Un euro ogni volta che dici la verità
+Diecimila euro oggi / Dieci euro al giorno per tutta la vita
+Essere ricco nel Medioevo / Essere povero oggi
+Vincere un milione da dividere con i presenti / Vincerne centomila tutti tuoi
+Una villa in mezzo al nulla / Un buco in centro
+Una macchina di lusso sempre dal meccanico / Una carretta che non si rompe mai
+Spendere tutto in viaggi / Spendere tutto per la casa
+Trovare sempre parcheggio / Trovare sempre verde
+Non fare mai più una fila / Non pagare mai più una multa
+Restare senza batteria nel momento giusto / Restare senza internet per una settimana
+Che si sappia sempre dove sei / Non poter mai sapere dove sono gli altri
+Un mese con il telefono di tua nonna / Un mese senza specchi
+Milioni di follower che ti odiano / Dieci follower che ti adorano
+Rinunciare ai social per sempre / Rinunciare ai dolci per sempre
+Ogni tua ricerca letta ad alta voce / Ogni tuo acquisto annunciato a tutti
+La tua ultima litigata mandata a tutti i contatti / Una tua foto appena sveglio
+Capelli che crescono di un metro al giorno / Unghie che crescono di un centimetro all'ora
+Niente capelli / Niente denti davanti
+Una coda che si muove quando sei felice / Orecchie che si illuminano quando menti
+Profumare sempre di fritto / Profumare sempre di cane bagnato
+Avere sempre la faccia rossa / Avere sempre le mani sudate
+Un brufolo sul naso a ogni appuntamento / Un ciuffo ribelle in ogni foto
+Una risata imbarazzante / Una voce da cartone animato
+Lacrimare ogni volta che mangi / Sudare ogni volta che parli
+Dormire in piedi / Mangiare sdraiato
+Un prurito che non passa mai / Uno starnuto che non arriva mai
+Vestirti come a dieci anni / Vestirti come tuo nonno
+Un solo paio di scarpe per tutta la vita / Una sola maglietta per tutta la vita
+Portare i sandali con i calzini / Portare la cravatta con il costume
+Un superpotere inutile / Nessun superpotere, ma tanta fortuna
+Saper volare solo quando piove / Saper respirare sott'acqua solo d'inverno
+Una super forza, ma solo da arrabbiato / Una super velocità, ma solo all'indietro
+Guarire chiunque tranne te / Guarire solo te
+Far addormentare chi vuoi / Far dire la verità a chi vuoi
+Un drago piccolo come un gatto / Un gatto grande come un drago
+Un maggiordomo impiccione / Un cuoco che canta a squarciagola
+Un fantasma simpatico in casa / Un coinquilino vivo ma antipatico
+Una settimana nel passato / Una settimana nel futuro
+Vivere al tempo dei dinosauri / Vivere su una stazione spaziale
+Incontrare il te di dieci anni fa / Incontrare il te tra trent'anni
+Sapere la data della fine del mondo / Sapere come evitarla, ma nessuno ti ascolta
+Rileggere ogni tuo pensiero di ieri / Dimenticare tutto quello di ieri
+Rifare ogni scelta della tua vita / Non sapere mai come sarebbe andata
+Una vita senza rimpianti ma noiosa / Una vita piena di rimpianti e di avventure
+Non invecchiare mai fuori / Non invecchiare mai dentro
+Essere ricordato per una figuraccia / Non essere ricordato affatto
+Famoso dopo la morte / Famoso per una settimana
+Perdonare chi ti ha tradito / Essere perdonato per un tuo tradimento
+Dire al capo cosa pensi / Dire a tuo suocero cosa pensi
+Salvare il cane / Salvare l'album con tutte le foto di famiglia
+Rubare a un ricco / Mentire a un amico
+Un amico innocente in prigione / Tu in prigione al posto suo
+Aiutare tutti e non ricevere un grazie / Non aiutare nessuno e sentirsi in colpa
+Mangiare solo cibo senza sale / Mangiare solo cibo piccantissimo
+Mai più caffè / Mai più patatine
+Solo dolce per un mese / Solo salato per un mese
+Il gelato per primo / Il gelato per ultimo, ma sciolto
+Solo la crosta della pizza / Solo il centro della pizza
+Lasagna fredda / Gelato caldo
+Mangiare da solo al ristorante elegante / Mangiare in piedi con tutti gli amici
+Cena cucinata dal peggior cuoco del tavolo / Digiuno fino a domani
+Bere tutto con la cannuccia / Mangiare tutto con il cucchiaio
+Assaggiare tutto quello che dice il gruppo / Non scegliere mai più cosa mangiare
+Vacanza bellissima con la pioggia / Vacanza bruttissima con il sole
+Tenda in montagna con i lupi intorno / Albergo di lusso con gli scarafaggi
+Perdere la valigia all'andata / Perdere il portafoglio al ritorno
+Dodici ore di aereo nel posto in mezzo / Dodici ore di pullman in ultima fila
+Vedere cento posti di corsa / Vederne uno solo per bene
+Viaggio a sorpresa scelto dagli amici / Viaggio programmato minuto per minuto
+Essere inseguito da un'ape gigante / Essere inseguito da cento oche
+Una giornata nel corpo di un gatto / Una giornata nel corpo di un piccione
+Uno squalo in piscina / Un orso in salotto
+Condividere il letto con un serpente / Condividere la doccia con un ragno
+Sapere che c'è un fantasma in casa / Non sapere cos'è quel rumore
+Svegliarti in un bosco / Svegliarti su un palco
+Restare chiuso di notte in un museo / Restare chiuso di notte in un supermercato
+Detective in un giallo / Ladro in un film di rapine
+Il primo eliminato in un reality / Il vincitore che tutti odiano
+La tua vita in un film comico / La tua vita in un film d'amore
+Vincere un gioco e perdere un amico / Perdere sempre, ma farli ridere tutti
+Giocare con chi bara / Giocare con chi si arrabbia
+Rigore decisivo sbagliato in finale / Non giocare mai la finale
+Ballare da solo in mezzo alla pista / Cantare da solo in mezzo alla piazza
+Una festa a sorpresa per te / Una festa a sorpresa che si dimenticano di farti
+Capodanno a dormire / Ferragosto a lavorare
+Un discorso davanti a mille persone / Un ballo lento davanti ai tuoi parenti
 `).map(x => x.split(' / '));
 
 // la regola segreta che tutti i pazienti seguono: deve lasciare tracce nelle
