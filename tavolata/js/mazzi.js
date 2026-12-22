@@ -46,10 +46,11 @@ const testaRe = (gemma, pelo = '#f1ece6', pelo2 = '#b9aea6') => p('M-13-8C-19 2-
 const testaFante = (A, B, capelli = '#8a4b1f') => p('M-13-6C-19 4-17 14-14 17L14 17C17 14 19 4 13-6Z', capelli) + o(0, 0, 12, 13, PELLE) + occhi + p('M-3.5 8q3.5 2.8 7 0', 'none', ` stroke="${ROSSO}" stroke-width="2.2"`)
   + p('M-13-2C-13-10-8-13 0-12C8-13 13-10 13-2C9-7 4-8-2-8C-7-8-10-6-13-2Z', capelli) + p('M7-16C3-30 8-41 17-46C23-36 21-24 13-12Z', B) + p('M10-15C12-26 14-34 17-41', 'none', ' stroke-width="1.4"') + p('M-17-9C-18-24 14-28 17-10C8-15-8-15-17-9Z', A) + p('M-17-9C-8-15 8-15 17-10L16-5.5C8-10-8-10-16.5-4.5Z', B);
 
-// il braccio col seme alzato, uguale per fante e re: la mano è in (83,90)
-const tiene = (s, n) => n.alto ? metti(n.dis, 83, s === 's' ? 62 : 66, s === 's' ? .85 : .84) : metti(n.dis, s === 'c' ? 79 : 80, s === 'c' ? 70 : 72, .53);
-const mano = o(83, 91, 5.5, 5, PELLE);
-const braccio = c => p('M64 74C74 75 80 82 80 90L87 92C90 102 84 111 75 109C66 106 62 96 61 88Z', c);
+// il braccio col seme alzato, uguale per fante e re. Il seme sta sempre davanti a
+// tutto, intero (l'utente); solo spada e bastone hanno la mano sopra, che li impugna
+const inMano = (s, n, dis, x, y, g, mx, my) => { const m = o(mx, my, 5.5, 5, PELLE), d = metti(dis, x, y, g); return n.alto ? d + m : m + d; };
+const alza = (s, n, c) => p('M64 74C74 75 80 82 80 90L87 92C90 102 84 111 75 109C66 106 62 96 61 88Z', c)
+  + (s === 's' ? inMano(s, n, n.dis, 83, 62, .85, 83, 91) : s === 'b' ? inMano(s, n, n.dis, 81, 66, .82, 82, 91) : s === 'c' ? inMano(s, n, n.dis, 79.5, 74, .53, 86, 86) : inMano(s, n, n.dis, 80, 76, .53, 86, 94));
 
 // ---- fante: in piedi, cappello con la piuma, calzamaglia di due colori
 const fante = (s, n) => p('M41 110L37 146H49L54 112Z', n.B) + p('M54 110L60 146H72L67 110Z', n.A2) + p('M38 143C30 145 24 149 23 155H49V143Z', LEGNO2) + p('M60 143V155H86C85 149 79 145 71 143Z', LEGNO2)
@@ -57,7 +58,7 @@ const fante = (s, n) => p('M41 110L37 146H49L54 112Z', n.B) + p('M54 110L60 146H
   + p('M38 72C36 88 33 102 30 116L37 121L43 115L49 122L54 115L60 122L65 115L71 121L78 116C75 102 72 88 70 72C62 67 46 67 38 72Z', n.A) + p('M54 78V114', 'none', ` stroke="${n.A2}"`)
   + p('M35 96C46 100 62 100 73.5 96L74.8 103C62 107 46 107 33.5 103Z', ORO) + p('M50 97.5h8v8.5h-8z', ORO2) + o(39.5, 99, 4.5, 4, PELLE)
   + p('M42 70C46 80 62 80 66 70C62 66 46 66 42 70Z', BIANCO) + metti(testaFante(n.A, n.P, n.chioma), 53, 52)
-  + tiene(s, n) + braccio(n.A) + mano;
+  + alza(s, n, n.A);
 
 // ---- re: corona, barba, mantello con l'ermellino
 const coda = (x, y) => p(`M${x} ${y}c-2 3-2 6 0 7c2-1 2-4 0-7z`, NERO, ' stroke-width="1"');
@@ -67,7 +68,7 @@ const re = (s, n) => p('M52 74C28 76 14 98 9 155H97C92 98 76 76 52 74Z', n.A) + 
   + p('M46 86L40 155H66L60 86Z', n.B) + p('M53 100l4 6l-4 6l-4-6zM53 118l4.5 6l-4.5 6l-4.5-6zM53 136l5 6.5l-5 6.5l-5-6.5z', ORO2, ' stroke-width="1.6"')
   + p('M32 82C20 90 16 104 24 113L38 113C32 106 34 98 42 93Z', n.A2) + o(37, 111, 5, 5, PELLE)
   + p('M30 84C33 70 73 70 76 84C70 95 36 95 30 84Z', BIANCO) + coda(36, 80) + coda(70, 80) + coda(42, 86) + coda(64, 86)
-  + metti(testaRe(n.P, ...n.barba), 53, 54) + tiene(s, n) + braccio(n.A2) + mano;
+  + metti(testaRe(n.P, ...n.barba), 53, 54) + alza(s, n, n.A2);
 
 // ---- cavallo: il cavaliere col seme alzato, il cavallo di profilo
 const cavallo = (s, n) => { const [K, K2, K3] = n.K; return p('M82 96C98 92 100 116 94 142C90 136 86 124 80 114Z', K3)
@@ -78,9 +79,9 @@ const cavallo = (s, n) => { const [K, K2, K3] = n.K; return p('M82 96C98 92 100 
   + p('M50 90C58 95 68 92 76 90L78 109C70 115 58 115 51 112Z', n.B) + p('M50.5 106C58 110 70 109 77.5 103L78 109C70 115 58 115 51 112Z', ORO)
   + p('M58 86C55 96 54 106 55 116H65C66 106 68 98 70 90Z', n.A2) + p('M54.5 112C54 118 50 120 46 122C44 125 45 128 48 128H65L65.5 112Z', LEGNO2)
   + p('M51 92C48 76 50 62 62 60C74 60 79 74 75 92C68 96 58 96 51 92Z', n.A) + p('M50.5 84C58 88 69 88 76 84L75.5 91C68 95 58 95 51.5 91Z', ORO)
-  + metti(n.dis, n.alto ? 86 : 82, s === 's' ? 36 : s === 'b' ? 38 : 43, n.alto ? .62 : .46)
   + p('M56 68C48 72 43 78 47 85L56 84C54 80 56 78 60 76Z', n.A2) + o(51, 85, 4, 4, PELLE)
-  + p('M70 64C77 64 82 62 86 57L91 63C88 71 80 77 71 78Z', n.A2) + o(88, 59, 4.6, 4.6, PELLE) + metti(testaFante(n.A, n.P, n.chioma), 60, 45, .8); };
+  + p('M70 64C77 64 82 62 86 57L91 63C88 71 80 77 71 78Z', n.A2) + metti(testaFante(n.A, n.P, n.chioma), 60, 45, .8)
+  + inMano(s, n, n.dis, n.alto ? 86 : 83.5, s === 's' ? 36 : s === 'b' ? 38 : s === 'c' ? 45 : 42, n.alto ? .62 : .43, s === 'c' ? 89 : 88, s === 'c' ? 55 : 59); };
 
 // ---- gli assi: il seme grande, e nei denari l'aquila a due teste
 const meta = p('M58 84C66 71 80 66 92 68C95 70 95 74 93 76C97 81 97 86 94 89C97 94 96 100 92 102C94 108 92 113 87 114C87 120 83 123 78 122C76 126 70 126 66 122L58 112Z', NERO)
@@ -95,7 +96,7 @@ const asso = s => s === 'd' ? aquila
   : metti(bastone, 50, 96, 1.2) + foglia(68, 64, -30, 1.2) + foglia(31, 74, 205, 1.2);
 
 // la linguetta col valore, uguale per i due mazzi
-const carta = (alta, dis, col, v) => `<svg viewBox="0 0 100 ${alta}" aria-hidden="true"><g stroke="${NERO}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${dis}</g><path d="M0 0H31V29C31 34 28 37 23 37H0Z" fill="${col}"/><text x="15" y="${v === '10' ? 28 : 29}" text-anchor="middle" font-size="${v === '10' ? 26 : 31}"${v === '10' ? ' letter-spacing="-2"' : ''} fill="#fff">${v}</text></svg>`;
+const carta = (alta, dis, col, v) => `<svg viewBox="0 0 100 ${alta}" aria-hidden="true"><g stroke="${NERO}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${dis}</g><path d="M0 0H31V29C31 34 28 37 23 37H0Z" fill="${col}"/><text x="15.5" y="${v === '10' ? 26 : 29}" text-anchor="middle" font-size="${v === '10' ? 22 : 31}" fill="#fff">${v}</text></svg>`;
 
 const NOMI = { A: 'asso', F: 'fante', C: 'cavallo', R: 're', J: 'fante', Q: 'donna', K: 're' };
 // una carta napoletana è valore+seme: '7d' sette di denari, 'Rs' re di spade.
