@@ -40,6 +40,8 @@ g.start = () => {
     mostra(s);
   }, setup);
 };
+// chi ha aperto la stanza e ha ricaricato la pagina: dritto alle carte (T.rete.torna)
+g.riprendi = () => { const s = T.get('otto'); if (s && s.rete) mostra(s); else g.start(); };
 
 const setup = () => {
   const c = Object.assign({ n: 4, spec: true }, T.get('otto:opz', {}));
@@ -163,6 +165,12 @@ g.mossa = (s, m) => {
   else if (m === PESCA) { if (s.pesca || !s.pescata && puoPescare(s)) pesca(s); }
   else if (m === PASSO) { if (s.pescata || !puoPescare(s)) passo(s); }
   else if (k && buona(s, k)) gioca(s, k);
+};
+// per chi non risponde (T.rete.partita): una carta che va, se no pesca, se no passa
+g.caso = s => {
+  if (s.fase === 'seme') return SEME + T.rnd(4);
+  const l = s.mani[s.tocca].map((k, i) => buona(s, k) ? i : -1).filter(i => i >= 0);
+  return l.length ? T.pick(l) : s.pesca || !s.pescata && puoPescare(s) ? PESCA : PASSO;
 };
 // agli altri non si dice che carta hai pescato; quello che non si vede non si manda (600 caratteri in tutto)
 g.nascondi = (s, j) => ({ pescata: j === s.tocca ? s.pescata : null, pila: [...(s.pila.length > 1 ? [''] : []), cima(s)], spec: undefined, verso: undefined, primo: undefined, fermi: undefined, riprendi: undefined, vinte: s.fase === 'fine' ? s.vinte : undefined });

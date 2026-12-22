@@ -88,13 +88,17 @@ const match = cfg => {
 // comincia la squadra del primo. Chi apre fa girare i turni e tiene i punti. Le carte le pesca chi spiega, dal suo mazzo. Del
 // turno k, in a/p<partita>_<k>_… (T.rete.pezzo): s com'è il turno (la carta, i punti,
 // l'ora, la fine: lo scrive chi spiega), f l'ultimo fischio degli avversari.
-// shortcut: chi apre e ricarica la pagina perde i punti (si riapre la stanza); se serve, «Torna» come nel Telefono senza fili
-const turniTel = (cfg, nomi, ids, mio, stanza) => {
-  const r = Date.now(), m = nomi.map(x => [...x].slice(0, 14).join('')), score = [0, 0], giro = [0, 0];
-  let k = 0, team = 0;
+// prima: lo stato salvato (T.rete.ricorda), se chi apre ha ricaricato la pagina
+const turniTel = (cfg, nomi, ids, mio, stanza, prima) => {
+  const corto = x => [...x].slice(0, 14).join('');
+  const r = prima ? prima.r : Date.now(), m = nomi.map(corto), score = prima ? prima.score : [0, 0], giro = prima ? prima.giro : [0, 0];
+  let k = prima ? prima.k + 1 : 0, team = prima ? prima.team : 0;
   T.inCorso = true;
   const manda = () => {
-    const membri = m.map((_, i) => i).filter(i => i % 2 === team), e = membri[giro[team] % membri.length];
+    // chi è arrivato adesso va in fondo (nell'altra squadra rispetto all'ultimo), chi è uscito non spiega
+    T.rete.arrivi(ids).forEach(([id, x]) => { ids.push(id); nomi.push(x); m.push(corto(x)); });
+    T.rete.ricorda(g, { cfg, nomi, ids, mio, stanza, r, k, team, score, giro });
+    const tutti = m.map((_, i) => i).filter(i => i % 2 === team), qui = tutti.filter(i => !T.rete.via(ids[i])), membri = qui.length ? qui : tutti, e = membri[giro[team] % membri.length];
     const busta = j => ({ r, k, j, m, s: score, t: cfg.t, w: cfg.goal, e });
     T.rete.tavolo(g, ids, busta);
     g.tavolo(busta(mio), stanza, { avanti });
@@ -228,5 +232,8 @@ g.tavolo = (d, stanza, capo) => {
   T.view(T.screen(g.name, segno + '<div class="who"><p class="lead">Un attimo…</p></div>'), resta);
 };
 
+g.entra = true;
+g.riprendi = x => turniTel(x.cfg, x.nomi, x.ids, x.mio, x.stanza, x);
+g.via = (d, ...a) => turniTel(d.cfg, ...a);
 T.add(g);
 }

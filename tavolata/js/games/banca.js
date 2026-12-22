@@ -38,7 +38,7 @@ const setup = () => {
       // con più telefoni i conti sono di chi è nella stanza; a ognuno arriva il suo posto
       T.rete.apri(g, 2, (nomi, ids, mio, stanza) => {
         const s = { nomi: nomi.map(x => [...x].slice(0, 14).join('')), saldi: Array(nomi.length).fill(base), mosse: [], base, tel: Date.now(), stanza, fatte: [] };
-        ascoltaMosse(s);
+        ascoltaMosse(s); T.rete.ricorda(g);
         T.rete.tavolo(g, ids, j => ({ r: s.tel, j }));
         via(s);
       });
@@ -135,7 +135,6 @@ const muovi = (s, m) => {
 // come col telefono solo; gli altri vedono il loro conto e da lì incassano o pagano. La loro
 // mossa va in a/m<partita>_<posto>_<ora> («da,a,quanto», -1 la banca): la banca la controlla,
 // la fa una volta sola (s.fatte resta salvato con i conti) e scrive i conti in bacheca.
-// shortcut: chi fa la banca e ricarica la pagina tiene i conti ma non riceve più le mosse degli altri; se serve, un tasto per riaprire la stanza
 let ascolto = null;   // { r: la partita, stop }: la banca o chi entra, in stanza
 const segno = r => r ? `<i hidden data-banca="${r}"></i>` : '';
 // cambiando schermata fuori dalla banca si smette di ascoltare
@@ -144,7 +143,9 @@ const banca = s => {
   const r = s.tel && ascolto && ascolto.r === s.tel ? s.tel : 0;
   return { r, via: m => muovi(s, m), torna: () => conti(s) };
 };
+let vivo = null;   // i conti della banca in stanza
 const ascoltaMosse = s => {
+  vivo = s;
   if (ascolto) ascolto.stop();
   const pre = `m${s.tel.toString(36)}_`;
   ascolto = { r: s.tel, stop: T.rete.pezzi(s.stanza, pre, v => {
@@ -204,5 +205,16 @@ g.tavolo = (d, stanza) => {
   mio();
 };
 
+// chi fa la banca e ha ricaricato la pagina: i conti sono salvati, si torna ad ascoltare
+g.riprendi = () => { const s = T.get('banca'); if (!s || !s.tel) return g.start(); ascoltaMosse(s); conti(s); };
+// chi arriva a partita avviata apre un conto con i soldi dell'inizio
+g.arriva = (id, nome) => {
+  const s = T.get('banca');
+  if (!s || !s.tel || !ascolto || ascolto.r !== s.tel || s.nomi.length >= g.max) return false;
+  vivo.nomi.push([...nome].slice(0, 14).join('')); vivo.saldi.push(vivo.base);
+  salva(vivo); T.rete.tavolo(g, [id], () => ({ r: vivo.tel, j: vivo.nomi.length - 1 }));
+  if (document.querySelector('.conti')) conti(vivo);
+  return true;
+};
 T.add(g);
 }

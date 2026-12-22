@@ -25,7 +25,7 @@ const mazzo = ed => {
 let punti = {}, turno = 0;
 
 const g = {
-  id: 'indovina', min: 3, max: 30, telefoni: true, name: 'Indovina chi sono', color: 'lilac', meta: 'Da 3 · domande sì o no, a edizioni',
+  id: 'indovina', min: 3, max: 30, telefoni: true, entra: true, name: 'Indovina chi sono', color: 'lilac', meta: 'Da 3 · domande sì o no, a edizioni',
   icon: T.icon('<path d="M28 38C28 22 40 12 52 12c14 0 24 10 24 23 0 11-7 16-14 21-5 4-6 6-6 12v4H42v-6c0-9 4-14 11-19 6-4 9-7 9-12 0-6-4-10-10-10-7 0-10 5-10 13z"/><circle cx="49" cy="86" r="8"/>'),
   rules: '<ol><li>Chi indovina <b>non guarda</b>: il telefono lo tengono gli altri, che vedono chi è.</li><li>Fa domande a cui si risponde solo <b>sì</b> o <b>no</b>. Gli altri toccano Sì o No: ogni domanda si conta.</li><li>Quando pensa di saperlo, lo dice. Giusto? <b>Indovinato!</b></li><li>Meno domande servono, <b>più punti</b> si fanno. Poi tocca al prossimo.</li></ol>'
 };
@@ -71,7 +71,12 @@ const partita = (ed, lim, tel) => {
 
   // ---- 1. a chi tocca: lui legge le domande che aiutano, poi dà il telefono
   const passa = () => {
-    if (tel) return manda(m.next());
+    if (tel) {
+      // chi è arrivato adesso entra in fila, chi è uscito si salta
+      T.rete.arrivi(tel.ids, g.max).forEach(([id, x]) => { tel.ids.push(id); nomi.push(x); });
+      while (T.rete.via(tel.ids[turno % nomi.length])) turno++;
+      return manda(m.next());
+    }
     const aiuto = T.shuffle(domande(ed)).slice(0, 4);
     T.view(T.screen(g.name, `<div class="who">${conNomi ? `<p class="lead">Tocca ${T.ad(chi())}</p><p class="n">${T.esc(chi())}</p>` : '<p class="n">Chi indovina?</p>'}
       <p>${conNomi ? 'Non guardare' : 'Chi indovina non guarda'}: il telefono lo tengono gli altri.</p></div>

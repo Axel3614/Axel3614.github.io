@@ -104,8 +104,6 @@ const controlla = () => {
 // Le cartelle le fa chi apre (così sa chi vince) e le manda con T.rete.tavolo; a
 // ogni numero scrive in bacheca i numeri usciti e i premi già vinti, con chi li ha
 // fatti. Chi ha le cartelle non manda niente: il suo telefono segna da solo.
-// shortcut: chi entra a partita cominciata non ha cartelle fino alla prossima
-// («Continua la partita» o una nuova); se serve, mandarle anche a lui da «Comincia».
 const ORE6 = 6 * 3600e3;
 const stanza = () => { const x = T.get('tombola:rete'); return x && Date.now() - x.r < ORE6 ? x : null; };
 const codifica = c => c.flat(2).map(n => String(n).padStart(2, '0')).join('');
@@ -154,12 +152,23 @@ const tutti = () => {
         ids.forEach((id, j) => { if (j !== mio) c[id] = (vecchia && vecchia.c[id]) || serie().slice(0, k); });
         if (!vecchia) { T.set('tombola:estratti', []); T.set('tombola:premi', []); T.set('tombola:chi', {}); }
         const rete = { r: vecchia ? vecchia.r : Date.now(), k, ids, nomi, c };
-        T.set('tombola:rete', rete); manda(rete); tabellone();
+        T.set('tombola:rete', rete); T.rete.ricorda(g); manda(rete); tabellone();
       });
     };
     el.querySelector('#go').onclick = () => apri(resta ? v : null);
     if (resta) el.querySelector('#nuova').onclick = () => { T.set('tombola:rete', null); T.set('tombola:estratti', []); tutti(); };
   });
+};
+// chi apre e ha ricaricato la pagina: cartelle e numeri sono salvati
+g.riprendi = () => stanza() ? tabellone() : g.start();
+// chi arriva a partita avviata prende le sue cartelle, come a tavola: i numeri già usciti si segnano da soli
+g.arriva = (id, nome) => {
+  const v = stanza();
+  if (!v) return false;
+  v.ids.push(id); v.nomi.push(nome); v.c[id] = serie().slice(0, v.k);
+  T.set('tombola:rete', v);
+  T.rete.tavolo(g, [id], () => ({ r: v.r, c: codifica(v.c[id]) }));
+  return true;
 };
 // chi entra: le sue cartelle; i numeri e i premi arrivano dalla bacheca
 g.tavolo = (d, s) => {

@@ -601,10 +601,11 @@ const play = (cfg, names, ids) => {
     [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => T.tone(f, .2), k * 130));
     const [verbo, chiV] = FINE[w] || ['Vince', RUOLI[w].un], solo = chi('solitario');
     const loro = w === 'amanti' ? st.amanti : FINE[w] ? [] : tutti.filter(j => ruolo[j] === w);
+    if (ids) T.rete.finale({ lead: verbo, w: chiV, p: tutti.map(j => `${names[j]}: ${RUOLI[ruolo[j]].nome}`).join(', ').slice(0, 900), bad: w === 'lupi' });
     T.view(T.screen(g.name, `<div class="reveal${['lupi', 'solitario', 'assassino', 'piromane', 'setta'].includes(w) ? ' bad' : ''}" style="--c:var(--sky)"><p>${verbo}</p><p class="w${chiV.length > 14 ? ' lunga' : ''}">${chiV}</p>
       ${loro.length ? `<p class="fa"><b>${e(loro.map(nm))}</b></p>` : w === 'lupi' && solo >= 0 ? `<p class="fa">Ma non ${nm(solo)}: il lupo solitario vince solo se resta l'ultimo.</p>` : ''}</div>${elenco(' aperti')}`,
     `<button class="btn big" id="again">Nuova partita</button><button class="btn alt" id="set">Impostazioni</button>`), el => {
-      el.querySelector('#again').onclick = () => play(cfg, names, ids);
+      el.querySelector('#again').onclick = () => ids ? T.rete.ancora() : play(cfg, names);
       el.querySelector('#set').onclick = g.start;
     });
   };
@@ -617,5 +618,6 @@ const play = (cfg, names, ids) => {
   if (ids) T.rete.segreti(g, ids, tutti.map(segreto), inizio); else passa();
 };
 
+g.entra = true;
 T.add(g);
 }

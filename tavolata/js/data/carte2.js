@@ -863,4 +863,76 @@ Toccatevi i capelli prima di ogni risposta.
 Guardate la persona alla vostra destra prima di ogni risposta.
 Se lo psicologo dice la parola «no», sobbalzate tutti.
 Se lo psicologo si tocca la faccia, sbadigliate.
+Rispondete come se foste la seconda persona alla vostra destra.
+Rispondete come se foste la persona più giovane del tavolo.
+Rispondete come se foste vostro padre.
+Rispondete come se foste vostra nonna.
+Rispondete come se foste il padrone o la padrona di questa casa.
+Rispondete come se foste il vostro migliore amico.
+Rispondete come se foste voi tra dieci anni.
+Rispondete come se foste la persona che ha parlato prima di voi.
+Le prime tre risposte del gioco sono vere, tutte le altre false.
+Chi ha una maglia chiara mente, gli altri dicono la verità.
+Chi ha un anello o un bracciale mente, gli altri dicono la verità.
+Chi ha il telefono sul tavolo mente, gli altri dicono la verità.
+Chi è più alto dello psicologo mente, gli altri dicono la verità.
+Chi ha un animale in casa mente, gli altri dicono la verità.
+Chi ha un nome con la A mente, gli altri dicono la verità.
+Mentite solo quando lo psicologo vi guarda negli occhi.
+Mentite solo se la domanda comincia per «che».
+Dite sempre la verità, ma cambiate il nome delle persone.
+Siete tutti medici, e il paziente è lo psicologo.
+Siete tutti attori dello stesso film: decidete voi quale.
+Siete tutti in vacanza nello stesso posto, da una settimana.
+Siete tutti sulla Luna.
+Siete tutti sposati tra voi, e litigate spesso.
+Siete tutti fratelli e sorelle.
+Siete tutti spie in missione, e la missione è segreta.
+Siete tutti vampiri, ma non volete farlo sapere.
+Siete tutti gatti.
+Siete tutti chef, e pensate solo alla cucina.
+Siete tutti bagnini in servizio.
+Siete tutti supereroi in incognito.
+Siete tutti concorrenti dello stesso quiz in TV.
+Siete tutti svegli da tre giorni.
+Siete tutti affamati, e pensate solo a quello.
+Siete tutti convinti che oggi sia Natale.
+Siete tutti convinti di essere al mare.
+Siete tutti convinti che lo psicologo sia famoso.
+Avete tutti paura della stessa cosa: scegliete quale.
+Avete tutti un segreto sullo psicologo, e vi scappa da ridere.
+Avete tutti freddo, anche se fa caldo.
+Avete tutti fretta di andare via.
+Vivete tutti nell'anno 2200.
+Venite tutti dallo stesso paese inventato, con le sue strane usanze.
+Lo psicologo è il vostro professore, e non avete studiato.
+Lo psicologo è il vostro capo, e volete un aumento.
+Lo psicologo è un poliziotto, e avete qualcosa da nascondere.
+Lo psicologo oggi compie gli anni, e gli preparate una sorpresa.
+Ogni risposta deve nominare il tempo che fa.
+Ogni risposta deve contenere il nome di una città.
+Ogni risposta deve contenere la parola «sempre».
+Ogni risposta deve nominare un membro della famiglia.
+Ogni risposta deve nominare un vestito.
+Ogni risposta deve nominare un mestiere.
+Ogni risposta deve cominciare con «Dipende».
+Ogni risposta deve cominciare con l'ultima parola della domanda.
+Ogni risposta deve finire con una parola che finisce per O.
+Ogni risposta deve fare un complimento allo psicologo.
+Ogni risposta deve contenere una lamentela.
+Ogni risposta deve avere una sola parola.
+Ogni risposta deve contenere il titolo di un film.
+Ogni risposta deve contenere un giorno della settimana.
+Ringraziate lo psicologo prima di ogni risposta.
+Fate un sospiro prima di ogni risposta.
+Rispondete solo dopo aver contato fino a tre nella vostra testa.
+Rispondete parlando pianissimo, sempre più piano.
+Rispondete come se foste al telefono.
+Toccatevi il naso ogni volta che dite una bugia, e ditene tante.
+Incrociate le braccia prima di ogni risposta.
+Guardate il soffitto mentre rispondete.
+Se lo psicologo ride, fate tutti finta di offendervi.
+Se lo psicologo dice un nome, risponde la persona accanto.
+Dopo ogni risposta, la persona accanto dice «è vero».
+Una risposta triste e una allegra, a turno.
 `);

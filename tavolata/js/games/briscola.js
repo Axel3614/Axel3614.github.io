@@ -32,6 +32,8 @@ g.start = () => {
   // il telefono può essere in altre mani: prima la copertina, poi le carte
   T.riprendi(g, s, () => { s.fase = 'copri'; mostra(s); }, setup);
 };
+// chi ha aperto la stanza e ha ricaricato la pagina: dritto alle carte (T.rete.torna)
+g.riprendi = () => { const s = T.get('briscola'); if (s && s.rete) mostra(s); else g.start(); };
 
 const setup = () => {
   const c = T.get('briscola:opz', {});
@@ -98,6 +100,7 @@ const mostra = (s, nuova) => {
 g.disegna = (s, j, mossa) => s.fase === 'fine' ? fine(s) : turno(s, j, mossa);
 // la mossa è il posto della carta nella mano; agli altri non si dice che carta hai pescato
 g.mossa = (s, m) => { const k = s.mani[s.tocca][m]; if (k) gioca(s, k); };
+g.caso = s => T.rnd(s.mani[s.tocca].length);   // per chi non risponde (T.rete.partita)
 g.nascondi = (s, j) => ({ nuove: s.nuove.map((k, i) => i === j ? k : null) });
 
 // in mezzo: il mazzo con la briscola (finito il mazzo resta il seme) e il giro, con

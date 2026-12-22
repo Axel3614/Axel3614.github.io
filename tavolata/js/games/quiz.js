@@ -166,20 +166,29 @@ const partita = (cfg, membri) => {
 // arriva dalla squadra giusta. Della domanda k, in a/z<partita>_<k>_… (T.rete.pezzo):
 // t<posto> la risposta di ognuno, v com'è la domanda (la fase, l'ora, le sbagliate, chi
 // prende i punti), scritto solo da chi apre.
-// shortcut: chi apre e ricarica la pagina perde i punti (si riapre la stanza); se serve, «Torna» come nel Telefono senza fili
-const turniTel = (cfg, nomi, ids, mio, stanza) => {
-  const r = Date.now(), m = nomi.map(x => [...x].slice(0, 14).join('')), n = cfg.sq, punti = Array(n).fill(0), mazzo = domande(cfg);
-  let k = 0, s = [], turno = T.rnd(n);
+// prima: lo stato salvato (T.rete.ricorda), se chi apre ha ricaricato la pagina
+const turniTel = (cfg, nomi, ids, mio, stanza, prima) => {
+  const corto = x => [...x].slice(0, 14).join('');
+  const r = prima ? prima.r : Date.now(), m = nomi.map(corto), n = cfg.sq, punti = prima ? prima.punti : Array(n).fill(0), mazzo = domande(cfg);
+  let k = prima ? prima.k : 0, s = prima ? prima.s : [], turno = prima ? prima.turno : T.rnd(n);
+  // chi è arrivato adesso va nella squadra con meno gente
+  const nuovi = () => T.rete.arrivi(ids).forEach(([id, x]) => {
+    ids.push(id); nomi.push(x); m.push(corto(x));
+    const quanti = Array.from({ length: n }, (_, q) => s.filter(y => y === q).length);
+    s.push(quanti.indexOf(Math.min(...quanti)));
+  });
   T.inCorso = true;
   // a ognuno la sua busta; la risposta giusta (x) solo a chi apre
   const manda = (d, x) => {
     k++;
+    T.rete.ricorda(g, { cfg, nomi, ids, mio, stanza, r, k, s, punti, turno });
     const busta = j => ({ r, k, j, m, s, n, p: punti, f: cfg.fino, t: cfg.t, ...d });
     T.rete.tavolo(g, ids, busta);
     g.tavolo({ ...busta(mio), x }, stanza, capo);
   };
-  const mescola = () => { s = []; T.shuffle(m.map((_, i) => i)).forEach((i, q) => { s[i] = q % n; }); manda({ o: 'sq' }); };
+  const mescola = () => { nuovi(); s = []; T.shuffle(m.map((_, i) => i)).forEach((i, q) => { s[i] = q % n; }); manda({ o: 'sq' }); };
   const domanda = () => {
+    nuovi();
     const [cat, [testo, ...risposte]] = mazzo.next(), ordine = T.shuffle([0, 1, 2]);
     manda({ o: 'q', c: turno % n, q: [cat, testo, ...ordine.map(i => risposte[i])] }, ordine.indexOf(0));
   };
@@ -197,7 +206,7 @@ const turniTel = (cfg, nomi, ids, mio, stanza) => {
     },
     nuova: () => { punti.fill(0); turno = T.rnd(n); domanda(); }
   };
-  mescola();
+  if (s.length) domanda(); else mescola();
 };
 // d arriva da fuori: r la partita, k la busta, j il mio posto, m i nomi, s la squadra di
 // ognuno, n quante squadre, p i punti, f a quanto si vince, t i secondi; o cosa mostrare:
@@ -304,9 +313,14 @@ g.tavolo = (d, stanza, capo) => {
     });
     if (capo) scrivi();
     mostra();
+    // senza tempo una squadra che non risponde fermerebbe tutti: chi apre può andare avanti
+    if (capo && !sec) T.rete.salta(el, '', 'Non rispondono: tempo scaduto', () => { el.querySelector('#salta').disabled = false; decidi(-1); });
     return () => { fermaT(); setTimeout(() => { if (!document.querySelector(`[data-turno="${id}"]`)) stop(); }); };
   });
 };
 
+g.entra = true;
+g.riprendi = x => turniTel(x.cfg, x.nomi, x.ids, x.mio, x.stanza, x);
+g.via = (d, ...a) => turniTel(d.cfg, ...a);
 T.add(g);
 }

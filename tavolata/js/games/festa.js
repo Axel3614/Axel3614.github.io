@@ -2,7 +2,7 @@
 // --- Chi è più propenso: versione Impostore ---
 const all = n => [...Array(n).keys()];
 const pi = {
-  id: 'propimp', min: 3, max: 30, telefoni: true, name: 'Propenso: versione Impostore', color: 'coral', meta: 'Da 3 · uno ha una domanda diversa',
+  id: 'propimp', min: 3, max: 30, telefoni: true, entra: true, name: 'Propenso: versione Impostore', color: 'coral', meta: 'Da 3 · uno ha una domanda diversa',
   icon: T.icon('<circle cx="34" cy="50" r="22"/><circle cx="72" cy="50" r="16" opacity=".55"/><path d="M50 8l7 18H43z"/>'),
   rules: '<ol><li>Il telefono passa a tutti: ognuno legge la domanda “Chi è più propenso a…”. L’impostore ne legge una <b>diversa</b>, ma non sa di essere l’impostore.</li><li>Al tre, tutti indicano qualcuno.</li><li>Poi si legge ad alta voce la domanda vera: chi ha indicato in modo strano?</li><li>Si vota l’impostore e si svela. Pareggio? Si rivota solo tra loro, e loro non votano.</li></ol><p><b>Ognuno col suo telefono</b>: si indica e si vota dal telefono, e tutti vedono chi ha indicato chi.</p>'
 };
@@ -42,7 +42,7 @@ const playPI = (cfg, nomi, ids) => {
     T.inCorso = null;
     if (ids) T.rete.finale({ lead: "L'impostore era", w: names[imp], p: `La sua domanda: chi è più propenso a ${q2}?`, bad: true });
     T.view(T.screen(pi.name, `<div class="reveal bad"><p>L'impostore era</p><p class="w">${T.esc(names[imp])}</p><p>La sua domanda: chi è più propenso a ${T.esc(q2)}?</p></div>`,
-      `<button class="btn big" id="again">Nuovo giro</button>`), e3 => { e3.querySelector('#again').onclick = () => playPI(cfg, nomi, ids); });
+      `<button class="btn big" id="again">Nuovo giro</button>`), e3 => { e3.querySelector('#again').onclick = () => ids ? T.rete.ancora() : playPI(cfg); });
   };
   const point = () => ids ? vota() : T.view(T.screen(pi.name, `<p class="say">1… 2… 3… indicate!</p><p class="lead">Poi leggete la domanda vera e cercate chi ha indicato in modo strano.</p>`,
     `<button class="btn big" id="q">Mostra la domanda vera</button>`), el => {
@@ -116,7 +116,7 @@ T.add(ff);
 
 // --- Addestratore di delfini ---
 const df = {
-  id: 'delfino', min: 4, max: 30, telefoni: true, name: 'Addestratore di delfini', color: 'sky', meta: 'Da 4 · guidate il delfino con i “sì”',
+  id: 'delfino', min: 4, max: 30, telefoni: true, entra: true, name: 'Addestratore di delfini', color: 'sky', meta: 'Da 4 · guidate il delfino con i “sì”',
   icon: T.icon('<path d="M8 62c18-34 58-44 84-22-10 0-16 4-20 10 6 6 8 14 6 22-8-8-18-10-28-8-14 4-28 6-42-2z"/><circle cx="72" cy="46" r="4" fill="var(--c)" style="fill:var(--c)"/>'),
   rules: '<ol><li>Si sceglie il delfino: si allontana o si tappa le orecchie.</li><li>Gli altri leggono l’azione segreta.</li><li>Il delfino torna e prova a fare cose a caso. Gli altri non parlano: dicono solo “Sì!” (o fischiano) quando si avvicina all’azione giusta.</li><li>Il delfino vince quando fa l’azione. Poi tocca a un altro.</li></ol>'
 };
@@ -137,7 +137,7 @@ df.start = () => {
     a = d.next();
     T.rete.segreti(df, ids, nomi.map((_, k) => k === j
       ? { lead: 'Sei', w: 'il delfino', p: 'Fai cose a caso e ascolta i «Sì!»: quando sei vicino all\'azione giusta, li senti.' }
-      : { lead: 'L\'azione segreta', w: a, p: `Il delfino è ${nomi[j]}: da ora parlate solo con «Sì!».` }), () => vai(() => tel(nomi, ids)));
+      : { lead: 'L\'azione segreta', w: a, p: `Il delfino è ${nomi[j]}: da ora parlate solo con «Sì!».` }), () => vai(T.rete.ancora));
   };
   // il delfino prova, poi si svela l'azione
   const vai = ancora => T.view(T.screen(df.name, `<p class="say">Delfino, tocca a te!</p><p class="lead">Fai cose a caso e ascolta i “Sì!”.</p>`,

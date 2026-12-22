@@ -773,6 +773,106 @@ Una cosa che piace ai bambini
 Una cosa che piace ai nonni
 Una cosa che non esisteva ai tempi dei nonni
 Una cosa che si cerca su Internet
+Un animale della fattoria o della foresta
+Un piatto di pasta o un secondo
+Una cosa da mettere in un panino
+Una cosa che si mangia a colazione
+Una cosa che si mangia al cinema o alle feste
+Una regione, un fiume o un monte
+Un monumento o un posto famoso
+Un nome da nonno o da nonna
+Un nome straniero
+Uno sportivo famoso
+Un attore o un'attrice
+Un personaggio di un libro
+Un supereroe o un cattivo
+Un programma della TV
+Un gioco da fare in gruppo
+Un gioco o un giocattolo di una volta
+Un hobby strano
+Un lavoro che non vorresti fare
+Un lavoro da sogno
+Una materia o una cosa che si studia
+Una parola con la doppia
+Una parola di tre sillabe
+Una parola che i nonni usano ancora
+Una parola in dialetto
+Una parola difficile
+Una parola d'altri tempi
+Una cosa da dire al primo appuntamento
+Una cosa da non dire mai a una suocera
+Una scusa per non uscire
+Una scusa per non aver fatto i compiti
+Una bugia che si dice ai bambini
+Un motivo per festeggiare
+Un motivo per piangere al cinema
+Un consiglio da dare a un amico
+Un desiderio da chiedere al genio
+Un nome per una barca
+Un nome per una pizzeria
+Un nome per una band
+Una cosa blu
+Una cosa marrone
+Una cosa quadrata
+Una cosa trasparente
+Una cosa leggera
+Una cosa dura
+Una cosa lenta
+Una cosa veloce
+Una cosa che brilla
+Una cosa che scivola
+Una cosa che si rovescia
+Una cosa che si piega
+Una cosa che si riempie
+Una cosa che si lava
+Una cosa che si regala
+Una cosa che si colleziona
+Una cosa che si presta e non torna
+Una cosa che si nasconde
+Una cosa che si rompe quando serve
+Una cosa che si compra e non si usa
+Una cosa che si trova sotto il divano
+Una cosa che cresce
+Una cosa che si scioglie
+Una cosa che gira
+Una cosa che ha i buchi
+Una cosa che ha una coda
+Una cosa che ha i denti
+Una cosa che si indossa sulla testa
+Una cosa che si tiene in mano
+Una cosa che c'è in aeroporto
+Una cosa che c'è allo stadio
+Una cosa che c'è in farmacia
+Una cosa che c'è in palestra
+Una cosa che c'è in chiesa
+Una cosa che c'è dai nonni
+Una cosa che c'è in un bar
+Una cosa che c'è in giardino
+Una cosa che c'è nel bosco
+Una cosa che c'è nello zaino
+Una cosa che c'è in campeggio
+Una cosa che c'è al circo o al luna park
+Una cosa che c'è nello spazio
+Una cosa che c'è nel Medioevo
+Una cosa che c'è in un sogno
+Una cosa dell'inverno
+Una cosa di Carnevale o di Halloween
+Una cosa di quando eravamo piccoli
+Una cosa da fare quando piove
+Una cosa da fare prima di dormire
+Una cosa da fare in treno
+Una cosa da imparare almeno una volta
+Una cosa che si fa piangendo
+Una cosa che si fa ridendo
+Una cosa che si fa al telefono
+Una cosa che si fa con le mani
+Una cosa che si fa in silenzio
+Una cosa che piace ai gatti
+Una cosa che dà fastidio in macchina
+Una cosa che dà fastidio di notte
+Una cosa che si trova solo in Italia
+Una cosa che un turista fotografa
+Una cosa che un alieno non capirebbe
 `);
 
 // Sillabe per Passa la bomba: dove deve stare, e la sillaba. Ognuna con tante

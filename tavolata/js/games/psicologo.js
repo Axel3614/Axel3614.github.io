@@ -1,6 +1,6 @@
 {
 const g = {
-  id: 'psicologo', min: 4, max: 30, telefoni: true, name: 'Lo psicologo', color: 'ink', meta: 'Da 4 · uno indaga, gli altri seguono una regola segreta', wide: true,
+  id: 'psicologo', min: 4, max: 30, telefoni: true, entra: true, name: 'Lo psicologo', color: 'ink', meta: 'Da 4 · uno indaga, gli altri seguono una regola segreta', wide: true,
   icon: T.icon('<circle cx="27" cy="55" r="19"/><circle cx="73" cy="55" r="19"/><rect x="40" y="48" width="20" height="8" rx="4"/><rect x="4" y="46" width="10" height="7" rx="3.5"/><rect x="86" y="46" width="10" height="7" rx="3.5"/>'),
   rules: '<ol><li>Si sceglie lo psicologo: si allontana o si tappa le orecchie.</li><li>Gli altri leggono la regola segreta e da quel momento rispondono seguendola.</li><li>Lo psicologo torna e fa domande a chi vuole, per esempio “Che lavoro fai?” o “Di che colore hai le scarpe?”.</li><li>Se qualcuno sbaglia a seguire la regola, gli altri gridano <b>“Psicologo!”</b>: chi ha sbagliato cambia posto con chi vuole. È l’indizio migliore.</li></ol>'
 };
@@ -23,7 +23,7 @@ g.start = () => {
     r = d.next();
     T.rete.segreti(g, ids, nomi.map((_, k) => k === j
       ? { lead: 'Sei', w: 'lo psicologo', p: 'Fai domande a chi vuoi e scopri la regola segreta.' }
-      : { lead: 'La regola segreta', w: r, p: `Lo psicologo è ${nomi[j]}: da ora rispondete seguendo la regola.` }), () => ask(() => tel(nomi, ids)));
+      : { lead: 'La regola segreta', w: r, p: `Lo psicologo è ${nomi[j]}: da ora rispondete seguendo la regola.` }), () => ask(T.rete.ancora));
   };
   let r = d.next();
   const rule = () => T.view(T.screen(g.name,

@@ -75,12 +75,13 @@ const serie = (g, nomi, gioca, tel) => {
 // e l'altro telefono lo rifà uguale: le sfide non tirano a sorte, così restano uguali.
 // Chi rientra rifà tutti i tocchi dall'inizio, senza suoni. d arriva da fuori: r la
 // partita, j il mio posto, p chi comincia, m i nomi (testi solo con T.esc)
-// shortcut: chi apre e ricarica la pagina perde la serie (l'altro rientra col codice); se serve, «Torna alla sfida» come nel Telefono senza fili
-const apriTel = g => T.rete.apri(g, 2, (nomi, ids, mio, stanza) => {
+const apriTel = g => T.rete.apri(g, 2, avviaTel(g));
+const avviaTel = g => (nomi, ids, mio, stanza) => {
   const d = { r: Date.now(), p: T.rnd(2), m: nomi.map(x => [...x].slice(0, 14).join('')) };
   T.rete.tavolo(g, ids, j => ({ ...d, j }));
+  T.rete.ricorda(g, { d: { ...d, j: mio }, stanza });
   g.tavolo({ ...d, j: mio }, stanza, true);
-});
+};
 const inRete = (d, stanza, host) => {
   const tel = { j: d.j === 1 ? 1 : 0, p: d.p === 1 ? 1 : 0, r: +d.r || 0, host, id: String(Math.random()).slice(2) };
   let fatti = 0, rifai = {}, fuori = false, prima = true;
@@ -324,6 +325,7 @@ mulino.gioca = ctx => {
 [tris, quattro, ribalta, mulino].forEach(g => {
   g.telefoni = true;
   g.start = () => scegli(g);
+  g.riprendi = x => g.tavolo(x.d, x.stanza, true);
   g.tavolo = (d, stanza, host) => serie(g, [0, 1].map(k => String((Array.isArray(d.m) && d.m[k]) || SENZA[k]).slice(0, 14)), g.gioca, inRete(d, stanza, host));
   T.add(g);
 });

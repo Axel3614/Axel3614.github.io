@@ -1034,6 +1034,19 @@ Gambe, Sangue, Anima, Paura, Verità, Bugia, Destino, Fortuna, Nuvole, Luce, Bui
 Fiume, Isola, America, Africa, Londra, Parigi, Sabato, Domenica, Lunedì, Settembre, Anni, Minuto
 Viaggio, Barca, Bicicletta, Pane, Gelato, Cane, Gatto, Leone, Farfalla, Dormire, Morire, Vivere
 Piangere, Ridere, Credere, Gelosia, Compleanno, Scarpe, Capelli, Vestito, Specchio, Fumo, Piazza, Finire
+Agosto, Alcol, Alieno, Altalena, Ambulanza, Anello, Aria, Arcobaleno, Autostrada, Bar, Benzina, Biglietto
+Bomba, Bottiglia, Braccia, Campione, Cappello, Cartolina, Cenere, Chiave, Chiesa, Cinema, Cinque, Colpa
+Colazione, Colore, Coraggio, Corpo, Coro, Dieci, Disco, Divano, Dolce, Dolore, Domanda, Donne
+Elefante, Eroi, Eternità, Faccia, Falso, Fantasma, Favola, Febbre, Ferro, Fidanzata, Figlio, Film
+Foglie, Folla, Foto, Fratello, Freccia, Fretta, Gente, Giardino, Giorno, Giugno, Gioco, Giovani
+Giro, Goccia, Grattacielo, Grido, Guai, Hotel, Idea, Impossibile, Inglese, Lampo, Latte, Lettera
+Libro, Luglio, Lupo, Maglietta, Male, Malinconia, Marinaio, Marzo, Maschera, Medicina, Meraviglia, Miracolo
+Moda, Moto, Motore, Muro, Nave, Nemico, Nessuno, Niente, Nonna, Nostalgia, Novembre, Odio
+Ombra, Ombrello, Orologio, Ospedale, Pallone, Parole, Passato, Passo, Pazza, Pensieri, Perdono, Piede
+Pilota, Poesia, Polvere, Prigione, Primavera, Promessa, Pugno, Quattro, Rabbia, Ragione, Regalo, Ricordo
+Rumore, Sabbia, Santo, Sbaglio, Scala, Scuola, Segreto, Seta, Sette, Settimana, Sigaretta, Soffitto
+Spazio, Spalle, Stanza, Stazione, Stupido, Tango, Tappeto, Tavolo, Taxi, Temporale, Terra, Tigre
+Traffico, Universo, Uragano, Valigia, Veleno, Venere, Venerdì, Vuoto, Zero, Gabbiano, Vetro, Volare
 `).flatMap(r => r.split(', '));
 
 // Per fortuna, purtroppo: si comincia sempre da un guaio, così il primo può
@@ -1115,6 +1128,84 @@ Apriamo la tomba del faraone e il faraone si sveglia.
 Lo zio porta al pranzo di Natale un cinghiale vivo.
 La mongolfiera si stacca da terra prima che salga chi la guida.
 Una strega ci condanna a dire sempre la verità.
+{nome} apre la porta di casa e trova un cammello in salotto.
+{nome} si sveglia con la coda.
+{nome} si addormenta sull'autobus e si sveglia al deposito, di notte.
+{nome} rovescia il vino rosso sull'abito della sposa.
+{nome} entra in banca nel momento esatto della rapina.
+{nome} scopre che il suo gatto ha un lavoro segreto.
+{nome} prende il microfono al karaoke e parte una canzone in cinese.
+{nome} spedisce la foto sbagliata al gruppo della famiglia.
+{nome} trova una botola sotto il letto.
+{nome} arriva al colloquio di lavoro con due scarpe diverse.
+{nome} monta un armadio e alla fine resta chiuso dentro.
+{nome} trova una lampada, la strofina, ma il genio è di cattivo umore.
+{nome} schiaccia il freno e la macchina accelera.
+{nome} diventa invisibile, ma i vestiti no.
+{nome} vince una cena con la persona più noiosa del mondo.
+{nome} si perde nel negozio di mobili dopo l'orario di chiusura.
+{nome} fa cadere il telefono nel vulcano.
+{nome} deve tagliare i capelli alla regina e non è nemmeno parrucchiere.
+{nome} trova una mappa del tesoro, ma il tesoro è sotto la questura.
+{nome} si ritrova in finale a Wimbledon senza aver mai giocato a tennis.
+{nome} ordina un divano e arriva un divano per bambole.
+{nome} sogna i numeri del lotto, ma al risveglio ne ricorda solo quattro.
+{nome} entra nel camerino sbagliato e finisce sulla passerella.
+{nome} saluta con entusiasmo uno sconosciuto, che ora non se ne va più.
+{nome} adotta un cagnolino, che in realtà è un lupo.
+{nome} fa una foto al museo e parte l'allarme.
+{nome} beve dal bicchiere sbagliato e comincia a brillare al buio.
+{nome} riceve in regalo un pianoforte, al quinto piano senza ascensore.
+{nome} promette una torta a tre piani per domani mattina, e il forno è rotto.
+{nome} si ritrova a fare il capitano di una nave pirata.
+{nome} scambia il dentifricio con la colla.
+{nome} deve attraversare il deserto con una bottiglietta d'acqua.
+{nome} si sveglia nel corpo del suo cane.
+{nome} chiede indicazioni e finisce in un matrimonio di sconosciuti.
+{nome} trova il portafoglio di un re, e il re lo sta cercando.
+{nome} fa cadere il primo pezzo di un domino lungo un chilometro.
+{nome} si infila un anello e non viene più via.
+{nome} deve badare ai tre gemelli della vicina, più un pappagallo.
+Il ponte crolla proprio mentre ci siamo sopra.
+Arriviamo in albergo e hanno dato la nostra stanza a un circo.
+Il campeggio è perfetto, ma la tenda è rimasta a casa.
+La barca comincia a riempirsi d'acqua.
+Al cinema il protagonista esce dallo schermo e si siede vicino a noi.
+Un meteorite cade nel giardino del vicino.
+Tutti i semafori della città diventano verdi insieme.
+Il parrucchiere sbaglia colore, e domani c'è la foto di gruppo.
+La grigliata è pronta, ma arriva un temporale.
+Un'invasione di piccioni occupa la piazza.
+Le renne di Babbo Natale scioperano il 24 dicembre.
+La funivia si ferma a metà strada, e comincia a nevicare.
+Un orso entra nella tenda e si mette a dormire.
+Il nostro aereo atterra nel paese sbagliato.
+Le statue di cera cominciano a parlare male di noi.
+Al ristorante servono solo cose blu.
+La nonna si iscrive a una gara di rally.
+Il prete si addormenta a metà matrimonio.
+Un incantesimo ci fa parlare solo in rima.
+La piscina si riempie di gelatina.
+Il cavallo della giostra scappa con noi sopra.
+Una scimmia ruba le chiavi della macchina.
+Il cameriere inciampa con dieci piatti di spaghetti proprio vicino a noi.
+Tutti i giocattoli della casa prendono vita a mezzanotte.
+Il telecomando della TV ferma anche le persone.
+Una mongolfiera ci lascia sul tetto del municipio.
+Il cane seppellisce il tesoro e non ricorda dove.
+La polizia ci scambia per una banda famosissima.
+Il mare si ritira e lascia scoperto un sottomarino.
+Un pupazzo di neve bussa e chiede di entrare a scaldarsi.
+La torre di Pisa si raddrizza mentre facciamo la foto.
+Un mago ci scambia le voci.
+La navicella parte per Marte, e noi eravamo solo in visita.
+L'orchestra comincia, ma il direttore è un impostore: è uno di noi.
+La valigia si apre sul nastro, davanti a tutto l'aeroporto.
+Un polpo gigante vuole giocare a carte con noi.
+Il treno non si ferma più a nessuna stazione.
+Arriva una lettera: abbiamo ereditato uno zoo.
+Il fantasma del castello russa e nessuno riesce a dormire.
+La ruota panoramica si ferma, e noi siamo in cima.
 `);
 
 // Addestratore di delfini: cose da fare attorno a un tavolo, che non vengono
@@ -1201,4 +1292,97 @@ Fare un fiocco con un tovagliolo
 Sussurrare qualcosa all'orecchio di qualcuno
 Sedersi al posto di un altro
 Mettersi le mani sulle orecchie e fare «la la la»
+Togliersi un anello o un orologio e metterlo sul tavolo
+Mettersi il telefono in equilibrio sulla testa
+Appoggiare la fronte al tavolo
+Mettersi la maglia al contrario
+Alzare una sedia sopra la testa
+Sedersi al contrario sulla sedia
+Mettersi in piedi dietro a qualcuno e stare zitto
+Sedersi sulla stessa sedia di un altro
+Andare a prendere un bicchiere d'acqua per qualcuno
+Bere dal bicchiere senza usare le mani
+Mescolare l'aria con un cucchiaio
+Mettere un cucchiaio nella tasca di qualcuno
+Costruire una torre con tre oggetti
+Mettere tre oggetti in fila dal più piccolo al più grande
+Fare una pallina con un tovagliolo e tirarla a qualcuno
+Fare canestro con un tovagliolo in un bicchiere
+Fare un aeroplanino di carta e lanciarlo
+Aprire e chiudere un cassetto
+Aprire il frigo e guardarci dentro
+Accendere la torcia del telefono
+Illuminarsi la faccia dal basso con il telefono
+Puntare il telefono verso qualcuno come un microfono
+Fare finta di intervistare qualcuno
+Fare finta di leggere un libro
+Fare finta di cucinare
+Fare finta di stirare
+Fare finta di nuotare
+Fare finta di pescare
+Fare finta di remare
+Fare finta di sciare
+Fare finta di volare
+Fare finta di tirare una fune
+Fare finta di essere chiuso in una scatola
+Fare finta di essere un robot
+Fare finta di essere un vigile che ferma il traffico
+Fare finta di essere un direttore d'orchestra
+Fare finta di svenire tra le braccia di qualcuno
+Fare finta di fare una puntura a qualcuno
+Fare finta di misurare qualcuno con il metro
+Fare finta di essere un parrucchiere con qualcuno
+Fare finta di aprire un ombrello
+Fare finta di camminare sulla fune
+Fare finta di tirare con l'arco
+Fare il verso del gatto e strusciarsi a qualcuno
+Fare il verso del gallo
+Fare il verso del lupo
+Fare la scimmia che si gratta
+Fare il pesce con la bocca
+Saltare come una rana
+Strisciare come un serpente
+Camminare a quattro zampe
+Camminare in punta di piedi
+Camminare come un vecchietto col bastone
+Marciare sul posto
+Fare cinque piegamenti sulle gambe
+Fare una flessione
+Mettersi con la schiena contro il muro
+Toccare tutte e quattro le pareti
+Mettere una mano sulla porta e una sul muro
+Guardare fuori dalla finestra e salutare
+Battere le mani tre volte sopra la testa
+Schioccare le dita
+Fischiare una canzone
+Battere il ritmo sul tavolo finché qualcuno lo segue
+Cantare la ninna nanna a qualcuno
+Cullare un oggetto come un neonato
+Dare un bacio a un oggetto
+Dare un bacio sulla guancia a qualcuno
+Soffiare sui capelli di qualcuno
+Mettersi i capelli davanti alla faccia
+Farsi i baffi con le dita
+Mettersi un dito nell'orecchio
+Tirarsi le orecchie
+Gonfiare le guance e farle scoppiare
+Fare l'occhiolino a tutti, uno per uno
+Fissare qualcuno negli occhi finché ride
+Imitare una persona del tavolo
+Ripetere tutto quello che dice una persona
+Parlare come una radio che non prende bene
+Dire i nomi di tutti ad alta voce
+Fare un complimento a chi sta alla sua sinistra
+Chiedere scusa a qualcuno
+Chiedere l'autografo a qualcuno
+Incoronare qualcuno re o regina
+Mettere tutte le sedie libere in fila
+Mettere la giacca di qualcuno su un'altra sedia
+Usare un oggetto come cappello
+Usare un oggetto come telefono
+Usare un oggetto come spada
+Nascondere un oggetto nella manica
+Nascondersi dietro qualcuno
+Mettersi in fila dietro a qualcuno
+Dividere le persone del tavolo in due gruppi
 `);

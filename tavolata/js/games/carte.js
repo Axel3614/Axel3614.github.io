@@ -5,13 +5,17 @@ const left = d => `<p class="count">${d.left()} carte nuove su ${d.size}</p>`;
 // (Propenso, Questa o quella) anche ognuno col suo telefono: l'interruttore sulla prima
 // carta, poi ogni carta arriva a tutti e si vota dal proprio (l'utente, 2026-12-21)
 const cardGame = g => {
-  if (g.voto) g.telefoni = true;
-  g.start = () => {
+  if (g.voto) g.telefoni = g.entra = true;
+  // ripresa: chi ha aperto la stanza e ha ricaricato la pagina (T.rete.torna)
+  g.riprendi = t => g.start(t);
+  g.via = (_, nomi, ids) => g.start({ nomi, ids });
+  g.start = ripresa => {
     const d = T.mazzo(g.id, g.key);
     let tel = null;   // con più telefoni: { nomi, ids }
-    const vota = item => T.rete.voto(g, tel.ids, g.voto(item, tel.nomi), (v, html) => T.view(T.screen(g.name, g.render(item, '', true) + html, '<button class="btn big" id="nx">Prossima</button>'), el => {
+    const vota = item => { T.rete.aggiorna(tel); T.rete.ricorda(g, tel); T.rete.voto(g, tel.ids, g.voto(item, tel.nomi), (v, html) => T.view(T.screen(g.name, g.render(item, '', true) + html, '<button class="btn big" id="nx">Prossima</button>'), el => {
       el.querySelector('#nx').onclick = () => { T.tone(660, .06); vota(d.next()); };
-    }));
+    })); };
+    if (ripresa) { tel = ripresa; return vota(d.next()); }
     const show = primo => {
       const item = d.next(), on = primo && g.voto;
       T.view(T.screen(g.name, (on ? T.rete.riga(T.get(g.id + ':tel', false), '', 'Gli altri inquadrano un QR e votano dal loro') : '') + g.render(item, d.vostra() ? T.tagVostra : '') + left(d), `<button class="btn big" id="nx">Prossima</button>`), el => {

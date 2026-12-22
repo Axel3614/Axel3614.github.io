@@ -142,7 +142,7 @@ const play = (cfg, nomi, ids) => {
     T.view(T.screen(g.name, `<div class="reveal${vinceSpia ? ' bad' : ''}" style="--c:var(--lemon)"><p>${T.esc(perche)}</p><p class="w">${vinceSpia ? plurale ? 'Vincono le spie' : 'Vince la spia' : 'Vince il gruppo'}</p></div>
       <div class="who"><p class="lead">${plurale ? 'Le spie erano' : 'La spia era'} <b>${[...spies].map(x => T.esc(names[x])).join(' e ')}</b></p><p class="lead">Il luogo era <b>${T.esc(place)}</b></p></div>`,
       `<button class="btn big" id="again">Nuova partita</button><button class="btn alt" id="set">Impostazioni</button>`), el => {
-      el.querySelector('#again').onclick = () => play(cfg, nomi, ids);
+      el.querySelector('#again').onclick = () => ids ? T.rete.ancora() : play(cfg);
       el.querySelector('#set').onclick = g.start;
     });
   };
@@ -166,5 +166,6 @@ g.tavolo = d => {
   });
 };
 
+g.entra = true;
 T.add(g);
 }

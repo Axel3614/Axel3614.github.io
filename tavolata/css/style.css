@@ -415,7 +415,13 @@ label.row{cursor:pointer}
 .col[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink);transform:scale(1.08)}
 .col:active,.attrezzi .ib:active{transform:scale(.92)}
 .attrezzi .ib svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.attrezzi .col + .ib{margin-left:8px}
+/* otto colori in una riga anche a 360 px; la matita è un pallino della sua grandezza */
+.colori{gap:5px}
+.colori .col{width:auto;height:auto;flex:1 1 0;max-width:44px;aspect-ratio:1}
+.mat i{display:block;width:var(--m);height:var(--m);border-radius:50%;background:var(--ink)}
+.attrezzi .ib[aria-pressed=true]{background:var(--bg3);box-shadow:0 0 0 3px var(--ink)}
+/* Il falsario con più telefoni: il foglio è quadrato per tutti, così il disegno è identico su ogni telefono */
+.tela.pari{flex:none;min-height:0;aspect-ratio:1;width:min(100%,calc(100svh - 330px));min-width:220px;margin:auto}
 .opera{display:block;max-width:100%;max-height:26vh;margin:0 auto;padding:10px;border-radius:20px;background:var(--bg2);animation:in .3s var(--ease) both}
 .res li b{margin-left:4px}
 /* Scarabocchi a catena: la frase da disegnare, cosa si vede, la catena svelata */
@@ -860,6 +866,7 @@ label.row{cursor:pointer}
 .qr svg{display:block;width:100%;fill:#1c0b0e}
 #sheet .codice{font:700 54px/1 var(--f1);letter-spacing:.14em;text-align:center;color:var(--lemon);margin-bottom:16px}
 .who .n.codice{font-size:clamp(54px,18vw,76px);letter-spacing:.14em}
+#sheet .entrano .codice{font-size:clamp(34px,10vw,46px);letter-spacing:.06em;white-space:nowrap;margin:0}
 .campo.codice-in{font:700 34px var(--f1);letter-spacing:.3em;text-align:center;text-transform:uppercase}
 .res li .via{margin-left:6px;width:30px;height:30px;border-radius:50%;background:var(--bg3);color:var(--ink);font:700 18px/1 var(--f1);vertical-align:middle}
 
@@ -891,3 +898,9 @@ label.row{cursor:pointer}
 .team .nome{display:block;width:calc(100% + 12px);text-align:left;border-radius:10px;padding:4px 6px;margin:0 -6px}
 .team .nome[aria-pressed=true]{background:var(--wine);color:var(--c)}
 .teams.fermo .team,.teams.fermo li{animation:none}
+/* la stanza (0.25.0): il tasto in alto durante la partita, «Riprendi» con la × nella home */
+.top .ib svg{width:25px;height:25px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.top:has([data-act=stanza]) h2{font-size:19px}
+.ripresa{grid-template-columns:1fr auto}
+.ripresa .alt{width:64px;padding:0;font-size:28px}
+#sheet .qr{flex:none}

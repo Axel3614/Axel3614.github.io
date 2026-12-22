@@ -40,6 +40,8 @@ g.start = () => {
   // il telefono può essere in altre mani: prima la copertina, poi le carte
   T.riprendi(g, s, () => { if (s.fase === 'mano') s.fase = 'copri'; mostra(s); }, setup);
 };
+// chi ha aperto la stanza e ha ricaricato la pagina: dritto alle carte (T.rete.torna)
+g.riprendi = () => { const s = T.get('scopa'); if (s && s.rete) mostra(s); else g.start(); };
 
 const setup = () => {
   const c = T.get('scopa:opz', {});
@@ -125,6 +127,8 @@ g.mossa = (s, m) => {
   const k = s.mani[s.tocca][Math.floor(m / 100)];
   if (k) { const l = prese(k, s.tavolo); gioca(s, k, l[m % 100] || l[0]); }
 };
+
+g.caso = s => T.rnd(s.mani[s.tocca].length) * 100;   // per chi non risponde (T.rete.partita)
 
 // le carte sul tavolo. presa: quelle scelte, altre: quelle che si potrebbero prendere
 const tavolo = (s, presa = [], altre = []) => s.tavolo.map(k => altre.includes(k)

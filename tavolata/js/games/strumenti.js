@@ -45,7 +45,7 @@ const nuovaPartita = () => {
       salvaPunti(s);
       if (!s.tel) return tabellone(s);
       // chi entra riceve la busta col numero della partita, poi legge i punti in bacheca
-      T.rete.apri({ ...punti, max: 12 }, 2, (nomi, ids) => { inStanza = s.tel; T.rete.tavolo(punti, ids, () => ({ r: s.tel })); tabellone(s); });
+      T.rete.apri({ ...punti, max: 12 }, 2, (nomi, ids) => { inStanza = s.tel; T.rete.ricorda(punti); T.rete.tavolo(punti, ids, () => ({ r: s.tel })); tabellone(s); });
     };
   });
 };
@@ -59,7 +59,6 @@ const tabellone = s => {
     alto(el);
     const tp = el.querySelector('#tp');
     // chi è in testa si colora (se sono tutti pari, nessuno); con più telefoni i punti vanno in bacheca
-    // shortcut: chi tiene i punti e ricarica la pagina non li manda più agli altri; se serve, un tasto per riaprire la stanza
     const capo = () => {
       const max = Math.max(...s.score), min = Math.min(...s.score);
       tp.querySelectorAll('li').forEach(li => li.classList.toggle('top', max > min && s.score[+li.dataset.i] === max));
@@ -82,6 +81,10 @@ const tabellone = s => {
     capo();
   });
 };
+// chi tiene i punti e ha ricaricato la pagina: sono salvati, tornano in bacheca
+punti.riprendi = () => { const s = T.get('punti'); if (!s || !s.tel) return punti.start(); inStanza = s.tel; tabellone(s); };
+// chi arriva dopo guarda i punti anche lui
+punti.arriva = id => { if (!inStanza) return false; T.rete.tavolo(punti, [id], () => ({ r: inStanza })); return true; };
 // chi entra: i punti di chi li tiene, in diretta, solo da guardare (d.r: la partita; dalla
 // bacheca nomi e punti, da fuori: tagliati e forzati a numeri, mostrati con T.esc)
 punti.tavolo = (d, stanza) => {

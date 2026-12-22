@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.24.0';
+T.versione = '0.25.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -267,9 +267,12 @@ T.hold = (btn, fn, ms = 900) => {
   // da tastiera (Invio o spazio) non si può tenere premuto: vale il clic
   btn.addEventListener('click', e => { if (e.detail === 0) fn(); });
 };
+// con una stanza aperta, in alto anche la stanza: il QR, chi c'è, uscire (T.rete.foglio)
+const STANZA = '<button class="ib" data-act="stanza" aria-label="La stanza"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c0-4 2.8-6.4 6.5-6.4s6.5 2.4 6.5 6.4"/><path d="M15.5 4.7a3.6 3.6 0 0 1 0 6.6M18 14.2c2.2.9 3.5 2.9 3.5 5.8"/></svg></button>';
+const inStanza = () => { const v = !T.pausa && T.rete.viva(); return v && v.s; };
 T.top = (title, rules = true) =>
-  `<header class="top"><button class="ib" data-act="back" aria-label="Torna ai giochi">←</button><h2>${T.esc(title)}</h2>` +
-  (rules ? `<button class="ib" data-act="rules" aria-label="Regole">?</button>` : `<span class="ib ghost"></span>`) + `</header>`;
+  `<header class="top"><button class="ib" data-act="back" aria-label="Torna ai giochi">←</button><h2>${T.esc(title)}</h2>` + (inStanza() ? STANZA : '') +
+  (inStanza() && !rules ? '' : rules ? `<button class="ib" data-act="rules" aria-label="Regole">?</button>` : `<span class="ib ghost"></span>`) + `</header>`;
 T.screen = (title, stage, actions = '', rules = true) =>
   T.top(title, rules) + `<main class="stage wrap">${stage}</main>` + (actions ? `<div class="actions wrap">${actions}</div>` : '');
 
@@ -312,6 +315,7 @@ const tocchi = e => {
   if (a && a.dataset.act === 'back') T.indietro();
   if (a && a.dataset.act === 'nomi') T.cambiaNomi();
   if (a && a.dataset.act === 'cat') T.catScegli();
+  if (a && a.dataset.act === 'stanza') T.rete.foglio();
   if (a && a.dataset.act === 'rules' && T.cur) T.rules(T.cur);
 };
 app.addEventListener('click', tocchi);
@@ -416,7 +420,7 @@ T.libero = (tasto, fn) => {
   T.sheet(`<h3>C'è una partita a metà</h3><p><b>${T.esc(T.pausa.nome())}</b>: se la chiudi, si perde.</p>
     <div class="actions" style="padding:0"><button class="btn" id="riprendi">Continua la partita</button><button class="btn alt" id="chiudi">${T.esc(tasto)}</button></div>`, "C'è una partita a metà", s => {
     s.querySelector('#riprendi').onclick = () => T.dalFoglio(T.riprendiPausa);
-    s.querySelector('#chiudi').onclick = () => T.dalFoglio(() => { T.chiudi(); fn(); });
+    s.querySelector('#chiudi').onclick = () => T.dalFoglio(() => { T.rete.abbandona(); T.chiudi(); fn(); });
     s.querySelector('#riprendi').focus({ preventScroll: true });
   });
 };
