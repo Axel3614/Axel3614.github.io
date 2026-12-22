@@ -114,9 +114,10 @@ const COL = { v: 'sky', l: 'red', a: 'orange', s: 'lemon' };
 const FINE = { villaggio: ['Vince', 'il villaggio'], lupi: ['Vincono', 'i lupi'], amanti: ['Vincono', 'gli innamorati'], nessuno: ['Non resta', 'nessuno'] };
 
 // ids: con più telefoni, i telefoni di chi gioca (senza quello del narratore)
-const play = (cfg, names, ids) => {
+// x: la partita di prima, se la pagina si è ricaricata (g.riprendi)
+const play = (cfg, names, ids, x) => {
   const n = names.length, tutti = names.map((_, j) => j), L = Math.min(cfg.l || autoL(n), maxL(n));
-  const mazzo = pesca(n, L, cfg.ruoli || consigliati(n)), ruolo = T.shuffle(mazzo), nato = ruolo.slice(), vivo = names.map(() => true);
+  const mazzo = x ? x.mazzo : pesca(n, L, cfg.ruoli || consigliati(n)), ruolo = x ? x.ruolo : T.shuffle(mazzo), nato = x ? x.nato : ruolo.slice(), vivo = x ? x.vivo : names.map(() => true);
   const nm = j => T.esc(names[j]), B = j => `<b>${nm(j)}</b>`, BB = l => e(l.map(B));
   const vivi = () => tutti.filter(j => vivo[j]), tranne = j => vivi().filter(x => x !== j);
   const lupiVivi = () => vivi().filter(j => eLupo(ruolo[j])), prede = () => vivi().filter(j => !eLupo(ruolo[j]));
@@ -124,16 +125,18 @@ const play = (cfg, names, ids) => {
   const parte = j => RUOLI[ruolo[j]].p, un = j => RUOLI[ruolo[j]].un;
 
   // quello che resta da una notte all'altra: poteri ancora da usare, trappole, innamorati…
-  const st = {
+  const st = x ? x.st : {
     vita: true, morte: true, gatto: true, buio: true, vigile: true, dispetto: true, medium: true, santa: true, pace: true, corona: true, saggio: true,
     incubi: 2, frecce: 2, colpi: 2, scudate: 0, salvato: -1, zitto: -1, trappola: -1, mira: -1, tonto: -1, nuovo: -1, tosto: 0,
     benzina: [], amanti: [], setta: tutti.filter(j => ruolo[j] === 'setta'), rabbia: false, senza: false, perso: false, eredita: ''
   };
-  let notteN = 0, s = {}, coda = [], voti = 1, vinto = '';   // s: le scelte di stanotte
+  let { notteN, s, coda, voti, vinto } = x || { notteN: 0, s: {}, coda: [], voti: 1, vinto: '' };   // s: le scelte di stanotte
   // il nome sulla carta di chi ha una taglia o una tomba: uno a caso, mai il
   // presidente (se esce è finita) e per la taglia mai un lupo
   const nomeSu = r => mazzo.includes(r) ? T.pick(tutti.filter(j => ![r, 'presidente'].includes(ruolo[j]) && (r === 'ladro' || !eLupo(ruolo[j])))) : -1;
-  const taglia = nomeSu('taglie'), tomba = nomeSu('ladro');
+  const taglia = x ? x.taglia : nomeSu('taglie'), tomba = x ? x.tomba : nomeSu('ladro');
+  // salvata a ogni notte, alba e voto: chiusa la pagina, il narratore riprende da lì
+  const tieni = (dove, ...a) => T.rete.ricorda(g, { cfg, names, ids, x: { mazzo, ruolo, nato, vivo, st, notteN, s, coda, voti, vinto, taglia, tomba, i, dove, a } }, !ids);
   // perché adesso il potere di j non funziona ('' se funziona)
   const spento = j => s.incubo === j ? 'Ha un <b>incubo</b>: stanotte niente potere. Fai no con la testa.'
     : st.senza && parte(j) === 'v' ? 'Il villaggio ha cacciato il <b>saggio</b>: niente più poteri. Fai no con la testa.' : '';
@@ -146,10 +149,10 @@ const play = (cfg, names, ids) => {
     return eLupo(r) ? ['Gli altri lupi', altri(eLupo)] : r === 'gemello' ? ['L\'altro gemello', altri(x => x === r)]
       : r === 'taglie' ? ['Il tuo bersaglio', [taglia]] : r === 'ladro' ? ['Il nome', [tomba]] : ['', []];
   };
-  let i = 0;
-  const passa = () => T.view(T.screen(g.name,
+  let i = x ? x.i : 0;
+  const passa = () => { tieni('passa'); T.view(T.screen(g.name,
     `<div class="who"><p class="lead">Passa il telefono ${T.ad(names[i])}</p><p class="n">${nm(i)}</p><p class="count">${i + 1} di ${n}</p></div>`,
-    `<button class="btn big" id="see">Sono io: mostra</button>`), el => { el.querySelector('#see').onclick = mostra; });
+    `<button class="btn big" id="see">Sono io: mostra</button>`), el => { el.querySelector('#see').onclick = mostra; }); };
   const mostra = () => {
     const r = RUOLI[ruolo[i]], [t, l] = sa(i);
     T.tone(660, .1); // suono e colore uguali per tutti: diversi svelerebbero i lupi
@@ -218,6 +221,7 @@ const play = (cfg, names, ids) => {
 
   // ---- 2. prima di cominciare: chi c'è nel villaggio lo sanno tutti (chi è chi, no)
   const inizio = () => {
+    tieni('inizio');
     const diversi = [...new Set(mazzo)], quanti = r => mazzo.filter(x => x === r).length, pres = chi('presidente');
     const voce = r => r === 'lupo' ? `<b>${quanti(r) > 1 ? `${quanti(r)} lupi` : 'un lupo'}</b>` : r === 'abitante' ? quanti(r) > 1 ? `${quanti(r)} abitanti` : 'un abitante'
       : r === 'gemello' ? 'i due gemelli' : eLupo(r) ? `<b>${RUOLI[r].un}</b>` : RUOLI[r].un;
@@ -228,6 +232,7 @@ const play = (cfg, names, ids) => {
 
   // ---- 3. la notte: chi si chiama, in ordine
   const notte = () => {
+    tieni('notte');
     notteN++;
     T.tone(196, .5, 'sine', .15);
     s = { vittime: [], case: [], curata: -1, salvato: -1, scudo: -1, veleno: -1, ospite: -1, incubo: -1, trappola: -1, preda: -1, sparo: -1, tiro: -1, adepto: -1, rogo: -1, zitto: -1, torna: -1, fuoco: false, gatto: false, buio: false, doppio: false };
@@ -488,6 +493,7 @@ const play = (cfg, names, ids) => {
   const vai = d => [`<button class="btn big" id="ok">${d.tasto}</button>`, el => { el.querySelector('#ok').onclick = d.fai; }];
 
   const giorno = (usciti, amore, sapere) => {
+    tieni('giorno', usciti, amore, sapere);
     [392, 523].forEach((f, k) => setTimeout(() => T.tone(f, .2), k * 140));
     const altro = [s.torna >= 0 && vivo[s.torna] && `Torna nel villaggio ${B(s.torna)}, come semplice abitante: non può dire cosa ha visto.`, st.zitto >= 0 && vivo[st.zitto] && `Oggi ${B(st.zitto)} non parla e non vota.`].filter(Boolean).join(' ');
     narra(oggi(), (usciti.length ? `Stanotte ${usciti.length > 1 ? 'escono' : 'esce'} dal villaggio ${BB(usciti)}.${chiEra(usciti, amore)}`
@@ -524,6 +530,7 @@ const play = (cfg, names, ids) => {
   // esito: il risultato del voto dai telefoni, se c'è stato (come tasto arriva l'evento: non vale)
   const voto = esito => {
     esito = typeof esito === 'string' ? esito : '';
+    tieni('voto');
     let scelto = -2, id = null;
     const sind = chi('sindaco'), muti = vivi().filter(j => j === st.zitto || j === st.tonto);
     const poteri = Object.keys(POTERI).filter(r => chi(r) >= 0 && !spento(chi(r)) && POTERI[r].ce());
@@ -551,6 +558,7 @@ const play = (cfg, names, ids) => {
         const show = () => { tm.textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} · tocca per fermare`; };
         show();
         id = setInterval(() => {
+          if (T.fermo()) return;
           t--; show();
           if (t <= 5 && t > 0) T.tone(880, .06, 'square', .1);
           if (t <= 0) { clearInterval(id); id = null; tm.textContent = 'Tempo scaduto: votate!'; T.tone(300, .6, 'sawtooth'); T.buzz([300, 100, 300]); }
@@ -597,7 +605,7 @@ const play = (cfg, names, ids) => {
 
   // ---- 5. la fine: chi vince e chi era chi
   const fine = w => {
-    T.inCorso = null;
+    T.inCorso = null; T.rete.scorda();
     [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => T.tone(f, .2), k * 130));
     const [verbo, chiV] = FINE[w] || ['Vince', RUOLI[w].un], solo = chi('solitario');
     const loro = w === 'amanti' ? st.amanti : FINE[w] ? [] : tutti.filter(j => ruolo[j] === w);
@@ -615,8 +623,11 @@ const play = (cfg, names, ids) => {
     const r = RUOLI[ruolo[j]], [t, l] = sa(j);
     return { lead: 'Sei', w: r.nome, p: r.fa + (l.length ? ` ${t}: ${l.map(x => names[x]).join(', ')}.` : '') };
   };
-  if (ids) T.rete.segreti(g, ids, tutti.map(segreto), inizio); else passa();
+  if (x) ({ passa, inizio, notte, giorno, voto })[x.dove](...x.a);
+  else if (ids) T.rete.segreti(g, ids, tutti.map(segreto), inizio); else passa();
 };
+g.riprendi = d => play(d.cfg, d.names, d.ids, d.x);
+g.via = (d, nomi, ids, io) => { const altri = l => l.filter((_, j) => j !== io); play({ ...d.cfg, narr: nomi[io] }, altri(nomi), altri(ids)); };
 
 g.entra = true;
 T.add(g);

@@ -71,6 +71,7 @@ const partita = (ed, lim, tel) => {
 
   // ---- 1. a chi tocca: lui legge le domande che aiutano, poi dà il telefono
   const passa = () => {
+    T.rete.ricorda(g, { ed: ed.k, lim, tel, punti, turno }, !tel);
     if (tel) {
       // chi è arrivato adesso entra in fila, chi è uscito si salta
       T.rete.arrivi(tel.ids, g.max).forEach(([id, x]) => { tel.ids.push(id); nomi.push(x); });
@@ -139,5 +140,8 @@ const partita = (ed, lim, tel) => {
   passa();
 };
 
+// la pagina si è ricaricata: gli stessi punti, tocca a chi toccava (con un personaggio nuovo)
+g.riprendi = d => { punti = d.punti; turno = d.turno; partita(edizione(d.ed) || MISTO, d.lim, d.tel); };
+g.via = (d, nomi, ids, mio) => { punti = {}; turno = T.rnd(nomi.length); partita(edizione(d.ed) || MISTO, d.lim, { nomi, ids, mio }); };
 T.add(g);
 }

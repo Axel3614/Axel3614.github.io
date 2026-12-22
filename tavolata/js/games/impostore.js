@@ -37,15 +37,21 @@ g.start = () => {
 };
 
 // con più telefoni nomi e ids vengono dalla stanza, in ordine di arrivo
-const play = (cfg, nomi, ids) => {
+// x: la partita di prima, se la pagina si è ricaricata (g.riprendi)
+const play = (cfg, nomi, ids, x) => {
   T.inCorso = true;   // indietro la mette in pausa: si riprende dalla home
   const names = nomi || T.names(cfg.n), n = names.length;
-  const [cat, word] = T.parole().next(), alt = T.simile(word, cat);
-  if (cfg.under) T.vista(alt);   // chi è impostore la vede: non torna
-  const imps = new Set(T.shuffle(all(n)).slice(0, Math.min(cfg.k || auto(n), maxK(n))));
+  if (!x) {
+    const [cat, word] = T.parole().next(), alt = T.simile(word, cat);
+    if (cfg.under) T.vista(alt);   // chi è impostore la vede: non torna
+    x = { word, alt, i: 0, imps: T.shuffle(all(n)).slice(0, Math.min(cfg.k || auto(n), maxK(n))) };
+  }
+  const { word, alt } = x, imps = new Set(x.imps);
   // l'indizio è una parola collegata, uguale per tutti gli impostori (le vostre parole non ce l'hanno)
   const indizio = cfg.hint && !cfg.under ? T.indizio(word) : '';
-  let i = 0;
+  let i = x.i;
+  const tieni = () => { x.i = i; T.rete.ricorda(g, { cfg, nomi: names, ids, x }, !ids); };
+  tieni();
 
   const pass = () => T.view(T.screen(g.name,
     `<div class="who"><p class="lead">Passa il telefono ${T.ad(names[i])}</p><p class="n">${T.esc(names[i])}</p><p class="count">${i + 1} di ${n}</p></div>`,
@@ -64,14 +70,16 @@ const play = (cfg, nomi, ids) => {
     T.tone(660, .1); // suono e colore uguali per tutti: diversi svelavano l'impostore
     T.view(T.screen(g.name, body + `<p class="lead">Memorizza e non farti vedere.</p>`,
       `<button class="btn big" id="hide">Fatto, nascondi</button>`), el => {
-      el.querySelector('#hide').onclick = () => { i++; i < n ? pass() : ready(); };
+      el.querySelector('#hide').onclick = () => { i++; tieni(); i < n ? pass() : ready(); };
     });
   };
 
   const ready = () => {
     // chi comincia è a caso tra tutti, se no il primo sarebbe sempre innocente.
     // Solo senza indizio non tocca all'impostore: non saprebbe cosa dire
-    const first = names[T.pick(cfg.under || indizio ? all(n) : all(n).filter(x => !imps.has(x)))];
+    if (x.first === undefined) x.first = T.pick(cfg.under || indizio ? all(n) : all(n).filter(k => !imps.has(k)));
+    const first = names[x.first];
+    i = n; tieni();
     T.view(T.screen(g.name,
       `<div class="who"><p class="lead">Tutti hanno visto. Comincia</p><p class="n">${T.esc(first)}</p><p>Una parola a testa, in senso orario. Poi si vota ${ids ? 'dal telefono' : 'al tre'}.</p></div>`,
       `<button class="btn alt num" id="tm">Timer discussione 2:00</button><button class="btn big" id="rv">${ids ? 'Si vota' : `Svela ${imps.size > 1 ? 'gli impostori' : "l'impostore"}`}</button>`), el => {
@@ -83,6 +91,7 @@ const play = (cfg, nomi, ids) => {
         const show = () => { tm.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} · tocca per fermare`; };
         show();
         id = setInterval(() => {
+          if (T.fermo()) return;
           s--; show();
           if (s <= 5 && s > 0) T.tone(880, .06, 'square', .1);
           if (s <= 0) { clearInterval(id); id = null; tm.textContent = 'Tempo scaduto: votate!'; T.tone(300, .6, 'sawtooth'); T.buzz([300, 100, 300]); }
@@ -99,7 +108,7 @@ const play = (cfg, nomi, ids) => {
     `<button class="btn big" id="rv">Svela ${imps.size > 1 ? 'gli impostori' : "l'impostore"}</button>`), el => { el.querySelector('#rv').onclick = reveal; }));
 
   const reveal = () => {
-    T.inCorso = null;
+    T.inCorso = null; T.rete.scorda();
     T.tone(200, .4, 'sawtooth', .15);
     if (ids) T.rete.finale({ lead: imps.size > 1 ? 'Gli impostori erano' : "L'impostore era", w: [...imps].map(x => names[x]).join(', '), bad: true,
       p: `La parola era: ${word}${cfg.under ? `. Gli impostori avevano: ${alt}` : indizio ? `. L'indizio era: ${indizio}` : ''}` });
@@ -116,8 +125,10 @@ const play = (cfg, nomi, ids) => {
   const segreto = j => imps.has(j) && !cfg.under
     ? { lead: 'Sei', w: "l'impostore", p: !cfg.hint ? 'Nessun indizio: ascolta e bluffa.' : indizio ? `Il tuo indizio: ${indizio}` : 'Questa parola non ha indizi: ascolta e bluffa.' }
     : { lead: 'La parola segreta è', w: imps.has(j) ? alt : word };
-  if (ids) T.rete.segreti(g, ids, names.map((_, j) => segreto(j)), ready); else pass();
+  if (i >= n) ready(); else if (ids) T.rete.segreti(g, ids, names.map((_, j) => segreto(j)), ready); else pass();
 };
 
+g.riprendi = d => play(d.cfg, d.nomi, d.ids, d.x);
+g.via = (d, nomi, ids) => play(d.cfg, nomi, ids);
 T.add(g);
 }

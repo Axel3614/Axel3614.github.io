@@ -19,7 +19,7 @@ const BOMB = `<svg class="bomb" viewBox="0 0 200 200" aria-hidden="true">
 const g = {
   id: 'bomba', min: 3, max: 30, name: 'Passa la bomba', color: 'lemon', meta: 'Da 3 · parole veloci, scoppio a sorpresa',
   icon: T.icon('<circle cx="44" cy="58" r="34"/><rect x="58" y="16" width="18" height="16" rx="4" transform="rotate(38 67 24)"/><circle cx="86" cy="12" r="8"/>'),
-  rules: '<ol><li>Esce una sfida: una <b>categoria</b>, una <b>lettera</b> o una <b>sillaba</b>, che può stare all\'inizio, alla fine o in mezzo alla parola.</li><li>Chi ha il telefono dice una parola giusta e lo passa a chi sta alla sua destra.</li><li>Niente parole già dette in questo round: se sbagli, devi dirne un\'altra prima di passarlo.</li><li>La bomba scoppia a sorpresa. Chi ha il telefono in mano si prende una <b>bomba</b> e comincia il round dopo: <b>alla terza ha perso</b>.</li></ol>'
+  rules: '<ol><li>Esce una sfida: una <b>categoria</b>, una <b>lettera</b> o una <b>sillaba</b>, che può stare all\'inizio, alla fine o in mezzo alla parola.</li><li>Chi ha il telefono dice una parola giusta e lo passa a chi sta alla sua destra.</li><li>Niente parole già dette in questo round: se sbagli, devi dirne un\'altra prima di passarlo.</li><li>La bomba scoppia a sorpresa. Chi ha il telefono in mano si prende una <b>bomba</b> e comincia il round dopo: <b>alla terza ha perso</b>.</li></ol><p><b>Ognuno col suo telefono</b>: detta la parola, tocca «Passa»: la bomba salta sul telefono del prossimo. Parola sbagliata? Gli altri la rimandano indietro.</p>'
 };
 
 const MAX = 3;
@@ -36,11 +36,13 @@ g.start = () => { T.inCorso = null; st = nuova(); setup(); };
 const setup = () => {
   const c = Object.assign({ m: 'cat' }, T.get('bomba', {}));
   T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(3)}
+    ${T.rete.riga(c.tel, '', 'La bomba salta da un telefono all\'altro')}
     <div class="blk"><span>Sfida</span>${T.seg('m', [['cat', 'Categoria'], ['sil', 'Sillaba'], ['let', 'Lettera']], c.m)}</div>
   </div>${BOMB}<p class="nota">La miccia è <b>a sorpresa</b>: può scoppiare in qualsiasi momento.</p>`, `<button class="btn big" id="go">Accendi la miccia</button>`), el => {
+    T.rete.tasto(el, '#go', 'Accendi la miccia');
     el.querySelector('#go').onclick = () => {
-      const cfg = { m: T.segv('m') || 'cat' };
-      T.set('bomba', cfg); play(cfg);
+      const cfg = { m: T.segv('m') || 'cat' }, tel = T.on('tel');
+      T.set('bomba', { ...cfg, tel }); tel ? T.scena.apri(g, cfg) : play(cfg);
     };
   });
 };
@@ -110,5 +112,54 @@ const perde = cfg => {
   });
 };
 
-T.add(g);
+// ---- ognuno col suo telefono: la bomba salta da uno all'altro e, quando scoppia, l'app sa già chi l'aveva
+const accendi = st => {
+  st.sfida = sfida(st.cfg.m); st.fase = 'accesa'; st.prima = -1; st.segreto = { fine: Date.now() + miccia() };
+  if (st.cfg.m === 'cat') st.viste = [['bomba', st.sfida[1]]];
+  return true;
+};
+g.inizia = (cfg, nomi) => ({ cfg, nomi, bombe: nomi.map(() => 0), tocca: T.rnd(nomi.length), fase: 'pronto', prima: -1, segreto: {} });
+g.aggiungi = (st, nome) => { st.nomi.push(nome); st.bombe.push(0); };
+g.mossa = (st, j, x) => {
+  if (st.fase !== 'accesa') {
+    if (x === 'salta') { st.tocca = T.dopo(st, st.tocca); return true; }
+    return x === 'via' && T.tua(st, j) && accendi(st);
+  }
+  if (x === 'salta' || (x === 'passa' && T.tua(st, j))) { st.prima = st.tocca; st.tocca = T.dopo(st, st.tocca); st.suono = 'tic'; return true; }
+  // la parola non valeva: gli altri rimandano la bomba a chi l'ha appena passata (una volta)
+  if (x === 'torna' && st.prima >= 0 && j !== st.prima) { st.tocca = st.prima; st.prima = -1; st.suono = 'no'; return true; }
+  if (x !== 'tempo') return;
+  st.segreto = {}; st.fase = 'boom'; st.suono = 'boom';
+  if (++st.bombe[st.tocca] >= MAX) st.finita = true;
+  return true;
+};
+g.scena = (st, j, capo) => {
+  const chi = T.esc(st.nomi[st.tocca]), mia = T.tua(st, j), [k, t] = st.sfida || ['', ''];
+  const lista = `<ul class="res${st.nomi.length > 6 ? ' tanti' : ''}">${st.nomi.map((x, i) => `<li class="${i === st.tocca ? 'y' : ''}">${T.esc(x)} <b>${tacche(Math.min(MAX, st.bombe[i] | 0))}</b></li>`).join('')}</ul>`;
+  if (st.finita) {
+    const meno = Math.min(...st.bombe);
+    return [`<div class="reveal bad"><p>Tre bombe: ha perso</p><p class="w">${chi}</p><p>Fa un obbligo scelto da voi.</p></div>
+      <p class="fase giorno">Vince chi ne ha meno</p>${T.punteggi(st, st.bombe, st.bombe.indexOf(meno))}`, T.fineTasti(capo)];
+  }
+  if (st.fase === 'boom') return [`<div class="reveal bad shake"><p>Scoppia in mano a</p><p class="w">${chi}</p></div>${lista}`,
+    mia ? '<button class="btn big" id="via" data-x="via">Accendi la prossima</button>' : `<p class="tocca">Il prossimo giro lo comincia ${chi}</p>`];
+  if (st.fase === 'pronto') return [`${BOMB}<p class="lead">Comincia <b>${chi}</b></p>${lista}`, mia ? '<button class="btn big" id="via" data-x="via">Accendi la miccia</button>' : T.toccaRiga(st)];
+  return [`<div class="card" style="--c:var(--lemon);min-height:0"><span class="k">${T.esc(k)}</span><span class="t">${T.esc(t)}</span></div>
+    ${mia ? `${BOMB}<p class="say">Ce l'hai tu!</p>` : `<div class="who"><p class="lead">La bomba ce l'ha</p><p class="n">${chi}</p></div>${lista}`}`,
+  mia ? '<button class="btn big" id="passa" data-x="passa">Detta! Passa la bomba</button>'
+    : st.prima >= 0 && j !== st.prima ? `<button class="btn alt" id="torna" data-x="torna">Non vale: torna a ${T.esc(st.nomi[st.prima])}</button>` : T.toccaRiga(st),
+  // il ticchettio, senza legame con lo scoppio: solo sul telefono che ha la bomba
+  () => {
+    if (!mia) return;
+    let id, hi = false, ritmo = T.pick(RITMI), dopo = Date.now() + 2000 + Math.random() * 5000;
+    const giro = () => {
+      if (Date.now() >= dopo) { ritmo = T.pick(RITMI); dopo = Date.now() + 2000 + Math.random() * 5000; }
+      hi = !hi; T.tone(hi ? 1200 : 900, .03, 'square', .08); id = setTimeout(giro, ritmo);
+    };
+    giro();
+    return () => clearTimeout(id);
+  }];
+};
+
+T.scena.gioco(g);
 }

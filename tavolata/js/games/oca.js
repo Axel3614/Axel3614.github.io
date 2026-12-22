@@ -28,34 +28,23 @@ const COLORE = { oca: 'lemon', ponte: 'sky', locanda: 'orange', pozzo: 'lilac', 
 const PIP = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[28, 28], [50, 50], [72, 72]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]], 6: [[28, 26], [72, 26], [28, 50], [72, 50], [28, 74], [72, 74]] };
 const dado = v => `<svg viewBox="0 0 100 100" class="die"><rect x="4" y="4" width="92" height="92" rx="20"/>${PIP[v].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10"/>`).join('')}</svg>`;
 const piano = matchMedia('(prefers-reduced-motion: reduce)');
-const salva = s => T.set('oca', s);
-
+// salvata coi nomi dei campi di sempre: si riprende anche dopo giorni («Continua la partita»)
+g.salva = ({ nomi, pos, fermo, tocca, dadi, msg, vinto }) => T.set('oca', { nomi, pos, fermo, tocca, dadi, msg, vinto });
+g.chiave = 'oca:opz';
+g.cosa = 'vedono il tabellone e tirano i dadi dal loro';
+g.sotto = `<div class="oca-legenda">${Object.entries({ oca: 'Oca: altri passi', ponte: '6 Ponte', locanda: '19 Locanda', pozzo: '31 Pozzo', labirinto: '42 Labirinto', prigione: '52 Prigione', scheletro: '58 Scheletro', arrivo: '63 Arrivo' }).map(([k, t]) => `<span style="--c:var(--${COLORE[k]})">${disegno(k)}${t}</span>`).join('')}</div>`;
 g.start = () => {
-  const s = T.get('oca');
+  const s = T.get('oca'), setup = () => T.scena.impostazioni(g);
   if (!s || !s.nomi || s.vinto >= 0) return setup();
-  T.riprendi(g, s, () => gioca(s), setup);
+  T.riprendi(g, s, () => T.scena.solo(g, { cfg: {}, mosso: null, ...s }), setup);
 };
-
-const setup = () => {
-  const c = Object.assign({ n: 4 }, T.get('oca:opz', {}));
-  T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}
-    ${T.quanti('n', Math.max(2, Math.min(8, c.n)), 2, 8)}
-  </div><div class="oca-legenda">${Object.entries({ oca: 'Oca: altri passi', ponte: '6 Ponte', locanda: '19 Locanda', pozzo: '31 Pozzo', labirinto: '42 Labirinto', prigione: '52 Prigione', scheletro: '58 Scheletro', arrivo: '63 Arrivo' }).map(([k, t]) => `<span style="--c:var(--${COLORE[k]})">${disegno(k)}${t}</span>`).join('')}</div>`,
-  `<button class="btn big" id="go">Inizia</button>`), el => {
-    el.querySelector('#go').onclick = () => {
-      const n = T.num('n');
-      T.set('oca:opz', { n });
-      gioca(nuova(T.names(n)));
-    };
-  });
-};
-
-const nuova = nomi => ({ nomi, pos: nomi.map(() => 0), fermo: nomi.map(() => 0), tocca: T.rnd(nomi.length), dadi: null, msg: null, vinto: -1 });
+g.inizia = (cfg, nomi) => ({ cfg, nomi, pos: nomi.map(() => 0), fermo: nomi.map(() => 0), tocca: T.rnd(nomi.length), dadi: null, msg: null, vinto: -1, mosso: null });
+g.aggiungi = (st, nome) => { st.nomi.push(nome); st.pos.push(0); st.fermo.push(0); };
 
 // ---- un tiro: i passi della pedina (con cosa dire a ogni passo) e com'è
 // finita, senza toccare lo schermo
 const muovi = (s, i, d) => {
-  const tot = d[0] + d[1], passi = [], nome = `<b>${T.esc(s.nomi[i])}</b>`;
+  const tot = d[0] + d[1], passi = [], nome = `*${s.nomi[i]}*`;
   let p = s.pos[i], dir = 1, ev = '', riassunto = '';
   const cammina = n => {
     for (let k = 0; k < n; k++) {
@@ -68,33 +57,33 @@ const muovi = (s, i, d) => {
   if (p === 0 && tot === 9) {
     cammina(9);
     const a = d.includes(6) ? 26 : 53;
-    salta(a, `${d.includes(6) ? '6 e 3' : '5 e 4'} dalla partenza: ${nome} va dritto alla <b>${a}</b>!`);
+    salta(a, `${d.includes(6) ? '6 e 3' : '5 e 4'} dalla partenza: ${nome} va dritto alla *${a}*!`);
   } else {
     cammina(tot);
-    if (dir < 0) riassunto = `Troppo! Alla 63 si arriva esatti: ${nome} torna alla <b>${p}</b>`;
+    if (dir < 0) riassunto = `Troppo! Alla 63 si arriva esatti: ${nome} torna alla *${p}*`;
     // sulle oche si rifà lo stesso passo, nella stessa direzione
     for (let giri = 0; OCHE.has(p) && giri < 10; giri++) {
       const verso = dir < 0 ? ' indietro' : '';
       ev = `Oca! Altri ${tot} passi${verso}`;
       cammina(tot);
-      riassunto = `Oca! Altri ${tot} passi${verso}: ${nome} va alla <b>${p}</b>`;
+      riassunto = `Oca! Altri ${tot} passi${verso}: ${nome} va alla *${p}*`;
     }
   }
   let fermo = 0, liberi = null;
   const t = tipo(p);
-  if (t === 'ponte') salta(12, `Ponte: ${nome} passa dritto alla <b>12</b>`);
-  else if (t === 'labirinto') salta(39, `Labirinto: ${nome} si perde e torna alla <b>39</b>`);
-  else if (t === 'scheletro') salta(0, `Scheletro! ${nome} torna alla <b>partenza</b>`);
+  if (t === 'ponte') salta(12, `Ponte: ${nome} passa dritto alla *12*`);
+  else if (t === 'labirinto') salta(39, `Labirinto: ${nome} si perde e torna alla *39*`);
+  else if (t === 'scheletro') salta(0, `Scheletro! ${nome} torna alla *partenza*`);
   else if (t === 'locanda') { fermo = 3; riassunto = `Locanda: ${nome} si ferma a dormire e salta 3 turni`; }
   else if (t === 'pozzo' || t === 'prigione') {
     // chi era già lì esce, il nuovo arrivato resta
     fermo = -1;
     liberi = s.nomi.map((_, j) => j !== i && s.pos[j] === p && s.fermo[j] === -1);
-    const fuori = s.nomi.filter((_, j) => liberi[j]).map(x => `<b>${T.esc(x)}</b>`);
+    const fuori = s.nomi.filter((_, j) => liberi[j]).map(x => `*${x}*`);
     riassunto = (t === 'pozzo' ? `Pozzo: ${nome} resta giù finché non ci cade un altro` : `Prigione: ${nome} resta dentro finché non arriva un altro`)
       + (fuori.length ? `. ${fuori.join(' e ')} ${t === 'pozzo' ? 'esce dal pozzo' : 'esce di prigione'}!` : '');
   }
-  if (!riassunto) riassunto = `${nome} va sulla <b>${p}</b>`;
+  if (!riassunto) riassunto = `${nome} va sulla *${p}*`;
   return { passi, fine: p, fermo, liberi, riassunto };
 };
 
@@ -104,7 +93,7 @@ const avanti = s => {
   if (s.fermo.every(f => f === -1)) { s.fermo = s.fermo.map(() => 0); note.push('Tutti bloccati: liberi tutti!'); }
   for (let k = 0; k < n * 5; k++) {
     s.tocca = (s.tocca + 1) % n;
-    const f = s.fermo[s.tocca], nome = `<b>${T.esc(s.nomi[s.tocca])}</b>`;
+    const f = s.fermo[s.tocca], nome = `*${s.nomi[s.tocca]}*`;
     if (f === 0) break;
     if (f > 0) { s.fermo[s.tocca]--; note.push(`${nome} dorme alla locanda`); }
     else note.push(`${nome} aspetta ${s.pos[s.tocca] === 31 ? 'nel pozzo' : 'in prigione'}`);
@@ -119,65 +108,70 @@ const casella = n => {
 };
 const pedina = (s, j) => `<i class="pedina${j === s.tocca ? ' ora' : ''}" data-p="${j}" style="--c:var(--${COL[j % COL.length]})"></i>`;
 
-const gioca = s => {
-  salva(s);
-  const i = s.tocca, m0 = s.msg || { fatto: 'Si parte tutti dal <b>Via</b>, in basso a sinistra.', note: [] };
-  T.view(T.screen(g.name, `<div class="oca-turno"><i style="--c:var(--${COL[i % COL.length]})"></i><span>Tocca ${T.ad(s.nomi[i])} <b>${T.esc(s.nomi[i])}</b></span><span class="oca-dadi" aria-label="${s.dadi ? `Ultimo tiro: ${s.dadi[0]} e ${s.dadi[1]}` : 'Ancora nessun tiro'}">${s.dadi ? s.dadi.map(dado).join('') : ''}</span></div>
-    <div class="oca-msg" aria-live="polite"><p>${m0.fatto}</p>${m0.note.length ? `<small>${m0.note.join(' · ')}</small>` : ''}</div>
-    <div class="oca">${Array.from({ length: 64 }, (_, n) => casella(n)).join('')}</div>`,
-  `<button class="btn big" id="tira">Tira i dadi</button>`), el => {
+g.mossa = (s, j, x) => {
+  if (x === 'arrivo' && s.vinto >= 0) { s.finita = true; s.mosso = null; s.suono = 'vince'; return true; }
+  if (s.vinto >= 0) return;
+  if (x === 'salta') { s.msg = { fatto: `*${s.nomi[s.tocca]}* salta il turno`, note: avanti(s) }; s.mosso = null; return true; }
+  if (x !== 'tira' || !T.tua(s, j)) return;
+  const i = s.tocca, d = [1 + T.rnd(6), 1 + T.rnd(6)], m = muovi(s, i, d);
+  s.mosso = { i, da: s.pos[i], passi: m.passi, q: Date.now() };
+  s.pos[i] = m.fine; s.dadi = d;
+  if (m.liberi) m.liberi.forEach((l, k) => { if (l) s.fermo[k] = 0; });
+  s.fermo[i] = m.fermo;
+  if (m.fine === 63) { s.vinto = i; s.msg = { fatto: `*${s.nomi[i]}* arriva alla *63*!`, note: [] }; } else s.msg = { fatto: m.riassunto, note: avanti(s) };
+  return true;
+};
+let visto = 0;   // l'ultimo tiro già fatto vedere: se la schermata si rifà per altro, la pedina non riparte
+const frase = t => T.detto(String(t).replace(/<\/?b>/g, '*'));   // le partite salvate prima della 0.26 hanno ancora i <b>
+g.scena = (s, j, capo) => {
+  const i = s.tocca, nome = k => T.esc(s.nomi[k]), mia = T.tua(s, j);
+  if (s.finita) return [`<div class="who"><p class="lead">Arriva alla 63</p><p class="n vince" style="--c:var(--${COL[s.vinto % COL.length]})">${nome(s.vinto)}</p><p>Ha vinto il gioco dell'oca!</p></div>`,
+    capo ? '<button class="btn big" id="ancora" data-x="ancora">Rivincita</button><button class="btn alt" id="set" data-x="set">Cambia giocatori</button>' : T.fineTasti(false)];
+  const m0 = s.msg || { fatto: 'Si parte tutti dal *Via*, in basso a sinistra.', note: [] };
+  const dadi = d => d.map(v => dado(PIP[v] ? v : 1)).join('');
+  return [`<div class="oca-turno"><i style="--c:var(--${COL[i % COL.length]})"></i><span>Tocca ${T.ad(s.nomi[i])} <b>${nome(i)}</b></span><span class="oca-dadi"${s.dadi ? ` aria-label="Ultimo tiro: ${s.dadi[0] | 0} e ${s.dadi[1] | 0}"` : ''}>${s.dadi ? dadi(s.dadi) : ''}</span></div>
+    <div class="oca-msg" aria-live="polite"><p>${frase(m0.fatto)}</p>${m0.note.length ? `<small>${m0.note.map(frase).join(' · ')}</small>` : ''}</div>
+    <div class="oca" data-pos="${s.pos.map(p => p | 0).join()}">${Array.from({ length: 64 }, (_, n) => casella(n)).join('')}</div>`,
+  mia ? '<button class="btn big" id="tira" data-x="tira">Tira i dadi</button>' : j === i ? '' : T.toccaRiga(s), (el, tocca, nuovo) => {
     el.querySelector('.stage').classList.add('alto');
-    const metti = (j, n) => {
-      const vecchia = el.querySelector(`.pedina[data-p="${j}"]`);
+    const metti = (k, n) => {
+      const vecchia = el.querySelector(`.pedina[data-p="${k}"]`);
       if (vecchia) vecchia.remove();
-      el.querySelector(`.cas[data-n="${n}"] .pd`).insertAdjacentHTML('beforeend', pedina(s, j));
+      const c = el.querySelector(`.cas[data-n="${n | 0}"] .pd`);
+      if (c) c.insertAdjacentHTML('beforeend', pedina(s, k));
     };
-    s.pos.forEach((p, j) => metti(j, p));
-    // chi è alla locanda, nel pozzo o in prigione ha la pedina spenta
-    el.querySelectorAll('.pedina').forEach(x => x.classList.toggle('ferma', s.fermo[+x.dataset.p] !== 0));
-    const msg = el.querySelector('.oca-msg'), b = el.querySelector('#tira'), dd = el.querySelector('.oca-dadi');
-    let giro = null;
-    b.onclick = () => {
-      if (b.disabled) return;
-      b.disabled = true;
-      const d = [1 + T.rnd(6), 1 + T.rnd(6)], m = muovi(s, i, d), lento = !piano.matches;
-      dd.innerHTML = d.map(dado).join(''); dd.classList.add('rolling');
-      dd.setAttribute('aria-label', `Tiro: ${d[0]} e ${d[1]}`);
-      msg.innerHTML = `<p>${T.esc(s.nomi[i])} tira <b>${d[0]} + ${d[1]} = ${d[0] + d[1]}</b></p>`;
-      T.tone(300, .05, 'square', .06);
-      let k = 0;
-      // passo dopo passo; prima di un salto (ponte, labirinto, scheletro) si vede dove si è arrivati
-      const passo = () => {
-        if (k >= m.passi.length) return fine();
-        const v = m.passi[k++], poi = m.passi[k];
-        if (v.ev) msg.innerHTML = `<p>${v.ev}</p>`;
-        metti(i, v.n);
-        T.tone(v.salto ? 440 : 600 + (k % 2) * 80, v.salto ? .15 : .03, 'sine', .07);
-        giro = setTimeout(passo, !lento ? 0 : poi && (poi.salto || poi.ev) ? 650 : v.salto ? 450 : 140);
-      };
-      const fine = () => {
-        s.pos[i] = m.fine; s.dadi = d;
-        if (m.liberi) m.liberi.forEach((l, j) => { if (l) s.fermo[j] = 0; });
-        s.fermo[i] = m.fermo;
-        if (m.fine === 63) {
-          s.vinto = i; salva(s);
-          [523, 659, 784, 1046].forEach((f, q) => setTimeout(() => T.tone(f, .15), q * 110)); T.buzz([40, 40, 80]);
-          return vince(s);
-        }
-        s.msg = { fatto: m.riassunto, note: avanti(s) };
-        gioca(s);
-      };
-      giro = setTimeout(() => { dd.classList.remove('rolling'); passo(); }, lento ? 600 : 0);
+    const spente = () => el.querySelectorAll('.pedina').forEach(x => x.classList.toggle('ferma', s.fermo[+x.dataset.p] !== 0));
+    s.pos.forEach((p, k) => metti(k, p)); spente();
+    if (!nuovo || !s.mosso || s.mosso.q === visto) { if (capo && s.vinto >= 0) setTimeout(() => tocca('arrivo')); return; }
+    visto = s.mosso.q;
+    // il tiro appena fatto: dal posto di prima, passo dopo passo, poi la schermata com'è adesso
+    const { i: chi, da, passi } = s.mosso, lento = !piano.matches, turno = el.querySelector('.oca-turno'), msg = el.querySelector('.oca-msg'), dd = el.querySelector('.oca-dadi'), b = el.querySelector('#tira');
+    const dopo = [turno.querySelector('i').style.cssText, turno.querySelector('span').innerHTML, msg.innerHTML], tot = s.dadi[0] + s.dadi[1];
+    const scrivi = ([c, t, p]) => { turno.querySelector('i').style.cssText = c; turno.querySelector('span').innerHTML = t; msg.innerHTML = p; };
+    let giro = null, k = 0;
+    if (b) b.disabled = true;
+    metti(chi, da);
+    scrivi([`--c:var(--${COL[chi % COL.length]})`, `Tira <b>${nome(chi)}</b>`, `<p>${nome(chi)} tira <b>${s.dadi[0] | 0} + ${s.dadi[1] | 0} = ${tot | 0}</b></p>`]);
+    dd.classList.add('rolling');
+    T.tone(300, .05, 'square', .06);
+    // prima di un salto (ponte, labirinto, scheletro) si vede dove si è arrivati
+    const passo = () => {
+      if (k >= passi.length) {
+        metti(chi, s.pos[chi]); spente(); scrivi(dopo);
+        if (b) b.disabled = false;
+        if (s.vinto >= 0 && capo) tocca('arrivo');
+        return;
+      }
+      const v = passi[k++], poi = passi[k];
+      if (v.ev) msg.innerHTML = `<p>${frase(v.ev)}</p>`;
+      metti(chi, v.n);
+      T.tone(v.salto ? 440 : 600 + (k % 2) * 80, v.salto ? .15 : .03, 'sine', .07);
+      giro = setTimeout(passo, !lento ? 0 : poi && (poi.salto || poi.ev) ? 650 : v.salto ? 450 : 140);
     };
+    giro = setTimeout(() => { dd.classList.remove('rolling'); passo(); }, lento ? 600 : 0);
     return () => clearTimeout(giro);
-  });
+  }];
 };
 
-const vince = s => T.view(T.screen(g.name, `<div class="who"><p class="lead">Arriva alla 63</p><p class="n vince" style="--c:var(--${COL[s.vinto % COL.length]})">${T.esc(s.nomi[s.vinto])}</p><p>Ha vinto il gioco dell'oca!</p></div>`,
-  `<button class="btn big" id="ancora">Rivincita</button><button class="btn alt" id="set">Cambia giocatori</button>`), el => {
-  el.querySelector('#ancora').onclick = () => gioca(nuova(s.nomi));
-  el.querySelector('#set').onclick = setup;
-});
-
-T.add(g);
+T.scena.gioco(g);
 }

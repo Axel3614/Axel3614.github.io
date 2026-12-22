@@ -1,7 +1,7 @@
 {
   "name": "Tavolata",
   "short_name": "Tavolata",
-  "description": "Giochi di gruppo da fare seduti a tavola, con un telefono solo.",
+  "description": "Giochi di gruppo da fare seduti a tavola, con un telefono solo o ognuno col suo.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",

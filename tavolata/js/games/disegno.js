@@ -172,11 +172,12 @@ const lavagna = (el, opz = {}) => {
 
 // il tempo in alto: rosso negli ultimi 10 secondi, bip negli ultimi 5, poi fine()
 const cronometro = (sec, tm, fine) => {
-  const scade = Date.now() + sec * 1000;
-  let resta = sec, id = null;
+  let scade = Date.now() + sec * 1000, ultimo = Date.now(), resta = sec, id = null;
   const ferma = () => { clearInterval(id); id = null; };
   id = setInterval(() => {
-    const s = Math.max(0, Math.ceil((scade - Date.now()) / 1000));
+    if (T.fermo()) scade += Date.now() - ultimo;
+    ultimo = Date.now();
+    const s = Math.max(0, Math.ceil((scade - ultimo) / 1000));
     if (s !== resta) {
       resta = s; tm.textContent = s;
       if (s <= 10) tm.classList.add('poco');
@@ -690,11 +691,15 @@ g3.start = () => {
 // posto di chi apre), stanza }. Il falsario ha solo un indizio vago, quello dell'Impostore, e
 // la categoria non la vede nessuno (l'utente, 2026-12-21: indizio più categoria era troppo
 // facile; la categoria da sola o troppo facile, «Mezzi» per il treno, o troppo difficile)
-const falsario = (cfg, gente, tel) => {
-  const nomi = gente || T.names(cfg.n), n = nomi.length, [, parola] = T.parole(facili()).next(), indizio = T.indizio(parola);
-  const fals = T.rnd(n);
-  let i = 0;
-  T.inCorso = true;
+// x: la partita di prima, se la pagina si è ricaricata (g3.riprendi): stessa parola e stesso falsario; col
+// telefono solo il foglio riparte bianco, con più telefoni i segni tornano dal database
+const falsario = (cfg, gente, tel, x) => {
+  const nomi = gente || T.names(cfg.n), n = nomi.length;
+  x = x || { parola: T.parole(facili()).next()[1], fals: T.rnd(n), i: 0 };
+  const { parola, fals } = x, indizio = T.indizio(parola);
+  let i = x.i;
+  const tieni = () => { x.i = i; T.rete.ricorda(g3, { cfg, nomi, tel, x }, !tel); };
+  T.inCorso = true; tieni();
 
   // ---- 1. ognuno guarda di nascosto: la parola (o "sei il falsario") e il suo colore
   const passa = () => T.view(T.screen(g3.name,
@@ -710,7 +715,7 @@ const falsario = (cfg, gente, tel) => {
       : `<div class="reveal" style="--c:var(--mint)"><p>La parola segreta è</p><p class="w">${T.esc(parola)}</p><p class="fa">Disegna qualcosa che c'entri: né troppo facile, né troppo difficile.</p></div>`)
       + `<p class="lead">Il tuo colore ${pallino(PALETTE[i])}</p>`,
     `<button class="btn big" id="hide">Fatto, nascondi</button>`), el => {
-      el.querySelector('#hide').onclick = () => { i++; i < n ? passa() : disegno(); };
+      el.querySelector('#hide').onclick = () => { i++; tieni(); i < n ? passa() : disegno(); };
     });
   };
 
@@ -750,7 +755,8 @@ const falsario = (cfg, gente, tel) => {
 
   // ---- 2b. ognuno col suo telefono: si disegna sul proprio (g3.tavolo), si vota da chi apre
   const tavolo = () => {
-    const d = { r: Date.now(), q: T.rnd(n), t: n * cfg.giri, m: nomi.map(x => [...x].slice(0, 12).join('')) };
+    const d = x.d = x.d || { r: Date.now(), q: T.rnd(n), t: n * cfg.giri, m: nomi.map(x => [...x].slice(0, 12).join('')) };
+    i = n; tieni();
     T.rete.tavolo(g3, tel.ids, j => ({ ...d, j }));
     g3.tavolo({ ...d, j: tel.mio }, tel.stanza, vota, tel.ids);
   };
@@ -793,7 +799,7 @@ const falsario = (cfg, gente, tel) => {
   });
 
   const fine = (vinceLui, perche) => {
-    T.inCorso = null;
+    T.inCorso = null; T.rete.scorda();
     if (vinceLui) T.tone(300, .5, 'sawtooth', .15); else [523, 659, 784, 1046].forEach((f, j) => setTimeout(() => T.tone(f, .15), j * 110));
     T.buzz(vinceLui ? [300, 100, 300] : 80);
     if (tel) T.rete.finale({ lead: perche, w: vinceLui ? `Vince ${nomi[fals]}` : 'Vincono gli artisti', bad: vinceLui, p: `La parola era: ${parola}${indizio ? `. L'indizio del falsario: ${indizio}` : ''}` });
@@ -809,8 +815,10 @@ const falsario = (cfg, gente, tel) => {
   const segreto = j => j === fals
     ? { lead: 'Sei', w: 'il falsario', p: `${indizio ? `Il tuo indizio: ${indizio}. ` : ''}Non sai la parola: disegna come se la sapessi!` }
     : { lead: 'La parola segreta è', w: parola, p: 'Disegna qualcosa che c\'entri: né troppo facile, né troppo difficile.' };
-  if (tel) T.rete.segreti(g3, tel.ids, nomi.map((_, j) => segreto(j)), tavolo); else passa();
+  if (i >= n) tel ? tavolo() : disegno(); else if (tel) T.rete.segreti(g3, tel.ids, nomi.map((_, j) => segreto(j)), tavolo); else passa();
 };
+g3.riprendi = d => falsario(d.cfg, d.nomi, d.tel, d.x);
+g3.via = (d, nomi, ids, mio, stanza) => falsario(d.cfg, nomi, { ids, mio, stanza });
 
 // ---- con più telefoni (chi apre e chi entra): ognuno fa il suo segno sul suo quando
 // tocca a lui, e vede arrivare quelli degli altri. d arriva da fuori: r la partita,

@@ -5,7 +5,9 @@ const g = {
   rules: '<ol><li>Si sceglie lo psicologo: si allontana o si tappa le orecchie.</li><li>Gli altri leggono la regola segreta e da quel momento rispondono seguendola.</li><li>Lo psicologo torna e fa domande a chi vuole, per esempio “Che lavoro fai?” o “Di che colore hai le scarpe?”.</li><li>Se qualcuno sbaglia a seguire la regola, gli altri gridano <b>“Psicologo!”</b>: chi ha sbagliato cambia posto con chi vuole. È l’indizio migliore.</li></ol>'
 };
 
-g.start = () => {
+// t: { nomi, ids } nella stanza, { r } se la pagina si è ricaricata
+g.riprendi = t => g.start(t); g.via = (_, nomi, ids) => g.start({ nomi, ids });
+g.start = t => {
   const d = T.deck('psicologo', T.data.psicologo);
   const doc = T.aChi('psicologo');
   const intro = () => T.view(T.screen(g.name,
@@ -23,24 +25,24 @@ g.start = () => {
     r = d.next();
     T.rete.segreti(g, ids, nomi.map((_, k) => k === j
       ? { lead: 'Sei', w: 'lo psicologo', p: 'Fai domande a chi vuoi e scopri la regola segreta.' }
-      : { lead: 'La regola segreta', w: r, p: `Lo psicologo è ${nomi[j]}: da ora rispondete seguendo la regola.` }), () => ask(T.rete.ancora));
+      : { lead: 'La regola segreta', w: r, p: `Lo psicologo è ${nomi[j]}: da ora rispondete seguendo la regola.` }), () => ask(true));
   };
-  let r = d.next();
+  let r = t && t.r || d.next();
   const rule = () => T.view(T.screen(g.name,
     `<div class="card" style="--c:var(--ink)"><span class="k">Regola segreta</span><span class="t">${T.esc(r)}</span></div><p class="lead">Memorizzatela tutti, poi nascondetela.</p>`,
     `<button class="btn big" id="hd">Nascondi e chiama lo psicologo</button><button class="btn alt" id="ch">Cambia regola</button>`), el => {
-    el.querySelector('#hd').onclick = () => ask();
+    el.querySelector('#hd').onclick = () => ask(false);
     el.querySelector('#ch').onclick = () => { r = d.next(); rule(); };
   });
-  const ask = (ancora = g.start) => T.view(T.screen(g.name,
+  const ask = tel => { T.rete.ricorda(g, { r, tel }, !tel); T.view(T.screen(g.name,
     `<div class="who"><p class="lead">Psicologo, tocca a te</p><p class="n">Fai domande e scopri la regola</p><p>Pensi di averla capita? Dilla ad alta voce. Chi sbaglia a rispondere <b>cambia posto</b>.</p></div>`,
     `<button class="btn big" id="rv">Svela la regola</button>`), el => {
     T.inCorso = true;   // indietro la mette in pausa: si riprende dalla home
     el.querySelector('#rv').onclick = () => T.view(T.screen(g.name,
       `<div class="card" style="--c:var(--ink)"><span class="k">La regola era</span><span class="t">${T.esc(r)}</span></div>`,
-      `<button class="btn big" id="again">Nuova partita</button>`), e2 => { T.inCorso = null; e2.querySelector('#again').onclick = () => ancora(); });
-  });
-  intro();
+      `<button class="btn big" id="again">Nuova partita</button>`), e2 => { T.inCorso = null; T.rete.scorda(); e2.querySelector('#again').onclick = () => tel ? T.rete.ancora() : g.start(); });
+  }); };
+  t && t.r ? ask(!!t.tel) : t && t.ids ? tel(t.nomi, t.ids) : intro();
 };
 
 T.add(g);

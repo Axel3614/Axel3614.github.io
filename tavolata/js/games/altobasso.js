@@ -19,14 +19,15 @@ g.start = () => {
   T.inCorso = null;
   const c = Object.assign({ fino: 15 }, T.get('altobasso', {}));
   const p = T.players(), conNomi = p.length >= 2;
-  T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}
-    ${conNomi ? `<div class="blk"><span>Punti per vincere</span>${T.seg('fino', [[10, '10'], [15, '15'], [20, '20']], c.fino)}</div>`
-      : `<div class="blk"><span>Tutti insieme<small>Senza nomi si fa una serie sola: quante ne indovinate di fila? Il record resta sul telefono.</small></span></div>`}
-  </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
+  T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}${T.rete.riga(c.tel, '', 'Tutti vedono le carte, chi tocca sceglie dal suo')}
+    <div class="blk${conNomi ? '' : ' con-tel'}"><span>Punti per vincere</span>${T.seg('fino', [[10, '10'], [15, '15'], [20, '20']], c.fino)}</div>
+    ${conNomi ? '' : '<div class="blk senza-tel"><span>Tutti insieme<small>Senza nomi si fa una serie sola: quante ne indovinate di fila? Il record resta sul telefono.</small></span></div>'}
+  </div>`, '<button class="btn big" id="go">Inizia</button>'), el => {
+    T.rete.tasto(el, '#go', 'Inizia');
     el.querySelector('#go').onclick = () => {
-      if (!conNomi) return insieme();
-      const cfg = { fino: +(T.segv('fino') || 15) };
-      T.set('altobasso', cfg); sfida(cfg, p);
+      const cfg = { fino: +(T.segv('fino') || 15) }, tel = T.on('tel');
+      T.set('altobasso', { ...cfg, tel });
+      tel ? T.scena.apri(g, cfg) : conNomi ? T.scena.solo(g, g.inizia(cfg, p)) : insieme();
     };
   });
 };
@@ -45,56 +46,49 @@ const suono = e => {
 };
 // il tavolo: a sinistra la carta di prima (o il mazzo), a destra quella da battere
 const tavolo = (prima, ora, e) => `<div class="tavolo">${prima ? carta(prima, 'vecchia' + (e == null ? '' : ' nuova')) : dorso}${carta(ora, e == null ? '' : 'nuova ' + (e > 0 ? 'si' : e < 0 ? 'no' : 'pari'))}</div>`;
-const scelta = `<div class="pair"><button class="btn su" id="su">▲ Più alta</button><button class="btn giu" id="giu">▼ Più bassa</button></div>`;
+const scelta = `<div class="pair"><button class="btn su" id="su" data-x="su">▲ Più alta</button><button class="btn giu" id="giu" data-x="giu">▼ Più bassa</button></div>`;
 
-// ---- con i nomi: a turno, col piatto
-const sfida = (cfg, nomi) => {
-  const pesca = pescatore(), punti = nomi.map(() => 0);
-  let cur = T.rnd(nomi.length), piatto = 0, ora = pesca(), prima = null, e = null, msg = '', perso = false;
-  T.inCorso = true;
-  const tabella = () => `<ul class="res${nomi.length > 6 ? ' tanti' : ''}">${nomi.map((x, j) => `<li class="${j === cur ? 'y' : ''}">${T.esc(x)} <b class="num">${punti[j]}</b></li>`).join('')}</ul>`;
-  const vista = () => T.view(T.screen(g.name, `${tabella()}
-    <div class="turn${nomi.length > 6 ? ' riga' : ''}">${perso ? `<span>Sbagliato!</span><b>${T.esc(nomi[cur])}</b>` : `<span>Tocca ${T.ad(nomi[cur])}</span><b>${T.esc(nomi[cur])}</b>`}</div>
-    ${tavolo(prima, ora, e)}
-    <p class="piatto" aria-live="polite">${msg || `Piatto: <b>${piatto}</b>`}</p>`,
-  perso ? `<button class="btn big" id="ok">Tocca ${T.ad(nomi[(cur + 1) % nomi.length])} ${T.esc(nomi[(cur + 1) % nomi.length])}</button>`
-    : `${scelta}<button class="btn alt" id="inc"${piatto ? '' : ' disabled'}>${piatto ? `Incassa ${piatto} e passa` : 'Incassa e passa'}</button>`), el => {
-    el.querySelector('.stage').classList.add('alto');
-    if (perso) {
-      el.querySelector('#ok').onclick = () => { perso = false; msg = ''; prima = null; e = null; cur = (cur + 1) % nomi.length; vista(); };
-      return;
-    }
-    const gioca = su => {
-      const dopo = pesca();
-      e = confronta(ora, dopo, su); suono(e);
-      prima = ora; ora = dopo;
-      if (e > 0) { piatto++; msg = `Giusto! Piatto: <b>${piatto}</b>`; }
-      else if (e === 0) msg = `Uguale: ti salvi! Piatto: <b>${piatto}</b>`;
-      else { msg = piatto ? `Il piatto di <b>${piatto}</b> è perso` : 'Il piatto era vuoto'; piatto = 0; perso = true; }
-      vista();
-    };
-    el.querySelector('#su').onclick = () => gioca(true);
-    el.querySelector('#giu').onclick = () => gioca(false);
-    el.querySelector('#inc').onclick = () => {
-      if (!piatto) return;
-      punti[cur] += piatto;
-      T.tone(784, .1); setTimeout(() => T.tone(1046, .16), 100);
-      if (punti[cur] >= cfg.fino) return vince(cur);
-      msg = `${T.esc(nomi[cur])} incassa <b>${piatto}</b>: ora tocca a te`;
-      piatto = 0; prima = null; e = null; cur = (cur + 1) % nomi.length;
-      vista();
-    };
-  });
-  const vince = j => {
-    T.inCorso = null;
-    [523, 659, 784, 1046].forEach((f, k) => setTimeout(() => T.tone(f, .15), k * 110));
-    T.view(T.screen(g.name, `<div class="who"><p class="lead">Arriva a ${punti[j]} punti e vince</p><p class="n">${T.esc(nomi[j])}</p></div>${tabella()}`,
-    `<button class="btn big" id="again">Nuova partita</button><button class="btn alt" id="set">Impostazioni</button>`), el => {
-      el.querySelector('#again').onclick = () => sfida(cfg, nomi);
-      el.querySelector('#set').onclick = g.start;
-    });
-  };
-  vista();
+// ---- con i nomi: a turno, col piatto (anche ognuno col suo telefono). Nello stato una carta è un numero da 0 a 51
+const dal = i => { i = Math.abs(+i | 0) % 52; return { v: VALORI[i % 13], n: i % 13 + 1, s: 'pcfq'[Math.floor(i / 13)] }; };
+const pescaDa = st => { if (!st.segreto.mazzo.length) st.segreto.mazzo = T.shuffle([...Array(52).keys()]); return st.segreto.mazzo.pop(); };
+g.inizia = (cfg, nomi) => {
+  const st = { cfg, nomi, punti: nomi.map(() => 0), tocca: T.rnd(nomi.length), piatto: 0, prima: null, e: null, msg: '', perso: false, segreto: { mazzo: [] } };
+  st.ora = pescaDa(st);
+  return st;
+};
+g.aggiungi = (st, nome) => { st.nomi.push(nome); st.punti.push(0); };
+g.mossa = (st, j, x) => {
+  const avanti = msg => { st.tocca = T.dopo(st, st.tocca); st.piatto = 0; st.perso = false; st.prima = st.e = null; st.msg = msg; return true; };
+  if (x === 'salta') return avanti('');
+  if (st.perso) return x === 'ok' && avanti('');
+  if (!T.tua(st, j)) return;
+  const nome = st.nomi[st.tocca];
+  if (x === 'inc' && st.piatto) {
+    st.punti[st.tocca] += st.piatto;
+    if (st.punti[st.tocca] >= st.cfg.fino) { st.finita = true; st.suono = 'vince'; return true; }
+    st.suono = 'si';
+    return avanti(`${nome} incassa *${st.piatto}*: ora tocca a te`);
+  }
+  if (x !== 'su' && x !== 'giu') return;
+  const nuova = pescaDa(st);
+  st.e = confronta(dal(st.ora), dal(nuova), x === 'su');
+  st.prima = st.ora; st.ora = nuova;
+  if (st.e > 0) { st.piatto++; st.msg = `Giusto! Piatto: *${st.piatto}*`; st.suono = 'si'; }
+  else if (st.e === 0) { st.msg = `Uguale: ti salvi! Piatto: *${st.piatto}*`; st.suono = 'tic'; }
+  else { st.msg = st.piatto ? `Il piatto di *${st.piatto}* è perso` : 'Il piatto era vuoto'; st.piatto = 0; st.perso = true; st.suono = 'no'; }
+  return true;
+};
+g.scena = (st, j, capo) => {
+  const chi = T.esc(st.nomi[st.tocca]), mia = T.tua(st, j), tanti = st.nomi.length > 6;
+  if (st.finita) return [`<div class="who"><p class="lead">Arriva a ${st.punti[st.tocca]} punti e vince</p><p class="n">${chi}</p></div>${T.punteggi(st, st.punti, st.tocca)}`, T.fineTasti(capo)];
+  const dopo = st.nomi[T.dopo(st, st.tocca)];
+  return [`${T.punteggi(st, st.punti, st.tocca)}
+    <div class="turn${tanti ? ' riga' : ''}">${st.perso ? '<span>Sbagliato!</span>' : `<span>Tocca ${T.ad(st.nomi[st.tocca])}</span>`}<b>${chi}</b></div>
+    ${tavolo(st.prima === null ? null : dal(st.prima), dal(st.ora), st.e)}
+    <p class="piatto" aria-live="polite">${T.detto(st.msg) || `Piatto: <b>${st.piatto}</b>`}</p>`,
+  st.perso ? `<button class="btn big" id="ok" data-x="ok">Tocca ${T.ad(dopo)} ${T.esc(dopo)}</button>`
+    : mia ? `${scelta}<button class="btn alt" id="inc" data-x="inc"${st.piatto ? '' : ' disabled'}>${st.piatto ? `Incassa ${st.piatto} e passa` : 'Incassa e passa'}</button>` : T.toccaRiga(st),
+  el => { el.querySelector('.stage').classList.add('alto'); }];
 };
 
 // ---- senza nomi: tutti insieme, la serie più lunga
@@ -129,5 +123,5 @@ const insieme = () => {
   vista();
 };
 
-T.add(g);
+T.scena.gioco(g);
 }

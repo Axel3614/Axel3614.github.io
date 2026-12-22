@@ -1,0 +1,284 @@
+{
+// I giochi «a scena» (2026-12-22): le stesse funzioni per un telefono che passa di mano o per
+// tanti, ognuno col suo. Qui non c'è niente da tenere coperto in mano (per le carte: T.rete.partita).
+// Un gioco dà:
+//   inizia(cfg, nomi, prima) → lo stato (JSON). Dentro: nomi, cfg; tocca: il posto di chi tocca;
+//     fine e dura: quando scade il tempo e quanto era (ms); segreto: resta su chi apre; suono: SUONI;
+//     primo: la partita non è ancora cominciata (indietro non la mette in pausa);
+//     viste: [[mazzo, carta]…] uscite ora, da non ripetere sui telefoni che le vedono; finita
+//   mossa(st, j, x, capo) → cambia lo stato per il tocco x (testo, o una lista) del posto j (null: telefono solo; -1: x è
+//     'tempo' o 'salta'; capo: è chi ha aperto). Torna true (giro nuovo: i tocchi partiti da prima non valgono più), 'resta'
+//     (stesso giro: aspetta anche gli altri) o niente se non vale. x arriva da fuori: va controllato
+//     (nomi presi dal motore: r, k, n, adesso, via)
+//   scena(st, j, capo) → [in mezzo, in basso, mount]. data-x="tocco" su un tasto lo manda; data-fine:
+//     i secondi che restano; data-p: --p da 1 a 0; data-vivo: pezzo che cambia senza rifare la schermata
+//   salva(st): se il gioco si salva da solo e propone lui «Continua la partita» (Oca)
+//   effetto(el, st, j): dopo ogni stato nuovo, anche quando cambiano solo i pezzi vivi (il segno verde, i punti che girano)
+//   aggiungi(st, nome): chi arriva a partita avviata (se manca, aspetta la prossima)
+//   righe(c), leggi(), sotto, chiave: le impostazioni; cosa: cosa fanno gli altri dal loro telefono
+// Chi apre tiene lo stato: lo manda a tutti (a/g_0…, n cresce) e riceve i tocchi (a/h<posto>_…).
+// Regole del database invariate.
+const nota = (...l) => l.forEach(([f, d, t = 0, y = 'sine', v = .15]) => t ? setTimeout(() => T.tone(f, d, y, v), t) : T.tone(f, d, y, v));
+const SUONI = {
+  tic: () => nota([520, .06]),
+  si: () => { nota([660, .1], [880, .14, 90]); T.buzz(30); },
+  no: () => { nota([170, .4, 0, 'sawtooth', .13]); T.buzz([100, 60, 100]); },
+  tempo: () => { nota([300, .5, 0, 'sawtooth', .15]); T.buzz([300, 100, 300]); },
+  vince: () => { nota([523, .15], [659, .15, 110], [784, .15, 220], [1046, .15, 330]); T.buzz([40, 40, 80]); },
+  boom: () => { T.boom(); T.buzz([500, 100, 500]); }
+};
+// le frasi nello stato sono testo (da fuori non arriva mai HTML): *così* in evidenza
+T.detto = s => T.esc(String(s ?? '')).replace(/\*([^*]+)\*/g, '<b>$1</b>');
+const pulito = t => JSON.parse(t, (_, v) => typeof v === 'string' ? v.replace(/[<>]/g, '').replace(/"/g, '”') : v);
+const app = document.getElementById('app');
+let ora = null;   // la scena che si vede: { g, st, j, html, vivi }
+let spegni = null;   // chi apre o chi entra: ferma gli ascolti della partita
+T.scena = { spegni: () => { if (spegni) { spegni(); spegni = null; } ora = null; }, vista: () => ora };   // vista: per le prove
+// tocca a chi guarda (col telefono solo sempre)
+T.tua = (st, j) => j === null || j === st.tocca;
+// il posto dopo j, saltando chi è uscito dalla stanza e chi non passa la prova
+T.dopo = (st, j, prova = () => true) => {
+  const n = st.nomi.length;
+  for (let k = 1; k <= n; k++) { const x = (j + k) % n; if (!(st.via || []).includes(x) && prova(x)) return x; }
+  return j;
+};
+T.toccaRiga = st => `<p class="tocca">Tocca ${T.ad(st.nomi[st.tocca])} ${T.esc(st.nomi[st.tocca])}</p>`;
+// i tasti della fine: ricomincia chi apre, gli altri aspettano
+T.fineTasti = capo => capo ? '<button class="btn big" id="again" data-x="ancora">Nuova partita</button><button class="btn alt" id="set" data-x="set">Impostazioni</button>' : '<p class="tocca">Aspettate la prossima</p>';
+T.punteggi = (st, v = st.punti, y = -1) => `<ul class="res${st.nomi.length > 6 ? ' tanti' : ''}">${st.nomi.map((x, k) => `<li class="${k === y ? 'y' : ''}">${T.esc(x)} <b class="num">${v[k]}</b></li>`).join('')}</ul>`;
+
+// i pezzi data-vivo tolti dal resto: se cambiano solo quelli, la schermata (e quello che uno scrive) resta
+const spoglia = h => {
+  const t = document.createElement('template');
+  t.innerHTML = h;
+  const vivi = [...t.content.querySelectorAll('[data-vivo]')].map(x => { const v = x.innerHTML; x.innerHTML = ''; return v; });
+  return [t.innerHTML, vivi];
+};
+// scarto: di quanto l'orologio di qui è avanti su quello di chi apre (si conta solo se è tanto)
+let scarto = 0;
+const disegna = (g, st, j, capo, manda, sopra) => {
+  const nuovo = !ora || ora.g !== g || ora.st.r !== st.r || ora.st.n !== st.n, prima = ora;
+  const [s, a = '', mount] = g.scena(st, j, capo), [html, vivi] = spoglia(`${s}<hr>${a}`);
+  if (nuovo && st.suono && SUONI[st.suono]) SUONI[st.suono]();
+  if (nuovo && j !== null && !st.finita && st.tocca === j && !(prima && prima.st.r === st.r && prima.st.tocca === j)) { T.buzz([60, 40, 60]); T.tone(660, .1); }
+  ora = { g, st, j, html, vivi };
+  if (prima && prima.html === html && prima.j === j && app.querySelector('#scena')) {
+    app.querySelectorAll('[data-vivo]').forEach((x, k) => { if (prima.vivi[k] !== vivi[k]) x.innerHTML = vivi[k]; });
+    app.querySelectorAll('[data-fermo]').forEach(b => { b.disabled = false; b.removeAttribute('data-fermo'); });
+    if (nuovo && g.effetto) g.effetto(app, st, j);
+    return;
+  }
+  T.view(T.screen(g.name, s, a + '<i hidden id="scena"></i>'), el => {
+    const tocca = x => { T.buzz(15); manda(x); };
+    const clic = e => { const b = e.target.closest('[data-x]'); if (b && !b.disabled && !e.preso) { e.preso = true; tocca(b.dataset.x); } };   // preso: una riga di tasti dentro .actions sente il tocco due volte
+    el.querySelectorAll('.stage,.actions').forEach(x => x.addEventListener('click', clic));
+    const smonta = mount && mount(el, tocca, nuovo), togli = sopra && sopra(el);
+    if (nuovo && g.effetto) g.effetto(el, st, j);
+    let ultimo = Date.now(), detto = -1;
+    // il tempo: scorre su tutti, ma quando è finito lo dice solo chi fa girare la partita
+    const tempo = () => {
+      const st = ora && ora.st, t = Date.now(), dentro = st && (st.fine || st.segreto && st.segreto.fine);
+      // un telefono solo, in pausa o addormentato: il tempo si ferma con lui
+      if (dentro && j === null && (T.pausa || t - ultimo > 1500)) { if (st.fine) st.fine += t - ultimo; else st.segreto.fine += t - ultimo; }
+      ultimo = t;
+      if (!dentro) return;
+      const ms = (st.fine || st.segreto.fine) + scarto - t, sec = Math.max(0, Math.ceil(ms / 1000));
+      if (st.fine) {
+        el.querySelectorAll('[data-fine]').forEach(x => { if (x.textContent !== String(sec)) x.textContent = sec; x.classList.toggle('poco', sec <= 5); });
+        el.querySelectorAll('[data-p]').forEach(x => x.style.setProperty('--p', Math.max(0, Math.min(1, ms / st.dura))));
+        if (sec !== detto && sec > 0 && sec <= 5 && st.dura >= 5000 && (T.tua(st, j) || st.tocca === undefined)) T.tone(900, .05, 'square', .1);
+        detto = sec;
+      }
+      if (capo && ms <= (j === null ? 0 : -300)) manda('tempo', -1);   // un tocco partito all'ultimo ha il tempo di arrivare
+    };
+    tempo();
+    const id = setInterval(tempo, 100);
+    return () => { clearInterval(id); if (smonta) smonta(); if (togli) togli(); };
+  });
+};
+
+// ---- un telefono solo. Lo stato resta salvato: chiusa la pagina, dalla home si riprende (T.rete.torna)
+T.scena.solo = (g, st) => {
+  T.scena.spegni();
+  scarto = 0;
+  st.r = st.r || Date.now(); st.k = st.k || 0;
+  const mostra = () => {
+    st.n = (st.n || 0) + 1;
+    T.inCorso = !st.finita && !st.primo && !g.salva;   // primo: ancora niente da perdere; salva: la riprende il gioco
+    if (g.salva) g.salva(st);
+    else if (!T.inCorso) T.rete.scorda();
+    else T.set('tel-partita', { g: g.id, t: Date.now(), solo: 1, d: { st } });
+    disegna(g, st, null, true, manda);
+  };
+  const manda = (x, j = null) => {
+    if (x === 'ancora') { st = { ...g.inizia(st.cfg, st.nomi, st), r: Date.now(), k: 0 }; return mostra(); }
+    if (x === 'set') return g.start();
+    st.suono = st.viste = null;
+    const c = g.mossa(st, j, x, true);
+    if (c) { if (c !== 'resta') st.k++; mostra(); }
+  };
+  mostra();
+};
+
+// ---- chi apre la stanza
+const palco = (g, st, ids, stanza) => {
+  T.scena.spegni();
+  scarto = 0;
+  const mio = ids.indexOf(T.get('io')), viste = {};
+  let vivo = true, invio = false, sporco = false, avvisato = false;
+  st.r = st.r || Date.now(); st.k = st.k || 0;
+  // uno alla volta e sempre l'ultimo: due invii insieme possono arrivare in disordine
+  const spedisci = async () => {
+    if (invio) { sporco = true; return; }
+    invio = true;
+    do {
+      sporco = false;
+      const { segreto, ...pub } = st;
+      try { await T.rete.pezzo(stanza, 'g', st.n, JSON.stringify(pub)); avvisato = false; }
+      catch (e) {
+        if (!avvisato && vivo) T.avviso('Niente internet: riprovo da solo');
+        avvisato = sporco = true;
+        await new Promise(ok => setTimeout(ok, 2500));
+      }
+    } while (sporco && vivo);
+    invio = false;
+  };
+  const chiManca = () => st.tocca !== undefined && !st.finita ? [st.tocca] : g.mancano ? g.mancano(st) : [];
+  // chi tocca non risponde (o è uscito): chi apre lo salta
+  const salta = el => {
+    if (st.fine || st.segreto && st.segreto.fine) return;   // c'è il tempo: va avanti da solo
+    if (el.querySelector('.actions [data-x]:not(.alt):not(:disabled)')) return;   // può andare avanti anche chi apre
+    const m = chiManca().filter(j => j !== mio);
+    if (!m.length || m.length < chiManca().length) return;
+    return T.rete.salta(el, ids[m[0]], st.tocca !== undefined ? `Salta ${st.nomi[st.tocca]}` : 'Avanti lo stesso', () => fai(-1, 'salta'));
+  };
+  const mostra = () => {
+    st.n = (st.n || 0) + 1; st.adesso = Date.now();
+    if (st.finita) T.rete.scorda(); else T.rete.ricorda(g, { st, ids, stanza });
+    spedisci();
+    disegna(g, st, mio, true, manda, salta);
+  };
+  const fai = (j, x) => {
+    st.via = ids.flatMap((id, k) => T.rete.via(id) ? [k] : []);
+    st.suono = st.viste = null;
+    const c = g.mossa(st, j, x, j === mio);
+    if (c && c !== 'resta') st.k++;
+    if (c || j !== mio) mostra();   // un tocco che non vale: chi l'ha fatto rivede com'è
+  };
+  const manda = (x, j = mio) => {
+    // le stesse persone: si ricomincia qui (e il gioco può tenere le squadre); se no si rifà la fila
+    if (x === 'ancora') return ids.some(id => T.rete.via(id)) || T.rete.arrivi(ids, g.max).length ? T.rete.ancora() : palco(g, g.inizia(st.cfg, st.nomi, st), ids, stanza);
+    if (x === 'set') return g.start();
+    if (j === -1 && !(st.fine || st.segreto && st.segreto.fine)) return;
+    fai(j, x);
+  };
+  const invita = (id, j) => T.rete.tavolo(g, [id], () => ({ r: st.r, j }));
+  const arriva = (id, nome) => {
+    let j = ids.indexOf(id);
+    if (j < 0) {
+      if (st.finita || !g.aggiungi || ids.length >= g.max) return false;
+      g.aggiungi(st, nome); ids.push(id); j = ids.length - 1;
+    }
+    invita(id, j); mostra();
+    return true;
+  };
+  T.rete.tavolo(g, ids, j => ({ r: st.r, j }));
+  const stop = T.rete.pezzi(stanza, 'h', v => ids.forEach((_, j) => {
+    const z = v[`h${j}_0`];
+    if (!z || j === mio || !(z.n > (viste[j] || 0))) return;
+    const t = T.rete.intero(v, `h${j}_`, z.n);
+    if (t === null) return;
+    viste[j] = z.n;
+    let m = null;
+    try { m = pulito(t); } catch (e) {}
+    if (!Array.isArray(m) || m[0] !== st.r || !['string', 'object'].includes(typeof m[2]) || !m[2]) return;
+    if (m[1] === st.k) fai(j, m[2]); else mostra();   // un tocco vecchio: gli si rimanda com'è
+  }));
+  spegni = () => { vivo = false; stop(); g.arriva = null; };
+  g.arriva = arriva;
+  mostra();
+  T.rete.arrivi(ids, g.max).forEach(([id, nome]) => arriva(id, nome));   // chi è entrato mentre si ricaricava la pagina
+};
+
+// ---- chi entra: disegna quello che arriva e manda i suoi tocchi
+const platea = (g, d, stanza) => {
+  T.scena.spegni();
+  let st = null, minimo = Infinity, attesa = null;
+  const j = +d.j;
+  const manda = (x, chi) => {
+    if (chi === -1) return;
+    // finché chi apre non risponde i tasti stanno fermi; se dorme, si riaccendono e si dice perché
+    app.querySelectorAll('[data-x]:not(:disabled)').forEach(b => { b.disabled = true; b.dataset.fermo = 1; });
+    const sveglia = perche => { app.querySelectorAll('[data-fermo]').forEach(b => { b.disabled = false; b.removeAttribute('data-fermo'); }); if (perche) T.avviso(perche); };
+    clearTimeout(attesa);
+    attesa = setTimeout(() => sveglia(app.querySelector('[data-fermo]') && 'Aspetto il telefono di chi ha aperto la stanza'), 6000);
+    T.rete.pezzo(stanza, 'h' + j, Date.now(), JSON.stringify([d.r, st.k, x])).catch(() => sveglia('Niente internet: riprova'));
+  };
+  T.view(T.screen(g.name, '<div class="who"><p class="lead">Si comincia…</p></div>'));
+  const stop = T.rete.pezzi(stanza, 'g', v => {
+    const t = v.g_0 && T.rete.intero(v, 'g_', v.g_0.n);
+    let x = null;
+    try { x = t && pulito(t); } catch (e) {}
+    if (!x || x.r !== d.r || !Array.isArray(x.nomi) || st && !(x.n > st.n)) return;
+    st = x;
+    // i telefoni hanno l'ora giusta quasi sempre: lo scarto conta solo oltre 5 secondi
+    minimo = Math.min(minimo, Date.now() - x.adesso);
+    scarto = Math.abs(minimo) < 5000 ? 0 : minimo;
+    clearTimeout(attesa);
+    if (Array.isArray(x.viste)) x.viste.forEach(w => Array.isArray(w) && T.segna(String(w[0]), w[1]));
+    disegna(g, st, j, false, manda);
+  });
+  spegni = () => { clearTimeout(attesa); stop(); };
+};
+
+// le squadre (st.m: i posti di ognuna): a caso, poi chi apre tocca due nomi e si scambiano (l'utente, 2026-12-21)
+T.scena.squadre = {
+  mischia(st, n) { st.m = Array.from({ length: n }, () => []); T.shuffle(st.nomi.map((_, i) => i)).forEach((i, k) => st.m[k % n].push(i)); },
+  // chi arriva dopo va dove sono di meno
+  entra(st) { const l = st.m.map(x => x.length); st.m[l.indexOf(Math.min(...l))].push(st.nomi.length - 1); },
+  sua: (st, j) => st.m.findIndex(l => l.includes(j)),
+  mossa(st, x) {
+    if (x === 'mischia') { this.mischia(st, st.m.length); st.fermo = false; return true; }
+    const [, a, b] = /^scambia (\d+) (\d+)$/.exec(x) || [], da = this.sua(st, +a), al = this.sua(st, +b);
+    if (da < 0 || al < 0) return;
+    const ka = st.m[da].indexOf(+a), kb = st.m[al].indexOf(+b);
+    st.m[da][ka] = +b; st.m[al][kb] = +a; st.fermo = true;   // fermo: dopo uno scambio niente entrata
+    return true;
+  },
+  // sq: [{ nome, c }]; via: il tasto per cominciare
+  scena: (st, sq, capo, via, nota = '') => [`<p class="fase giorno">Le squadre</p><div class="teams${st.fermo ? ' fermo' : ''}">${st.m.map((l, q) => `<div class="team" style="--c:var(--${sq[q].c});--i:${q}"><h3>${sq[q].nome}</h3><ul>${l.map((x, k) => `<li style="--j:${k}">${capo ? T.scambia.nome(x, T.esc(st.nomi[x])) : T.esc(st.nomi[x])}</li>`).join('')}</ul></div>`).join('')}</div>${nota}${capo ? '<p class="nota">Tocca due nomi per scambiarli</p>' : ''}`,
+    capo ? `<button class="btn big" id="via" data-x="via">${via}</button><button class="btn alt" id="mix" data-x="mischia">Rimescola</button>` : '<p class="tocca">Il via lo dà chi ha aperto la stanza</p>',
+    (el, tocca) => { if (capo) T.scambia(el.querySelector('.teams'), (a, b) => tocca(`scambia ${a} ${b}`)); }]
+};
+
+// per i giochi che partono senza impostazioni: l'interruttore nella prima schermata; acceso, al posto
+// dei tasti c'è «Apri la stanza»
+T.scena.primo = (st, j, testo) => st.primo && j === null ? T.nomiRiga(2) + T.rete.riga(false, '', testo) : '';
+T.scena.tasti = (st, j, html) => st.primo && j === null ? `<div class="senza-tel gruppo">${html}</div><button class="btn big con-tel" id="apri" hidden>Apri la stanza</button>` : html;
+T.scena.monta = (g, cfg = {}) => el => { const b = el.querySelector('#apri'); if (b) { T.rete.tasto(el, '#apri', 'Apri la stanza'); b.onclick = () => T.scena.apri(g, cfg); } };
+
+// ---- un gioco fatto così: le impostazioni, la stanza, la ripresa
+T.scena.apri = (g, cfg) => T.rete.apri(g, g.minTel || g.min, (nomi, ids, io, stanza) => palco(g, g.inizia(cfg, nomi), ids, stanza));
+T.scena.gioco = g => {
+  g.telefoni = g.entra = true;
+  g.tavolo = (d, stanza) => platea(g, d, stanza);
+  g.riprendi = d => d.ids ? palco(g, d.st, d.ids, d.stanza) : T.scena.solo(g, d.st);
+  g.via = (d, nomi, ids, io, stanza) => palco(g, g.inizia(d.st.cfg, nomi), ids, stanza);
+  g.start = g.start || (() => T.scena.impostazioni(g));
+  T.add(g);
+};
+T.scena.impostazioni = g => {
+  T.inCorso = null;
+  const chiave = g.chiave || g.id, c = T.get(chiave, {}), max = Math.min(g.max, 30);
+  T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(g.min)}${T.rete.riga(c.tel, g.cosa)}
+    ${T.quanti('n', Math.max(g.min, Math.min(max, c.n || 4)), g.min, max)}${g.righe ? g.righe(c) : ''}</div>${g.sotto || ''}`,
+  '<button class="btn big" id="go">Inizia</button>'), el => {
+    T.rete.tasto(el, '#go', 'Inizia');
+    el.querySelector('#go').onclick = () => {
+      const n = T.num('n'), cfg = g.leggi ? g.leggi() : {}, tel = T.on('tel');
+      T.set(chiave, { ...cfg, n, tel });
+      tel ? T.scena.apri(g, cfg) : T.scena.solo(g, g.inizia(cfg, T.names(n)));
+    };
+  });
+};
+}

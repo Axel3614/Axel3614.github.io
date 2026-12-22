@@ -34,12 +34,18 @@ const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const trenta = luogo => [luogo, ...T.shuffle(T.data.spia.map(p => p[0]).filter(x => x !== luogo)).slice(0, 29)].sort((a, b) => a.localeCompare(b));
 
 // con più telefoni nomi e ids vengono dalla stanza, in ordine di arrivo
-const play = (cfg, nomi, ids) => {
+// x: la partita di prima, se la pagina si è ricaricata (g.riprendi)
+const play = (cfg, nomi, ids, x) => {
   const names = nomi || T.names(cfg.n), n = names.length;
-  const [place, roles] = T.deck('spia', T.data.spia).next();
-  const spies = new Set(T.shuffle(all(n)).slice(0, Math.min(cfg.s, maxS(n))));
-  const rs = T.shuffle(roles);
-  let i = 0, r = 0;
+  if (!x) {
+    const [place, roles] = T.deck('spia', T.data.spia).next();
+    x = { place, rs: T.shuffle(roles), spie: T.shuffle(all(n)).slice(0, Math.min(cfg.s, maxS(n))), luoghi: trenta(place), primo: T.rnd(n), left: cfg.t * 60, prese: [], i: 0 };
+  }
+  const { place, rs, luoghi } = x, spies = new Set(x.spie), prese = new Set(x.prese), primo = names[x.primo];
+  let i = x.i, left = x.left;
+  const tieni = () => { Object.assign(x, { i, left, prese: [...prese] }); T.rete.ricorda(g, { cfg, nomi: names, ids, x }, !ids); };
+  tieni();
+  const ruolo = j => rs[all(j).filter(k => !spies.has(k)).length % rs.length];
 
   const pass = () => T.view(T.screen(g.name,
     `<div class="who"><p class="lead">Passa il telefono ${T.ad(names[i])}</p><p class="n">${T.esc(names[i])}</p><p class="count">${i + 1} di ${n}</p></div>`,
@@ -49,19 +55,18 @@ const play = (cfg, nomi, ids) => {
     const spy = spies.has(i);
     const body = spy
       ? `<div class="reveal" style="--c:var(--sky)"><p>Sei</p><p class="w">la spia</p><p>Ascolta, fai domande vaghe e cerca di capire dove siete.</p></div>`
-      : `<div class="reveal" style="--c:var(--sky)"><p>Siete in</p><p class="w">${T.esc(place)}</p><p>Il tuo ruolo: <b>${T.esc(rs[r++ % rs.length])}</b></p></div>`;
+      : `<div class="reveal" style="--c:var(--sky)"><p>Siete in</p><p class="w">${T.esc(place)}</p><p>Il tuo ruolo: <b>${T.esc(ruolo(i))}</b></p></div>`;
     T.tone(660, .1); // suono e colore uguali per tutti: diversi svelerebbero la spia
     T.view(T.screen(g.name, body + `<p class="lead">Memorizza e non farti vedere.</p>`, `<button class="btn big" id="hide">Fatto, nascondi</button>`), el => {
-      el.querySelector('#hide').onclick = () => { i++; i < n ? pass() : run(); };
+      el.querySelector('#hide').onclick = () => { i++; tieni(); i < n ? pass() : run(); };
     });
   };
 
   // ---- le domande: il tempo va finché qualcuno accusa, o la spia dice il luogo
-  const primo = names[T.rnd(n)], luoghi = trenta(place), prese = new Set();
   const plurale = spies.size > 1;
-  let left = cfg.t * 60;
   const run = () => {
     T.inCorso = true;
+    i = n; tieni();
     // chi entra: i luoghi possibili sul suo telefono (servono soprattutto alla spia) e il suo segreto
     if (ids) T.rete.tavolo(g, ids, j => ({ l: luoghi, s: sg[j] }));
     T.view(T.screen(g.name, `<div class="timer" id="tm">${fmt(left)}</div><div class="who"><p class="lead">${left < cfg.t * 60 ? 'Il tempo riparte. Domande!' : 'Fa la prima domanda'}</p>${left < cfg.t * 60 ? '' : `<p class="n">${T.esc(primo)}</p>`}<p>Non si rifà la domanda a chi te l'ha appena fatta.</p></div>
@@ -69,7 +74,9 @@ const play = (cfg, nomi, ids) => {
       `<button class="btn big" id="acc">Accuso!</button><button class="btn alt" id="dice">La spia dice il luogo</button>`), el => {
       const tm = el.querySelector('#tm');
       const id = setInterval(() => {
+        if (T.fermo()) return;
         left--; tm.textContent = fmt(left);
+        if (left % 10 === 0) tieni();
         if (left <= 10 && left > 0) T.tone(900, .05, 'square', .1);
         if (left <= 0) { T.tone(250, .7, 'sawtooth', .18); T.buzz([300, 100, 300]); accusa(); }
       }, 1000);
@@ -134,7 +141,7 @@ const play = (cfg, nomi, ids) => {
   });
 
   const fine = (vinceSpia, perche) => {
-    T.inCorso = null;
+    T.inCorso = null; T.rete.scorda();
     if (vinceSpia) T.tone(200, .4, 'sawtooth', .15); else [523, 659, 784, 1046].forEach((f, k) => setTimeout(() => T.tone(f, .15), k * 110));
     T.buzz(vinceSpia ? [300, 100, 300] : 80);
     if (ids) T.rete.finale({ lead: perche, w: vinceSpia ? plurale ? 'Vincono le spie' : 'Vince la spia' : 'Vince il gruppo', bad: vinceSpia,
@@ -150,10 +157,12 @@ const play = (cfg, nomi, ids) => {
   // il segreto di ognuno sul suo telefono, come in see()
   const segreto = j => spies.has(j)
     ? { lead: 'Sei', w: 'la spia', p: 'Ascolta, fai domande vaghe e cerca di capire dove siete.' }
-    : { lead: 'Siete in', w: place, p: `Il tuo ruolo: ${rs[r++ % rs.length]}` };
+    : { lead: 'Siete in', w: place, p: `Il tuo ruolo: ${ruolo(j)}` };
   const sg = ids ? names.map((_, j) => segreto(j)) : [];
-  if (ids) T.rete.segreti(g, ids, sg, run); else pass();
+  if (i >= n) left > 0 ? run() : accusa(); else if (ids) T.rete.segreti(g, ids, sg, run); else pass();
 };
+g.riprendi = d => play(d.cfg, d.nomi, d.ids, d.x);
+g.via = (d, nomi, ids) => play(d.cfg, nomi, ids);
 
 // chi entra (con più telefoni), mentre si fanno le domande: i luoghi possibili, come la
 // tabella della scatola, e il suo segreto da rivedere. d arriva da fuori: solo testi, con T.esc

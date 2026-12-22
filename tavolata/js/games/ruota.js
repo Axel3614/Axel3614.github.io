@@ -5,110 +5,60 @@ const g = {
   rules: '<ol><li>Esce una categoria, per esempio “Un animale”.</li><li>Chi è di turno dice una parola della categoria che inizia con una lettera ancora libera, poi tocca quella lettera.</li><li>La lettera si spegne e tocca al prossimo, con il tempo che riparte.</li><li>Se il tempo finisce prima che tocchi una lettera, sei fuori.</li><li>L’ultimo che resta vince il round, e il primo a <b>3 round</b> vince la partita. Se finiscono le lettere si riparte con meno secondi.</li></ol>'
 };
 
-g.start = () => {
-  T.inCorso = null;
-  const c = Object.assign({ n: T.count(2), t: 10 }, T.get('ruota', {}));
-  if (T.players().length >= 2) c.n = T.players().length;
-  T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}
-    ${T.quanti('n', c.n, 2, 30)}
-    <div class="blk"><span>Secondi per turno</span>${T.seg('t', [[6, '6'], [8, '8'], [10, '10'], [15, '15']], c.t)}</div>
-  </div><p class="lead">Di' una parola della categoria che inizia con una lettera libera, poi tocca la lettera.</p>`,
-  `<button class="btn big" id="go">Inizia</button>`), el => {
-    el.querySelector('#go').onclick = () => {
-      const cfg = { n: T.num('n'), t: +(T.segv('t') || 10) };
-      T.set('ruota', cfg); play(cfg);
-    };
-  });
+g.righe = c => `<div class="blk"><span>Secondi per turno</span>${T.seg('t', [[6, '6'], [8, '8'], [10, '10'], [15, '15']], c.t || 10)}</div>`;
+g.sotto = '<p class="lead">Di\' una parola della categoria che inizia con una lettera libera, poi tocca la lettera.</p>';
+g.cosa = 'vedono la ruota e giocano dal loro';
+g.leggi = () => ({ t: +(T.segv('t') || 10) });
+
+const L = T.data.lettere, VINCE = 3;
+const round = st => {
+  st.vivi = st.nomi.map((_, i) => i).filter(i => !(st.via || []).includes(i));
+  st.tocca = T.pick(st.vivi); st.libere = L.join(''); st.cat = T.deck('ruota', T.data.ruota).next(); st.viste = [['ruota', st.cat]];
+  st.sec = st.cfg.t; st.fase = 'pronto'; st.msg = ''; st.fine = null;
+  return true;
+};
+g.inizia = (cfg, nomi) => { const st = { cfg, nomi, vinti: nomi.map(() => 0) }; round(st); return st; };
+// chi arriva a round cominciato gioca dal prossimo
+g.aggiungi = (st, nome) => { st.nomi.push(nome); st.vinti.push(0); };
+const passa = st => { st.tocca = T.dopo(st, st.tocca, x => st.vivi.includes(x)); };
+const pronto = (st, msg) => { st.fase = 'pronto'; st.fine = null; st.msg = msg; return true; };
+const fuori = st => {
+  const via = st.tocca;
+  passa(st); st.vivi = st.vivi.filter(x => x !== via); st.suono = 'no';
+  if (st.vivi.length > 1) return pronto(st, `${st.nomi[via]} è fuori!`);
+  st.vince = st.vivi[0]; st.fine = null; st.fase = 'round'; st.finita = ++st.vinti[st.vince] >= VINCE; st.suono = 'vince';
+  return true;
+};
+g.mossa = (st, j, x) => {
+  if (st.fase === 'round') return x === 'round' && round(st);
+  if (x === 'salta') return fuori(st);
+  if (st.fase === 'pronto') { if (x !== 'via' || !T.tua(st, j)) return; st.fase = 'gioca'; st.dura = st.sec * 1000; st.fine = Date.now() + st.dura; return true; }
+  if (x === 'tempo') return fuori(st);
+  if (!T.tua(st, j) || String(x).length !== 1 || !st.libere.includes(x)) return;
+  st.libere = st.libere.replace(x, ''); st.suono = 'tic';
+  passa(st);
+  if (!st.libere) { st.libere = L.join(''); st.sec = Math.max(4, st.sec - 2); return pronto(st, `Lettere finite! Si riparte con ${st.sec} secondi.`); }
+  st.fine = Date.now() + st.dura;
+  return true;
 };
 
-const play = cfg => {
-  T.inCorso = true;   // anche il primo giro: indietro lo mette in pausa
-  const names = T.names(cfg.n), deck = T.deck('ruota', T.data.ruota), L = T.data.lettere;
-  const vinti = names.map(() => 0);
-  let alive, cur, letters, cat, sec, left, run = false, id = null, beep = 0;
-
-  const stop = () => { clearInterval(id); id = null; run = false; };
-  const wheel = () => L.map((l, i) => {
+g.scena = (st, j, capo) => {
+  const mia = T.tua(st, j), chi = T.esc(st.nomi[st.tocca]), cat = T.esc(st.cat);
+  if (st.fase === 'round') return [`<div class="who"><p class="lead">${st.finita ? 'Vince la partita' : 'Vince il round'}</p><p class="n">${T.esc(st.nomi[st.vince])}</p><p>Categoria: ${cat}</p></div>
+    <p class="fase giorno">${st.finita ? 'Round vinti' : `Vince chi arriva a ${VINCE}`}</p>${T.punteggi(st, st.vinti, st.vince)}`,
+  st.finita ? T.fineTasti(capo) : '<button class="btn big" id="again" data-x="round">Nuovo round</button>' + (capo ? '<button class="btn alt" id="set" data-x="set">Impostazioni</button>' : '')];
+  const gioca = st.fase === 'gioca';
+  const ruota = L.map((l, i) => {
     const a = i / L.length * 2 * Math.PI - Math.PI / 2;
-    return `<button class="l" data-l="${l}" style="left:${(50 + 41 * Math.cos(a)).toFixed(2)}%;top:${(50 + 41 * Math.sin(a)).toFixed(2)}%"${letters.has(l) ? '' : ' disabled'}>${l}</button>`;
+    return `<button class="l" data-l="${l}" data-x="${l}" style="left:${(50 + 41 * Math.cos(a)).toFixed(2)}%;top:${(50 + 41 * Math.sin(a)).toFixed(2)}%"${st.libere.includes(l) ? '' : ' disabled'}>${l}</button>`;
   }).join('');
-
-  const render = (msg, label) => T.view(T.screen(g.name,
-    `<div class="cat">${T.esc(cat)}</div>
-     <div class="turn"><span id="tm">${msg}</span><b id="tn">${T.esc(names[alive[cur]])}</b></div>
-     <div class="wheel">${wheel()}<div class="mid" id="mid" style="--p:${left / sec}"><span id="sec">${Math.ceil(left)}</span></div></div>
-     <p class="out">${names.map((nm, i) => alive.includes(i) ? T.esc(nm) : `<s>${T.esc(nm)}</s>`).join(' · ')}</p>`,
-    `<button class="btn big" id="go">${label}</button>`), el => {
-    el.querySelectorAll('.l').forEach(b => b.onclick = () => tap(b));
-    const go = el.querySelector('#go');
-    go.onclick = () => {
-      go.hidden = true;
-      el.querySelector('#tm').textContent = 'Tocca ' + T.ad(names[alive[cur]]);
-      left = sec; beep = 0; run = true;
-      id = setInterval(tick, 100);
-    };
-    return stop;
-  });
-
-  const tick = () => {
-    left -= .1;
-    const s = document.getElementById('sec'), m = document.getElementById('mid');
-    if (s) s.textContent = Math.max(0, Math.ceil(left));
-    if (m) m.style.setProperty('--p', Math.max(0, left / sec));
-    const k = Math.ceil(left);
-    if (left <= 3 && k > 0 && k !== beep) { beep = k; T.tone(880, .07, 'square', .12); }
-    if (left <= 0) out();
-  };
-
-  const tap = b => {
-    const l = b.dataset.l;
-    if (!run || !letters.has(l)) return;
-    letters.delete(l); b.disabled = true;
-    T.tone(660, .06);
-    cur = (cur + 1) % alive.length;
-    if (!letters.size) {
-      stop(); letters = new Set(L); sec = Math.max(4, sec - 2); left = sec;
-      render(`Lettere finite! Si riparte con ${sec} secondi. Tocca ${T.ad(names[alive[cur]])}`, 'Via!');
-      return;
-    }
-    left = sec; beep = 0;
-    document.getElementById('tn').textContent = names[alive[cur]];
-    document.getElementById('tm').textContent = 'Tocca ' + T.ad(names[alive[cur]]);
-  };
-
-  const out = () => {
-    stop();
-    T.buzz([200, 80, 200]); T.tone(150, .5, 'sawtooth', .2);
-    const gone = alive[cur];
-    alive.splice(cur, 1);
-    if (cur >= alive.length) cur = 0;
-    if (alive.length === 1) return win();
-    left = sec;
-    render(`${T.esc(names[gone])} è fuori! Ora tocca ${T.ad(names[alive[cur]])}`, 'Continua');
-  };
-
-  const win = () => {
-    const j = alive[0], finita = ++vinti[j] >= 3;
-    T.inCorso = !finita;
-    [523, 659, 784].forEach((f, i) => setTimeout(() => T.tone(f, .2), i * 150));
-    T.view(T.screen(g.name,
-      `<div class="who"><p class="lead">${finita ? 'Vince la partita' : 'Vince il round'}</p><p class="n">${T.esc(names[j])}</p><p>Categoria: ${T.esc(cat)}</p></div>
-       <p class="fase giorno">${finita ? 'Round vinti' : 'Vince chi arriva a 3'}</p>
-       <ul class="res${names.length > 6 ? ' tanti' : ''}">${names.map((x, k) => `<li class="${k === j ? 'y' : ''}">${T.esc(x)} <b class="num">${vinti[k]}</b></li>`).join('')}</ul>`,
-      `<button class="btn big" id="again">${finita ? 'Nuova partita' : 'Nuovo round'}</button><button class="btn alt" id="set">Impostazioni</button>`), el => {
-      el.querySelector('#again').onclick = () => finita ? play(cfg) : round();
-      el.querySelector('#set').onclick = g.start;
-    });
-  };
-
-  const round = () => {
-    alive = names.map((_, i) => i); cur = T.rnd(alive.length);
-    letters = new Set(L); cat = deck.next(); sec = cfg.t; left = sec;
-    render('Comincia', 'Via!');
-  };
-
-  round();
+  // in gioco cambiano solo i pezzi vivi: la ruota non salta a ogni lettera
+  return [`<div class="cat">${cat}</div>
+     <div class="turn" data-vivo>${gioca || !st.msg ? '' : `<span id="tm">${T.esc(st.msg)}</span>`}${mia && j !== null ? '<b id="tn">Tocca a te!</b>' : `<span>Tocca ${T.ad(st.nomi[st.tocca])}</span><b id="tn">${chi}</b>`}</div>
+     <div class="wheel"><div data-vivo>${ruota}</div><div class="mid" id="mid" data-p><span id="sec" data-fine>${gioca ? '' : st.sec | 0}</span></div></div>
+     <p class="out" data-vivo>${st.nomi.map((x, i) => st.vivi.includes(i) ? T.esc(x) : `<s>${T.esc(x)}</s>`).join(' · ')}</p>`,
+  gioca ? '' : mia ? '<button class="btn big" id="go" data-x="via">Via!</button>' : T.toccaRiga(st)];
 };
 
-T.add(g);
+T.scena.gioco(g);
 }

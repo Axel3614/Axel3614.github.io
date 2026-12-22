@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.25.0';
+T.versione = '0.26.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -53,6 +53,8 @@ T.deck = (id, items, base = items.length) => {
 T.keys('deck:').forEach(k => { if (typeof T.get(k, [])[0] === 'number') T.del(k); });
 // fino alla 0.22 ogni gioco di parole aveva la sua memoria: ora una sola (T.parole)
 ['imp', 'falsario', 'disegno', 'chisono'].forEach(k => { const v = T.get('deck:' + k); if (v) { T.set('deck:parole', [...new Set(T.get('deck:parole', []).concat(v))]); T.del('deck:' + k); } });
+// una carta uscita su un altro telefono della stanza: qui non esce più (T.vista: quando si ha solo il testo)
+T.segna = (id, c) => { if (/^[\w: -]{1,24}$/.test(id)) T.set('deck:' + id, [...new Set(T.get('deck:' + id, [])).add(firma(c))]); };
 // nei file di js/data le carte si scrivono una per riga
 T.righe = t => t.trim().split('\n').map(x => x.trim());
 // le carte scritte da voi (www/js/vostre.js) e i mazzi che le mescolano alle altre
@@ -390,7 +392,18 @@ T.dentro = () => { if (!(history.state && history.state.tavolata)) history.pushS
 // T.inCorso: il gioco è a metà partita. Allora indietro non butta via niente: la
 // partita resta viva e nascosta (T.pausa) e dalla home si riprende. Lo stesso con
 // una stanza aperta, per chi apre e per chi entra (l'utente, 2026-12-21).
+// manda un link: il foglio «Condividi» del telefono, se no lo copia; detto(html) dice com'è andata
+T.condividi = async (url, testo, detto) => {
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Tavolata', text: testo, url }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(url); detto('<b>Link copiato!</b> Incollalo nella chat degli amici.'); }
+  catch (e) { detto(`Il link è <b class="url">${url}</b>`); }
+};
 T.inCorso = null;
+// un telefono solo in pausa: il tempo dei giochi si ferma (in una stanza no, gli altri continuano)
+T.fermo = () => !!T.pausa && !T.rete.viva();
 const esci = () => {
   const v = T.rete.viva(), g = T.cur;
   if (!T.pausa && ((g && T.inCorso) || v)) T.pausa = { g, nome: g ? () => g.name : v.nome };
@@ -420,7 +433,7 @@ T.libero = (tasto, fn) => {
   T.sheet(`<h3>C'è una partita a metà</h3><p><b>${T.esc(T.pausa.nome())}</b>: se la chiudi, si perde.</p>
     <div class="actions" style="padding:0"><button class="btn" id="riprendi">Continua la partita</button><button class="btn alt" id="chiudi">${T.esc(tasto)}</button></div>`, "C'è una partita a metà", s => {
     s.querySelector('#riprendi').onclick = () => T.dalFoglio(T.riprendiPausa);
-    s.querySelector('#chiudi').onclick = () => T.dalFoglio(() => { T.rete.abbandona(); T.chiudi(); fn(); });
+    s.querySelector('#chiudi').onclick = () => T.dalFoglio(() => { T.rete.abbandona(); T.rete.scorda(); T.chiudi(); fn(); });
     s.querySelector('#riprendi').focus({ preventScroll: true });
   });
 };

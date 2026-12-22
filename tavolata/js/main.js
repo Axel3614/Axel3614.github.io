@@ -219,10 +219,10 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Disegno</b>: gomma, matita sottile, media o grossa, otto colori.',
-  '<b>Se uno esce o arriva dopo</b>, la partita va avanti: si salta, rientra o si aggiunge. Il QR è sempre in alto.',
-  '<b>La pagina si chiude da sola?</b> Dalla home tocchi «Riprendi» e i punti ci sono ancora.',
-  '<b>Il doppio delle carte</b> in Rubaquiz, Delfini, Psicologo, Per fortuna, Microfono e Telefono senza fili.'
+  '<b>Tutti i giochi, ognuno col suo telefono</b>: anche Ruota, Bomba, Non ho mai, Obbligo o verità, Chi sono, Canzoni e Oca.',
+  '<b>Tocco sbagliato?</b> In Parola proibita, Rubaquiz, Chi sono e Canzoni ora si corregge.',
+  '<b>Esci un attimo</b> e il tempo si ferma. Chiudi tutto e dalla home «Riprendi»: vale anche per Impostore, Spia, Falsario e Lupi.',
+  '<b>Un amico è lontano?</b> Nella stanza tocca «Manda il link».'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
 const NUOVI = ['scopa', 'briscola', 'otto', 'oca', 'banca'];
@@ -276,15 +276,7 @@ T.opzioni = () => {
       T.keys('visto:').forEach(T.del);
       s.querySelector('#o-regole-t').innerHTML = 'Fatto: le regole si aprono <b>all\'inizio di ogni gioco</b>, come la prima volta.';
     };
-    s.querySelector('#o-cond').onclick = async () => {
-      const scrivi = h => { s.querySelector('#o-link').innerHTML = h; };
-      if (navigator.share) {
-        try { await navigator.share({ title: 'Tavolata', text: 'Tavolata: giochi da fare a tavola con un telefono solo', url: SITO }); return; }
-        catch (e) { if (e.name === 'AbortError') return; }
-      }
-      try { await navigator.clipboard.writeText(SITO); scrivi('<b>Link copiato!</b> Incollalo nella chat degli amici.'); }
-      catch (e) { scrivi(`Il link è <b class="url">${SITO}</b>`); }
-    };
+    s.querySelector('#o-cond').onclick = () => T.condividi(SITO, 'Tavolata: i giochi da fare insieme a tavola', h => { s.querySelector('#o-link').innerHTML = h; });
   });
 };
 }
