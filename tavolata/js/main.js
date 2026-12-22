@@ -3,12 +3,12 @@ T.icon = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${d}</svg>`;
 
 // la home divisa per tipo di gioco
 const GROUPS = [
-  ['Bluff e indagini', ['impostore', 'falsario', 'spia', 'lupi', 'propimp', 'psicologo', 'bugia']],
+  ['Bluff e indagini', ['impostore', 'falsario', 'spia', 'lupi', 'propimp', 'occhiolino', 'psicologo', 'bugia', 'bugiardi']],
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa', 'firma', 'botta']],
-  ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'proibita', 'impiccato', 'dizionario', 'lettere', 'fortuna', 'microfono']],
+  ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'proibita', 'cappello', 'sinono', 'impiccato', 'dizionario', 'lettere', 'fortuna', 'microfono']],
   ['Mimo, disegni e risate', ['indovina', 'chisono', 'canzoni', 'disegno', 'catena', 'delfino']],
   ['Quiz e numeri', ['quiz', 'occhio', 'primadopo']],
-  ['Carte e tabelloni', ['fiera', 'settemezzo', 'briscola', 'scopa', 'otto', 'dubito', 'altobasso', 'tombola', 'oca']],
+  ['Carte e tabelloni', ['fiera', 'settemezzo', 'cucu', 'briscola', 'scopa', 'otto', 'dubito', 'altobasso', 'cinquedadi', 'quadratini', 'tombola', 'oca']],
   ['Sfide a due', ['battaglia', 'dama', 'quattro', 'ribalta', 'tris', 'mulino']],
   ['Strumenti da tavolo', ['punti', 'banca', 'primo', 'squadre', 'dadi', 'clessidra']]
 ];
@@ -237,14 +237,14 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>In due</b>: Battaglia navale e Dama. Nelle sfide si può <b>annullare la mossa</b>.',
-  '<b>Per Natale</b>: Mercante in fiera, Sette e mezzo e Dubito.',
-  '<b>Si scrive</b>: L\'impiccato, Nomi cose città, Il dizionario e altri tre.',
-  '<b>Indovina chi sono</b>: sei edizioni nuove, anche Natale.',
-  'Non sapete a cosa giocare? Toccate <b>Scegli tu!</b>'
+  '<b>A squadre</b>: Il cappello, le stesse parole per tre giri.',
+  '<b>Coi dadi</b>: Dadi bugiardi e Cinque dadi.',
+  '<b>Con le carte</b>: Cucù, una carta sola e tre vite.',
+  '<b>Senza telefono in mano</b>: Né sì né no e Occhiolino assassino.',
+  '<b>Come sul quaderno</b>: I quadratini.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
-const NUOVI = ['fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama'];
+const NUOVI = ['fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino'];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');
   if (vista === T.versione) return;

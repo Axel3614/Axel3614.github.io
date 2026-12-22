@@ -96,7 +96,7 @@ const asso = s => s === 'd' ? aquila
   : metti(bastone, 50, 96, 1.2) + foglia(68, 64, -30, 1.2) + foglia(31, 74, 205, 1.2);
 
 // la linguetta col valore, uguale per i due mazzi
-const carta = (alta, dis, col, v) => `<svg viewBox="0 0 100 ${alta}" aria-hidden="true"><g stroke="${NERO}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${dis}</g><path d="M0 0H31V29C31 34 28 37 23 37H0Z" fill="${col}"/><text x="15.5" y="${v === '10' ? 26 : 29}" text-anchor="middle" font-size="${v === '10' ? 22 : 31}" fill="#fff">${v}</text></svg>`;
+const carta = (alta, dis, col, v) => `<svg viewBox="0 0 100 ${alta}" aria-hidden="true"><g stroke="${NERO}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${dis}</g><path d="M0 0H31V29C31 34 28 37 23 37H0Z" fill="${col}"/><text x="15" y="${v === '10' ? 28 : 29}" text-anchor="middle" font-size="${v === '10' ? 26 : 31}"${v === '10' ? ' letter-spacing="-2"' : ''} fill="#fff">${v}</text></svg>`;
 
 const NOMI = { A: 'asso', F: 'fante', C: 'cavallo', R: 're', J: 'fante', Q: 'donna', K: 're' };
 // una carta napoletana è valore+seme: '7d' sette di denari, 'Rs' re di spade.
@@ -114,6 +114,10 @@ T.nap = {
   // dentro le frasi: «cavallo» e il disegno del seme
   kk: k => `<b class="kk np s-${k[1]}" role="img" aria-label="${napNome(k)}">${NOMI[k[0]] || k[0]}${napSeme(k[1])}</b>`
 };
+
+// la faccia di un dado
+const PIP = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[28, 28], [50, 50], [72, 72]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]], 6: [[28, 26], [72, 26], [28, 50], [72, 50], [28, 74], [72, 74]] };
+T.dado = v => `<svg viewBox="0 0 100 100" class="die"><rect x="4" y="4" width="92" height="92" rx="20"/>${PIP[v].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10"/>`).join('')}</svg>`;
 
 // Briscola e Scopa: chi tocca e i lati. In 4 a coppie (0: il 1° col 3°, 1: il 2° col 4°), se no ognuno per sé
 const coppie = s => s.nomi.length === 4;

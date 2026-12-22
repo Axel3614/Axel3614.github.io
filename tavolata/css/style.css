@@ -1095,3 +1095,72 @@ label.row{cursor:pointer}
 .scelto{display:grid;justify-items:center;text-align:center;gap:4px}
 .scelto svg{width:84px;height:84px;color:var(--c);fill:currentColor;animation:pop .3s var(--ease) both}
 #sheet .scelto h3{margin:6px 0 0;font-size:34px}
+/* Cucù */
+.duo2 .btn small{display:block;font:700 16px/1.2 var(--f2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cu-tav .cu-f{display:block;color:var(--mut)}
+.cu-tav.tanti{gap:4px}
+.cu-tav.tanti li{padding:3px 10px}
+.cu-giro{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 12px}
+.cu-giro>div{display:grid;justify-items:center;gap:3px;font-weight:800;animation:pop .3s var(--ease) both;animation-delay:calc(var(--i)*70ms)}
+.cu-giro b{max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cu-giro span:last-child{color:var(--lemon)}
+.oc.perde{box-shadow:0 0 0 4px var(--red)}
+.oc.nuova{animation:pop .35s var(--ease) both}
+/* I dadi */
+.dd .die,.dd-f .die,.cd-dadi .die{width:100%;height:auto;display:block;filter:none}
+.dd{display:block;width:44px;flex:none}
+.dd.matta .die rect{fill:var(--lemon)}
+.dd-miei{display:flex;justify-content:center;gap:8px;min-height:44px}
+.dd-miei .dd{width:min(15vw,60px)}
+.dd-detta{text-align:center;display:grid;gap:2px}
+.dd-detta p{margin:0;font-weight:800;display:flex;justify-content:center;align-items:center;gap:10px}
+.dd-detta b{font:700 52px/1 var(--f1);color:var(--lemon)}
+.dd-dico{display:grid;gap:10px;justify-items:center;background:var(--bg2);border-radius:22px;padding:10px}
+.dd-f{display:flex;gap:6px}
+.dd-f button{width:min(14vw,54px);padding:3px;border-radius:14px}
+.dd-f [aria-pressed=true]{box-shadow:0 0 0 4px var(--c)}
+.dd-f [aria-pressed=false]{opacity:.55}
+.dd-tutti{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.dd-tutti li{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg2);border-radius:14px;padding:6px 10px}
+.dd-tutti li.no{box-shadow:0 0 0 3px var(--red)}
+.dd-tutti b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-tutti span{display:flex;gap:4px;flex:none}
+.dd-tutti .dd{width:32px;opacity:.4}
+.dd-tutti .dd.si{opacity:1}
+.cd-dadi{display:flex;justify-content:center;gap:8px}
+.cd-dadi button{width:min(16vw,68px);padding:0;border-radius:18px;transition:transform .15s}
+.cd-dadi button:disabled{opacity:1}
+.cd-dadi.fermi{opacity:.35}
+.cd-dadi [aria-pressed=true]{transform:translateY(-8px);box-shadow:0 0 0 4px var(--lemon)}
+.cd-dadi .gira{animation:scuoti .11s linear 4 alternate}
+@keyframes scuoti{from{transform:rotate(-14deg) translateY(-6px)}to{transform:rotate(14deg) translateY(4px)}}
+.cd-tab{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,auto);gap:6px}
+.cd-tab>*{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:4px 14px;border-radius:14px;background:var(--bg2);color:var(--ink);font:800 18px var(--f2)}
+.cd-tab b{font:700 22px var(--f1);color:var(--lemon)}
+.cd-tab button:disabled{opacity:1}
+.cd-tab .piena{background:none;box-shadow:inset 0 0 0 2px var(--bg2)}
+.cd-tab .piena b{color:var(--mut)}
+.cd-tab .sel{background:var(--c);color:var(--wine)}
+.cd-tab .sel b{color:inherit}
+/* I quadratini */
+.qd{display:block;margin:0 auto;width:min(100%,460px,calc(100vh - 290px));width:min(100%,460px,calc(100dvh - 290px));height:auto;touch-action:manipulation}
+.qd.fatto{width:min(100%,460px,calc(100vh - 470px));width:min(100%,460px,calc(100dvh - 470px))}
+.qd circle{fill:var(--ink)}
+.qd line{stroke-width:14;stroke-linecap:round}
+.qd .vuota{stroke:var(--bg2);stroke-width:8}
+.qd polygon{fill:transparent}
+.qd [data-x]{cursor:pointer}
+.qd [data-x]:active .vuota,.qd [data-x]:focus-visible .vuota{stroke:var(--ink);stroke-width:14}
+.qd .ult{stroke-width:20}
+.qd .preso{animation:pop .3s var(--ease) both;transform-box:fill-box;transform-origin:center}
+.qd text{font:700 46px var(--f1);text-anchor:middle;fill:var(--wine)}
+.qd-p li{background:var(--p);color:var(--wine);opacity:.6}
+.qd-p li.ora{opacity:1;box-shadow:0 0 0 3px var(--ink)}
+/* Occhiolino assassino: il ruolo si vede solo col dito sopra, uguale per tutti */
+.occ-r{--c:var(--lilac)}
+.occ-g{display:grid;width:100%;padding:0;border-radius:28px;background:var(--bg2);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.occ-g>span{grid-area:1/1;display:block;align-self:center;font:700 24px/1.2 var(--f1)}
+.occ-g .giu{visibility:hidden}
+.occ-g.ap .giu{visibility:visible}
+.occ-g.ap .su{visibility:hidden}
+.occ-g .reveal{animation:none;padding:22px 16px}

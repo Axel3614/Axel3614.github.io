@@ -25,8 +25,6 @@ const disegno = k => `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#
 const SPECIALI = { 6: 'ponte', 19: 'locanda', 31: 'pozzo', 42: 'labirinto', 52: 'prigione', 58: 'scheletro', 63: 'arrivo' };
 const tipo = n => SPECIALI[n] || (OCHE.has(n) ? 'oca' : '');
 const COLORE = { oca: 'lemon', ponte: 'sky', locanda: 'orange', pozzo: 'lilac', labirinto: 'pink', prigione: 'coral', scheletro: 'sand', arrivo: 'mint' };
-const PIP = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[28, 28], [50, 50], [72, 72]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]], 6: [[28, 26], [72, 26], [28, 50], [72, 50], [28, 74], [72, 74]] };
-const dado = v => `<svg viewBox="0 0 100 100" class="die"><rect x="4" y="4" width="92" height="92" rx="20"/>${PIP[v].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10"/>`).join('')}</svg>`;
 const piano = matchMedia('(prefers-reduced-motion: reduce)');
 // salvata coi nomi dei campi di sempre: si riprende anche dopo giorni («Continua la partita»)
 g.salva = ({ nomi, pos, fermo, tocca, dadi, msg, vinto }) => T.set('oca', { nomi, pos, fermo, tocca, dadi, msg, vinto });
@@ -128,7 +126,7 @@ g.scena = (s, j, capo) => {
   if (s.finita) return [`<div class="who"><p class="lead">Arriva alla 63</p><p class="n vince" style="--c:var(--${COL[s.vinto % COL.length]})">${nome(s.vinto)}</p><p>Ha vinto il gioco dell'oca!</p></div>`,
     capo ? '<button class="btn big" id="ancora" data-x="ancora">Rivincita</button><button class="btn alt" id="set" data-x="set">Cambia giocatori</button>' : T.fineTasti(false)];
   const m0 = s.msg || { fatto: 'Si parte tutti dal *Via*, in basso a sinistra.', note: [] };
-  const dadi = d => d.map(v => dado(PIP[v] ? v : 1)).join('');
+  const dadi = d => d.map(v => T.dado(v >= 1 && v <= 6 ? v : 1)).join('');
   return [`<div class="oca-turno"><i style="--c:var(--${COL[i % COL.length]})"></i><span>Tocca ${T.ad(s.nomi[i])} <b>${nome(i)}</b></span><span class="oca-dadi"${s.dadi ? ` aria-label="Ultimo tiro: ${s.dadi[0] | 0} e ${s.dadi[1] | 0}"` : ''}>${s.dadi ? dadi(s.dadi) : ''}</span></div>
     <div class="oca-msg" aria-live="polite"><p>${frase(m0.fatto)}</p>${m0.note.length ? `<small>${m0.note.map(frase).join(' · ')}</small>` : ''}</div>
     <div class="oca" data-pos="${s.pos.map(p => p | 0).join()}">${Array.from({ length: 64 }, (_, n) => casella(n)).join('')}</div>`,

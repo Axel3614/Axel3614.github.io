@@ -250,8 +250,7 @@ const dadi = {
   id: 'dadi', name: 'Dadi', color: 'sand', tool: true, meta: 'Da 1 a 3 dadi · se i vostri sono spariti',
   icon: T.icon('<rect x="12" y="12" width="76" height="76" rx="18" fill="none" stroke="currentColor" stroke-width="9"/><circle cx="33" cy="33" r="8"/><circle cx="50" cy="50" r="8"/><circle cx="67" cy="67" r="8"/>')
 };
-const PIP = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[28, 28], [50, 50], [72, 72]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]], 6: [[28, 26], [72, 26], [28, 50], [72, 50], [28, 74], [72, 74]] };
-const faccia = v => `<svg viewBox="0 0 100 100" class="die"><rect x="4" y="4" width="92" height="92" rx="20"/>${PIP[v].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9"/>`).join('')}</svg>`;
+const faccia = v => T.dado(v);
 
 dadi.start = () => {
   let n = Math.min(3, Math.max(1, T.get('dadi', 2))), val = [], giro = null;
