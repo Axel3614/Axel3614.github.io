@@ -323,6 +323,33 @@ label.row{cursor:pointer}
 .tabp:has(li:nth-child(9)):not(:has(.pm)) li{padding:7px 6px 7px 12px;gap:4px;border-radius:16px}
 .tabp:has(li:nth-child(9)):not(:has(.pm)) .nm{font-size:17px}
 .tabp:has(li:nth-child(9)):not(:has(.pm)) .pt{font-size:24px;min-width:1.7em}
+/* Non svegliare la nonna: la nonna, il mazzo, le carte in mano con scritto cosa fanno */
+.nn-grande{display:grid;place-items:center}
+.nn-grande svg{width:min(44vw,24vh,180px);padding:14px;border-radius:50%;background:var(--lilac)}
+.nn-grande.sveglia svg{background:var(--red);animation:scuoti .16s 5 alternate}
+.nn-mazzo{position:relative;width:84px;padding:8px;border-radius:16px;background:var(--lilac);box-shadow:4px 4px 0 var(--bg3),8px 8px 0 var(--bg2)}
+.nn-mazzo svg{display:block}
+.nn-mazzo b{position:absolute;right:-10px;bottom:-10px;min-width:36px;padding:4px 6px;border-radius:99px;background:var(--lemon);color:var(--wine);font:800 18px/1.2 var(--f2);text-align:center}
+.nn-mano{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nn-mano button{display:flex;align-items:center;gap:8px;min-height:64px;padding:6px 8px;border-radius:16px;background:var(--bg2);text-align:left;transition:transform .12s,background .2s,color .2s}
+.nn-mano i{flex:none;width:42px;height:42px;padding:4px;border-radius:12px;background:var(--c)}
+.nn-mano svg,.nn-carta svg{display:block;width:100%}
+.nn-mano span{min-width:0}
+.nn-mano b{display:block;font:700 17px/1.1 var(--f1);overflow-wrap:anywhere}
+.nn-mano small{display:block;margin-top:2px;font:700 15px/1.15 var(--f2);color:var(--mut)}
+.nn-mano button:disabled{opacity:1}
+.nn-mano .nuova{box-shadow:inset 0 0 0 3px var(--mint)}
+.nn-mano [aria-pressed=true]{background:var(--lemon);color:var(--wine);transform:translateY(-3px)}
+.nn-mano [aria-pressed=true] small{color:inherit}
+.nn-carta{display:grid;justify-items:center;gap:6px;width:min(100%,190px);margin:0 auto;padding:14px 10px;border-radius:20px;background:var(--c);color:var(--wine);text-align:center;animation:in .3s var(--ease)}
+.nn-carta svg{max-width:110px}
+.nn-carta b{font:700 19px/1.1 var(--f1)}
+.nn-carta small{font:700 16px/1.2 var(--f2)}
+.nn-carta.brutta{background:var(--red);color:#fff}
+.nn-tre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}
+.nn-tre>div{display:grid;gap:6px;text-align:center;font:800 16px var(--f2);color:var(--mut)}
+.nn-tre b{font-size:16px}
+.nn-att.no .t{text-decoration:line-through}
 /* chi comincia: i cerchi sotto le dita */
 .lampo{width:100%;height:min(46vh,320px);border-radius:28px;background:var(--bg2);font:700 30px/1 var(--f1);display:grid;place-items:center;touch-action:manipulation;-webkit-touch-callout:none}
 .lampo.fig{font-size:clamp(30px,26vw,120px)}
