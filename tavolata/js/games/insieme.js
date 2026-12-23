@@ -5,6 +5,7 @@
 //   Stessa testa: la parola che scriveranno anche gli altri
 //   Il numero solitario: il più basso che nessun altro ha scelto
 //   Da 1 a 100: una cosa per il proprio numero segreto, poi si mettono in fila tutti insieme
+//   Riflessi: toccare per primi quando esce la figura giusta
 // In fondo Sasso, carta, forbici: a coppie, chi perde fa il tifo per chi l'ha battuto
 const { nuda, contano, elenco } = T;
 const via = (st, k) => (st.via || []).includes(k);
@@ -16,6 +17,7 @@ const aspetta = '<p class="tocca">Va avanti chi ha aperto la stanza</p>';
 // o: mazzo; giri (le scelte), quanti, nomeGiro; nuova(st): cosa c'è da scegliere; vale(st, x) → la scelta buona, o niente;
 // modulo(st, prima, pronto) → [html, mount(el)]: pronto(x) quando c'è una scelta, pronto(null) quando manca;
 // hai(st, x): cosa hai scelto; conta(st, l): riempie st.e e i punti st.p; esito(st, j): com'è andata;
+// daSolo: la scelta parte da sola (niente «Fatto») e non si cambia più;
 // dopo(st): se dopo la scelta c'è un'altra fase; mossa(st, x, capo), scena(st, j, capo): quello che è solo suo
 const insieme = (g, o) => {
   const chiave = st => `${st.r}-${st.giro}`;
@@ -45,7 +47,7 @@ const insieme = (g, o) => {
       if (x === 'salta') return chiudi(st);
       if (x === 'io') { if (j !== null) return; st.aperto = true; return true; }
       const k = j === null ? st.turno : j;
-      if (x === 'cambia') { if (j === null || !st.fatto[k]) return; st.fatto[k] = false; return 'resta'; }
+      if (x === 'cambia') { if (j === null || !st.fatto[k] || o.daSolo) return; st.fatto[k] = false; return 'resta'; }
       if (!Array.isArray(x) || x[0] !== 's' || st.fatto[k]) return;
       const v = o.vale(st, x.slice(1));
       if (v === undefined) return;
@@ -70,16 +72,16 @@ const insieme = (g, o) => {
     if (st.fase === 'scegli') {
       if (j === null && !st.aperto) {
         const x = st.nomi[st.turno];
-        return [`${testa}<div class="who"><p class="lead">Passa il telefono ${T.ad(x)}</p><p class="n">${T.esc(x)}</p><p>Scegli senza far vedere</p></div>`, '<button class="btn big" id="io" data-x="io">Sono io</button>'];
+        return [`${testa}<div class="who"><p class="lead">Passa il telefono ${T.ad(x)}</p><p class="n">${T.esc(x)}</p><p>${o.daSolo ? 'Dito pronto, si parte subito' : 'Scegli senza far vedere'}</p></div>`, '<button class="btn big" id="io" data-x="io">Sono io</button>'];
       }
-      if (j !== null && st.fatto[j]) return [`${testa}<div class="who"><p class="lead">Fatto!</p><p class="scritto">${o.hai(st, T.bozza(chiave(st)))}</p></div>${contano(st, g.mancano(st), 'Ci siete tutti')}`, '<button class="btn alt" id="cambia" data-x="cambia">Cambia</button>'];
+      if (j !== null && st.fatto[j]) return [`${testa}<div class="who"><p class="lead">Fatto!</p><p class="scritto">${o.hai(st, T.bozza(chiave(st)))}</p></div>${contano(st, g.mancano(st), 'Ci siete tutti')}`, o.daSolo ? '' : '<button class="btn alt" id="cambia" data-x="cambia">Cambia</button>'];
       // la scelta resta anche se la pagina si ricarica; col telefono solo no: la vedrebbe quello dopo
       let scelta = null, ok = null;
       const [html, monta] = o.modulo(st, j === null ? [] : T.bozza(chiave(st)), x => { scelta = x; if (ok) ok.disabled = !x; if (x && j !== null) T.bozza(chiave(st), x); });
-      return [`${testa}${html}${j === null ? '' : contano(st, g.mancano(st).filter(k => k !== j), 'Manchi solo tu!')}`, '<button class="btn big" id="ok" disabled>Fatto</button>', (el, tocca) => {
+      return [`${testa}${html}${j === null ? '' : contano(st, g.mancano(st).filter(k => k !== j), 'Manchi solo tu!')}`, `<button class="btn big" id="ok" disabled${o.daSolo ? ' hidden' : ''}>Fatto</button>`, (el, tocca) => {
         ok = el.querySelector('#ok');
         ok.onclick = () => { if (!scelta || ok.disabled) return; ok.disabled = true; ok.dataset.fermo = 1; tocca(['s', ...scelta]); };
-        alto(el); monta(el, () => ok.click());
+        alto(el); return monta(el, () => ok.click());
       }];
     }
     if (st.fase !== 'esito') return o.scena(st, j, capo, testa);
@@ -205,6 +207,43 @@ insieme({
     const { l, v } = st.e, usati = [...new Set(l.filter(Boolean))].sort((a, b) => a - b), chi = n => posti(st).filter(k => l[k] === n);
     return `<div class="who corto"><p class="lead">${v ? `Vince il ${v}` : 'Tutti bruciati!'}</p><p class="n">${v ? T.esc(st.nomi[chi(v)[0]]) : 'Nessuno'}</p></div>
       <ul class="soli">${usati.map((n, i) => `<li class="${n === v ? 'y' : chi(n).length > 1 ? 'no' : ''}" style="--i:${i}"><b>${n}</b><span>${chi(n).map(k => T.esc(st.nomi[k])).join(', ')}</span></li>`).join('')}</ul>`;
+  }
+});
+
+// ---- Riflessi: il tempo lo misura ogni telefono per conto suo, così la rete non c'entra
+const TARDI = 2000, FIGURE = [['🍋', '🍊 🍌 🌞 🧀 ⭐'], ['🐸', '🥒 🥦 🐢 🌵 🍀'], ['🍎', '🍅 🍓 🌹 🎈 🍒'], ['⚽', '🏀 🎱 ⚾ 🌕 🥎'], ['🐱', '🐶 🐭 🦊 🐻 🐼'], ['🍕', '🍔 🌮 🥪 🧇 🥞'], ['🚗', '🚕 🚙 🚌 🚓 🚒'], ['👻', '💀 👽 🤖 🎃 🤡'], ['🎁', '📦 🧧 🧳 🎒 📮'], ['🐧', '🐦 🦆 🦉 🐔 🦅'], ['🎅', '🧙 👴 🧔 🤶 👮'], ['💙', '💜 🖤 🔷 🧿 🟦']];
+// la figura giusta e, prima, da due a cinque che le somigliano: ognuna col suo tempo
+const serie = b => { const [g, l] = FIGURE.find(x => x[0] === b), n = 2 + T.rnd(4); return [...T.shuffle(l.split(' ')).slice(0, n).map(x => [x, 450 + T.rnd(650)]), [g, TARDI]]; };
+const misura = n => n < 0 ? 'troppo presto' : n >= TARDI ? 'troppo tardi' : String(n);
+insieme({
+  id: 'riflessi', min: 3, max: 30, name: 'Riflessi', color: 'coral', meta: 'Da 3 a 30 · tocca per primo quando esce la figura giusta',
+  icon: T.icon('<path d="M58 4L20 54h24l-8 42 44-56H54z"/>'),
+  rules: '<ol><li>Il telefono ti dice <b>quale figura</b> aspettare.</li><li>Ne passano altre che le somigliano: <b>non toccare!</b></li><li>Appena esce quella giusta, <b>tocca</b> più veloce che puoi.</li><li><b>3 punti</b> al più veloce, 2 al secondo, 1 al terzo. Chi tocca troppo presto, niente.</li></ol>',
+  cosa: 'toccano la figura sul loro'
+}, {
+  giri: [6, 10, 15], auto: [[0, 10], [10, 8]], quanti: 'Quante prove?', nomeGiro: 'Prova', daSolo: true,
+  nuova: st => { st.d = T.deck('riflessi', FIGURE.map(x => x[0])).next(); st.l = serie(st.d); },
+  vale: (st, [n]) => Number.isInteger(n) && n >= -1 && n <= TARDI ? n : undefined,
+  // col telefono solo ognuno ha una fila diversa: chi viene dopo non la sa già
+  modulo: (st, [fatto], pronto) => [`<p class="say piccolo">Tocca solo quando esce <b class="giusta">${st.d}</b></p><button class="lampo" id="lampo">Pronti…</button>`, (el, manda) => {
+    const b = el.querySelector('#lampo'), l = st.aperto ? serie(st.d) : st.l;
+    let da = 0, k = -1, t = 0;
+    const fine = n => { clearTimeout(t); k = l.length; b.disabled = true; pronto([n]); if (n >= 0 && n < TARDI) { T.tone(880, .12); T.buzz(20); b.classList.add('si'); } else { T.tone(170, .3, 'sawtooth', .12); b.classList.add('no'); } setTimeout(manda, 500); };
+    if (fatto !== undefined) return void fine(fatto);   // pagina ricaricata dopo il tocco: vale quello
+    const passo = () => { k++; if (k >= l.length) return fine(TARDI); b.className = 'lampo fig'; b.textContent = l[k][0]; da = performance.now(); t = setTimeout(passo, l[k][1]); };
+    t = setTimeout(passo, 1800);
+    b.onpointerdown = () => { if (k < l.length) fine(k === l.length - 1 ? Math.max(0, Math.min(TARDI - 1, Math.round(performance.now() - da))) : -1); };
+    return () => clearTimeout(t);
+  }],
+  hai: (st, [n]) => n === undefined ? '' : n >= 0 && n < TARDI ? `<b>${+n}</b> millesimi di secondo` : n < 0 ? 'Troppo presto!' : 'Troppo tardi!',
+  conta: (st, l) => {
+    const v = [...new Set(l.filter(n => n !== null && n >= 0 && n < TARDI))].sort((a, b) => a - b);
+    st.e = { l }; st.p = l.map(n => n === null ? 0 : Math.max(0, 3 - (v.indexOf(n) + 1 || 9) + 1));
+  },
+  esito: st => {
+    const { l } = st.e, peso = n => n < 0 ? 1e5 : n, fila = posti(st).filter(k => l[k] !== null).sort((a, b) => peso(l[a]) - peso(l[b])), w = fila[0], ok = w !== undefined && st.p[w];
+    return `<div class="who corto"><p class="lead">${ok ? `Il dito più veloce: ${l[w]} millesimi` : 'Nessuno ce l\'ha fatta'}</p><p class="n">${ok ? T.esc(st.nomi[w]) : st.d}</p></div>
+      <ul class="res${fila.length > 6 ? ' tanti' : ''}">${fila.map(k => `<li class="${st.p[k] ? 'y' : ''}">${T.esc(st.nomi[k])}: ${misura(l[k])}</li>`).join('')}</ul><hr class="riga">`;
   }
 });
 

@@ -324,6 +324,23 @@ label.row{cursor:pointer}
 .tabp:has(li:nth-child(9)):not(:has(.pm)) .nm{font-size:17px}
 .tabp:has(li:nth-child(9)):not(:has(.pm)) .pt{font-size:24px;min-width:1.7em}
 /* chi comincia: i cerchi sotto le dita */
+.lampo{width:100%;height:min(46vh,320px);border-radius:28px;background:var(--bg2);font:700 30px/1 var(--f1);display:grid;place-items:center;touch-action:manipulation;-webkit-touch-callout:none}
+.lampo.fig{font-size:clamp(30px,26vw,120px)}
+.lampo.si{background:var(--mint)}
+.lampo.no{background:var(--red)}
+.say .giusta{font-size:1.7em;vertical-align:-.12em}
+.who.falso .n{color:var(--coral)}
+.indizi{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.indizi li{display:grid;justify-items:center;gap:2px;padding:12px 8px;border-radius:18px;background:var(--bg3);animation:in .3s calc(var(--i)*60ms) var(--ease) both}
+.indizi li:only-child{grid-column:span 2}
+.indizi b{font:700 23px/1.1 var(--f1);max-width:100%;overflow-wrap:anywhere;text-align:center}
+.indizi small,.res small{font:700 14px var(--f2);opacity:.75}
+.lista-v{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lista-v:has(li:nth-child(8)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.lista-v button{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:4px 12px;border-radius:14px;background:var(--bg2);text-align:left;font:700 18px/1.15 var(--f1);overflow-wrap:anywhere}
+.lista-v i{flex:none;font:800 15px var(--f2);color:var(--mut);min-width:18px}
+.lista-v [aria-pressed=true]{background:var(--lemon);color:var(--wine)}
+.lista-v [aria-pressed=true] i{color:inherit}
 .dita{flex:1;min-height:52vh;position:relative;overflow:hidden;border-radius:28px;background:var(--bg2);touch-action:none;-webkit-touch-callout:none}
 .dita p{position:absolute;top:22px;left:18px;right:18px;margin:0;text-align:center;font:700 22px/1.3 var(--f1);color:var(--mut);pointer-events:none;text-wrap:balance}
 .dita p b{color:var(--lemon)}
