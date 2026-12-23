@@ -239,6 +239,7 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '<b>Ruota delle lettere</b>: finite le lettere cambia la categoria, così non si ripetono le stesse parole.',
   '<b>Nomi, cose, città</b> controlla le parole: una lettera sola non vale più, e quelle che non conosce le decidete voi con <b>Sì</b> o <b>No</b>.',
   '<b>Chi l\'ha scritto?</b> rifatto: le risposte escono tutte insieme, dai un nome a ognuna e alla fine si scopre tutto. La tua non te la chiede più.',
   '<b>Non svegliare la nonna</b>: dieci espansioni, più di 50 carte nuove. Il cane, le due zie, la ciabatta… O <b>A sorpresa</b>: ne esce una a caso.',

@@ -2,7 +2,7 @@
 const g = {
   id: 'ruota', min: 2, max: 30, name: 'Ruota delle lettere', color: 'sky', meta: 'Da 2 · parole contro il tempo',
   icon: T.icon('<circle cx="50" cy="50" r="13"/>' + [...Array(10).keys()].map(i => { const a = i * Math.PI / 5; return `<circle cx="${(50 + 36 * Math.cos(a)).toFixed(1)}" cy="${(50 + 36 * Math.sin(a)).toFixed(1)}" r="9"/>`; }).join('')),
-  rules: '<ol><li>Esce una categoria, per esempio “Un animale”.</li><li>Chi è di turno dice una parola della categoria che inizia con una lettera ancora libera, poi tocca quella lettera.</li><li>La lettera si spegne e tocca al prossimo, con il tempo che riparte.</li><li>Se il tempo finisce prima che tocchi una lettera, sei fuori.</li><li>L’ultimo che resta vince il round, e il primo a <b>3 round</b> vince la partita. Se finiscono le lettere si riparte con meno secondi.</li></ol>'
+  rules: '<ol><li>Esce una categoria, per esempio “Un animale”.</li><li>Chi è di turno dice una parola della categoria che inizia con una lettera ancora libera, poi tocca quella lettera.</li><li>La lettera si spegne e tocca al prossimo, con il tempo che riparte.</li><li>Se il tempo finisce prima che tocchi una lettera, sei fuori.</li><li>L’ultimo che resta vince il round, e il primo a <b>3 round</b> vince la partita. Se finiscono le lettere si riparte con un’altra categoria e meno secondi.</li></ol>'
 };
 
 g.righe = c => `<div class="blk"><span>Secondi per turno</span>${T.seg('t', [[6, '6'], [8, '8'], [10, '10'], [15, '15']], c.t || 10)}</div>`;
@@ -11,9 +11,11 @@ g.cosa = 'vedono la ruota e giocano dal loro';
 g.leggi = () => ({ t: +(T.segv('t') || 10) });
 
 const L = T.data.lettere, VINCE = 3;
+// lettere tutte accese e categoria nuova: con la stessa si ripeterebbero le parole già dette (l'utente, 2026-12-24)
+const gira = st => { st.libere = L.join(''); st.cat = T.deck('ruota', T.data.ruota).next(); st.viste = [['ruota', st.cat]]; };
 const round = st => {
   st.vivi = st.nomi.map((_, i) => i).filter(i => !(st.via || []).includes(i));
-  st.tocca = T.pick(st.vivi); st.libere = L.join(''); st.cat = T.deck('ruota', T.data.ruota).next(); st.viste = [['ruota', st.cat]];
+  st.tocca = T.pick(st.vivi); gira(st);
   st.sec = st.cfg.t; st.fase = 'pronto'; st.msg = ''; st.fine = null;
   return true;
 };
@@ -37,7 +39,7 @@ g.mossa = (st, j, x) => {
   if (!T.tua(st, j) || String(x).length !== 1 || !st.libere.includes(x)) return;
   st.libere = st.libere.replace(x, ''); st.suono = 'tic';
   passa(st);
-  if (!st.libere) { st.libere = L.join(''); st.sec = Math.max(4, st.sec - 2); return pronto(st, `Lettere finite! Si riparte con ${st.sec} secondi.`); }
+  if (!st.libere) { gira(st); st.sec = Math.max(4, st.sec - 2); return pronto(st, `Lettere finite! Categoria nuova, ${st.sec} secondi.`); }
   st.fine = Date.now() + st.dura;
   return true;
 };
