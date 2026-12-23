@@ -140,9 +140,11 @@ const fatto = (g, o) => {
     // com'è andata: chi ha votato cosa, di chi era ogni risposta, i punti presi
     const nomi = l => elenco(l.map(k => T.esc(st.nomi[k]))), chi = i => posti(st).filter(k => st.voti[k] === i && (vota(st, k) && !(v.a && v.a[i] === k)) && !(o.tutti && k === v.di));
     const piu = Math.max(1, ...v.o.map((_, i) => chi(i).length));
-    return [`${sopra}<div class="risposte">${v.o.map((t, i) => {
-      const c = chi(i), giusta = v.g === undefined ? c.length === piu : v.g === i;
-      return `<div class="op${giusta ? ' giusta' : ''}"><i>${'ABCDEFGHIJKLM'[i]}</i><span>${T.esc(t)}<small>${[o.dice(st, v, i), c.length && `${o.verbo || 'scelta da'} ${nomi(c)}`].filter(Boolean).join(' · ')}</small></span></div>`;
+    // prima la giusta e le più votate: in tanti la migliore non finisce in fondo
+    const giusta = i => v.g === undefined ? chi(i).length === piu : v.g === i, fila = v.o.map((_, i) => i).sort((a, b) => giusta(b) - giusta(a) || chi(b).length - chi(a).length);
+    return [`${sopra}<div class="risposte">${fila.map(i => {
+      const c = chi(i), t = v.o[i];
+      return `<div class="op${giusta(i) ? ' giusta' : ''}"><i>${'ABCDEFGHIJKLM'[i]}</i><span>${T.esc(t)}<small>${[o.dice(st, v, i), c.length && `${o.verbo || 'scelta da'} ${nomi(c)}`].filter(Boolean).join(' · ')}</small></span></div>`;
     }).join('')}</div>
       ${T.punteggi(st, st.punti.map((n, k) => v.p[k] ? `${n} (+${v.p[k]})` : n))}`,
     capo ? '<button class="btn big" id="ok" data-x="ok">Avanti</button>' : '<p class="tocca">Va avanti chi ha aperto la stanza</p>',
@@ -163,7 +165,7 @@ const presi = (voti, g) => voti.flatMap((x, k) => x >= 0 && x !== g ? [k] : []);
 
 // ---- Il dizionario
 fatto({
-  id: 'dizionario', min: 3, max: 10, name: 'Il dizionario', color: 'sky', meta: 'Da 3 a 10 · parole vere, significati inventati',
+  id: 'dizionario', min: 3, max: 12, name: 'Il dizionario', color: 'sky', meta: 'Da 3 a 12 · parole vere, significati inventati',
   icon: T.icon('<path d="M14 18c12-6 26-5 36 3 10-8 24-9 36-3v62c-12-6-26-5-36 3-10-8-24-9-36-3zM46 28c-7-4-15-5-23-3v44c8-1 16 0 23 4zM54 28v45c7-4 15-5 23-4V25c-8-2-16-1-23 3z" fill-rule="evenodd"/>'),
   rules: '<ol><li>Esce una <b>parola rara</b>, ma vera. Ognuno inventa un <b>significato</b> che sembri quello del dizionario.</li><li>I significati si mescolano con <b>quello vero</b>. Leggeteli e scegliete.</li><li><b>2 punti</b> a chi trova quello vero, <b>1 punto</b> per ogni persona che crede al tuo.</li></ol>',
   cosa: 'scrivono e votano dal loro'

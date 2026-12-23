@@ -459,11 +459,12 @@ const vistaFine = f => [f.w, ...String(f.p || '').split(/(?:La parola era:?|Gli 
 const finale = f => f && typeof f === 'object' ? `<div class="reveal${f.bad ? ' bad' : ''}" style="--c:var(--sky)">${f.lead ? `<p>${T.esc(String(f.lead))}</p>` : ''}<p class="w">${T.esc(String(f.w || ''))}</p>${f.p ? `<p>${T.esc(String(f.p))}</p>` : ''}</div>` : '';
 // la schermata del voto per il posto j, uguale per chi apre e chi entra: la scheda, poi
 // quanti hanno votato, a voto chiuso il risultato. az: vota(c), chiudi (chi apre), rivedi
-const schermoVoto = (titolo, st, x, j, sopra, az) => {
+// sopra: [cosa va sopra alla scheda, il segno davanti a ogni nome (Il falsario: il suo colore)]
+const schermoVoto = (titolo, st, x, j, [sopra = '', segni = []] = [], az) => {
   const vota = !st.v && st.d.includes(j) && !(j in x);
-  T.view(T.screen(titolo, `<i hidden data-urna="${st.r}"></i>${st.v ? '' : sopra || ''}${st.q ? `<p class="say">${T.esc(String(st.q))}</p>` : ''}${st.n && !st.v ? `<p class="lead">${T.esc(String(st.n))}</p>` : ''}${
+  T.view(T.screen(titolo, `<i hidden data-urna="${st.r}"></i>${st.v ? '' : sopra}${st.q ? `<p class="say">${T.esc(String(st.q))}</p>` : ''}${st.n && !st.v ? `<p class="lead">${T.esc(String(st.n))}</p>` : ''}${
     st.v ? (st.d.length ? esito(st) : '') + finale(st.f)
-    : vota ? `<div class="scelte">${st.c.filter(c => !(st.se && c === j)).map(c => `<button data-c="${c}">${scelta(st, c)}</button>`).join('')}</div>`
+    : vota ? `<div class="scelte">${st.c.filter(c => !(st.se && c === j)).map(c => `<button data-c="${c}">${segni[c] || ''}${scelta(st, c)}</button>`).join('')}</div>`
     : `<div class="who corto"><p class="lead">${j in x ? `Hai votato <b>${scelta(st, x[j])}</b>` : 'Votano gli altri'}</p><p class="n num" id="contati">${Object.keys(x).length} su ${st.d.length}</p><p>hanno votato</p></div>`}`,
   (az.chiudi && !st.v && !vota ? '<button class="btn alt" id="chiudi">Chiudi il voto</button>' : '') + (az.rivedi ? '<button class="btn alt" id="rivedi">Rivedi il tuo segreto</button>' : ''), false), el => {
     el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { T.tone(660, .06); T.buzz(20); az.vota(+b.dataset.c); });
@@ -524,8 +525,8 @@ T.rete.finale = f => {
   T.rete.pezzo(mia.s, 'u', urna.st.r, JSON.stringify(urna.st)).catch(() => T.avviso('Niente internet: sugli altri telefoni non arriva'));
 };
 // chi entra: quello che va sopra alla scheda (Il falsario: il disegno finito)
-let sopraOspite = '';
-T.rete.sopra = html => { sopraOspite = html; };
+let sopraOspite = [];
+T.rete.sopra = x => { sopraOspite = x; };
 
 // chi entra: codice e nome, poi aspetta i segreti (o le carte, o il disegno). Il codice è già
 // scritto se arriva dal QR (tavolata/#ABCD) o dall'ultima stanza: chi esce per sbaglio rientra con un tocco
@@ -618,7 +619,7 @@ const ospite = (s, gioco, tardi) => {
     // il posto svuotato: chi apre ha riaperto la stanza (anche per un altro gioco), si torna ad aspettare
     if (!m) { T.scena.spegni(); if (visto && (ultimo || dopo || !qui)) { ultimo = dopo = urnaSt = null; guarda = false; aspetta(); } return; }
     if (!(m.n > visto)) return;
-    visto = m.n; qui = tardi = false; sopraOspite = ''; T.scena.spegni();
+    visto = m.n; qui = tardi = false; sopraOspite = []; T.scena.spegni();
     if (m.lead === CARTE) return vistaOspite(s, m);
     // il disegno aspetta che chi sta guardando il segreto lo nasconda
     if (m.lead === TAVOLO) { dopo = () => tavoloOspite(s, m); if (!guarda) dopo(); return; }

@@ -77,7 +77,7 @@ T.scena.gioco(oc);
 // ================= Prima o dopo?: ogni fatto al suo posto nella fila del tempo =================
 const LUNGA = 5;   // più di così la fila non sta sullo schermo: escono i più vecchi arrivati
 const pd = {
-  id: 'primadopo', min: 2, max: 10, name: 'Prima o dopo?', color: 'lilac', meta: 'Da 2 a 10 · metti i fatti in fila nel tempo',
+  id: 'primadopo', min: 2, max: 12, name: 'Prima o dopo?', color: 'lilac', meta: 'Da 2 a 12 · metti i fatti in fila nel tempo',
   icon: T.icon('<path d="M6 46h88v8H6z"/><circle cx="22" cy="50" r="12"/><circle cx="50" cy="50" r="12" opacity=".5"/><circle cx="78" cy="50" r="12"/>'),
   rules: '<ol><li>In mezzo c\'è un fatto con il suo <b>anno</b>.</li><li>A turno ne arriva uno nuovo, senza anno: tocca <b>dove va</b>, prima o dopo gli altri.</li><li>Giusto? <b>1 punto</b>. La fila si allunga e diventa più difficile. Vince chi arriva primo al traguardo.</li></ol>',
   cosa: 'mettono i fatti in fila dal loro'

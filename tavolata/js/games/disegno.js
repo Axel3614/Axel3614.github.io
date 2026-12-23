@@ -628,7 +628,7 @@ g2.tavolo = (d, stanza, nuova) => {
 
 // ======== Il falsario: tutti sanno la parola tranne uno. Un segno a testa sullo
 // stesso disegno, ognuno col suo colore; alla fine si indica il falsario.
-const PALETTE = ['lemon', 'sky', 'coral', 'mint', 'lilac', 'pink', 'orange', 'ink', 'sand', 'red'];
+const PALETTE = ['lemon', 'sky', 'coral', 'mint', 'lilac', 'pink', 'orange', 'ink', 'sand', 'red', 'blu', 'prato'];
 // un segno a testa: solo categorie con cose facili da disegnare (niente attori,
 // film o interrogazioni)
 const FACILI = ['Cibo', 'Frutta e verdura', 'Animali', 'In casa', 'Mestieri', 'Luoghi', 'Vestiti', 'Natura e mare', 'Mezzi', 'Fiabe e mostri', 'Le vostre parole'];
@@ -656,13 +656,14 @@ const turnoTesto = l => { for (let passo = .01; ; passo *= 1.6) { const s = l.ma
 const daTurno = (s, c) => s.split('.').map(x => x.length % 4 === 1 ? { c, s: +x[0] % 3 || 0, p: daTesto(x.slice(1)) } : { c, p: daTesto(x) }).filter(t => t.p.length);
 // gli attrezzi del Falsario: la matita e «Annulla» (l'ultimo tratto, con il suo inchiostro)
 const attrezziF = () => `<div class="attrezzi">${matite()}<button class="btn alt" id="rifai" disabled>Annulla</button></div>`;
-// il disegno finito e chi c'era coi suoi colori; quadro anche la domanda
+// il disegno finito e chi c'era coi suoi colori; quadro anche la domanda; alVoto: sopra alla scheda, coi colori davanti ai nomi
 const opera = (foto, nomi) => `${foto ? `<img class="opera grande" src="${foto}" alt="Il disegno di tutti">` : ''}
     <ul class="res">${nomi.map((x, j) => `<li>${pallino(PALETTE[j])} ${T.esc(x)}</li>`).join('')}</ul>`;
+const alVoto = (foto, nomi) => [opera(foto, nomi), PALETTE.map(pallino)];
 // con i telefoni niente riga sotto (che si vota lo dice il tasto, il pareggio la scheda): a 360x640 sta sotto al disegno
 const quadro = (foto, nomi, tel) => opera(foto, nomi) + `<div class="who"><p class="n">Chi è il falsario?</p>${tel ? '' : '<p>Discutete, poi contate fino a tre e indicatelo tutti insieme. Pareggio? Si rivota solo tra loro, e loro non votano.</p>'}</div>`;
 const g3 = {
-  id: 'falsario', min: 3, max: 10, telefoni: true, entra: true, name: 'Il falsario', color: 'mint', meta: 'Da 3 a 10 · poco inchiostro a testa, uno bluffa',
+  id: 'falsario', min: 3, max: PALETTE.length, telefoni: true, entra: true, name: 'Il falsario', color: 'mint', meta: 'Da 3 a 12 · poco inchiostro a testa, uno bluffa',
   icon: T.icon('<g transform="rotate(40 50 50)"><rect x="43" y="4" width="14" height="52" rx="7"/><path d="M38 60h24v6c0 16-5 26-12 30-7-4-12-14-12-30z"/></g>'),
   rules: '<ol><li>Tutti vedono la <b>parola segreta</b>, tranne il <b>falsario</b>: lui ha solo un <b>indizio</b> vago.</li><li>A turno, ognuno disegna sullo stesso foglio: puoi staccare il dito, ma l\'inchiostro è <b>poco</b>. Poi tocca al prossimo.</li><li>Finiti i giri, al tre tutti indicano il <b>falsario</b>. Pareggio? Si rivota solo tra loro, e loro non votano: se è ancora pari, la scampa.</li><li>Se lo scoprite ha un\'ultima possibilità: se indovina la parola, vince lui.</li></ol><p><b>Ognuno col suo telefono</b>: ognuno disegna sul suo quando tocca a lui, poi si vota dal telefono.</p>'
 };
@@ -674,7 +675,7 @@ g3.start = () => {
   T.view(T.screen(g3.name, `<div class="set">
     <label class="row" for="tel"><span>Ognuno col suo telefono<small>Gli altri inquadrano un QR: ognuno vede la parola e disegna sul suo</small></span>${T.sw('tel', c.tel)}</label>
     ${T.nomiRiga(3)}
-    ${conNomi ? '' : `<div class="row"><span>Quanti siete?<small>Da 3 a 10, ognuno col suo colore</small></span>${T.stepper('n', Math.max(3, Math.min(10, c.n)), 3, 10)}</div>`}
+    ${conNomi ? '' : `<div class="row"><span>Quanti siete?<small>Da 3 a 12, ognuno col suo colore</small></span>${T.stepper('n', Math.max(3, Math.min(PALETTE.length, c.n)), 3, PALETTE.length)}</div>`}
     ${T.catRiga(facili())}
     <div class="blk"><span>Segni a testa</span>${T.seg('giri', [[2, '2'], [3, '3']], c.giri)}</div>
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
@@ -766,7 +767,7 @@ const falsario = (cfg, gente, tel, x) => {
   const vota = foto => T.view(T.screen(g3.name, quadro(foto, nomi, !!tel),
   `<button class="btn big" id="sv">${tel ? 'Si vota' : 'Svela il falsario'}</button>`), el => {
     el.querySelector('.stage').classList.add('alto');
-    el.querySelector('#sv').onclick = () => tel ? T.rete.voto(g3, tel.ids, { q: 'Chi è il falsario?', n: "Se c'è un pareggio, si rivota.", nomi, se: true, b: true, sopra: opera(foto, nomi) }, (v, html) => {
+    el.querySelector('#sv').onclick = () => tel ? T.rete.voto(g3, tel.ids, { q: 'Chi è il falsario?', n: "Se c'è un pareggio, si rivota.", nomi, se: true, b: true, sopra: alVoto(foto, nomi) }, (v, html) => {
       const conta = nomi.map((_, k) => v.filter(c => c === k).length), preso = conta.every((x, k) => k === fals || x < conta[fals]);
       T.view(T.screen(g3.name, `<p class="say">Chi è il falsario?</p>${html}`, '<button class="btn big" id="sv">Svela il falsario</button>'), e2 => { e2.querySelector('#sv').onclick = () => svela(preso); });
     }) : svela();
@@ -868,7 +869,7 @@ g3.tavolo = (d, stanza, poi, ids) => {
 };
 // chi entra, a disegno finito: si discute, poi il voto arriva da chi ha aperto la stanza, col disegno sopra
 const fineOspite = (foto, m) => {
-  T.rete.sopra(opera(foto, m));
+  T.rete.sopra(alVoto(foto, m));
   T.view(T.screen(g3.name, quadro(foto, m, true), '<p class="tocca">Tra poco si vota</p>'), el => { el.querySelector('.stage').classList.add('alto'); });
 };
 

@@ -1,7 +1,7 @@
 /* i font viaggiano con l'app (fonti/, licenza OFL accanto): funziona uguale senza internet */
 @font-face{font-family:'Fredoka';font-style:normal;font-weight:300 700;font-display:swap;src:url(../fonti/fredoka.woff2) format('woff2')}
 @font-face{font-family:'Nunito';font-style:normal;font-weight:200 1000;font-display:swap;src:url(../fonti/nunito.woff2) format('woff2')}
-:root{color-scheme:dark;--bg:#2a0f14;--bg2:#3b1820;--bg3:#55252e;--ink:#fff3e6;--mut:#e8c4b4;--wine:#2a0f14;--lemon:#ffd23f;--coral:#ff6b57;--sky:#5ec8f2;--pink:#ff8fc7;--orange:#ff9f1c;--lilac:#b9a6ff;--sand:#f2c48d;--mint:#7fdba0;--red:#e8341f;--f1:'Fredoka',ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;--f2:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--ease:cubic-bezier(.22,1,.36,1);--line:rgb(255 255 255/.1)}
+:root{color-scheme:dark;--bg:#2a0f14;--bg2:#3b1820;--bg3:#55252e;--ink:#fff3e6;--mut:#e8c4b4;--wine:#2a0f14;--lemon:#ffd23f;--coral:#ff6b57;--sky:#5ec8f2;--pink:#ff8fc7;--orange:#ff9f1c;--lilac:#b9a6ff;--sand:#f2c48d;--mint:#7fdba0;--red:#e8341f;--blu:#4f7cff;--prato:#2fa84f;--f1:'Fredoka',ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;--f2:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--ease:cubic-bezier(.22,1,.36,1);--line:rgb(255 255 255/.1)}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -460,6 +460,9 @@ label.row{cursor:pointer}
 .opera.grande{max-height:46vh}
 /* sopra alla scheda del voto (Il falsario): più piccolo, così i nomi da votare restano in vista */
 [data-urna] ~ .opera.grande{max-height:24vh}
+/* i colori sono già davanti ai nomi da votare: l'elenco non si ripete */
+[data-urna] ~ .res:has(~ .scelte){display:none}
+.scelte .pall{margin-right:7px}
 .scritta{display:grid;gap:10px}
 .scritta label{font:700 24px var(--f1);text-align:center}
 .scritta input{min-height:60px;border-radius:18px;border:2px solid var(--bg3);background:var(--bg2);color:var(--ink);font:700 20px var(--f2);padding:10px 16px;text-align:center}
@@ -710,6 +713,8 @@ label.row{cursor:pointer}
 /* i nomi da toccare sui telefoni bassi: fino a otto senza scorrere */
 @media (max-height:680px){
   .scelte{gap:6px}
+  /* in 12 al voto del Falsario: il disegno lascia il posto all'ultima riga di nomi */
+  [data-urna] ~ .opera.grande:has(~ .scelte :nth-child(11)){max-height:16vh}
   .scelte button{min-height:46px;padding:4px 6px}
   .row.nomi small:not(#ruoli-t){-webkit-line-clamp:1}
   .card.canta{padding:14px 22px;gap:4px}

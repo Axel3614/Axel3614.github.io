@@ -11,7 +11,7 @@ const SORPRESA = [...TANTE, 'Cose in cucina', 'Cose in valigia', 'Cantanti', 'Ma
 const nuda = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^(il|lo|la|i|gli|le|un|uno|una) |^(l|un)['’]/, '').replace(/[^a-z0-9]/g, '');
 
 const g = {
-  id: 'nomicose', min: 2, max: 10, name: 'Nomi, cose, città', color: 'lemon', meta: 'Da 2 a 10 · una lettera, tante categorie',
+  id: 'nomicose', min: 2, max: 12, name: 'Nomi, cose, città', color: 'lemon', meta: 'Da 2 a 12 · una lettera, tante categorie',
   icon: T.icon('<path d="M18 8h50l16 16v68H18z" opacity=".45"/><path d="M28 34h34v7H28zM28 52h44v7H28zM28 70h26v7H28z"/>'),
   rules: '<ol><li>Esce una <b>lettera</b>: per ogni categoria scrivi una parola che comincia così.</li><li>Chi le ha tutte dice <b>Stop!</b> Gli altri hanno ancora 10 secondi.</li><li><b>10 punti</b> a ogni parola giusta, <b>5</b> se l\'ha scritta anche un altro, <b>20</b> se l\'hai solo tu.</li><li>Una parola non vale? Toccatela e si toglie.</li></ol>',
   cosa: 'scrivono sul loro'
@@ -33,6 +33,8 @@ g.aggiungi = (st, nome) => { st.nomi.push(nome); st.punti.push(0); st.segreto.t.
 
 // i punti di ogni risposta: x = [testo, cosa ha deciso il tavolo (se l'ha toccata)]
 const vale = (st, x) => !!x && (x[1] === null ? nuda(x[0]).startsWith(st.l.toLowerCase()) : x[1]);
+// chi ha scritto la stessa parola di k: una riga sola, e un tocco vale per tutti loro
+const stessa = (c, k) => c.map((_, q) => q).filter(q => c[q] && (q === k || nuda(c[q][0]) && nuda(c[q][0]) === nuda(c[k][0])));
 const conta = st => {
   st.p = st.nomi.map(() => 0);
   st.v = st.r1.map(c => {
@@ -77,7 +79,7 @@ g.mossa = (st, j, x, capo) => {
   }
   if (st.fase !== 'punti') return;
   const [, c, k] = /^no (\d+) (\d+)$/.exec(x) || [];
-  if (c && st.r1 && st.r1[c] && st.r1[c][k]) { st.r1[c][k][1] = !vale(st, st.r1[c][k]); conta(st); return 'resta'; }
+  if (c && st.r1 && st.r1[c] && st.r1[c][k]) { const v = !vale(st, st.r1[c][k]); stessa(st.r1[c], +k).forEach(q => { st.r1[c][q][1] = v; }); conta(st); return 'resta'; }
   const [, q, d] = /^p (\d+) (-?5)$/.exec(x) || [];
   if (q && j === null && +q < st.nomi.length) { st.p[q] = Math.max(0, st.p[q] + +d); return 'resta'; }
   if (x !== 'ok' || !capo) return;
@@ -120,7 +122,7 @@ g.scena = (st, j, capo) => {
   // i punti: col telefono solo si contano sui fogli
   const righe = j === null
     ? `<p class="nota">Leggete a turno e contate: 10 giusta, 5 doppia, 20 solo tua</p><ul class="res conta5" data-vivo>${st.nomi.map((x, k) => `<li><span>${T.esc(x)}</span><button class="ib" data-x="p ${k} -5" aria-label="Meno 5">−5</button><b class="num">${st.p[k]}</b><button class="ib" data-x="p ${k} 5" aria-label="Più 5">+5</button></li>`).join('')}</ul>`
-    : `<p class="nota">Una non vale? Toccatela</p><div class="nc-punti" data-vivo>${st.cat.map((c, i) => `<section><h3>${c}</h3>${st.r1[i].map((x, k) => x ? `<button data-x="no ${i} ${k}" class="${st.v[i][k] ? '' : 'zero'}"><small>${T.esc(st.nomi[k])}</small><span>${T.esc(x[0])}</span><b>${st.v[i][k]}</b></button>` : '').join('') || '<p>Nessuno</p>'}</section>`).join('')}
+    : `<p class="nota">Una non vale? Toccatela</p><div class="nc-punti" data-vivo>${st.cat.map((c, i) => `<section><h3>${c}</h3>${st.r1[i].map((x, k) => x && stessa(st.r1[i], k)[0] === k ? `<button data-x="no ${i} ${k}" class="${st.v[i][k] ? '' : 'zero'}"><small>${stessa(st.r1[i], k).map(q => T.esc(st.nomi[q])).join(', ')}</small><span>${T.esc(x[0])}</span><b>${st.v[i][k]}</b></button>` : '').join('') || '<p>Nessuno</p>'}</section>`).join('')}
         ${T.punteggi(st, st.p.map((n, k) => `+${n} = ${n + st.punti[k]}`))}</div>`;
   return [`${testa(st)}${grande(st)}${righe}`,
     capo ? `<button class="btn big" id="ok" data-x="ok">${st.giro < st.cfg.giri ? 'Un\'altra lettera' : 'Chi ha vinto?'}</button>` : '<p class="tocca">Va avanti chi ha aperto la stanza</p>', el => { el.querySelector('.stage').classList.add('alto'); }];

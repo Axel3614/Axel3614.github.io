@@ -238,10 +238,10 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '<b>In 12</b>: ora ci state tutti anche nel Falsario, Nomi cose città, Dizionario, Prima o dopo e Lettera dopo lettera.',
+  '<b>Nomi, cose, città</b>: le parole uguali stanno insieme. Una non vale? Un tocco e si toglie a tutti.',
   '<b>Il falsario</b> e gli altri disegni: matite e tasti sempre in vista, niente più tagliato sotto.',
-  '<b>Più telefoni</b>: la pagina non torna su da sola quando un amico tocca.',
   '<b>Bigliettini</b>: gioco nuovo. Chi, dove, con chi… e si legge la storia.',
-  '<b>In tanti</b>: anche in 12 quasi tutto sta in una schermata. Se c\'è altro sotto, lo dice una freccia.',
   '<b>Più bella</b>: la carta che tocchi si apre e diventa il gioco.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
