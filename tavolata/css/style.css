@@ -430,6 +430,28 @@ label.row{cursor:pointer}
 .ut:has(u) b{margin:0 0 6%;font-size:calc(var(--w)*.46)}
 .ut:has(u) b.e{font-size:calc(var(--w)*.4)}
 .ut.c-j:has(u) b{margin:8% 0 0}
+.c-p{--uc:var(--pink)}.c-t{--uc:var(--acqua)}.c-a{--uc:var(--orange)}.c-w{--uc:var(--viola)}
+/* il bollino in alto a destra: il secondo colore, il fulmine, la ruota… */
+.ut s{position:absolute;right:2%;top:2%;display:grid;place-items:center;width:42%;aspect-ratio:1;border-radius:99px;background:#fff8ef;font:400 calc(var(--w)*.24)/1 var(--f2);text-decoration:none;box-shadow:0 0 0 2px var(--wine)}
+.ut s[class]{background:var(--uc);padding:4%}
+.ut-mucchi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ut-log{text-align:center}
+.ut-mucchi>*{display:grid;justify-items:center;gap:5px;padding:7px 4px;border-radius:16px;background:var(--bg2);border:3px solid var(--mint);font:700 17px/1 var(--f1)}
+.ut-mucchi>.giallo{border-color:var(--lemon)}.ut-mucchi>.rosso{border-color:var(--coral)}
+.ut-mucchi>.spento{opacity:.38;border-color:transparent}
+.ut-mucchi b:not(.ut b){font:inherit}
+.ut-mazzi{display:grid;gap:9px;margin-bottom:12px}
+.ut-mazzi button{padding:12px 14px;border-radius:16px;background:var(--bg2);font:700 16px/1.25 var(--f2);text-align:left}
+#sheet .ut-mazzi button{background:var(--bg3)}
+.ut-mazzi b{display:block;font:700 21px/1.15 var(--f1);color:var(--lemon)}
+.ut-mazzi button[aria-pressed=true],#sheet .ut-mazzi button[aria-pressed=true]{background:var(--lemon);color:var(--wine)}
+.ut-mazzi [aria-pressed=true] b{color:inherit}
+.ut-numeri{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.ut-numeri .btn{padding:0;font-size:26px}
+.prezzi [aria-pressed=true]{background:var(--lemon);color:var(--wine)}
+.ut-vista .s{font-size:64px;line-height:1.1}
+.ut-ruota{font-size:110px;line-height:1.1;text-align:center}
+.ut-pila{display:flex;align-items:center;justify-content:center;gap:16px;font:700 19px/1.5 var(--f2)}
 .ut-dorso{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:14% 4%}
 .ut-serve{flex-wrap:wrap;gap:4px 5px;padding:6px 2px}
 .ut-serve .ut-col{margin:0;gap:3px;padding:3px 8px 3px 5px;font-size:16px}

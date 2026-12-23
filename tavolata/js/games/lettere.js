@@ -12,7 +12,7 @@ const cuori = n => '♥'.repeat(n) || '—';
 const g = {
   id: 'lettere', min: 2, max: 16, name: 'Lettera dopo lettera', color: 'sky', meta: 'Da 2 · non finire tu la parola',
   icon: T.icon('<rect x="6" y="30" width="26" height="40" rx="6"/><rect x="37" y="30" width="26" height="40" rx="6"/><rect x="68" y="30" width="26" height="40" rx="6" opacity=".45"/>'),
-  rules: '<ol><li>A turno, ognuno aggiunge <b>una lettera</b> in fondo. Deve sempre poter venire fuori una parola vera.</li><li>Chi <b>finisce una parola</b> di almeno 4 lettere perde una vita.</li><li>Non ci credi? <b>Sfida</b> chi ha messo l\'ultima lettera: se non sa dire una parola che comincia così, perde lui. Se la sa, perdi tu.</li><li>Senza vite si è fuori. L\'ultimo rimasto vince.</li></ol>'
+  rules: '<ol><li>A turno, ognuno aggiunge <b>una lettera</b> in fondo. Deve sempre poter venire fuori una parola vera.</li><li>Chi <b>finisce una parola</b> di almeno 4 lettere perde una vita.</li><li>Non sai come continuare? <b>Bluffa</b>: metti una lettera qualsiasi e fai finta di niente.</li><li>Oppure <b>sfida</b> chi ha messo l\'ultima lettera: se non sa dire una parola che comincia così, perde lui. Se la sa, perdi tu.</li><li>Senza vite si è fuori. L\'ultimo rimasto vince.</li></ol>'
 };
 
 g.righe = c => T.segAuto('Vite a testa', 'vite', [[1, '1'], [2, '2'], [3, '3']], c.vite);
@@ -76,10 +76,11 @@ g.scena = (st, j, capo) => {
   giudica(st, j) ? '<div class="pair"><button class="btn" id="si" data-x="si">Sì, è finita</button><button class="btn alt" id="no" data-x="no">No, si va avanti</button></div>' : '<p class="tocca">Decidono gli altri</p>'];
   // il turno: la parola fin qui, la tastiera per chi tocca, sfida o parola finita
   const finita = j === null || j !== u, togli = st.parola && (j === null || j === u);
-  return [`${tabella}
+  // in tanti i nomi vanno sotto: se no la tastiera esce dallo schermo
+  return [`${n > 6 ? '' : tabella}
     <div class="turn${n > 6 ? ' riga' : ''}"><span>Tocca ${T.ad(st.nomi[st.tocca])}</span><b>${nome(st.tocca)}</b></div>
     <div class="framr"><div class="fram" style="--n:${st.parola.length}" aria-live="polite">${lettere}</div>${togli ? '<button class="ib" id="togli" data-x="togli" aria-label="Togli l\'ultima lettera (tocco sbagliato)">↶</button>' : ''}</div>
-    ${mia ? `<div class="tastiera">${QWERTY.map(r => `<div>${[...r].map(l => `<button data-l="${l}" data-x="${l}">${l}</button>`).join('')}</div>`).join('')}</div>` : ''}`,
+    ${mia ? `<div class="tastiera">${QWERTY.map(r => `<div>${[...r].map(l => `<button data-l="${l}" data-x="${l}">${l}</button>`).join('')}</div>`).join('')}</div>${st.parola ? '<p class="nota">Non sai continuare? <b>Bluffa</b> o <b>sfida</b>!</p>' : ''}` : ''}${n > 6 ? tabella : ''}`,
   (st.parola && (mia || finita) ? `<div class="${mia ? 'pair' : 'gruppo'}">${mia ? `<button class="btn alt" id="sfida" data-x="sfida">Sfida ${nome(u)}</button>` : ''}${finita ? `<button class="btn alt" id="finita" data-x="finita"${st.parola.length < MINIMO ? ' disabled' : ''}>Parola finita!</button>` : ''}</div>` : '') + (mia ? '' : T.toccaRiga(st)),
   el => { if (mia) el.querySelector('.stage').classList.add('alto'); }];
 };
