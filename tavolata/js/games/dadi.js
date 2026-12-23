@@ -65,8 +65,8 @@ db.scena = (st, j, capo) => {
     capo || T.tua(st, j) ? `<button class="btn big" id="ok" data-x="ok">${dentro(st).length > 1 ? 'Si ritirano i dadi' : 'Chi ha vinto?'}</button>` : '<p class="tocca">Guardate i dadi</p>', alto];
   }
   const mia = T.tua(st, j), fermo = p && p.n === st.tutti && p.f === 6;
-  const tavolo = `<ul class="res${st.nomi.length > 5 ? ' tanti' : ''}">${st.nomi.map((x, k) => `<li class="${k === st.tocca ? 'y' : st.quanti[k] ? '' : 'x'}">${T.esc(x)} <b class="num">${st.quanti[k] || ''}</b></li>`).join('')}</ul>
-    ${p ? `<div class="dd-detta"><p>${T.esc(st.nomi[p.j])} dice</p><p><b>${p.n}</b><span>×</span>${dado(p.f)}</p></div>` : `<p class="frase">${T.detto(st.log)}</p>`}<p class="nota">In tutto ci sono <b>${st.tutti} dadi</b>. L'uno vale come tutti.</p>`;
+  const tavolo = `${T.tavolo.tocca(st, j)}${T.tavolo.gente(st, { quanti: st.quanti, cosa: 'dadi', fuori: k => !st.quanti[k] })}
+    ${p ? `<div class="tv-tappeto dd-detta"><p>${T.esc(st.nomi[p.j])} dice</p><p><b>${p.n}</b><span>×</span>${dado(p.f)}</p></div>` : `<p class="frase">${T.detto(st.log)}</p>`}<p class="nota">In tutto ci sono <b>${st.tutti} dadi</b>. L'uno vale come tutti.</p>`;
   if (j === null && st.fase === 'copri') return [`${tavolo}<div class="who corto"><p class="lead">Passa il telefono ${T.ad(st.nomi[st.tocca])}</p><p class="n">${T.esc(st.nomi[st.tocca])}</p></div>`, '<button class="btn big" id="vedi" data-x="vedi">Vedi i tuoi dadi</button>', alto];
   const miei = `<div class="dd-miei">${(st.mio || []).map(v => dado(v)).join('') || '<p class="nota">Non hai più dadi: guarda chi vince</p>'}</div>`;
   if (!mia) return [`${tavolo}${miei}`, T.toccaRiga(st), alto];
@@ -148,7 +148,7 @@ cd.scena = (st, j, capo) => {
   const mia = T.tua(st, j), k = st.tocca, t = st.tab[k], scelta = mia && st.lancio > 0;
   const dadi = `<div class="cd-dadi${st.lancio ? '' : ' fermi'}" data-l="${st.lancio}">${st.dadi.map((v, i) => `<button data-x="t ${i}" aria-pressed="${st.tieni[i]}" aria-label="${v}${st.tieni[i] ? ', tenuto' : ''}"${mia && st.lancio && st.lancio < 3 ? '' : ' disabled'}>${T.dado(v)}</button>`).join('')}</div>`;
   const caselle = `<div class="cd-tab">${CASELLE.map(([nome], i) => t[i] !== null ? `<div class="piena"><span>${nome}</span><b>${t[i]}</b></div>` : `<button data-c="${i}"${scelta ? '' : ' disabled'}><span>${nome}</span><b>${scelta ? vale(st, i) : ''}</b></button>`).join('')}</div>`;
-  return [`<p class="frase">${mia && j !== null ? 'Tocca a te' : `Tocca ${T.ad(st.nomi[k])} ${T.esc(st.nomi[k])}`}${st.lancio ? ` · lancio ${st.lancio} di 3` : ''}</p>${dadi}
+  return [`${T.tavolo.turno(mia && j !== null, mia && j !== null ? 'Tocca a te!' : `Tocca ${T.ad(st.nomi[k])} ${T.esc(st.nomi[k])}`, st.lancio ? `lancio ${st.lancio} di 3` : '')}${dadi}
     <p class="nota" data-vivo>${!st.lancio ? T.detto(st.log) || 'Cinque dadi, tre lanci' : st.lancio < 3 ? mia ? 'Tocca i dadi da <b>tenere</b>, o segna' : 'Sta scegliendo cosa tenere' : 'Lanci finiti: si segna'}</p>${caselle}
     <ul class="res tanti">${st.nomi.map((x, q) => `<li class="${q === k ? 'y' : ''}">${T.esc(x)} <b class="num">${punti[q]}</b></li>`).join('')}</ul>`,
   !mia ? T.toccaRiga(st) : `<button class="btn big" id="tira"${st.lancio > 2 ? ' disabled' : ' data-x="tira"'}>${!st.lancio ? 'Tira i dadi' : st.lancio > 2 ? 'Tocca dove segnare' : 'Ritira gli altri'}</button>`,

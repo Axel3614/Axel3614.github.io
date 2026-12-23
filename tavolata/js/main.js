@@ -239,8 +239,9 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Ultima!</b>: le carte colorate, complete di tutto. Sfida chi bluffa col +4 e grida «Ultima!» prima che ti becchino.',
-  '<b>Non svegliare la nonna</b>: pesca e spera! Ora anche con i dolci e le combinazioni: coppia, tris, cinque diverse.',
+  '<b>Tavolo nuovo</b> per <b>Non svegliare la nonna</b> e <b>Ultima!</b>: carte grandi col disegno. Quelle che <b>brillano</b> si possono giocare.',
+  '<b>Tocca una carta</b> e leggi cosa fa. Il mazzo si tocca per pescare.',
+  '<b>Nomi chiari</b>: Salta, Attacca, Ruba, Annulla. Nelle regole («?») ci sono tutte le carte disegnate.',
   '<b>Espansioni</b>: carte in più nostre per Ultima! e per la nonna. Si accendono nelle impostazioni del gioco.',
   '<b>Quattro giochi nuovi</b>: Vero o falso, Un indizio a testa, Riflessi, La valigia. Tutti fino a 16.',
   '<b>Ognuno col suo telefono è più veloce</b>: si entra e si comincia subito, e se la rete cade riprova da solo.',

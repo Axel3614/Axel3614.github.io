@@ -76,9 +76,8 @@ g.scena = (st, j, capo) => {
     mia || capo ? `<button class="btn big" id="ok" data-x="ok">Tocca ${T.ad(st.nomi[st.tocca])} ${T.esc(st.nomi[st.tocca])}</button>` : T.toccaRiga(st), alto];
   }
   const u = st.ultima, ultima = ultimaCarta(st), mia = T.tua(st, j);
-  const tavolo = `<div class="dub"><div class="oc np dorso" style="--w:62px" role="img" aria-label="Il mucchio: ${st.mucchio} carte"><span>${st.mucchio}</span></div>
-    <div>${u ? `<p class="frase">${T.esc(st.nomi[u.j])} dice</p><p class="dub-n">${carte(u.n)}: <b>${DETTI[st.num]}</b></p>` : `<p class="frase">${T.detto(st.log)}</p>${st.num >= 0 ? `<p class="dub-n">Il numero è <b>${DETTI[st.num]}</b></p>` : ''}`}${ultima ? '<p class="nota"><b>Erano le ultime!</b> Se nessuno dubita, vince</p>' : ''}</div></div>
-    <ul class="res${st.nomi.length > 6 ? ' tanti' : ''}">${st.nomi.map((x, k) => `<li class="${k === st.tocca ? 'y' : ''}">${T.esc(x)} <b class="num">${st.quante[k]}</b></li>`).join('')}</ul>`;
+  const tavolo = `${T.tavolo.tocca(st, j)}${T.tavolo.gente(st)}<div class="tv-tappeto dub">${st.mucchio ? `<div class="oc np dorso" style="--w:62px" role="img" aria-label="Il mucchio: ${st.mucchio} carte"><span>${st.mucchio}</span></div>` : '<div class="tv-scarti"><div class="tv-vuoto"></div></div>'}
+    <div>${u ? `<p class="frase">${T.esc(st.nomi[u.j])} dice</p><p class="dub-n">${carte(u.n)}: <b>${DETTI[st.num]}</b></p>` : `<p class="frase">${T.detto(st.log)}</p>${st.num >= 0 ? `<p class="dub-n">Il numero è <b>${DETTI[st.num]}</b></p>` : ''}`}${ultima ? '<p class="nota"><b>Erano le ultime!</b> Se nessuno dubita, vince</p>' : ''}</div></div>`;
   if (j === null && st.fase === 'copri') return [`${tavolo}${ultima ? '' : `<div class="who corto"><p class="lead">Passa il telefono ${T.ad(st.nomi[st.tocca])}</p><p class="n">${T.esc(st.nomi[st.tocca])}</p></div>`}`,
     `${ultima ? `<button class="btn big" id="credo" data-x="credo">Nessuno dubita: vince ${T.esc(st.nomi[u.j])}</button>` : '<button class="btn big" id="vedi" data-x="vedi">Vedi le tue carte</button>'}${u ? '<button class="btn alt" id="dub">Qualcuno dubita!</button>' : ''}`,
     (el, tocca) => {
