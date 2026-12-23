@@ -206,8 +206,8 @@ g.start = () => {
     el.querySelector('#go').onclick = () => {
       const cfg = { t: +(T.segv('minuti') || 90), tel: T.on('tel') };
       T.set('disegno', cfg);
-      // con più telefoni al massimo 12: i nomi di tutti stanno nella busta di ognuno
-      if (cfg.tel) T.rete.apri({ ...g, max: 12 }, 3, (nomi, ids, mio, stanza) => turniTel(cfg, nomi, ids, mio, stanza));
+      // con più telefoni al massimo 16: i nomi di tutti stanno nella busta di ognuno (600 caratteri)
+      if (cfg.tel) T.rete.apri({ ...g, max: 16 }, 3, (nomi, ids, mio, stanza) => turniTel(cfg, nomi, ids, mio, stanza));
       else partita(cfg);
     };
   });
@@ -294,7 +294,7 @@ const turniTel = (cfg, nomi, ids, mio, stanza, prima) => {
   T.inCorso = true;
   const turno = () => {
     // chi è arrivato adesso entra in fila, chi è uscito si salta
-    T.rete.arrivi(ids).forEach(([id, x]) => { ids.push(id); nomi.push(x); m.push(corto(x)); punti.push(0); });
+    T.rete.arrivi(ids, 16).forEach(([id, x]) => { ids.push(id); nomi.push(x); m.push(corto(x)); punti.push(0); });
     while (T.rete.via(ids[d])) d = (d + 1) % ids.length;
     T.rete.ricorda(g, { cfg, nomi, ids, mio, stanza, r, k, d, punti });
     const [c, w] = mazzo.next(), [c2, w2] = mazzo.next();
@@ -313,7 +313,7 @@ const turniTel = (cfg, nomi, ids, mio, stanza, prima) => {
 // disegna, t i secondi; chi disegna ha anche c, w (categoria e parola) e c2, w2 per
 // cambiarla (testi solo con T.esc). capo.avanti(esito): solo chi apre, a turno finito
 g.tavolo = (d, stanza, capo) => {
-  const n = Math.max(2, Math.min(12, Array.isArray(d.m) ? d.m.length : 0)), j = Math.abs(d.j | 0) % n, dis = Math.abs(d.d | 0) % n;
+  const n = Math.max(2, Math.min(16, Array.isArray(d.m) ? d.m.length : 0)), j = Math.abs(d.j | 0) % n, dis = Math.abs(d.d | 0) % n;
   const r = +d.r || 0, sec = [60, 90, 120].includes(d.t) ? d.t : 90, pre = `q${r.toString(36)}_${Math.abs(d.k | 0)}_`;
   const m = Array.from({ length: n }, (_, q) => String((Array.isArray(d.m) && d.m[q]) || 'Giocatore ' + (q + 1)).slice(0, 14));
   const p = Array.from({ length: n }, (_, q) => Math.max(0, Math.min(999, (Array.isArray(d.p) && +d.p[q]) || 0)));

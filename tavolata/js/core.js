@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.33.1';
+T.versione = '0.33.2';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };

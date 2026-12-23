@@ -318,6 +318,11 @@ label.row{cursor:pointer}
 .tabp .pm:active{transform:scale(.88)}
 .tabp li.top{background:var(--lemon);color:var(--wine)}
 .tabp li.top .pm{background:rgb(42 15 20/.13)}
+/* in tanti, chi guarda e basta vede i punti di tutti senza scorrere */
+.tabp:has(li:nth-child(9)):not(:has(.pm)){grid-template-columns:1fr 1fr}
+.tabp:has(li:nth-child(9)):not(:has(.pm)) li{padding:7px 6px 7px 12px;gap:4px;border-radius:16px}
+.tabp:has(li:nth-child(9)):not(:has(.pm)) .nm{font-size:17px}
+.tabp:has(li:nth-child(9)):not(:has(.pm)) .pt{font-size:24px;min-width:1.7em}
 /* chi comincia: i cerchi sotto le dita */
 .dita{flex:1;min-height:52vh;position:relative;overflow:hidden;border-radius:28px;background:var(--bg2);touch-action:none;-webkit-touch-callout:none}
 .dita p{position:absolute;top:22px;left:18px;right:18px;margin:0;text-align:center;font:700 22px/1.3 var(--f1);color:var(--mut);pointer-events:none;text-wrap:balance}

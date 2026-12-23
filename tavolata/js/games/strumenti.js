@@ -45,7 +45,7 @@ const nuovaPartita = () => {
       salvaPunti(s);
       if (!s.tel) return tabellone(s);
       // chi entra riceve la busta col numero della partita, poi legge i punti in bacheca
-      T.rete.apri({ ...punti, max: 12 }, 2, (nomi, ids) => { inStanza = s.tel; T.rete.ricorda(punti); T.rete.tavolo(punti, ids, () => ({ r: s.tel })); tabellone(s); });
+      T.rete.apri(punti, 2, (nomi, ids) => { inStanza = s.tel; T.rete.ricorda(punti); T.rete.tavolo(punti, ids, () => ({ r: s.tel })); tabellone(s); });
     };
   });
 };
