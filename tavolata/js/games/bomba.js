@@ -19,10 +19,11 @@ const BOMB = `<svg class="bomb" viewBox="0 0 200 200" aria-hidden="true">
 const g = {
   id: 'bomba', min: 3, max: 30, name: 'Passa la bomba', color: 'lemon', meta: 'Da 3 · parole veloci, scoppio a sorpresa',
   icon: T.icon('<circle cx="44" cy="58" r="34"/><rect x="58" y="16" width="18" height="16" rx="4" transform="rotate(38 67 24)"/><circle cx="86" cy="12" r="8"/>'),
-  rules: '<ol><li>Esce una sfida: una <b>categoria</b>, una <b>lettera</b> o una <b>sillaba</b>, che può stare all\'inizio, alla fine o in mezzo alla parola.</li><li>Chi ha il telefono dice una parola giusta e lo passa a chi sta alla sua destra.</li><li>Niente parole già dette in questo round: se sbagli, devi dirne un\'altra prima di passarlo.</li><li>La bomba scoppia a sorpresa. Chi ha il telefono in mano si prende una <b>bomba</b> e comincia il round dopo: <b>alla terza ha perso</b>.</li></ol><p><b>Ognuno col suo telefono</b>: detta la parola, tocca «Passa»: la bomba salta sul telefono del prossimo. Parola sbagliata? Gli altri la rimandano indietro.</p>'
+  rules: '<ol><li>Esce una sfida: una <b>categoria</b>, una <b>lettera</b> o una <b>sillaba</b>, che può stare all\'inizio, alla fine o in mezzo alla parola.</li><li>Chi ha il telefono dice una parola giusta e lo passa a chi sta alla sua destra.</li><li>Niente parole già dette in questo round: se sbagli, devi dirne un\'altra prima di passarlo.</li><li>La bomba scoppia a sorpresa. Chi ha il telefono in mano si prende una <b>bomba</b> e comincia il round dopo: <b>alla terza ha perso</b> (alla seconda, se siete in 8 o più).</li></ol><p><b>Ognuno col suo telefono</b>: detta la parola, tocca «Passa»: la bomba salta sul telefono del prossimo. Parola sbagliata? Gli altri la rimandano indietro.</p>'
 };
 
-const MAX = 3;
+// con quante bombe si perde: in 16 con tre una partita non finirebbe più
+const massimo = nomi => nomi.length >= 8 ? 2 : 3;
 // la partita coi nomi: le bombe di ognuno e chi comincia il round. Senza nomi
 // (meno di 3) si gioca a round staccati, senza conti
 let st = null;
@@ -30,7 +31,7 @@ const nuova = () => {
   const p = T.players(), nomi = p.length >= 3 ? p : [];
   return { nomi, bombe: nomi.map(() => 0), chi: T.rnd(nomi.length || 1) };
 };
-const tacche = n => `<small role="img" aria-label="${n} bombe su ${MAX}">${'●'.repeat(n)}${'○'.repeat(MAX - n)}</small>`;
+const tacche = (n, max) => `<small role="img" aria-label="${n} bombe su ${max}">${'●'.repeat(n)}${'○'.repeat(max - n)}</small>`;
 
 g.start = () => { T.inCorso = null; st = nuova(); setup(); };
 const setup = () => {
@@ -80,19 +81,19 @@ const boom = cfg => {
   T.boom(); T.buzz([500, 100, 500]);
   const conNomi = st.nomi.length > 0;
   T.view(`<div class="boom shake"><h2>BOOM!</h2><p class="say">${conNomi ? 'Chi ce l\'ha in mano?' : 'Ha perso chi ha il telefono in mano'}</p>
-    ${conNomi ? `<div class="scelte">${st.nomi.map((x, j) => `<button data-j="${j}" aria-pressed="false">${T.esc(x)} ${tacche(st.bombe[j])}</button>`).join('')}</div>` : ''}</div>
+    ${conNomi ? `<div class="scelte">${st.nomi.map((x, j) => `<button data-j="${j}" aria-pressed="false">${T.esc(x)} ${tacche(st.bombe[j], massimo(st.nomi))}</button>`).join('')}</div>` : ''}</div>
     <div class="actions wrap"><button class="btn big" id="again"${conNomi ? ' disabled' : ''}>${conNomi ? 'Tocca il nome' : 'Altro round'}</button><button class="btn alt" id="set">Impostazioni</button></div>`, el => {
     const ok = el.querySelector('#again');
     let j = -1;
     el.querySelectorAll('.scelte button').forEach(b => b.onclick = () => {
       el.querySelectorAll('.scelte button').forEach(x => x.setAttribute('aria-pressed', x === b));
       j = +b.dataset.j; ok.disabled = false;
-      ok.textContent = st.bombe[j] + 1 >= MAX ? 'È la terza: fine!' : `Altro round: comincia ${st.nomi[j]}`;
+      ok.textContent = st.bombe[j] + 1 >= massimo(st.nomi) ? 'È l\'ultima: fine!' : `Altro round: comincia ${st.nomi[j]}`;
     });
     ok.onclick = () => {
       if (!conNomi) return play(cfg);
       st.bombe[j]++; st.chi = j; T.inCorso = true;
-      st.bombe[j] >= MAX ? perde(cfg) : play(cfg);
+      st.bombe[j] >= massimo(st.nomi) ? perde(cfg) : play(cfg);
     };
     el.querySelector('#set').onclick = setup;
   });
@@ -103,7 +104,7 @@ const perde = cfg => {
   T.tone(200, .5, 'sawtooth', .15);
   const meno = Math.min(...st.bombe);
   const lista = st.nomi.map((x, j) => [x, st.bombe[j]]).sort((a, b) => a[1] - b[1]);
-  T.view(T.screen(g.name, `<div class="reveal bad"><p>Tre bombe: ha perso</p><p class="w">${T.esc(st.nomi[st.chi])}</p><p>Fa un obbligo scelto da voi.</p></div>
+  T.view(T.screen(g.name, `<div class="reveal bad"><p>${st.bombe[st.chi] > 2 ? 'Tre' : 'Due'} bombe: ha perso</p><p class="w">${T.esc(st.nomi[st.chi])}</p><p>Fa un obbligo scelto da voi.</p></div>
     <p class="fase giorno">Vince chi ne ha meno</p>
     <ul class="res${lista.length > 6 ? ' tanti' : ''}">${lista.map(([x, n]) => `<li class="${n === meno ? 'y' : ''}">${T.esc(x)} <b class="num">${n}</b></li>`).join('')}</ul>`,
   `<button class="btn big" id="again">Nuova partita</button><button class="btn alt" id="set">Impostazioni</button>`), el => {
@@ -130,15 +131,15 @@ g.mossa = (st, j, x) => {
   if (x === 'torna' && st.prima >= 0 && j !== st.prima) { st.tocca = st.prima; st.prima = -1; st.suono = 'no'; return true; }
   if (x !== 'tempo') return;
   st.segreto = {}; st.fase = 'boom'; st.suono = 'boom';
-  if (++st.bombe[st.tocca] >= MAX) st.finita = true;
+  if (++st.bombe[st.tocca] >= massimo(st.nomi)) st.finita = true;
   return true;
 };
 g.scena = (st, j, capo) => {
   const chi = T.esc(st.nomi[st.tocca]), mia = T.tua(st, j), [k, t] = st.sfida || ['', ''];
-  const lista = `<ul class="res${st.nomi.length > 6 ? ' tanti' : ''}">${st.nomi.map((x, i) => `<li class="${i === st.tocca ? 'y' : ''}">${T.esc(x)} <b>${tacche(Math.min(MAX, st.bombe[i] | 0))}</b></li>`).join('')}</ul>`;
+  const lista = `<ul class="res${st.nomi.length > 6 ? ' tanti' : ''}">${st.nomi.map((x, i) => `<li class="${i === st.tocca ? 'y' : ''}">${T.esc(x)} <b>${tacche(Math.min(massimo(st.nomi), st.bombe[i] | 0), massimo(st.nomi))}</b></li>`).join('')}</ul>`;
   if (st.finita) {
     const meno = Math.min(...st.bombe);
-    return [`<div class="reveal bad"><p>Tre bombe: ha perso</p><p class="w">${chi}</p><p>Fa un obbligo scelto da voi.</p></div>
+    return [`<div class="reveal bad"><p>${st.bombe[st.tocca] > 2 ? 'Tre' : 'Due'} bombe: ha perso</p><p class="w">${chi}</p><p>Fa un obbligo scelto da voi.</p></div>
       <p class="fase giorno">Vince chi ne ha meno</p>${T.punteggi(st, st.bombe, st.bombe.indexOf(meno))}`, T.fineTasti(capo)];
   }
   if (st.fase === 'boom') return [`<div class="reveal bad shake"><p>Scoppia in mano a</p><p class="w">${chi}</p></div>${lista}`,

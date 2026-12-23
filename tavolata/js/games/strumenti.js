@@ -5,7 +5,7 @@
 
 // ---------- Segnapunti: la partita resta salvata finché non ne fate una nuova
 const punti = {
-  id: 'punti', min: 2, max: 12, squadre: true, telefoni: true, name: 'Segnapunti', color: 'lilac', tool: true, meta: 'Per ogni gioco · i punti li tiene lui',
+  id: 'punti', min: 2, max: 16, squadre: true, telefoni: true, name: 'Segnapunti', color: 'lilac', tool: true, meta: 'Per ogni gioco · i punti li tiene lui',
   icon: T.icon('<rect x="14" y="16" width="11" height="68" rx="5.5"/><rect x="33" y="16" width="11" height="68" rx="5.5"/><rect x="52" y="16" width="11" height="68" rx="5.5"/><rect x="71" y="16" width="11" height="68" rx="5.5"/><rect x="2" y="44.5" width="96" height="11" rx="5.5" transform="rotate(-28 50 50)"/>')
 };
 const salvaPunti = s => T.set('punti', s);
@@ -22,10 +22,10 @@ let inStanza = 0;
 const nuovaPartita = () => {
   const vecchia = T.get('punti') || {}, vecchi = vecchia.names || [], base = vecchi.length ? vecchi : T.players();
   const nome = i => base[i] || 'Giocatore ' + (i + 1);
-  const n = Math.max(2, Math.min(12, base.length || 2));
+  const n = Math.max(2, Math.min(16, base.length || 2));
   const campi = l => l.map((v, i) => `<input type="text" class="campo" value="${T.esc(v)}" maxlength="18" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Nome ${i + 1}">`).join('');
   T.view(T.screen(punti.name, `<div class="set">${T.rete.riga(vecchia.tel, '', 'Gli altri vedono i punti sul loro telefono')}
-    <div class="row"><span>Chi segna i punti?<small>Persone o squadre: tocca un nome per cambiarlo</small></span>${T.stepper('n', n, 2, 12)}</div>
+    <div class="row"><span>Chi segna i punti?<small>Persone o squadre: tocca un nome per cambiarlo</small></span>${T.stepper('n', n, 2, 16)}</div>
     <div class="campi" id="campi">${campi(Array.from({ length: n }, (_, i) => nome(i)))}</div></div>`,
   `<button class="btn big" id="go">Inizia da zero</button>`, false), el => {
     alto(el);
@@ -96,7 +96,7 @@ punti.tavolo = (d, stanza) => {
     return T.rete.leggiBacheca(stanza, (n, t) => {
       if (n !== r) return;
       let x = []; try { x = JSON.parse(t) || []; } catch (e) {}
-      const names = (Array.isArray(x[0]) ? x[0] : []).slice(0, 12).map(v => String(v).slice(0, 18));
+      const names = (Array.isArray(x[0]) ? x[0] : []).slice(0, 16).map(v => String(v).slice(0, 18));
       const score = names.map((_, i) => Math.round(+(Array.isArray(x[1]) && x[1][i])) || 0), max = Math.max(...score), min = Math.min(...score);
       tp.innerHTML = names.map((nm, i) => `<li class="${max > min && score[i] === max ? 'top' : ''}"><span class="nm">${T.esc(nm)}</span><b class="pt">${T.odo(score[i], prima[i] ?? score[i])}</b></li>`).join('');
       tp.querySelectorAll('.pt').forEach((b, i) => { if (prima[i] != null && prima[i] !== score[i]) T.roll(b); });

@@ -7,12 +7,14 @@ const g = {
 // 3 passo gratis a turno (l'utente, 2026-12-21): cambi carta senza punti a nessuno, poi non si passa più
 const PASSI = 3, SQ = [{ nome: 'Squadra 1', c: 'lemon' }, { nome: 'Squadra 2', c: 'sky' }], squadre = T.scena.squadre;
 
+// in tanti si va più avanti, così spiegano tutti
+g.auto = { goal: [[0, 20], [10, 30]] };
 g.start = () => {
   T.inCorso = null;
-  const c = Object.assign({ t: 60, goal: 20 }, T.get('proibita', {})), p = T.players(), conNomi = p.length >= g.min;
+  const c = Object.assign({ t: 60, goal: -1 }, T.get('proibita', {})), p = T.players(), conNomi = p.length >= g.min;
   T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(g.min)}${T.rete.riga(c.tel, '', 'Chi spiega usa il suo, gli avversari vedono la carta sul loro')}
     <div class="blk"><span>Tempo per turno</span>${T.seg('t', [[45, '45 secondi'], [60, '1 minuto'], [90, '1 minuto e mezzo']], c.t)}</div>
-    <div class="blk"><span>Si vince a</span>${T.seg('goal', [[10, '10 punti'], [20, '20 punti'], [30, '30 punti']], c.goal)}</div>
+    ${T.segAuto('Si vince a', 'goal', [[10, '10 punti'], [20, '20 punti'], [30, '30 punti']], c.goal)}
   </div>${conNomi ? '' : '<p class="lead senza-tel">Dividetevi in due squadre e sedetevi alternati, così il telefono passa da una squadra all\'altra.</p>'}`,
   '<button class="btn big" id="go">Inizia</button>'), el => {
     T.rete.tasto(el, '#go', 'Inizia');

@@ -7,12 +7,13 @@ const cifre = (st, n) => /^In che anno/.test(st.d) ? String(n) : n.toLocaleStrin
 
 // ================= A occhio e croce: ognuno dice un numero, vince chi va più vicino =================
 const oc = {
-  id: 'occhio', min: 2, max: 12, name: 'A occhio e croce', color: 'orange', meta: 'Da 2 a 12 · un numero a testa, vince il più vicino',
+  id: 'occhio', min: 2, max: 16, name: 'A occhio e croce', color: 'orange', meta: 'Da 2 a 16 · un numero a testa, vince il più vicino',
   icon: T.icon('<path d="M50 22c24 0 40 18 46 28-6 10-22 28-46 28S10 60 4 50c6-10 22-28 46-28zM50 33a17 17 0 1 0 0 34 17 17 0 0 0 0-34z" fill-rule="evenodd"/><circle cx="50" cy="50" r="8"/>'),
   rules: '<ol><li>Una domanda con un <b>numero</b> per risposta: nessuno lo sa di preciso.</li><li>Ognuno dice il suo, <b>a occhio</b>. Due numeri uguali? Vanno bene.</li><li><b>2 punti</b> a chi va più vicino, <b>5</b> se lo indovina preciso.</li></ol>',
   cosa: 'scrivono il numero sul loro'
 };
-oc.righe = c => `<div class="blk"><span>Quante domande?</span>${T.seg('giri', [[5, '5'], [8, '8'], [12, '12']], c.giri || 8)}</div>`;
+oc.righe = c => T.segAuto('Quante domande?', 'giri', [[5, '5'], [8, '8'], [12, '12']], c.giri);
+oc.auto = { giri: [[0, 8], [10, 6]] };
 oc.leggi = () => ({ giri: +(T.segv('giri') || 8) });
 const domanda = st => {
   const c = T.deck('numeri', T.data.numeri).next();
@@ -77,12 +78,13 @@ T.scena.gioco(oc);
 // ================= Prima o dopo?: ogni fatto al suo posto nella fila del tempo =================
 const LUNGA = 5;   // più di così la fila non sta sullo schermo: escono i più vecchi arrivati
 const pd = {
-  id: 'primadopo', min: 2, max: 12, name: 'Prima o dopo?', color: 'lilac', meta: 'Da 2 a 12 · metti i fatti in fila nel tempo',
+  id: 'primadopo', min: 2, max: 16, name: 'Prima o dopo?', color: 'lilac', meta: 'Da 2 a 16 · metti i fatti in fila nel tempo',
   icon: T.icon('<path d="M6 46h88v8H6z"/><circle cx="22" cy="50" r="12"/><circle cx="50" cy="50" r="12" opacity=".5"/><circle cx="78" cy="50" r="12"/>'),
   rules: '<ol><li>In mezzo c\'è un fatto con il suo <b>anno</b>.</li><li>A turno ne arriva uno nuovo, senza anno: tocca <b>dove va</b>, prima o dopo gli altri.</li><li>Giusto? <b>1 punto</b>. La fila si allunga e diventa più difficile. Vince chi arriva primo al traguardo.</li></ol>',
   cosa: 'mettono i fatti in fila dal loro'
 };
-pd.righe = c => `<div class="blk"><span>Punti per vincere</span>${T.seg('fino', [[3, '3'], [5, '5'], [8, '8']], c.fino || 5)}</div>`;
+pd.righe = c => T.segAuto('Punti per vincere', 'fino', [[3, '3'], [5, '5'], [8, '8']], c.fino);
+pd.auto = { fino: [[0, 5], [6, 4], [9, 3], [13, 2]] };
 pd.leggi = () => ({ fino: +(T.segv('fino') || 5) });
 const evento = () => T.deck('eventi', T.data.eventi).next();
 const altro = st => {

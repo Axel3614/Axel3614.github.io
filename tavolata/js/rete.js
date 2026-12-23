@@ -1,8 +1,8 @@
 {
 // Ognuno col suo telefono (2026-12-19). Un telefono apre la stanza e fa girare
 // il gioco; gli altri entrano col codice di 4 lettere e vedono solo il proprio
-// segreto. Le stanze passano per Firebase Realtime Database con REST ed
-// EventSource: niente librerie, niente account (ogni telefono ha un id a caso,
+// segreto. Le stanze passano per Firebase Realtime Database con REST e un
+// WebSocket: niente librerie, niente account (ogni telefono ha un id a caso,
 // tavolata:io). Regole del database in docs/piu-telefoni.md.
 // shortcut: le regole controllano forma e misure, non chi scrive: chi conosce codice e
 // id potrebbe leggere i segreti a mano. Se diventa un problema: accesso anonimo di Firebase.
@@ -13,33 +13,116 @@ let io = T.get('io');
 if (!io) { io = crypto.randomUUID().replace(/-/g, '').slice(0, 20); T.set('io', io); }
 
 const url = p => `${DB}/stanze/${p}.json`;
-const manda = (p, v, method = 'PUT') => fetch(url(p), { method, body: JSON.stringify(v) }).then(r => { if (!r.ok) throw new Error('rete ' + r.status); });
-const leggi = p => fetch(url(p)).then(r => r.ok ? r.json() : Promise.reject(new Error('rete ' + r.status)));
+// con tanta gente sullo stesso Wi-Fi una richiesta può restare appesa: dopo 8 secondi si lascia perdere e chi l'ha
+// fatta riprova o lo dice (se no chi ha aperto la stanza fermava tutti, provato in 16). I browser vecchi aspettano
+const limite = () => AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined;
+const manda = (p, v, method = 'PUT') => fetch(url(p), { method, body: JSON.stringify(v), signal: limite() }).then(r => { if (!r.ok) throw new Error('rete ' + r.status); });
+// «ho visto»: se la rete salta proprio lì si riprova per mezzo minuto (perso, chi ha aperto aspettava per niente)
+let inViaggio = 0;
+const hoVisto = (s, n, volte = 12) => { inViaggio = n; return manda(`${s}/visto/${io}`, n).catch(() => { if (volte) setTimeout(() => { if (inViaggio === n) hoVisto(s, n, volte - 1); }, 2500); }); };
+const leggi = p => fetch(url(p), { signal: limite() }).then(r => r.ok ? r.json() : Promise.reject(new Error('rete ' + r.status)));
 // un testo lungo nei posti di a, in w (200) e p (400): mai a metà di un'emoji
 const spezza = t => { const k = /[\ud800-\udbff]/.test(t[199]) ? 199 : 200; return { w: t.slice(0, k), p: t.slice(k) }; };
-// un pezzo della stanza in diretta: fn riceve il valore intero a ogni cambio
-const ascolta = (p, fn, q = '') => {
-  let v = null;
-  const metti = (path, d) => {
-    const k = path.split('/').filter(Boolean);
-    if (!k.length) { v = d; return; }
-    if (!v || typeof v !== 'object') v = {};
-    let o = v;
-    for (const x of k.slice(0, -1)) o = o[x] = o[x] && typeof o[x] === 'object' ? o[x] : {};
-    if (d === null) delete o[k[k.length - 1]]; else o[k[k.length - 1]] = d;
+// ---- in diretta: un collegamento solo a telefono (0.33.0). Il piano gratis ne regge 100 insieme: uno per ogni cosa
+// ascoltata faceva 77 in 16, più i «fantasmi» di chi perde il Wi-Fi, che restano contati per minuti (402 a tutti).
+// È il WebSocket della libreria ufficiale di Firebase (v=5), solo «ascolta» (q) e «smetti» (n). Se su questo telefono
+// non si è mai aperto (una rete che lo blocca) si torna al modo di prima, con EventSource.
+const voci = new Map();   // le cose ascoltate: { p, q: [da, a] o niente, t: il suo numero, v: il valore, pronto, fn, es }
+let ws = null, dentro = false, falliti = 0, riserva = false, conta = 0, sentito = 0, ping = 0, casa = DB.split('//')[1];
+const dentroA = (e, path, d) => {
+  const k = path.split('/').filter(Boolean);
+  if (!k.length) { e.v = d; return; }
+  if (!e.v || typeof e.v !== 'object') e.v = {};
+  let o = e.v;
+  for (const x of k.slice(0, -1)) o = o[x] = o[x] && typeof o[x] === 'object' ? o[x] : {};
+  if (d === null) delete o[k[k.length - 1]]; else o[k[k.length - 1]] = d;
+};
+const dillo = e => { e.pronto = true; [...e.fn].forEach(fn => fn(e.v)); };
+const tra = q => q ? `?orderBy=%22%24key%22&startAt=%22${encodeURIComponent(q[0])}%22&endAt=%22${encodeURIComponent(q[1])}%22` : '';
+const daPre = pre => [pre, pre + '~'];
+// se lì non c'è niente il database risponde solo «ok», senza il valore: arrivato resta falso e il valore è null
+const senti = e => { e.arrivato = false; e.r = chiedi('q', { ...cosa(e), h: '' }); };
+const chiedi = (a, b) => { ws.send(JSON.stringify({ t: 'd', d: { r: ++conta, a, b } })); return conta; };
+const cosa = e => ({ p: '/' + e.p, ...(e.q ? { q: { sp: e.q[0], ep: e.q[1], i: '.key' }, t: e.t } : {}) });
+const arrivato = (a, { p, d, t }) => {
+  p = p.replace(/^\/|\/$/g, '');
+  for (const e of [...voci.values()]) {
+    if (t === undefined ? e.q : e.t !== t) continue;
+    if (p === e.p || p.startsWith(e.p + '/')) { const via = p.slice(e.p.length); if (a === 'm') for (const k in d) dentroA(e, via + '/' + k, d[k]); else dentroA(e, via, d); }
+    else if (a === 'd' && e.p.startsWith(p + '/')) e.v = e.p.slice(p.length + 1).split('/').reduce((o, k) => o && o[k] !== undefined ? o[k] : null, d);
+    else continue;
+    e.arrivato = true; dillo(e);
+  }
+};
+const collega = () => {
+  const w = ws = new WebSocket(`wss://${casa}/.ws?v=5&ns=${DB.split('//')[1].split('.')[0]}`), tardi = setTimeout(() => w.close(), 8000);
+  let attesi = 0, pila = '';
+  dentro = false; ping = 0;
+  w.onmessage = ev => {
+    if (w !== ws) return;
+    sentito = Date.now();
+    // un messaggio lungo arriva a pezzi: prima quanti, poi i pezzi
+    let s = ev.data;
+    if (attesi) { pila += s; if (--attesi) return; s = pila; pila = ''; }
+    else if (/^\d{1,6}$/.test(s)) { attesi = +s; return; }
+    const { t, d } = JSON.parse(s);
+    if (t === 'c') {
+      if (d.t === 'h') { clearTimeout(tardi); dentro = true; falliti = 0; if (!T.get('filo')) T.set('filo', 1); voci.forEach(senti); }
+      else if (d.t === 'r') { casa = d.d; riapri(); }
+    }
+    else if (d.a) arrivato(d.a, d.b);
+    else if (d.r) for (const e of [...voci.values()]) if (e.r === d.r) { if (d.b.s !== 'ok') setTimeout(riapri, 3000); else if (!e.arrivato) { e.v = null; dillo(e); } }
   };
+  w.onclose = () => {
+    clearTimeout(tardi);
+    if (w !== ws) return;
+    ws = null; dentro = false;
+    if (!voci.size) return;
+    if (++falliti >= 3 && !T.get('filo')) { riserva = true; return voci.forEach(conRiserva); }
+    setTimeout(() => { if (!ws && voci.size) collega(); }, Math.min(8000, 1000 * falliti));
+  };
+};
+const riapri = () => { const w = ws; ws = null; dentro = false; if (w) w.close(); if (voci.size && !riserva) collega(); };
+// vivo? Ogni 5 secondi, se tace da un po', gli si chiede una cosa da niente: se non risponde si riapre
+setInterval(() => {
+  if (!dentro) return;
+  if (!voci.size) return riapri();   // non serve più: si chiude
+  if (ping > sentito) riapri();
+  else if (Date.now() - sentito > 5000) { ping = Date.now(); chiedi('s', { c: {} }); }
+}, 5000);
+// telefono sbloccato, o rete tornata: il collegamento può sembrare vivo e non esserlo più. Si riapre, e arriva tutto da capo
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && voci.size) riapri(); });
+addEventListener('online', () => { if (voci.size) riapri(); });
+const conRiserva = e => { e.es = ascoltaES(e.p.slice(7), v => { e.v = v; dillo(e); }, e.q); };
+// un pezzo della stanza in diretta: fn riceve il valore intero a ogni cambio; q: solo le chiavi da q[0] a q[1]
+const ascolta = (p, fn, q) => {
+  const k = p + tra(q);
+  let e = voci.get(k);
+  if (e) { e.fn.add(fn); if (e.pronto) Promise.resolve().then(() => e.fn.has(fn) && fn(e.v)); }
+  else {
+    voci.set(k, e = { p: 'stanze/' + p, q, t: q && ++conta, v: null, pronto: false, fn: new Set([fn]) });
+    if (riserva) conRiserva(e); else if (dentro) senti(e); else if (!ws) collega();
+  }
+  return () => {
+    if (!e.fn.delete(fn) || e.fn.size) return;
+    voci.delete(k);
+    if (e.es) e.es(); else if (dentro) chiedi('n', cosa(e));
+  };
+};
+// il modo di prima, un collegamento per ogni cosa
+const ascoltaES = (p, fn, q) => {
+  const e = { v: null };
   let es, chiuso = false;
   const apri = () => {
     if (chiuso) return;
-    es = new EventSource(url(p) + q);
-    es.addEventListener('put', e => { const m = JSON.parse(e.data); metti(m.path, m.data); fn(v); });
-    es.addEventListener('patch', e => { const m = JSON.parse(e.data); for (const k in m.data) metti(m.path + '/' + k, m.data[k]); fn(v); });
+    es = new EventSource(url(p) + tra(q));
+    es.addEventListener('put', x => { const m = JSON.parse(x.data); dentroA(e, m.path, m.data); fn(e.v); });
+    es.addEventListener('patch', x => { const m = JSON.parse(x.data); for (const k in m.data) dentroA(e, m.path + '/' + k, m.data[k]); fn(e.v); });
     es.addEventListener('cancel', () => fn(null));
     // di solito si riattacca da solo; se il browser ha rinunciato si riapre
     const questo = es;
     es.onerror = () => { if (questo === es && es.readyState === 2) setTimeout(() => { if (questo === es) apri(); }, 2000); };
   };
-  // telefono sbloccato: il collegamento può sembrare vivo e non esserlo più. Si riapre, e arriva il valore intero
   const sveglia = () => { if (document.visibilityState === 'visible') { es.close(); apri(); } };
   document.addEventListener('visibilitychange', sveglia);
   apri();
@@ -113,7 +196,7 @@ const tieni = (s, g, poi) => {
 };
 T.rete.via = id => !!id && !!presenti && !presenti[id];
 // chi è arrivato a partita avviata e non è tra gli ids: [[id, nome]…], fino a riempire i posti
-T.rete.arrivi = (ids, max = 12) => perOra(presenti).filter(x => !ids.includes(x[0])).slice(0, Math.max(0, max - ids.length)).map(x => [x[0], x[1].nome]);
+T.rete.arrivi = (ids, max = 30) => perOra(presenti).filter(x => !ids.includes(x[0])).slice(0, Math.max(0, max - ids.length)).map(x => [x[0], x[1].nome]);
 // i giochi a voto (Propenso, Questa o quella): dalla carta dopo, chi c'è adesso
 T.rete.aggiorna = t => {
   T.rete.arrivi(t.ids, 30).forEach(([id, n]) => { t.ids.push(id); t.nomi.push(n); });
@@ -261,9 +344,9 @@ T.rete.segreti = (g, ids, lista, poi) => {
     if (mio) el.querySelector('#rivedi').onclick = () => { stop(); svela(g.name, mio, attesa); };
     return stop;
   });
-  // "visto" perso (stanza chiusa, niente internet): pazienza, chi apre ha "Avanti lo stesso"
+  // "visto" perso anche riprovando (stanza chiusa, niente internet): pazienza, chi apre ha "Avanti lo stesso"
   if (!mio) return attesa();
-  svela(g.name, mio, () => { manda(`${s}/visto/${io}`, n).catch(() => {}); attesa(); });
+  svela(g.name, mio, () => { hoVisto(s, n); attesa(); });
 };
 
 // l'ascolto in corso (di chi entra, o di chi fa girare una partita a carte): si
@@ -350,7 +433,7 @@ const vistaOspite = (stanza, m) => {
     const az = document.querySelector('#app .actions');
     az.innerHTML = '<p class="tocca">Un attimo…</p>';
     setTimeout(() => { if (az.isConnected) az.firstChild.textContent = 'Aspetto il telefono di chi ha aperto la stanza'; }, 6000);
-    manda(`${stanza}/visto/${io}`, m.n * 1000 + mossa).catch(() => { T.avviso('Niente internet: riprova'); disegna(); });
+    inViaggio = 0; manda(`${stanza}/visto/${io}`, m.n * 1000 + mossa).catch(() => { T.avviso('Niente internet: riprova'); disegna(); });
   });
   disegna(); tuoTurno(s, s.io);
 };
@@ -375,7 +458,7 @@ T.rete.segni = (stanza, r, fn) => ascolta(stanza + '/a', v => {
   const l = [];
   for (let k = 0, x; (x = v && v['s' + k]) && x.n === r; k++) l.push((x.w || '') + (x.p || ''));
   fn(l);
-}, '?orderBy=%22%24key%22&startAt=%22s%22&endAt=%22s~%22');
+}, daPre('s'));
 T.rete.segno = (stanza, r, k, testo) => manda(`${stanza}/a/s${k}`, { n: r, ...spezza(testo) });
 // i pezzi lunghi (Telefono senza fili, 2026-12-21): il testo in parti da 599 lettere,
 // in a/<nome>_0, a/<nome>_1… (lead: quante parti, n: la partita), tutte insieme.
@@ -391,8 +474,7 @@ T.rete.parti = t => {
   for (let i = 0; i < t.length || !i;) { const k = i + (/[\ud800-\udbff]/.test(t[i + 598]) ? 598 : 599); l.push(t.slice(i, k)); i = k; }
   return l;
 };
-const tra = pre => `?orderBy=%22%24key%22&startAt=%22${encodeURIComponent(pre)}%22&endAt=%22${encodeURIComponent(pre)}~%22`;
-T.rete.pezzi = (stanza, pre, fn) => ascolta(stanza + '/a', v => fn(v || {}), tra(pre));
+T.rete.pezzi = (stanza, pre, fn) => ascolta(stanza + '/a', v => fn(v || {}), daPre(pre));
 // il testo intero di un pezzo (pre: il nome col _ in fondo) della partita r, o null se manca una parte
 T.rete.intero = (v, pre, r) => {
   const z = v[pre + '0'];
@@ -401,7 +483,7 @@ T.rete.intero = (v, pre, r) => {
   for (let i = 0; i < tot; i++) { const x = v[pre + i]; if (!x || x.n !== r) return null; parti.push(String(x.w || '') + String(x.p || '')); }
   return parti.join('');
 };
-T.rete.pezziOra = (stanza, pre) => fetch(url(stanza + '/a') + tra(pre)).then(r => r.ok ? r.json() : Promise.reject(new Error('rete ' + r.status))).then(v => v || {});
+T.rete.pezziOra = (stanza, pre) => fetch(url(stanza + '/a') + tra(daPre(pre)), { signal: limite() }).then(r => r.ok ? r.json() : Promise.reject(new Error('rete ' + r.status))).then(v => v || {});
 // chi entra: il disegno sul suo telefono
 const tavoloOspite = (s, m) => {
   let x = null;
@@ -624,18 +706,19 @@ const ospite = (s, gioco, tardi) => {
     // il disegno aspetta che chi sta guardando il segreto lo nasconda
     if (m.lead === TAVOLO) { dopo = () => tavoloOspite(s, m); if (!guarda) dopo(); return; }
     ultimo = m; dopo = null; guarda = true; T.buzz([60, 40, 60]);
-    svela(nome(), m, () => { guarda = false; manda(`${s}/visto/${io}`, m.n).catch(() => {}); aspetta(); });
+    svela(nome(), m, () => { guarda = false; hoVisto(s, m.n); aspetta(); });
   });
   const fuori = perche => { T.del('ultima-stanza'); T.chiudi(); T.avviso(perche); T.home(); };
   // la stanza senza i segreti (le chiavi da gente a t) in un ascolto solo: il piano gratis del
   // database regge 100 collegamenti insieme. Che gioco è, chi c'è, e se ci sono ancora io
   const stopS = ascolta(s, v => {
-    if (!v || !v.t) return fuori('La stanza è chiusa');
+    // prima di buttare fuori qualcuno si ricontrolla: una risposta storta del database non è una stanza chiusa
+    if (!v || !v.t) return leggi(s + '/t').then(t => { if (!t) fuori('La stanza è chiusa'); }, () => {});
     gente = perOra(v.gente);
     if (v.gente && !v.gente[io]) return fuori('Non sei più nella stanza: per tornare inquadra di nuovo il QR');
     if (v.gioco && v.gioco !== gioco) { gioco = v.gioco; if (qui) return aspetta(); }
     const l = document.querySelector('#dentro-l'); if (l) l.innerHTML = chi();
-  }, '?orderBy=%22%24key%22&startAt=%22gente%22&endAt=%22t%22');
+  }, ['gente', 't']);
   fermo = () => { stopA(); stopU(); stopS(); };
   aspetta();
 };

@@ -1,27 +1,29 @@
 {
-const maxS = n => n >= 9 ? 2 : 1;
 const all = n => [...Array(n).keys()];
 const g = {
   id: 'spia', min: 4, max: 20, telefoni: true, name: 'La spia', color: 'sky', meta: 'Da 4 · scopri chi non sa dove siete',
   icon: T.icon('<path d="M14 48c10-20 62-20 72 0z"/><rect x="8" y="46" width="84" height="9" rx="4.5"/><circle cx="34" cy="70" r="12"/><circle cx="66" cy="70" r="12"/><rect x="44" y="66" width="12" height="6" rx="3"/>'),
-  rules: '<ol><li>Il telefono passa a tutti: ognuno vede il <b>luogo segreto</b> e il suo ruolo, tranne la <b>spia</b>.</li><li>Uno fa una domanda a chi vuole, per esempio “Ci verresti con i tuoi nonni?”. Chi risponde fa la domanda dopo, ma <b>non a chi l\'ha appena fatta a lui</b>.</li><li>Rispondete in modo da farvi riconoscere tra voi, senza far capire il luogo alla spia.</li><li><b>Accuso!</b> ferma il tempo: se siete <b>tutti d\'accordo</b> l\'accusato si svela, se no si continua. Ognuno può accusare una volta sola.</li><li>La spia vince se accusate un innocente, se non vi mettete d\'accordo, o se si ferma e <b>dice il luogo</b> giusto.</li></ol><p><b>Ognuno col suo telefono</b>: il segreto e i luoghi possibili sul proprio telefono. Per accusare ditelo a chi ha aperto la stanza: poi si vota dal telefono.</p>'
+  rules: '<ol><li>Il telefono passa a tutti: ognuno vede il <b>luogo segreto</b> e il suo ruolo, tranne la <b>spia</b>. Da 9 persone le spie sono due, da 14 tre.</li><li>Uno fa una domanda a chi vuole, per esempio “Ci verresti con i tuoi nonni?”. Chi risponde fa la domanda dopo, ma <b>non a chi l\'ha appena fatta a lui</b>.</li><li>Rispondete in modo da farvi riconoscere tra voi, senza far capire il luogo alla spia.</li><li><b>Accuso!</b> ferma il tempo: se siete <b>tutti d\'accordo</b> l\'accusato si svela, se no si continua. Ognuno può accusare una volta sola.</li><li>La spia vince se accusate un innocente, se non vi mettete d\'accordo, o se si ferma e <b>dice il luogo</b> giusto.</li></ol><p><b>Ognuno col suo telefono</b>: il segreto e i luoghi possibili sul proprio telefono. Per accusare ditelo a chi ha aperto la stanza: poi si vota dal telefono.</p>'
 };
+
+g.auto = { s: [[0, 1], [9, 2], [14, 3]], t: [[0, 6], [5, 8], [9, 10]] };
+const maxS = n => T.perQuanti(g.auto.s, n);   // di base quante ce ne stanno: si può solo scendere
 
 g.start = () => {
   T.inCorso = null;
-  const c = Object.assign({ n: T.count(4), s: 1, t: 8 }, T.get('spia', {}));
+  const c = Object.assign({ n: T.count(4), s: -1, t: -1 }, T.get('spia', {}));
   if (T.players().length >= 4) c.n = T.players().length;
   T.view(T.screen(g.name, `<div class="set">
     <label class="row" for="tel"><span>Ognuno col suo telefono<small>Gli altri inquadrano un QR e vedono il luogo sul loro</small></span>${T.sw('tel', c.tel)}</label>
     ${T.nomiRiga(4)}
     ${T.quanti('n', c.n, 4, 20)}
-    <div class="row"><span>Spie</span>${T.stepper('s', Math.min(c.s, maxS(c.n)), 1, maxS(c.n))}</div>
-    <div class="blk"><span>Durata</span>${T.seg('t', [[6, '6 minuti'], [8, '8 minuti'], [10, '10 minuti']], c.t)}</div>
+    <div class="row"><span>Spie</span>${T.stepper('s', c.s < 0 ? maxS(c.n) : Math.min(c.s, maxS(c.n)), 1, maxS(c.n))}</div>
+    ${T.segAuto('Durata', 't', [[6, '6 minuti'], [8, '8 minuti'], [10, '10 minuti']], c.t)}
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
-    el.querySelector('#n').addEventListener('change', () => { const o = el.querySelector('#s'); o.dataset.max = maxS(T.num('n')); o.textContent = Math.min(T.num('s'), maxS(T.num('n'))); });
+    el.querySelector('#n').addEventListener('change', () => { const o = el.querySelector('#s'); o.dataset.max = maxS(T.num('n')); o.textContent = maxS(T.num('n')); });
     T.rete.tasto(el, '#go', 'Inizia');   // con l'interruttore acceso il tasto dice «Apri la stanza»
     el.querySelector('#go').onclick = () => {
-      const cfg = { n: T.num('n'), s: T.num('s'), t: +(T.segv('t') || 8), tel: T.on('tel') };
+      const cfg = { n: T.num('n'), s: T.num('s') === maxS(T.num('n')) ? -1 : T.num('s'), t: +(T.segv('t') || -1), tel: T.on('tel') };
       T.set('spia', cfg);
       if (cfg.tel) T.rete.apri(g, 4, (nomi, ids) => play(cfg, nomi, ids)); else play(cfg);
     };
@@ -29,17 +31,18 @@ g.start = () => {
 };
 
 const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-// nell'elenco 30 luoghi, come nella scatola: quello vero e altri a caso (con
-// tutti e 45 la spia non ci prenderebbe mai)
-const trenta = luogo => [luogo, ...T.shuffle(T.data.spia.map(p => p[0]).filter(x => x !== luogo)).slice(0, 29)].sort((a, b) => a.localeCompare(b));
+// nell'elenco 30 luoghi, come nella scatola: quello vero e altri a caso. In pochi la spia sente poche risposte e sono
+// 20, in tanti ne sente troppe e sono 40
+const elenco = (luogo, n) => [luogo, ...T.shuffle(T.data.spia.map(p => p[0]).filter(x => x !== luogo)).slice(0, T.perQuanti([[0, 19], [6, 29], [9, 39]], n))].sort((a, b) => a.localeCompare(b));
 
 // con più telefoni nomi e ids vengono dalla stanza, in ordine di arrivo
 // x: la partita di prima, se la pagina si è ricaricata (g.riprendi)
 const play = (cfg, nomi, ids, x) => {
   const names = nomi || T.names(cfg.n), n = names.length;
+  cfg = T.auto(g, cfg, n);
   if (!x) {
     const [place, roles] = T.deck('spia', T.data.spia).next();
-    x = { place, rs: T.shuffle(roles), spie: T.shuffle(all(n)).slice(0, Math.min(cfg.s, maxS(n))), luoghi: trenta(place), primo: T.rnd(n), left: cfg.t * 60, prese: [], i: 0 };
+    x = { place, rs: T.shuffle(roles), spie: T.shuffle(all(n)).slice(0, Math.min(cfg.s, maxS(n))), luoghi: elenco(place, n), primo: T.rnd(n), left: cfg.t * 60, prese: [], i: 0 };
   }
   const { place, rs, luoghi } = x, spies = new Set(x.spie), prese = new Set(x.prese), primo = names[x.primo];
   let i = x.i, left = x.left;
@@ -112,8 +115,9 @@ const play = (cfg, nomi, ids, x) => {
     if (!spies.has(j)) return fine(true, `${names[j]} non era la spia!`);
     prese.add(j);
     if (prese.size === spies.size) return fine(false, plurale ? 'Le avete trovate tutte!' : `${names[j]} era la spia!`);
-    if (ids) T.rete.finale({ lead: 'Giusto!', w: names[j], p: "era una spia: ora non gioca più. Ne manca un'altra.", bad: true });
-    T.view(T.screen(g.name, `<div class="reveal bad"><p>Giusto!</p><p class="w">${T.esc(names[j])}</p><p>era una spia: ora non gioca più. Ne manca un'altra.</p></div>`,
+    const altre = spies.size - prese.size, poi = `era una spia: ora non gioca più. ${altre > 1 ? `Ne mancano ${altre}` : "Ne manca un'altra"}.`;
+    if (ids) T.rete.finale({ lead: 'Giusto!', w: names[j], p: poi, bad: true });
+    T.view(T.screen(g.name, `<div class="reveal bad"><p>Giusto!</p><p class="w">${T.esc(names[j])}</p><p>${poi}</p></div>`,
       `<button class="btn big" id="ok">Avanti</button>`), e2 => { e2.querySelector('#ok').onclick = () => ultimo ? accusa() : run(); });
   };
   // con più telefoni l'accusa si vota dal proprio: d'accordo se tutti quelli che hanno
@@ -146,9 +150,9 @@ const play = (cfg, nomi, ids, x) => {
     if (vinceSpia) T.tone(200, .4, 'sawtooth', .15); else [523, 659, 784, 1046].forEach((f, k) => setTimeout(() => T.tone(f, .15), k * 110));
     T.buzz(vinceSpia ? [300, 100, 300] : 80);
     if (ids) T.rete.finale({ lead: perche, w: vinceSpia ? plurale ? 'Vincono le spie' : 'Vince la spia' : 'Vince il gruppo', bad: vinceSpia,
-      p: `${plurale ? 'Le spie erano' : 'La spia era'} ${[...spies].map(x => names[x]).join(' e ')}. Il luogo era ${place}.` });
+      p: `${plurale ? 'Le spie erano' : 'La spia era'} ${T.elenco([...spies].map(x => names[x]))}. Il luogo era ${place}.` });
     T.view(T.screen(g.name, `<div class="reveal${vinceSpia ? ' bad' : ''}" style="--c:var(--lemon)"><p>${T.esc(perche)}</p><p class="w">${vinceSpia ? plurale ? 'Vincono le spie' : 'Vince la spia' : 'Vince il gruppo'}</p></div>
-      <div class="who"><p class="lead">${plurale ? 'Le spie erano' : 'La spia era'} <b>${[...spies].map(x => T.esc(names[x])).join(' e ')}</b></p><p class="lead">Il luogo era <b>${T.esc(place)}</b></p></div>`,
+      <div class="who"><p class="lead">${plurale ? 'Le spie erano' : 'La spia era'} <b>${T.elenco([...spies].map(x => T.esc(names[x])))}</b></p><p class="lead">Il luogo era <b>${T.esc(place)}</b></p></div>`,
       `<button class="btn big" id="again">Nuova partita</button><button class="btn alt" id="set">Impostazioni</button>`), el => {
       el.querySelector('#again').onclick = () => ids ? T.rete.ancora() : play(cfg);
       el.querySelector('#set').onclick = g.start;

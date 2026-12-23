@@ -48,12 +48,12 @@ const FIGURE = T.righe(`🎄 L'albero
 const INIZIO = 20, POSTA = 10;
 const fig = c => `<i class="fg" aria-label="${FIGURE[c][1]}">${FIGURE[c][0]}</i>`;
 const mf = {
-  id: 'fiera', min: 2, max: 10, name: 'Mercante in fiera', color: 'coral', meta: 'Da 2 a 10 · chi ha le tre carte giuste?',
+  id: 'fiera', min: 2, max: 16, name: 'Mercante in fiera', color: 'coral', meta: 'Da 2 a 16 · chi ha le tre carte giuste?',
   icon: T.icon('<path d="M10 40l8-24h64l8 24zM14 46h72v44H14z" opacity=".45"/><path d="M10 40h16a8 8 0 0 1-16 0zM26 40h16a8 8 0 0 1-16 0zM42 40h16a8 8 0 0 1-16 0zM58 40h16a8 8 0 0 1-16 0zM74 40h16a8 8 0 0 1-16 0zM40 60h20v30H40z"/>'),
   rules: '<ol><li>Ognuno ha le sue <b>figure</b> e 10 monete. Le altre 10 vanno nel montepremi.</li><li>Il mercante gira le carte una alla volta: la figura girata <b>esce</b> dal gioco.</li><li>Tocca una tua figura per <b>venderla</b>: gli altri la comprano con le monete.</li><li>Le ultime <b>3 figure</b> vincono i premi. Vince chi ha più monete.</li></ol>',
   cosa: 'vedono, vendono e comprano dal loro'
 };
-mf.righe = c => `<div class="blk"><span>Figure a testa</span>${T.seg('c', [[4, '4'], [6, '6'], [10, '10']], c.c || 6)}</div>`;
+mf.righe = c => `<div class="blk"><span>Figure a testa<small>In tanti sono di meno: ce ne sono 40</small></span>${T.seg('c', [[4, '4'], [6, '6'], [10, '10']], c.c || 6)}</div>`;
 mf.leggi = () => ({ c: +(T.segv('c') || 6) });
 mf.inizia = (cfg, nomi) => {
   // tutti con lo stesso numero di figure; in due con quattro a testa ne restano 5 da girare
@@ -106,7 +106,7 @@ mf.scena = (st, j, capo) => {
   return [`${cima}${podio}
     ${j !== null && !fine ? `<div class="mf-mie" data-vivo><p class="lead">Le tue figure${st.fase === 'gira' && mie(j).length ? ': toccane una per venderla' : ''}</p><div>${mie(j).map(tasto).join('') || `<p class="nota">Finite!${st.fase === 'gira' ? ' Comprane una' : ''}</p>`}</div></div>` : ''}
     <div data-vivo class="vetrina">${vende}</div>
-    ${fine ? T.punteggi(st, st.monete, st.monete.indexOf(top)) : `<ul class="banchi${st.nomi.length > 4 ? ' tanti' : ''}" data-vivo>${st.nomi.map((x, k) => `<li class="${k === j ? 'io' : ''}"><p><b>${T.esc(x)}</b><span>${monete(st.monete[k])}</span></p><div>${j === null ? mie(k).map(tasto).join('') : mie(k).map(fig).join('')}</div></li>`).join('')}</ul>`}`,
+    ${fine ? T.punteggi(st, st.monete, st.monete.indexOf(top)) : `<ul class="banchi${st.nomi.length > 4 ? ' tanti' : ''}" data-vivo>${st.nomi.map((x, k) => `<li class="${k === j ? 'io' : ''}"><p><b>${T.esc(x)}</b><span aria-label="${monete(st.monete[k])}">${st.nomi.length > 4 ? st.monete[k] : monete(st.monete[k])}</span></p><div>${j === null ? mie(k).map(tasto).join('') : mie(k).map(fig).join('')}</div></li>`).join('')}</ul>`}`,
   fine ? T.fineTasti(capo) : capo ? `<button class="btn big" id="gira" data-x="gira">${st.fase === 'gira' ? 'Gira una carta' : `Scopri il ${['terzo', 'secondo', 'primo'][st.premi.length]} premio`}</button>` : '<p class="tocca">Le carte le gira chi ha aperto la stanza</p>',
   (el, tocca) => {
     el.querySelector('.stage').classList.add('alto');
@@ -141,17 +141,20 @@ const dice = n => n === .5 ? '½' : String(n).replace('.5', ' e ½');
 // sette e mezzo con due carte sole vince su tutto il resto e paga doppio
 const forza = l => somma(l) > MEZZO ? -1 : somma(l) === MEZZO && l.length === 2 ? 8 : somma(l);
 const sm = {
-  id: 'settemezzo', min: 2, max: 8, name: 'Sette e mezzo', color: 'mint', meta: 'Da 2 a 8 · carta o sto?',
+  id: 'settemezzo', min: 2, max: 16, name: 'Sette e mezzo', color: 'mint', meta: 'Da 2 a 16 · carta o sto?',
   icon: T.icon('<rect x="14" y="20" width="44" height="64" rx="7" transform="rotate(-10 36 52)" opacity=".45"/><path d="M44 16h38a7 7 0 0 1 7 7v54a7 7 0 0 1-7 7H44a7 7 0 0 1-7-7V23a7 7 0 0 1 7-7zm5 16v8h16L52 70h9l14-32v-6z" fill-rule="evenodd"/>'),
   rules: '<ol><li>Hai una carta <b>coperta</b>: guardala e scegli quanto puntare.</li><li><b>Carta</b> per averne un\'altra, <b>Sto</b> per fermarti. Dal 1 al 7 valgono il loro numero, le figure <b>mezzo</b>. Oltre 7 e mezzo hai perso.</li><li>Il <b>re di denari</b> è la matta: vale quello che ti serve.</li><li>Vinci se fai più del <b>banco</b>. Pari vince il banco. 7 e mezzo con due carte paga <b>doppio</b>.</li></ol>',
   cosa: 'vedono la carta coperta sul loro'
 };
 sm.righe = c => `<div class="blk"><span>Chi fa il banco?</span>${T.seg('b', [['t', 'Il telefono'], ['u', 'A turno']], c.b || 't')}</div>
-  <div class="blk"><span>Quante mani?</span>${T.seg('mani', [[5, '5'], [10, '10'], [15, '15']], c.mani || 10)}</div>`;
+  ${T.segAuto('Quante mani?', 'mani', [[5, '5'], [10, '10'], [15, '15']], c.mani)}`;
+sm.auto = { mani: [[0, 10], [6, 7], [10, 5], [14, 4]] };
 sm.leggi = () => ({ b: T.segv('b') || 't', mani: +(T.segv('mani') || 10) });
+// in più di 8 un mazzo solo finisce a metà mano: due, come al tavolo
+const mazzo = st => T.shuffle(st.nomi.length > 8 ? [...T.nap.tutte, ...T.nap.tutte] : T.nap.tutte);
 const pesca = st => {
   // finito il mazzo si rimescola quello che non è in tavola
-  if (!st.segreto.mazzo.length) { const fuori = new Set([...st.segreto.c, st.segreto.cb, ...st.carte.flat(), ...st.cb]); st.segreto.mazzo = T.shuffle(T.nap.tutte.filter(k => !fuori.has(k))); }
+  if (!st.segreto.mazzo.length) { const fuori = new Set([...st.segreto.c, st.segreto.cb, ...st.carte.flat(), ...st.cb]); st.segreto.mazzo = mazzo(st).filter(k => !fuori.has(k)); }
   return st.segreto.mazzo.pop();
 };
 const mano = st => {
@@ -161,7 +164,7 @@ const mano = st => {
   st.banco = b < 0 ? -1 : qui[b];
   st.carte = st.nomi.map(() => []); st.cb = []; st.fatto = st.nomi.map((_, k) => qui.includes(k) ? '' : 'dopo'); st.viste7 = null; st.esiti = null;
   st.punta = st.nomi.map((_, k) => (st.punta || [])[k] || 2);
-  st.segreto = { mazzo: T.shuffle(T.nap.tutte), c: [], cb: null };
+  st.segreto = { mazzo: mazzo(st), c: [], cb: null };
   st.segreto.c = st.nomi.map(() => st.segreto.mazzo.pop()); if (st.banco < 0) st.segreto.cb = st.segreto.mazzo.pop();
   st.ordine = qui.map((_, i) => qui[((b < 0 ? da : b + 1) + i) % n]);   // il banco è ultimo
   st.tocca = st.ordine[0]; st.fase = 'copri'; st.log = st.banco < 0 ? 'Il banco è il telefono' : `Il banco è ${st.nomi[st.banco]}`;

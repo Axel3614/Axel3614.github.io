@@ -644,8 +644,8 @@ for (const [cat, righe] of Object.entries(PAROLE))
     gruppo.forEach(p => { T.data.simili[p] = gruppo; });
     return gruppo;
   });
-// un indizio a caso per la parola, o '' se non ce l'ha (le vostre parole)
-T.indizio = p => T.data.indizi[p] ? T.pick(T.data.indizi[p]) : '';
+// uno o due indizi a caso per la parola, o '' se non ce l'ha (le vostre parole)
+T.indizio = (p, quanti = 1) => T.shuffle(T.data.indizi[p] || []).slice(0, quanti).join(', ');
 // una parola che le somiglia: dello stesso gruppo, o (le vostre) della stessa categoria
 T.simile = (p, cat) => T.pick((T.data.simili[p] || T.categorie()[cat]).filter(x => x !== p));
 }

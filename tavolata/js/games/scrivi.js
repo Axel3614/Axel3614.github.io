@@ -9,8 +9,7 @@
 const LUNGO = 90;
 const via = (st, k) => (st.via || []).includes(k);
 const posti = st => st.nomi.map((_, k) => k);
-const contano = (st, chi, cosa) => `<p class="nota" data-vivo>${chi.length ? `Manca${chi.length > 1 ? 'no' : ''} ${chi.length > 4 ? `<b>${chi.length}</b> persone` : `<b>${elenco(chi.map(k => T.esc(st.nomi[k])))}</b>`}` : cosa}</p>`;
-const elenco = l => l.join(', ').replace(/, ([^,]+)$/, ' e $1');
+const { contano, elenco } = T;
 
 // o: mazzo; giri (le scelte, se si gioca a giri); testo(st): cosa si legge mentre si scrive; campi: [[titolo, esempio]…];
 // voti(st, testi) → le votazioni [{ t: sopra, o: le scelte, g: la giusta (o niente), a: di chi è ogni scelta, di: di chi si parla }];
@@ -131,7 +130,7 @@ const fatto = (g, o) => {
       const k = j === null ? st.turno : j, puo = vota(st, k), nome = st.nomi[k];
       return [`${sopra}<p class="say piccolo">${j === null ? `${T.esc(nome)}, ${o.chiedi(st)}` : puo ? `${o.chiedi(st)[0].toUpperCase()}${o.chiedi(st).slice(1)}` : 'Gli altri stanno scegliendo'}</p>
         ${j !== null && o.nota && v.di === j ? `<p class="nota">${o.nota}</p>` : ''}
-        <div class="risposte" data-vivo>${v.o.map((t, i) => `<button data-x="v ${i}" class="${puo && st.voti[k] === i ? 'scelta' : ''}"${!puo || j !== null && st.mia[j] === i ? ' disabled' : ''}><i>${'ABCDEFGHIJKLM'[i]}</i><span>${T.esc(t)}${j !== null && st.mia[j] === i && !o.tutti ? '<small>è la tua</small>' : ''}</span></button>`).join('')}</div>
+        <div class="risposte" data-vivo>${v.o.map((t, i) => `<button data-x="v ${i}" class="${puo && st.voti[k] === i ? 'scelta' : ''}"${!puo || j !== null && st.mia[j] === i ? ' disabled' : ''}><i>${'ABCDEFGHIJKLMNOPQ'[i]}</i><span>${T.esc(t)}${j !== null && st.mia[j] === i && !o.tutti ? '<small>è la tua</small>' : ''}</span></button>`).join('')}</div>
         ${j === null ? '' : contano(st, g.mancano(st), '')}`,
       j === null ? `<button class="btn alt" id="indietro" data-x="indietro"${posti(st).some(q => q < st.turno && vota(st, q)) ? '' : ' disabled'}>Torna indietro di uno</button>`
         : `<p class="tocca" data-vivo>${!puo ? 'Non farti scoprire!' : st.voti[j] < 0 ? 'Scegli!' : 'Scelto: puoi ancora cambiare'}</p>`,
@@ -144,14 +143,15 @@ const fatto = (g, o) => {
     const giusta = i => v.g === undefined ? chi(i).length === piu : v.g === i, fila = v.o.map((_, i) => i).sort((a, b) => giusta(b) - giusta(a) || chi(b).length - chi(a).length);
     return [`${sopra}<div class="risposte">${fila.map(i => {
       const c = chi(i), t = v.o[i];
-      return `<div class="op${giusta(i) ? ' giusta' : ''}"><i>${'ABCDEFGHIJKLM'[i]}</i><span>${T.esc(t)}<small>${[o.dice(st, v, i), c.length && `${o.verbo || 'scelta da'} ${nomi(c)}`].filter(Boolean).join(' · ')}</small></span></div>`;
+      return `<div class="op${giusta(i) ? ' giusta' : ''}"><i>${'ABCDEFGHIJKLMNOPQ'[i]}</i><span>${T.esc(t)}<small>${[o.dice(st, v, i), c.length && `${o.verbo || 'scelta da'} ${nomi(c)}`].filter(Boolean).join(' · ')}</small></span></div>`;
     }).join('')}</div>
       ${T.punteggi(st, st.punti.map((n, k) => v.p[k] ? `${n} (+${v.p[k]})` : n))}`,
     capo ? '<button class="btn big" id="ok" data-x="ok">Avanti</button>' : '<p class="tocca">Va avanti chi ha aperto la stanza</p>',
     el => { el.querySelector('.stage').classList.add('alto'); }];
   };
   if (o.giri) {
-    g.righe = c => `<div class="blk"><span>${o.quanti}</span>${T.seg('giri', o.giri.map(n => [n, String(n)]), c.giri || o.giri[1])}</div>`;
+    g.auto = { giri: o.auto };
+    g.righe = c => T.segAuto(o.quanti, 'giri', o.giri.map(n => [n, String(n)]), c.giri);
     g.leggi = () => ({ giri: +(T.segv('giri') || o.giri[1]) });
   }
   T.scena.gioco(g);
@@ -165,12 +165,12 @@ const presi = (voti, g) => voti.flatMap((x, k) => x >= 0 && x !== g ? [k] : []);
 
 // ---- Il dizionario
 fatto({
-  id: 'dizionario', min: 3, max: 12, name: 'Il dizionario', color: 'sky', meta: 'Da 3 a 12 · parole vere, significati inventati',
+  id: 'dizionario', min: 3, max: 16, name: 'Il dizionario', color: 'sky', meta: 'Da 3 a 16 · parole vere, significati inventati',
   icon: T.icon('<path d="M14 18c12-6 26-5 36 3 10-8 24-9 36-3v62c-12-6-26-5-36 3-10-8-24-9-36-3zM46 28c-7-4-15-5-23-3v44c8-1 16 0 23 4zM54 28v45c7-4 15-5 23-4V25c-8-2-16-1-23 3z" fill-rule="evenodd"/>'),
   rules: '<ol><li>Esce una <b>parola rara</b>, ma vera. Ognuno inventa un <b>significato</b> che sembri quello del dizionario.</li><li>I significati si mescolano con <b>quello vero</b>. Leggeteli e scegliete.</li><li><b>2 punti</b> a chi trova quello vero, <b>1 punto</b> per ogni persona che crede al tuo.</li></ol>',
   cosa: 'scrivono e votano dal loro'
 }, {
-  mazzo: 'dizionario', giri: [3, 5, 8], quanti: 'Quante parole?', nomeGiro: 'Parola',
+  mazzo: 'dizionario', giri: [3, 5, 8], auto: [[0, 5], [8, 4], [12, 3]], quanti: 'Quante parole?', nomeGiro: 'Parola',
   pesca: c => c[0],
   testo: st => carta('Cosa vuol dire?', st.carta),
   campi: [['Inventa il significato', 'Come lo scriverebbe il dizionario']],
@@ -186,12 +186,12 @@ fatto({
 
 // ---- Botta e risposta
 fatto({
-  id: 'botta', min: 3, max: 12, name: 'Botta e risposta', color: 'pink', meta: 'Da 3 a 12 · vince chi fa ridere di più',
+  id: 'botta', min: 3, max: 16, name: 'Botta e risposta', color: 'pink', meta: 'Da 3 a 16 · vince chi fa ridere di più',
   icon: T.icon('<path d="M8 14h56a8 8 0 0 1 8 8v26a8 8 0 0 1-8 8H34L18 70V56H8a8 8 0 0 1-8-8V22a8 8 0 0 1 8-8z" transform="translate(4 0)"/><path d="M82 36h6a8 8 0 0 1 8 8v24a8 8 0 0 1-8 8h-6v14L66 76H44a8 8 0 0 1-7-5l9-7h24a12 12 0 0 0 12-12z"/>'),
   rules: '<ol><li>Esce una <b>domanda</b> o una frase da finire.</li><li>Ognuno scrive la sua risposta: più fa <b>ridere</b>, meglio è.</li><li>Leggetele ad alta voce e votate la <b>migliore</b> (non la tua). Un punto per ogni voto.</li></ol>',
   cosa: 'scrivono e votano dal loro'
 }, {
-  mazzo: 'botta', giri: [3, 5, 8], quanti: 'Quante domande?', nomeGiro: 'Domanda',
+  mazzo: 'botta', giri: [3, 5, 8], auto: [[0, 5], [8, 4], [12, 3]], quanti: 'Quante domande?', nomeGiro: 'Domanda',
   testo: st => carta('La domanda', st.carta),
   campi: [['La tua risposta', 'Fai ridere il tavolo']],
   voti: (st, testi) => {
@@ -206,17 +206,20 @@ fatto({
 
 // ---- Chi l'ha scritto? Al massimo 5 risposte a domanda, se no non finisce più
 fatto({
-  id: 'firma', min: 3, max: 12, name: 'Chi l\'ha scritto?', color: 'mint', meta: 'Da 3 a 12 · indovina di chi è la risposta',
+  id: 'firma', min: 3, max: 16, name: 'Chi l\'ha scritto?', color: 'mint', meta: 'Da 3 a 16 · indovina di chi è la risposta',
   icon: T.icon('<path d="M66 8l26 26-46 46-32 6 6-32zM18 92h64a4 4 0 0 0 0-8H50l-8 8z"/>'),
-  rules: '<ol><li>Una domanda su di voi: ognuno risponde <b>in segreto</b>, e la verità.</li><li>Le risposte escono una alla volta: <b>chi l\'ha scritta?</b> Vota anche chi l\'ha scritta, per finta.</li><li><b>1 punto</b> a chi indovina. Se non ti scopre nessuno, <b>2 punti</b> a te.</li></ol>',
+  rules: '<ol><li>Una domanda su di voi: ognuno risponde <b>in segreto</b>, e la verità.</li><li>Le risposte escono una alla volta: <b>chi l\'ha scritta?</b> Vota anche chi l\'ha scritta, per finta.</li><li><b>1 punto</b> a chi indovina. Ti scopre meno di uno su quattro? <b>2 punti</b> a te.</li></ol>',
   cosa: 'scrivono e votano dal loro'
 }, {
-  mazzo: 'firma', giri: [2, 3, 5], quanti: 'Quante domande?', nomeGiro: 'Domanda', tutti: true,
+  mazzo: 'firma', giri: [2, 3, 5], auto: [[0, 3], [11, 4]], quanti: 'Quante domande?', nomeGiro: 'Domanda', tutti: true,
   testo: st => carta('Rispondi in segreto', st.carta),
   campi: [['La tua risposta', 'La verità, in poche parole']],
   voti: (st, testi) => {
-    const chi = T.shuffle(testi.flatMap((t, k) => t ? [k] : [])), tutti = posti(st).filter(k => !via(st, k) || testi[k]);
-    return chi.length < 2 ? [] : chi.slice(0, 5).map(k => ({ t: testi[k][0], o: tutti.map(q => st.nomi[q]), a: tutti, g: tutti.indexOf(k), di: k }));
+    // prima chi non è ancora uscito: in tanti se no qualcuno non esce mai
+    const uscito = st.usciti = st.usciti || [], chi = T.shuffle(testi.flatMap((t, k) => t ? [k] : [])).sort((a, b) => (uscito[a] | 0) - (uscito[b] | 0)).slice(0, 5), tutti = posti(st).filter(k => !via(st, k) || testi[k]);
+    if (chi.length < 2) return [];
+    chi.forEach(k => { uscito[k] = (uscito[k] | 0) + 1; });
+    return chi.map(k => ({ t: testi[k][0], o: tutti.map(q => st.nomi[q]), a: tutti, g: tutti.indexOf(k), di: k }));
   },
   sopra: (st, v) => carta(T.esc(st.carta), v.t),
   chiedi: () => 'chi l\'ha scritto?',
@@ -224,14 +227,14 @@ fatto({
   punti: (v, voti, p) => {
     const bravi = voti.flatMap((x, k) => x === v.g && k !== v.di ? [k] : []);
     bravi.forEach(k => { p[k]++; });
-    if (!bravi.length) p[v.di] += 2;
+    if (bravi.length * 4 < voti.filter((x, k) => x >= 0 && k !== v.di).length) p[v.di] += 2;   // in tanti «nessuno» non capita mai
   },
   dice: (st, v, i) => i === v.g ? 'ecco chi è!' : '', verbo: 'detto da'
 });
 
 // ---- Due verità e una bugia
 fatto({
-  id: 'bugia', min: 3, max: 12, name: 'Due verità e una bugia', color: 'coral', meta: 'Da 3 a 12 · quanto vi conoscete?', wide: true,
+  id: 'bugia', min: 3, max: 16, name: 'Due verità e una bugia', color: 'coral', meta: 'Da 3 a 16 · quanto vi conoscete?', wide: true,
   icon: T.icon('<circle cx="22" cy="50" r="18"/><circle cx="78" cy="50" r="18" opacity=".45"/><path d="M14 50l6 7 11-13" fill="none" stroke="var(--c)" stroke-width="6"/><path d="M71 43l14 14M85 43L71 57" stroke="var(--c)" stroke-width="6"/>'),
   rules: '<ol><li>Ognuno scrive <b>due cose vere</b> su di sé e <b>una bugia</b>.</li><li>A turno si leggono le tre frasi, mescolate: qual è la bugia? Chi le ha scritte le racconta e fa il furbo.</li><li><b>1 punto</b> a chi la trova, <b>1 punto</b> a te per ogni persona che ci casca.</li></ol>',
   cosa: 'scrivono e votano dal loro'

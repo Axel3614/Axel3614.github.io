@@ -11,7 +11,8 @@ const db = {
   rules: '<ol><li>Ognuno ha i suoi dadi: li vede <b>solo lui</b>.</li><li>A turno dici quanti dadi di un numero ci sono <b>in tutto</b>, contando quelli di tutti: per esempio «quattro 5». Chi viene dopo deve dire <b>di più</b>: più dadi, o gli stessi con un numero più alto.</li><li>L\'<b>uno</b> è la matta: vale come qualsiasi numero.</li><li>Non ci credi? <b>Dubito!</b> Si scoprono tutti: chi ha torto perde un dado. Vince l\'ultimo che ne ha.</li></ol>',
   cosa: 'vedono i dadi sul loro'
 };
-db.righe = c => `<div class="blk"><span>Quanti dadi a testa?</span>${T.seg('d', [[3, '3: veloce'], [4, '4'], [5, '5: classico']], c.d || 5)}</div>`;
+db.righe = c => T.segAuto('Quanti dadi a testa?', 'd', [[3, '3: veloce'], [4, '4'], [5, '5: classico']], c.d);
+db.auto = { d: [[0, 5], [5, 4], [7, 3]] };
 db.leggi = () => ({ d: +(T.segv('d') || 5) });
 const dentro = st => st.nomi.map((_, k) => k).filter(k => st.quanti[k] > 0 && !(st.via || []).includes(k));
 const giro = st => {

@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.31.1';
+T.versione = '0.33.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -318,6 +318,16 @@ T.stepper = (id, val, min, max) =>
 T.num = id => Number(document.getElementById(id).textContent);
 T.seg = (name, opts, val) =>
   `<div class="seg" data-seg="${name}">` + opts.map(([v, l]) => `<button data-v="${T.esc(v)}" aria-pressed="${String(v) === String(val)}">${T.esc(l)}</button>`).join('') + `</div>`;
+// «Auto» (0.33.0): la difficoltà si regola su quanti siete. Il gioco dice i valori, g.auto = { vite: [[0, 3], [6, 2]] }
+// (da 6 in su 2), e nelle impostazioni la prima scelta è Auto, -1: si decide quando la partita comincia, perché con
+// la stanza quanti siete si sa solo lì. Alla rivincita si rifà il conto (cfg.auto: quali ha deciso l'app)
+T.perQuanti = (valori, n) => (valori.filter(([da]) => n >= da).pop() || valori[0])[1];
+T.auto = (g, cfg, n) => {
+  const suoi = Object.keys(g.auto || {}).filter(k => cfg[k] === undefined || cfg[k] < 0 || (cfg.auto || []).includes(k));
+  return { ...cfg, ...Object.fromEntries(suoi.map(k => [k, T.perQuanti(g.auto[k], n)])), auto: suoi };
+};
+T.segAuto = (titolo, name, opts, val) =>
+  `<div class="blk"><span>${titolo}<small>Auto: si regola su quanti siete</small></span>${T.seg(name, [[-1, 'Auto'], ...opts], val ?? -1)}</div>`;
 T.segv = name => { const b = qui().querySelector(`[data-seg="${name}"] [aria-pressed="true"]`); return b ? b.dataset.v : null; };
 T.sw = (id, on) => `<button class="sw" role="switch" id="${id}" aria-checked="${!!on}"><span hidden>${id}</span></button>`;
 T.on = id => document.getElementById(id).getAttribute('aria-checked') === 'true';

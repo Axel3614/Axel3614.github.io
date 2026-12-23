@@ -10,7 +10,8 @@ const g = {
   cosa: 'chi spiega usa il suo'
 };
 g.righe = c => `<div class="blk"><span>Tempo per turno</span>${T.seg('t', [[30, '30 secondi'], [45, '45 secondi'], [60, '1 minuto']], c.t || 45)}</div>
-  <div class="blk"><span>Quante parole?</span>${T.seg('q', [[20, '20: veloce'], [30, '30'], [40, '40']], c.q || 30)}</div>${T.catRiga()}`;
+  ${T.segAuto('Quante parole?', 'q', [[20, '20: veloce'], [30, '30'], [40, '40'], [50, '50']], c.q)}${T.catRiga()}`;
+g.auto = { q: [[0, 30], [8, 40], [13, 50]] };
 g.leggi = () => ({ t: +(T.segv('t') || 45), q: +(T.segv('q') || 30) });
 
 const turno = st => {

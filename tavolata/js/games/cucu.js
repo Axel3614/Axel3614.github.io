@@ -7,12 +7,13 @@ const cuori = n => n > 0 ? '♥\uFE0E'.repeat(n) : 'fuori';
 const carta = (k, w, c = '') => `<span class="oc np${c}" style="--w:${w}px" role="img" aria-label="${T.nap.nome(k)}">${T.nap.svg(k)}</span>`;
 
 const g = {
-  id: 'cucu', min: 3, max: 12, name: 'Cucù', color: 'lilac', meta: 'Da 3 a 12 · una carta sola: la tieni o la scambi?',
+  id: 'cucu', min: 3, max: 16, name: 'Cucù', color: 'lilac', meta: 'Da 3 a 16 · una carta sola: la tieni o la scambi?',
   icon: T.icon('<path d="M50 8L92 40V88a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5V40zM50 34a21 21 0 1 0 0 42 21 21 0 0 0 0-42z" fill-rule="evenodd"/><path d="M50 43v13l9 6" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>'),
   rules: '<ol><li>Una carta a testa: guardala solo tu. La più bassa è l\'<b>asso</b>, la più alta il <b>re</b>.</li><li>A turno: <b>tieni</b> la carta, o la <b>scambi</b> con chi viene dopo, che non può dire di no. L\'ultimo scambia col mazzo.</li><li>Chi ha il <b>re</b> dice <b>«Cucù!»</b> e lo scambio non si fa.</li><li>Alla fine si scoprono tutte: la più <b>bassa</b> perde una vita. Vince l\'ultimo che resta.</li></ol>',
   cosa: 'vedono la carta sul loro'
 };
-g.righe = c => `<div class="blk"><span>Quante vite?</span>${T.seg('v', [[1, '1'], [2, '2'], [3, '3'], [5, '5']], c.v || 3)}</div>`;
+g.righe = c => T.segAuto('Quante vite?', 'v', [[1, '1'], [2, '2'], [3, '3'], [5, '5']], c.v);
+g.auto = { v: [[0, 3], [8, 2], [12, 1]] };
 g.leggi = () => ({ v: +(T.segv('v') || 3) });
 
 const inGioco = st => st.nomi.map((_, k) => k).filter(k => st.vite[k] > 0 && !(st.via || []).includes(k));
@@ -94,7 +95,9 @@ g.scena = (st, j, capo) => {
   const v = st.ordine[st.ordine.indexOf(k) + 1], re = alta(st.mio) === 9;
   const mostra = `<div class="sm-mia">${carta(st.mio, 118, st.fase === 'preso' ? ' nuova' : '')}</div>`;
   if (st.fase === 'preso') return [`${testa}${frase}${mostra}<p class="sm-tot">${st.fatto[k] === 'scambia' ? 'Ecco la tua carta nuova' : 'Resti con questa'}</p>`, '<button class="btn big" id="ok" data-x="ok">Fatto, nascondi</button>', alto];
-  return [`${testa}${j === null ? '' : tavolo}${frase}${mostra}${re ? '<p class="nota">Hai il <b>re</b>: nessuno te lo può togliere</p>' : mia && v === undefined ? '<p class="nota">Sei l\'ultimo: puoi cambiare col <b>mazzo</b></p>' : ''}`,
+  // in tanti la propria carta viene prima della tavolata, se no finisce sotto allo schermo
+  const sotto = j !== null && st.nomi.length > 6;
+  return [`${testa}${j === null || sotto ? '' : tavolo}${frase}${mostra}${re ? '<p class="nota">Hai il <b>re</b>: nessuno te lo può togliere</p>' : mia && v === undefined ? '<p class="nota">Sei l\'ultimo: puoi cambiare col <b>mazzo</b></p>' : ''}${sotto ? tavolo : ''}`,
     !mia ? T.toccaRiga(st) : re ? '<button class="btn big" id="tengo" data-x="tengo">Tengo il re</button>'
       : `<div class="duo2"><button class="btn big" id="tengo" data-x="tengo">Tengo</button><button class="btn big alt" id="scambio" data-x="scambio">Scambio<small>${v === undefined ? 'col mazzo' : `con ${T.esc(st.nomi[v])}`}</small></button></div>`, alto];
 };

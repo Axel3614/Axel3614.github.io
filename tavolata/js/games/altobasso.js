@@ -15,12 +15,13 @@ const g = {
   rules: '<ol><li>Guarda la carta: la prossima sarà <b>più alta</b> o <b>più bassa</b>? L\'asso vale 1, il re 13.</li><li>Giusto? Il <b>piatto</b> sale di un punto: rischia ancora o <b>incassa</b> e passa il telefono.</li><li>Sbagliato? Il piatto <b>si perde</b> e tocca al prossimo. Carta uguale: ti salvi.</li><li>Vince chi arriva per primo al traguardo. Senza i nomi si gioca tutti insieme: fate la serie più lunga!</li></ol>'
 };
 
+g.auto = { fino: [[0, 15], [6, 10], [10, 6]] };
 g.start = () => {
   T.inCorso = null;
-  const c = Object.assign({ fino: 15 }, T.get('altobasso', {}));
+  const c = Object.assign({ fino: -1 }, T.get('altobasso', {}));
   const p = T.players(), conNomi = p.length >= 2;
   T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}${T.rete.riga(c.tel, '', 'Tutti vedono le carte, chi tocca sceglie dal suo')}
-    <div class="blk${conNomi ? '' : ' con-tel'}"><span>Punti per vincere</span>${T.seg('fino', [[10, '10'], [15, '15'], [20, '20']], c.fino)}</div>
+    <div class="${conNomi ? '' : 'con-tel'}">${T.segAuto('Punti per vincere', 'fino', [[10, '10'], [15, '15'], [20, '20']], c.fino)}</div>
     ${conNomi ? '' : '<div class="blk senza-tel"><span>Tutti insieme<small>Senza nomi si fa una serie sola: quante ne indovinate di fila? Il record resta sul telefono.</small></span></div>'}
   </div>`, '<button class="btn big" id="go">Inizia</button>'), el => {
     T.rete.tasto(el, '#go', 'Inizia');

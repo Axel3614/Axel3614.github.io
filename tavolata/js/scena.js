@@ -46,6 +46,11 @@ T.dopo = (st, j, prova = () => true) => {
   for (let k = 1; k <= n; k++) { const x = (j + k) % n; if (!(st.via || []).includes(x) && prova(x)) return x; }
   return j;
 };
+// per confrontare le parole scritte: senza accenti, articoli e maiuscole
+T.nuda = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^(il|lo|la|i|gli|le|un|uno|una) |^(l|un)['’]/, '').replace(/[^a-z0-9]/g, '');
+T.elenco = l => l.join(', ').replace(/, ([^,]+)$/, ' e $1');
+// chi non ha ancora risposto (chi: i posti), o cosa se ci sono tutti
+T.contano = (st, chi, cosa) => `<p class="nota" data-vivo>${chi.length ? `Manca${chi.length > 1 ? 'no' : ''} ${chi.length > 4 ? `<b>${chi.length}</b> persone` : `<b>${T.elenco(chi.map(k => T.esc(st.nomi[k])))}</b>`}` : cosa}</p>`;
 T.toccaRiga = st => `<p class="tocca">Tocca ${T.ad(st.nomi[st.tocca])} ${T.esc(st.nomi[st.tocca])}</p>`;
 // i tasti della fine: ricomincia chi apre, gli altri aspettano
 T.fineTasti = capo => capo ? '<button class="btn big" id="again" data-x="ancora">Nuova partita</button><button class="btn alt" id="set" data-x="set">Impostazioni</button>' : '<p class="tocca">Aspettate la prossima</p>';
@@ -290,6 +295,7 @@ T.scena.monta = (g, cfg = {}) => el => { const b = el.querySelector('#apri'); if
 // ---- un gioco fatto così: le impostazioni, la stanza, la ripresa
 T.scena.apri = (g, cfg) => T.rete.apri(g, g.minTel || g.min, (nomi, ids, io, stanza) => palco(g, g.inizia(cfg, nomi), ids, stanza));
 T.scena.gioco = g => {
+  if (g.auto) { const { inizia } = g; g.inizia = (cfg, nomi, prima) => inizia(T.auto(g, cfg, nomi.length), nomi, prima); }
   g.telefoni = g.entra = true;
   g.tavolo = (d, stanza) => platea(g, d, stanza);
   g.riprendi = d => d.ids ? palco(g, d.st, d.ids, d.stanza) : T.scena.solo(g, d.st);

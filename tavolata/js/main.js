@@ -4,10 +4,10 @@ T.icon = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${d}</svg>`;
 // la home divisa per tipo di gioco
 const GROUPS = [
   ['Bluff e indagini', ['impostore', 'falsario', 'spia', 'lupi', 'propimp', 'occhiolino', 'psicologo', 'bugia', 'bugiardi']],
-  ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa', 'firma', 'botta']],
-  ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'proibita', 'cappello', 'sinono', 'impiccato', 'dizionario', 'lettere', 'fortuna', 'biglietti', 'microfono']],
-  ['Mimo, disegni e risate', ['indovina', 'chisono', 'canzoni', 'disegno', 'catena', 'delfino']],
-  ['Quiz e numeri', ['quiz', 'occhio', 'primadopo']],
+  ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa', 'quanti', 'firma', 'botta']],
+  ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'proibita', 'cappello', 'sinono', 'impiccato', 'dizionario', 'lettere', 'testa', 'fortuna', 'biglietti', 'microfono']],
+  ['Mimo, disegni e risate', ['indovina', 'chisono', 'canzoni', 'disegno', 'catena', 'sasso', 'delfino']],
+  ['Quiz e numeri', ['quiz', 'scala', 'occhio', 'solitario', 'primadopo']],
   ['Carte e tabelloni', ['fiera', 'settemezzo', 'cucu', 'briscola', 'scopa', 'otto', 'dubito', 'altobasso', 'cinquedadi', 'quadratini', 'tombola', 'oca']],
   ['Sfide a due', ['battaglia', 'scacchi', 'dama', 'quattro', 'ribalta', 'tris', 'mulino']],
   ['Strumenti da tavolo', ['punti', 'banca', 'primo', 'squadre', 'dadi', 'clessidra']]
@@ -238,14 +238,15 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>In 12</b>: ora ci state tutti anche nel Falsario, Nomi cose città, Dizionario, Prima o dopo e Lettera dopo lettera.',
-  '<b>Nomi, cose, città</b>: le parole uguali stanno insieme. Una non vale? Un tocco e si toglie a tutti.',
+  '<b>La difficoltà si regola da sola</b> su quanti siete: indizi, impostori, vite, giri e tempi. Nelle impostazioni è <b>Auto</b>.',
+  '<b>Impostore</b>: prima si svela chi è, poi la parola. Così l\'ultima possibilità vale davvero.',
+  '<b>Cinque giochi per tavolate grandi</b>: Quanti di voi, Stessa testa, Da 1 a 100, Il numero solitario, Sasso carta forbici coi tifosi.',
+  '<b>Fino a 16</b>: Falsario, Nomi cose città, Mercante in fiera, Sette e mezzo, Cucù e altri nove.',
   '<b>Il falsario</b> e gli altri disegni: matite e tasti sempre in vista, niente più tagliato sotto.',
-  '<b>Bigliettini</b>: gioco nuovo. Chi, dove, con chi… e si legge la storia.',
-  '<b>Più bella</b>: la carta che tocchi si apre e diventa il gioco.'
+  '<b>Da 1 a 100</b>: in pochi avete due o tre numeri a testa, così non è troppo facile.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
-const NUOVI = ['fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti'];
+const NUOVI = ['fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso'];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');
   if (vista === T.versione) return;
@@ -253,6 +254,11 @@ T.novitaSeServe = () => {
   // solo se cambia la seconda cifra (funzioni nuove): dopo una correzione no
   const xy = v => String(v || '').split('.').slice(0, 2).join('.');
   if (vista && xy(vista) === xy(T.versione)) return;
+  if (!T.get('auto')) {
+    // una volta sola (0.33.0): le difficoltà scelte prima si dimenticano, se no «Auto» non si accenderebbe mai
+    T.games.forEach(g => { const c = g.auto && T.get(g.id); if (c) T.set(g.id, Object.fromEntries(Object.entries(c).filter(([k]) => !(k in g.auto)))); });
+    T.set('auto', 1);
+  }
   const tornato = vista || T.get('ultimo') || T.keys('visto:').length || T.players().length;
   // "Nuovo" solo sui giochi che non avete mai aperto (la Tombola magari sì)
   if (tornato) T.set('nuovi', [...new Set([...nuovi(), ...NUOVI])].filter(id => T.games.some(g => g.id === id) && !T.get('visto:' + id)));

@@ -10,13 +10,14 @@ const MINIMO = 4;
 const cuori = n => '♥'.repeat(n) || '—';
 
 const g = {
-  id: 'lettere', min: 2, max: 12, name: 'Lettera dopo lettera', color: 'sky', meta: 'Da 2 · non finire tu la parola',
+  id: 'lettere', min: 2, max: 16, name: 'Lettera dopo lettera', color: 'sky', meta: 'Da 2 · non finire tu la parola',
   icon: T.icon('<rect x="6" y="30" width="26" height="40" rx="6"/><rect x="37" y="30" width="26" height="40" rx="6"/><rect x="68" y="30" width="26" height="40" rx="6" opacity=".45"/>'),
   rules: '<ol><li>A turno, ognuno aggiunge <b>una lettera</b> in fondo. Deve sempre poter venire fuori una parola vera.</li><li>Chi <b>finisce una parola</b> di almeno 4 lettere perde una vita.</li><li>Non ci credi? <b>Sfida</b> chi ha messo l\'ultima lettera: se non sa dire una parola che comincia così, perde lui. Se la sa, perdi tu.</li><li>Senza vite si è fuori. L\'ultimo rimasto vince.</li></ol>'
 };
 
-g.righe = c => `<div class="blk"><span>Vite a testa</span>${T.seg('vite', [[1, '1'], [2, '2'], [3, '3']], c.vite || 3)}</div>`;
+g.righe = c => T.segAuto('Vite a testa', 'vite', [[1, '1'], [2, '2'], [3, '3']], c.vite);
 g.cosa = 'giocano le lettere dal loro';
+g.auto = { vite: [[0, 3], [6, 2], [10, 1]] };
 g.leggi = () => ({ vite: +(T.segv('vite') || 3) });
 g.inizia = (cfg, nomi) => ({ cfg, nomi, vite: nomi.map(() => cfg.vite), parola: '', mani: [], tocca: T.rnd(nomi.length), fase: 'turno', frase: '', perde: -1 });
 g.aggiungi = (st, nome) => { st.nomi.push(nome); st.vite.push(st.cfg.vite); };

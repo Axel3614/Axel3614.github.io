@@ -6,8 +6,9 @@ const g = {
   rules: '<ol><li>Uno sta <b>sotto torchio</b>: gli altri gli fanno domande a raffica, l\'app vi dà le idee.</li><li>Lui deve rispondere subito e per davvero, ma senza dire mai <b>«sì»</b> o <b>«no»</b>. Non vale nemmeno muovere la testa o stare zitto.</li><li>Se gli scappa, toccate <b>«L\'ha detto!»</b>. Prende un punto per ogni secondo che ha resistito.</li><li>Poi tocca a un altro. Vince chi ha <b>più punti</b>.</li></ol>',
   cosa: 'le domande arrivano a tutti tranne a chi risponde'
 };
-g.righe = c => `<div class="blk"><span>Quanto deve resistere?</span>${T.seg('t', [[30, '30 secondi'], [60, '1 minuto'], [90, '1 minuto e mezzo']], c.t || 60)}</div>
+g.righe = c => `${T.segAuto('Quanto deve resistere?', 't', [[30, '30 secondi'], [60, '1 minuto'], [90, '1 minuto e mezzo']], c.t)}
   <div class="blk"><span>Quante volte a testa?</span>${T.seg('v', [[1, '1'], [2, '2'], [3, '3']], c.v || 1)}</div>`;
+g.auto = { t: [[0, 60], [9, 45], [13, 30]] };
 g.leggi = () => ({ t: +(T.segv('t') || 60), v: +(T.segv('v') || 1) });
 g.inizia = (cfg, nomi) => ({ cfg, nomi, punti: nomi.map(() => 0), fatte: nomi.map(() => 0), tocca: T.rnd(nomi.length), fase: 'pronto', segreto: { c: '', v: [] } });
 g.aggiungi = (st, nome) => { st.nomi.push(nome); st.punti.push(0); st.fatte.push(Math.min(...st.fatte)); };

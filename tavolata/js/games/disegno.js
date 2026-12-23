@@ -413,7 +413,7 @@ T.add(g);
 
 // ======== Telefono senza fili disegnato
 const g2 = {
-  id: 'catena', min: 3, max: 12, telefoni: true, name: 'Telefono senza fili disegnato', color: 'lemon', meta: 'Da 3 a 12 · disegna quello che leggi, scrivi quello che vedi',
+  id: 'catena', min: 3, max: 16, telefoni: true, name: 'Telefono senza fili disegnato', color: 'lemon', meta: 'Da 3 a 16 · disegna quello che leggi, scrivi quello che vedi',
   icon: T.icon('<g transform="rotate(-25 50 50)" fill-rule="evenodd"><path d="M24 32h18a18 18 0 0 1 0 36H24a18 18 0 0 1 0-36zm0 12a6 6 0 0 0 0 12h18a6 6 0 0 0 0-12z"/><path d="M58 32h18a18 18 0 0 1 0 36H58a18 18 0 0 1 0-36zm0 12a6 6 0 0 0 0 12h18a6 6 0 0 0 0-12z"/></g>'),
   rules: '<ol><li>Il primo legge una <b>frase</b> e la disegna.</li><li>Il secondo vede solo il <b>disegno</b> e scrive cosa è.</li><li>Il terzo vede solo quella <b>scritta</b> e la disegna. E così via, passando il telefono.</li><li>Alla fine si guarda tutta la <b>catena</b> insieme, un pezzo alla volta.</li></ol><p><b>Ognuno col suo telefono</b>: una catena a testa e tutti insieme, come i quaderni della scatola. Ognuno disegna la sua frase, poi il quaderno passa al vicino. Alla fine ognuno mostra la sua.</p>'
 };
@@ -423,7 +423,7 @@ g2.start = () => {
   const c = Object.assign({ n: 6, t: 60 }, T.get('catena', {}));
   const p = T.players(), conNomi = p.length >= 3;
   T.view(T.screen(g2.name, `<div class="set">${T.rete.riga(c.tel, 'disegnano tutti insieme, ognuno sul suo')}<div class="senza-tel">${T.nomiRiga(3)}</div>
-    ${conNomi ? '' : `<div class="row senza-tel"><span>Quanti siete?<small>Ognuno fa un pezzo di catena</small></span>${T.stepper('n', Math.max(3, Math.min(12, c.n)), 3, 12)}</div>`}
+    ${conNomi ? '' : `<div class="row senza-tel"><span>Quanti siete?<small>Ognuno fa un pezzo di catena</small></span>${T.stepper('n', Math.max(3, Math.min(16, c.n)), 3, 16)}</div>`}
     <div class="blk"><span>Secondi per ogni disegno</span>${T.seg('secondi', [[45, '45'], [60, '60'], [90, '90']], c.t)}</div>
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
     el.querySelector('#go').onclick = () => {
@@ -576,18 +576,19 @@ const intero = T.rete.intero;
 // d arriva da fuori: r la partita, j il mio posto, n quanti, t i secondi, m i nomi, f la
 // mia frase (numeri forzati, testi solo con T.esc). nuova(): solo chi apre, alla fine
 g2.tavolo = (d, stanza, nuova) => {
-  const n = Math.max(2, Math.min(12, d.n | 0)), j = Math.abs(d.j | 0) % n, r = +d.r || 0, sec = [45, 60, 90].includes(d.t) ? d.t : 60;
+  // in tanti ogni catena passa da 8 di voi: disegnano sempre tutti insieme, ma non dura mezz'ora
+  const n = Math.max(2, Math.min(16, d.n | 0)), L = Math.min(8, n), j = Math.abs(d.j | 0) % n, r = +d.r || 0, sec = [45, 60, 90].includes(d.t) ? d.t : 60;
   const m = Array.from({ length: n }, (_, q) => String((Array.isArray(d.m) && d.m[q]) || 'Giocatore ' + (q + 1)).slice(0, 14));
   const frase = String(d.f || '').slice(0, 140) || 'Una cosa a scelta';
   const base = 'd' + r.toString(36), cat = k => (j - k + n) % n, pre = (c, k) => `${base}_${c}_${k}_`;
-  const prima = m[(j - 1 + n) % n];
+  const prima = m[(j - 1 + n) % n], ultimo = m[(j + L - 1) % n];
   // il mio pezzo del giro k; se non parte si riprova dal tasto
   const manda = (k, testo, ok) => {
     ok.disabled = true;
     T.rete.pezzo(stanza, pre(cat(k), k).slice(0, -1), r, testo).then(() => giro(k + 1), () => { T.avviso('Niente internet: riprova'); ok.disabled = false; });
   };
   const giro = k => {
-    if (k >= n) return finale();
+    if (k >= L) return finale();
     if (!k) return disegnaFrase(frase, sec, (lav, ok) => manda(k, disegnoATesto(lav.tutti()), ok));
     aspetta(k, testo => k % 2
       ? scriviCosa(immagine(testo), (v, ok) => manda(k, v, ok))
@@ -595,24 +596,24 @@ g2.tavolo = (d, stanza, nuova) => {
   };
   // il pezzo che mi serve lo fa chi mi sta prima (anche l'ultimo della mia catena); se
   // non risponde, dopo un po' si può saltare: al suo posto va un pezzo vuoto
-  const salta = (el, k) => {
+  const salta = (el, k, c = cat(k)) => {
     const b = el.querySelector('#salta'), t = setTimeout(() => { b.hidden = false; }, 25000);
-    b.onclick = () => T.rete.pezzo(stanza, pre(cat(k), k - 1).slice(0, -1), r, '').catch(() => T.avviso('Niente internet: riprova'));
+    b.onclick = () => T.rete.pezzo(stanza, pre(c, k - 1).slice(0, -1), r, '').catch(() => T.avviso('Niente internet: riprova'));
     return () => clearTimeout(t);
   };
-  const tastoSalta = `<button class="btn alt" id="salta" hidden>Salta: ${T.esc(prima)} non risponde</button>`;
-  const aspetta = (k, fn) => T.view(T.screen(g2.name, `<div class="who"><p class="lead">Aspetta</p><p class="n">${T.esc(prima)}</p><p>${k % 2 ? 'sta disegnando' : 'sta scrivendo'}: poi tocca a te</p><p class="count">${k + 1} di ${n}</p></div>`, tastoSalta), el => {
+  const tastoSalta = chi => `<button class="btn alt" id="salta" hidden>Salta: ${T.esc(chi)} non risponde</button>`;
+  const aspetta = (k, fn) => T.view(T.screen(g2.name, `<div class="who"><p class="lead">Aspetta</p><p class="n">${T.esc(prima)}</p><p>${k % 2 ? 'sta disegnando' : 'sta scrivendo'}: poi tocca a te</p><p class="count">${k + 1} di ${L}</p></div>`, tastoSalta(prima)), el => {
     const p = pre(cat(k), k - 1), ferma = salta(el, k);
     const stop = T.rete.pezzi(stanza, p, v => { const x = intero(v, p, r); if (x != null) { stop(); fn(x); } });
     return () => { ferma(); stop(); };
   });
   // alla fine la mia catena torna da me: la mostro io, un pezzo alla volta
-  const finale = () => T.view(T.screen(g2.name, `<div class="who"><p class="lead">Fatto!</p><p class="n">La tua catena sta tornando</p><p>Aspetta che finiscano tutti: poi la mostri agli altri, un pezzo alla volta.</p><p class="count" id="quanti"></p></div>`, tastoSalta), el => {
-    const ferma = salta(el, n);
+  const finale = () => T.view(T.screen(g2.name, `<div class="who"><p class="lead">Fatto!</p><p class="n">La tua catena sta tornando</p><p>Aspetta che finiscano tutti: poi la mostri agli altri, un pezzo alla volta.</p><p class="count" id="quanti"></p></div>`, tastoSalta(ultimo)), el => {
+    const ferma = salta(el, L, j);
     const stop = T.rete.pezzi(stanza, `${base}_${j}_`, v => {
-      const l = Array.from({ length: n }, (_, k) => intero(v, pre(j, k), r)), ok = l.filter(x => x != null).length;
-      el.querySelector('#quanti').textContent = `${ok} di ${n} pezzi`;
-      if (ok < n) return;
+      const l = Array.from({ length: L }, (_, k) => intero(v, pre(j, k), r)), ok = l.filter(x => x != null).length;
+      el.querySelector('#quanti').textContent = `${ok} di ${L} pezzi`;
+      if (ok < L) return;
       stop(); ferma();
       svelaCatena([{ testo: frase }, ...l.map((x, k) => k % 2 ? { testo: x || '(niente)', da: m[(j + k) % n] } : { disegno: immagine(x), da: m[(j + k) % n] })], az => {
         az.innerHTML = nuova ? '<button class="btn big" id="again">Nuova catena</button><button class="btn alt" id="set">Impostazioni</button>' : '<p class="tocca">La prossima la fa partire chi ha aperto la stanza</p>';
@@ -623,12 +624,12 @@ g2.tavolo = (d, stanza, nuova) => {
     return () => { ferma(); stop(); };
   });
   // chi rientra (telefono spento, uscito per sbaglio) riparte dal primo pezzo suo che manca
-  T.rete.pezziOra(stanza, base + '_').then(v => { let k = 0; while (k < n && intero(v, pre(cat(k), k), r) != null) k++; giro(k); }, () => giro(0));
+  T.rete.pezziOra(stanza, base + '_').then(v => { let k = 0; while (k < L && intero(v, pre(cat(k), k), r) != null) k++; giro(k); }, () => giro(0));
 };
 
 // ======== Il falsario: tutti sanno la parola tranne uno. Un segno a testa sullo
 // stesso disegno, ognuno col suo colore; alla fine si indica il falsario.
-const PALETTE = ['lemon', 'sky', 'coral', 'mint', 'lilac', 'pink', 'orange', 'ink', 'sand', 'red', 'blu', 'prato'];
+const PALETTE = ['lemon', 'sky', 'coral', 'mint', 'lilac', 'pink', 'orange', 'ink', 'sand', 'red', 'blu', 'prato', 'viola', 'grigio', 'acqua', 'lime'];
 // un segno a testa: solo categorie con cose facili da disegnare (niente attori,
 // film o interrogazioni)
 const FACILI = ['Cibo', 'Frutta e verdura', 'Animali', 'In casa', 'Mestieri', 'Luoghi', 'Vestiti', 'Natura e mare', 'Mezzi', 'Fiabe e mostri', 'Le vostre parole'];
@@ -658,26 +659,28 @@ const daTurno = (s, c) => s.split('.').map(x => x.length % 4 === 1 ? { c, s: +x[
 const attrezziF = () => `<div class="attrezzi">${matite()}<button class="btn alt" id="rifai" disabled>Annulla</button></div>`;
 // il disegno finito e chi c'era coi suoi colori; quadro anche la domanda; alVoto: sopra alla scheda, coi colori davanti ai nomi
 const opera = (foto, nomi) => `${foto ? `<img class="opera grande" src="${foto}" alt="Il disegno di tutti">` : ''}
-    <ul class="res">${nomi.map((x, j) => `<li>${pallino(PALETTE[j])} ${T.esc(x)}</li>`).join('')}</ul>`;
+    <ul class="res${nomi.length > 8 ? ' tanti' : ''}">${nomi.map((x, j) => `<li>${pallino(PALETTE[j])} ${T.esc(x)}</li>`).join('')}</ul>`;
 const alVoto = (foto, nomi) => [opera(foto, nomi), PALETTE.map(pallino)];
 // con i telefoni niente riga sotto (che si vota lo dice il tasto, il pareggio la scheda): a 360x640 sta sotto al disegno
 const quadro = (foto, nomi, tel) => opera(foto, nomi) + `<div class="who"><p class="n">Chi è il falsario?</p>${tel ? '' : '<p>Discutete, poi contate fino a tre e indicatelo tutti insieme. Pareggio? Si rivota solo tra loro, e loro non votano.</p>'}</div>`;
 const g3 = {
-  id: 'falsario', min: 3, max: PALETTE.length, telefoni: true, entra: true, name: 'Il falsario', color: 'mint', meta: 'Da 3 a 12 · poco inchiostro a testa, uno bluffa',
+  id: 'falsario', min: 3, max: PALETTE.length, telefoni: true, entra: true, name: 'Il falsario', color: 'mint', meta: 'Da 3 a 16 · poco inchiostro a testa, uno bluffa',
   icon: T.icon('<g transform="rotate(40 50 50)"><rect x="43" y="4" width="14" height="52" rx="7"/><path d="M38 60h24v6c0 16-5 26-12 30-7-4-12-14-12-30z"/></g>'),
   rules: '<ol><li>Tutti vedono la <b>parola segreta</b>, tranne il <b>falsario</b>: lui ha solo un <b>indizio</b> vago.</li><li>A turno, ognuno disegna sullo stesso foglio: puoi staccare il dito, ma l\'inchiostro è <b>poco</b>. Poi tocca al prossimo.</li><li>Finiti i giri, al tre tutti indicano il <b>falsario</b>. Pareggio? Si rivota solo tra loro, e loro non votano: se è ancora pari, la scampa.</li><li>Se lo scoprite ha un\'ultima possibilità: se indovina la parola, vince lui.</li></ol><p><b>Ognuno col suo telefono</b>: ognuno disegna sul suo quando tocca a lui, poi si vota dal telefono.</p>'
 };
 
+// in 3 i segni sono pochi e il falsario ha visto poco: tre segni e due indizi. In 16 un segno a testa riempie il foglio
+g3.auto = { giri: [[0, 3], [4, 2], [11, 1]] };
 g3.start = () => {
   T.inCorso = null;
-  const c = Object.assign({ n: 5, giri: 2 }, T.get('falsario', {}));
+  const c = Object.assign({ n: 5, giri: -1 }, T.get('falsario', {}));
   const p = T.players(), conNomi = p.length >= 3 && p.length <= PALETTE.length;
   T.view(T.screen(g3.name, `<div class="set">
     <label class="row" for="tel"><span>Ognuno col suo telefono<small>Gli altri inquadrano un QR: ognuno vede la parola e disegna sul suo</small></span>${T.sw('tel', c.tel)}</label>
     ${T.nomiRiga(3)}
-    ${conNomi ? '' : `<div class="row"><span>Quanti siete?<small>Da 3 a 12, ognuno col suo colore</small></span>${T.stepper('n', Math.max(3, Math.min(PALETTE.length, c.n)), 3, PALETTE.length)}</div>`}
+    ${conNomi ? '' : `<div class="row"><span>Quanti siete?<small>Da 3 a 16, ognuno col suo colore</small></span>${T.stepper('n', Math.max(3, Math.min(PALETTE.length, c.n)), 3, PALETTE.length)}</div>`}
     ${T.catRiga(facili())}
-    <div class="blk"><span>Segni a testa</span>${T.seg('giri', [[2, '2'], [3, '3']], c.giri)}</div>
+    ${T.segAuto('Segni a testa', 'giri', [[1, '1'], [2, '2'], [3, '3']], c.giri)}
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
     T.rete.tasto(el, '#go', 'Inizia');   // con l'interruttore acceso il tasto dice «Apri la stanza»
     el.querySelector('#go').onclick = () => {
@@ -696,8 +699,12 @@ g3.start = () => {
 // telefono solo il foglio riparte bianco, con più telefoni i segni tornano dal database
 const falsario = (cfg, gente, tel, x) => {
   const nomi = gente || T.names(cfg.n), n = nomi.length;
-  x = x || { parola: T.parole(facili()).next()[1], fals: T.rnd(n), i: 0 };
-  const { parola, fals } = x, indizio = T.indizio(parola);
+  cfg = T.auto(g3, cfg, n);
+  if (!x) {
+    const parola = T.parole(facili()).next()[1];
+    x = { parola, fals: T.rnd(n), i: 0, ind: T.indizio(parola, n <= 4 ? 2 : 1) };
+  }
+  const { parola, fals } = x, indizio = x.ind || '';
   let i = x.i;
   const tieni = () => { x.i = i; T.rete.ricorda(g3, { cfg, nomi, tel, x }, !tel); };
   T.inCorso = true; tieni();

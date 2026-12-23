@@ -11,7 +11,7 @@ const PEZZI = ['<circle cx="70" cy="34" r="10"/>', '<path d="M70 44v26"/>', '<pa
 const disegno = n => `<svg class="forca" viewBox="0 0 110 100" role="img" aria-label="Errori: ${n} su ${ERRORI}"><path d="M8 95h50M22 95V8h48v16M22 26L40 8" opacity=".45"/>${PEZZI.slice(0, n).map((p, k) => k === n - 1 ? p.replace('/>', ' class="ultimo"/>') : p).join('')}</svg>`;
 
 const g = {
-  id: 'impiccato', min: 2, max: 12, name: 'L\'impiccato', color: 'sky', meta: 'Da 2 a 12 · una lettera a testa',
+  id: 'impiccato', min: 2, max: 16, name: 'L\'impiccato', color: 'sky', meta: 'Da 2 a 16 · una lettera a testa',
   icon: T.icon('<path d="M10 92h46v-8H30V22L42 14h22v10h8V6H22v78H10z" opacity=".5"/><circle cx="68" cy="36" r="12"/><path d="M64 48h8v24h-8z"/><path d="M66 50l-16 12M70 50l16 12M66 70L54 88M70 70l12 18" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>'),
   rules: '<ol><li>C\'è una <b>parola nascosta</b>. A turno dite una lettera.</li><li>Se c\'è, prendi <b>1 punto</b> per ogni volta che compare e tocca ancora a te. Se non c\'è, si aggiunge un pezzo al disegno.</li><li>Sai la parola? <b>Dilla tutta</b>: vale 1 punto per ogni lettera che manca, più 2.</li><li>Al settimo errore avete perso: <b>5 punti</b> a chi l\'ha scelta.</li></ol>',
   cosa: 'dicono le lettere dal loro'
@@ -129,7 +129,7 @@ g.scena = (st, j, capo) => {
     ${parola(st.m)}
     ${mia ? `<p class="frase">Tocca ${j === null ? `${T.ad(st.nomi[st.tocca])} <b>${T.esc(st.nomi[st.tocca])}</b>` : '<b>a te</b>'}: di’ una lettera</p>` : ''}
     ${j === st.boia ? `<p class="nota">La parola è tua: guarda e zitto</p>` : `<div class="tastiera${mia ? '' : ' spenta'}">${QWERTY.map(r => `<div>${[...r].map(l => `<button data-x="${l}" class="${l in st.dette ? st.dette[l] ? 'si' : 'no' : ''}"${mia && !(l in st.dette) ? '' : ' disabled'}>${l}</button>`).join('')}</div>`).join('')}</div>`}
-    <p class="nota">${st.nomi.map((x, k) => `${T.esc(x)} <b>${st.punti[k]}</b>`).join(' · ')}</p>`,
+    <p class="nota">${st.nomi.map((x, k) => `<span class="unito">${T.esc(x)} <b>${st.punti[k]}</b></span>`).join(' · ')}</p>`,
   mia ? `<button class="btn alt" id="so">So la parola!</button>` : T.toccaRiga(st),
   (el, tocca) => {
     alto(el);

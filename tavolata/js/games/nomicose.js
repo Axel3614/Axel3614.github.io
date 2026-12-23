@@ -7,17 +7,17 @@ const CLASSICHE = ['Nomi', 'Cose', 'Città', 'Animali', 'Mestieri', 'Frutta e ve
 const TANTE = [...CLASSICHE, 'Personaggi famosi', 'Film e serie', 'Cose da mangiare', 'Sport e giochi'];
 const SORPRESA = [...TANTE, 'Cose in cucina', 'Cose in valigia', 'Cantanti', 'Marche', 'Parti del corpo', 'Cose che volano', 'Parole d\'amore', 'Regali', 'Cose rosse', 'Paesi del mondo', 'Verbi', 'Cose da spiaggia', 'Cose a scuola', 'Fiori e piante', 'Cose che fanno paura', 'Insulti gentili'];
 
-// per confrontare le risposte: senza accenti, articoli e maiuscole
-const nuda = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^(il|lo|la|i|gli|le|un|uno|una) |^(l|un)['’]/, '').replace(/[^a-z0-9]/g, '');
+const { nuda } = T;
 
 const g = {
-  id: 'nomicose', min: 2, max: 12, name: 'Nomi, cose, città', color: 'lemon', meta: 'Da 2 a 12 · una lettera, tante categorie',
+  id: 'nomicose', min: 2, max: 16, name: 'Nomi, cose, città', color: 'lemon', meta: 'Da 2 a 16 · una lettera, tante categorie',
   icon: T.icon('<path d="M18 8h50l16 16v68H18z" opacity=".45"/><path d="M28 34h34v7H28zM28 52h44v7H28zM28 70h26v7H28z"/>'),
   rules: '<ol><li>Esce una <b>lettera</b>: per ogni categoria scrivi una parola che comincia così.</li><li>Chi le ha tutte dice <b>Stop!</b> Gli altri hanno ancora 10 secondi.</li><li><b>10 punti</b> a ogni parola giusta, <b>5</b> se l\'ha scritta anche un altro, <b>20</b> se l\'hai solo tu.</li><li>Una parola non vale? Toccatela e si toglie.</li></ol>',
   cosa: 'scrivono sul loro'
 };
 g.righe = c => `<div class="blk"><span>Categorie</span>${T.seg('cat', [['c', 'Classiche'], ['t', 'Tante'], ['s', 'A sorpresa']], c.cat || 'c')}</div>
-  <div class="blk"><span>Quante lettere?</span>${T.seg('giri', [[3, '3'], [5, '5'], [8, '8']], c.giri || 5)}</div>`;
+  ${T.segAuto('Quante lettere?', 'giri', [[3, '3'], [5, '5'], [8, '8']], c.giri)}`;
+g.auto = { giri: [[0, 5], [9, 4], [12, 3]] };
 g.leggi = () => ({ cat: T.segv('cat') || 'c', giri: +(T.segv('giri') || 5) });
 
 const lettera = st => {

@@ -1,7 +1,7 @@
 /* i font viaggiano con l'app (fonti/, licenza OFL accanto): funziona uguale senza internet */
 @font-face{font-family:'Fredoka';font-style:normal;font-weight:300 700;font-display:swap;src:url(../fonti/fredoka.woff2) format('woff2')}
 @font-face{font-family:'Nunito';font-style:normal;font-weight:200 1000;font-display:swap;src:url(../fonti/nunito.woff2) format('woff2')}
-:root{color-scheme:dark;--bg:#2a0f14;--bg2:#3b1820;--bg3:#55252e;--ink:#fff3e6;--mut:#e8c4b4;--wine:#2a0f14;--lemon:#ffd23f;--coral:#ff6b57;--sky:#5ec8f2;--pink:#ff8fc7;--orange:#ff9f1c;--lilac:#b9a6ff;--sand:#f2c48d;--mint:#7fdba0;--red:#e8341f;--blu:#4f7cff;--prato:#2fa84f;--f1:'Fredoka',ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;--f2:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--ease:cubic-bezier(.22,1,.36,1);--line:rgb(255 255 255/.1)}
+:root{color-scheme:dark;--bg:#2a0f14;--bg2:#3b1820;--bg3:#55252e;--ink:#fff3e6;--mut:#e8c4b4;--wine:#2a0f14;--lemon:#ffd23f;--coral:#ff6b57;--sky:#5ec8f2;--pink:#ff8fc7;--orange:#ff9f1c;--lilac:#b9a6ff;--sand:#f2c48d;--mint:#7fdba0;--red:#e8341f;--blu:#4f7cff;--prato:#2fa84f;--viola:#a044f0;--grigio:#9ba1b3;--acqua:#12b8b0;--lime:#b9e83a;--f1:'Fredoka',ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;--f2:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--ease:cubic-bezier(.22,1,.36,1);--line:rgb(255 255 255/.1)}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -1048,6 +1048,52 @@ label.row{cursor:pointer}
 .banchi li>div{font-size:20px;gap:4px}
 .banchi li.io>div{display:none}
 .banchi.tanti{grid-template-columns:1fr 1fr}
+.unito{white-space:nowrap}
+/* i giochi per tavolate grandi (insieme.js) */
+.numeri{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.numeri button,.si-no button{min-height:50px;border-radius:14px;background:var(--bg2);font:700 23px var(--f1);transition:transform .1s,background .2s,color .2s}
+.si-no button{min-height:64px;font-size:27px;border-radius:18px}
+.numeri button:active,.si-no button:active,.mani button:active{transform:scale(.94)}
+.numeri [aria-pressed=true],.si-no [aria-pressed=true],.mani [aria-pressed=true]{background:var(--lemon);color:var(--wine)}
+.pallini{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:4px}
+.pallini i{width:18px;height:18px;border-radius:50%;background:var(--bg3)}
+.pallini .si{background:var(--lemon);animation:in .3s calc(var(--i)*70ms) var(--ease) both}
+.riga{width:100%;border:0;border-top:2px solid var(--line);margin:4px 0}
+.teste{justify-items:start}
+.teste section{justify-content:center;width:100%}
+.teste .top{background:var(--lemon);color:var(--wine)}
+.teste .top small,.teste .top b{color:inherit}
+.teste [aria-pressed=true],.scala [aria-pressed=true]{box-shadow:0 0 0 4px var(--sky)}
+.soli,.scala,.duelli{list-style:none;margin:0;padding:0;display:grid;gap:6px;width:100%}
+.soli li{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 14px;border-radius:14px;background:var(--bg2);font:700 17px/1.2 var(--f2);animation:in .3s calc(var(--i)*60ms) var(--ease) both}
+.soli b{min-width:30px;font:700 24px var(--f1)}
+.soli .y{background:var(--lemon);color:var(--wine)}
+.soli .no{opacity:.6}
+.soli .no b{text-decoration:line-through}
+.estremi{display:flex;justify-content:space-between;gap:12px;margin:0;font:700 16px/1.2 var(--f2);color:var(--mut)}
+.estremi span:last-child{text-align:right}
+.estremi b,.estremo b{color:var(--lemon);font:700 20px var(--f1)}
+.estremo{margin:0;text-align:center;font:700 16px/1.2 var(--f2);color:var(--mut)}
+.scala button,.scala.vista li{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:5px 14px;border-radius:14px;background:var(--bg2);text-align:left}
+.scala span{flex:1;min-width:0;overflow-wrap:anywhere;font:700 18px/1.15 var(--f1)}
+.scala small{flex:none;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 14px var(--f2);color:var(--mut)}
+.scala .mia{background:var(--bg3)}
+.scala .mossa{animation:in .3s var(--ease)}
+.scala.vista li{animation:in .3s calc(var(--i)*90ms) var(--ease) both}
+.scala.vista b{min-width:42px;font:700 24px var(--f1);color:var(--lemon)}
+.scala.vista .no{background:var(--red);color:#fff}
+.scala.vista .no b,.scala.vista .no small{color:inherit}
+.duelli li{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.duelli li>:not(span){display:grid;justify-items:center;align-content:center;gap:2px;min-height:58px;padding:6px 8px;border-radius:16px;background:var(--bg2);text-align:center}
+.duelli b{font:700 19px/1.1 var(--f1);max-width:100%;overflow-wrap:anywhere}
+.duelli small{font:700 14px var(--f2);opacity:.8}
+.duelli span{font:800 15px var(--f2);color:var(--mut)}
+.duelli .y{background:var(--lemon);color:var(--wine)}
+.duelli .no{opacity:.5}
+.mano{font:normal 38px/1 var(--f2);animation:scuoti .16s 4 alternate}
+.mani{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mani button{display:grid;justify-items:center;gap:6px;padding:16px 4px;border-radius:20px;background:var(--bg2);font:700 19px var(--f1);transition:transform .1s,background .2s,color .2s}
+.mani i{font:normal 54px/1 var(--f2)}
 .banchi.tanti .fgb{width:44px;height:44px;font-size:26px}
 .prezzi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
 .prezzi.nomi{grid-template-columns:1fr 1fr}

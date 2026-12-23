@@ -17,12 +17,13 @@ const g = {
   rules: '<ol><li>Due o più squadre. A turno, una squadra risponde a una <b>domanda</b> con tre risposte.</li><li>Giusta? <b>2 punti</b>.</li><li>Sbagliata o tempo finito? La squadra dopo può <b>rubare</b>: sceglie tra quelle rimaste e prende <b>1 punto</b>.</li><li>Vince chi arriva per primo al traguardo.</li></ol><p><b>Ognuno col suo telefono</b>: la domanda arriva a tutti, risponde dal suo telefono chi è della squadra di turno. Vale la prima risposta che arriva.</p>'
 };
 
+g.auto = { sq: [[0, 2], [9, 3], [14, 4]] };
 g.start = () => {
   T.inCorso = null;
-  const c = Object.assign({ sq: 2, cat: 'Tutte', fino: 10, t: 30 }, T.get('quiz', {}));
+  const c = Object.assign({ sq: -1, cat: 'Tutte', fino: 10, t: 30 }, T.get('quiz', {}));
   const keys = Object.keys(T.data.quiz);
   T.view(T.screen(g.name, `<div class="set">${T.rete.riga(c.tel, '', 'Ognuno risponde dal suo, come nei quiz in TV')}<div class="senza-tel">${T.nomiRiga(4)}</div>
-    <div class="blk"><span>Squadre</span>${T.seg('sq', [[2, '2'], [3, '3'], [4, '4']], c.sq)}</div>
+    ${T.segAuto('Squadre', 'sq', [[2, '2'], [3, '3'], [4, '4']], c.sq)}
     <div class="blk"><span>Domande</span>${T.seg('cat', [['Tutte', 'Tutte'], ...keys.map(k => [k, k])], keys.includes(c.cat) ? c.cat : 'Tutte')}</div>
     <div class="blk"><span>Punti per vincere</span>${T.seg('fino', [[10, '10'], [15, '15'], [20, '20']], c.fino)}</div>
     <div class="blk"><span>Secondi per rispondere</span>${T.seg('secondi', [[20, '20'], [30, '30'], [0, 'Senza tempo']], c.t)}</div>
@@ -32,7 +33,7 @@ g.start = () => {
       const cfg = { sq: +(T.segv('sq') || 2), cat: T.segv('cat') || 'Tutte', fino: +(T.segv('fino') || 10), t: +(T.segv('secondi') || 0) }, tel = T.on('tel'), p = T.players();
       T.set('quiz', { ...cfg, tel });
       // con abbastanza nomi le squadre si fanno a caso; se no si gioca a squadre senza nomi
-      tel ? T.scena.apri(g, cfg) : T.scena.solo(g, g.inizia(cfg, p.length >= cfg.sq * 2 ? p : []));
+      tel ? T.scena.apri(g, cfg) : T.scena.solo(g, g.inizia(cfg, p.length >= T.auto(g, cfg, p.length).sq * 2 ? p : []));
     };
   });
 };
