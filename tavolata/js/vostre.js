@@ -64,10 +64,10 @@ T.vostre = (k, msg = '', focus = false) => {
       const n = lista.length;
       T.vostre(m.k, m.soglia && n < m.soglia ? `Aggiunta! Ancora ${m.soglia - n} e nasce ${m.nasce}.` : `Aggiunta! Ora ne avete ${n}.`, true);
     };
-    el.querySelectorAll('[data-x]').forEach(x => x.onclick = () => {
+    el.querySelectorAll('[data-x]').forEach(x => x.onclick = () => T.togli(x.parentNode, () => {
       lista.splice(+x.dataset.x, 1); T.set('mie:' + m.k, lista);
       T.vostre(m.k, 'Tolta.');
-    });
+    }));
   });
 };
 }

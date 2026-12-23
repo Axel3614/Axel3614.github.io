@@ -5,7 +5,7 @@ T.icon = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${d}</svg>`;
 const GROUPS = [
   ['Bluff e indagini', ['impostore', 'falsario', 'spia', 'lupi', 'propimp', 'occhiolino', 'psicologo', 'bugia', 'bugiardi']],
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa', 'firma', 'botta']],
-  ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'proibita', 'cappello', 'sinono', 'impiccato', 'dizionario', 'lettere', 'fortuna', 'microfono']],
+  ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'proibita', 'cappello', 'sinono', 'impiccato', 'dizionario', 'lettere', 'fortuna', 'biglietti', 'microfono']],
   ['Mimo, disegni e risate', ['indovina', 'chisono', 'canzoni', 'disegno', 'catena', 'delfino']],
   ['Quiz e numeri', ['quiz', 'occhio', 'primadopo']],
   ['Carte e tabelloni', ['fiera', 'settemezzo', 'cucu', 'briscola', 'scopa', 'otto', 'dubito', 'altobasso', 'cinquedadi', 'quadratini', 'tombola', 'oca']],
@@ -87,6 +87,7 @@ const stella = (el, b) => {
   disegnaPref(el); filtra(el);
   el.querySelectorAll(`[data-fav="${id}"]`).forEach(s => s.setAttribute('aria-pressed', on));
   if (!inPref) window.scrollBy(0, b.getBoundingClientRect().top - y);
+  b.classList.toggle('piena', on);
   T.buzz(30);
   if (on && !inPref) T.avviso(`<b>${T.esc(gioco(id).name)}</b> è nei preferiti, in cima`);
 };
@@ -101,7 +102,7 @@ T.open = g => {
   if (T.pausa) return T.libero(T.pausa.g === g ? 'Nuova partita' : `Chiudila e apri ${g.name}`, () => T.open(g));
   T.chiudi(); T.cur = g; if (!g.tool) T.set('ultimo', g.id);
   if (nuovi().includes(g.id)) T.set('nuovi', nuovi().filter(id => id !== g.id));
-  T.dentro(); T.awake(); g.start(); if (!g.tool) T.firstRules(g);
+  T.dentro(); T.awake(); g.start(); T.nasce(`var(--${g.color})`); if (!g.tool) T.firstRules(g);
 };
 
 // come averla come app: su Android l'APK, su iPhone "Aggiungi alla schermata Home".
@@ -221,7 +222,7 @@ T.playersView = poi => {
         if (gia) { el.querySelector('#msg').textContent = `${gia} c'è già: aggiungi l'iniziale del cognome.`; inp.select(); return; }
         l.push(v); T.setPlayers(l); draw(true);
       };
-      el.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const l = T.players(); l.splice(+b.dataset.x, 1); T.setPlayers(l); draw(); });
+      el.querySelectorAll('[data-x]').forEach(b => b.onclick = () => T.togli(b.parentNode, () => { const l = T.players(); l.splice(+b.dataset.x, 1); T.setPlayers(l); draw(); }));
       // l'ordine di gioco (l'utente, 2026-12-21): due nomi toccati si scambiano di posto
       if (p.length > 1) T.scambia(el.querySelector('.list'), (a, b) => { const l = T.players(); [l[a], l[b]] = [l[b], l[a]]; T.setPlayers(l); draw(); });
       const m = el.querySelector('#mix');
@@ -237,14 +238,14 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Lupi</b>: ora ogni ruolo ha il suo disegno, tutti e 46.',
-  '<b>Lo vedi</b> sulla tua carta, quando qualcuno esce e alla fine.',
-  '<b>Scacchi</b>: gioco nuovo, nelle Sfide a due.',
-  '<b>Scopone</b>: si accende dentro la Scopa, se siete in 4.',
-  '<b>Banca</b>: chi va sotto zero vede di nuovo la sua cifra.'
+  '<b>Il falsario</b> e gli altri disegni: matite e tasti sempre in vista, niente più tagliato sotto.',
+  '<b>Più telefoni</b>: la pagina non torna su da sola quando un amico tocca.',
+  '<b>Bigliettini</b>: gioco nuovo. Chi, dove, con chi… e si legge la storia.',
+  '<b>In tanti</b>: anche in 12 quasi tutto sta in una schermata. Se c\'è altro sotto, lo dice una freccia.',
+  '<b>Più bella</b>: la carta che tocchi si apre e diventa il gioco.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
-const NUOVI = ['fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi'];
+const NUOVI = ['fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti'];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');
   if (vista === T.versione) return;

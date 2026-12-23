@@ -103,7 +103,26 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lemon);outline-
 #sheet h3{font-size:28px;margin-bottom:12px;color:var(--lemon)}
 #sheet>div{animation:up .4s var(--ease) both;box-shadow:0 -1px 1px #0002,0 -8px 24px #0003}
 @keyframes fade{from{opacity:0}}
-@keyframes up{from{transform:translateY(48px);opacity:.4}}
+@keyframes up{from{transform:translateY(24px) scale(.8);opacity:0}}
+/* dalla carta toccata: la sua tinta si allarga fino a tutto lo schermo e diventa il gioco (terzo reel, 2) */
+.nasce{animation:nasce .34s var(--ease)}
+.nasce::before{content:"";position:fixed;inset:0;z-index:8;pointer-events:none;background:var(--tinta);opacity:0;animation:svela .34s ease-out}
+@keyframes nasce{from{clip-path:var(--da)}to{clip-path:inset(0 0 0 0 round 0)}}
+@keyframes svela{from{opacity:1}}
+/* c'è altro sotto: la freccia sopra al tasto fisso, finché non si arriva in fondo */
+#app>.actions.altro::before{content:"";position:absolute;z-index:3;left:50%;top:-30px;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a0f14' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E") center/24px no-repeat;pointer-events:none;animation:giu .5s ease-in-out 6 alternate}
+@keyframes giu{to{transform:translateY(5px)}}
+/* Bigliettini: il foglietto a quadretti, una piega alla volta */
+.biglietto{list-style:none;margin:0;padding:6px 18px;border-radius:6px 6px 18px 18px;background:#fff8ef;color:var(--wine);font:700 17px/1.3 var(--f2);box-shadow:0 8px 20px #0005}
+.biglietto li{padding:7px 0;border-top:2px dashed #2a0f1433}
+.biglietto li:first-child{border:0}
+.biglietto b{font:700 21px/1.2 var(--f1);overflow-wrap:anywhere}
+.biglietto .ora{animation:apri .35s var(--ease) both;transform-origin:top}
+.biglietto .ora b{background:var(--lemon);box-shadow:0 0 0 4px var(--lemon);border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+@keyframes apri{from{transform:perspective(500px) rotateX(-90deg)}}
+/* un nome o una carta tolti: diventano rossi e si chiudono (secondo reel, 10) */
+.chiude{background:var(--red)!important;animation:chiude .18s ease-in both}
+@keyframes chiude{to{transform:scale(.5);opacity:0}}
 /* le regole in passi grandi: un numero tondo per passo, testo grande (niente muri di testo) */
 #sheet ol{list-style:none;counter-reset:passo;padding:0;margin:0 0 20px;display:grid;gap:14px}
 #sheet li{counter-increment:passo;position:relative;padding-left:54px;min-height:40px;font:700 19px/1.35 var(--f2)}
@@ -243,13 +262,13 @@ h1,h2,h3,.t,.say,.n,.w,.tw,.hsw,.reveal p,.who p{text-wrap:balance}
 /* la spunta che si disegna (e la croce) */
 .spot{position:relative}
 .mark{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:3}
-.mark svg{width:min(40vw,160px);height:auto;animation:pop .56s var(--ease) both}
+.mark svg{width:min(40vw,160px);height:auto;animation:segno .56s var(--ease) both}
 .mark circle{fill:var(--wine)}
 .mark path{fill:none;stroke:var(--lemon);stroke-width:11;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:90;animation:draw .3s .06s var(--ease) both}
 .mark.no circle{fill:var(--red)}
 .mark.no path{stroke:#fff}
 @keyframes draw{from{stroke-dashoffset:90}}
-@keyframes pop{0%{transform:scale(.5);opacity:0}30%{transform:scale(1.1);opacity:1}50%{transform:scale(1)}78%{opacity:1}to{opacity:0}}
+@keyframes segno{0%{transform:scale(.5);opacity:0}30%{transform:scale(1.1);opacity:1}50%{transform:scale(1)}78%{opacity:1}to{opacity:0}}
 
 /* numeri che rotolano: ogni cifra è una colonna 0-9 che scorre */
 .odo{display:inline-flex;vertical-align:bottom}
@@ -325,10 +344,9 @@ label.row{cursor:pointer}
 .dice.n3 .die{width:min(26vw,130px)}
 .die rect{fill:var(--ink)}
 .die circle{fill:var(--wine)}
-.rolling .die{animation:rotola .14s linear infinite alternate}
+.rolling .die{animation:scuoti .14s linear infinite alternate}
 .rolling .die:nth-child(2){animation-delay:-.07s}
 .rolling .die:nth-child(3){animation-delay:-.035s}
-@keyframes rotola{from{transform:rotate(-14deg) translateY(-6px)}to{transform:rotate(14deg) translateY(4px)}}
 .tot{text-align:center;font:700 22px var(--f1);color:var(--mut);min-height:46px}
 .tot b{color:var(--lemon);font-size:34px}
 .stage.alto{justify-content:flex-start}
@@ -417,7 +435,11 @@ label.row{cursor:pointer}
 .tempo{font:800 36px/1 var(--f2);transition:color .2s}
 .tempo.poco{color:var(--coral)}
 .lav-cat{font:800 18px var(--f2);color:var(--mut);text-align:right}
-.tela{flex:1;min-height:260px;position:relative;border-radius:24px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--bg3);overflow:hidden}
+/* sul foglio il dito disegna, non scorre: la schermata è alta quanto il telefono e si stringe il foglio,
+   così gli attrezzi non finiscono mai sotto (l'utente, 2026-12-23) */
+#app:has(.tela){height:100vh;height:max(100dvh,430px)}
+#app:has(.tela)>.stage{min-height:0}
+.tela{flex:1 1 0;min-height:0;position:relative;border-radius:24px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--bg3);overflow:hidden}
 .tela canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;-webkit-touch-callout:none}
 .attrezzi{display:flex;justify-content:center;align-items:center;gap:8px}
 .col{width:46px;height:46px;flex:none;border-radius:50%;background:var(--c);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--bg3);transition:transform .1s,box-shadow .2s}
@@ -430,7 +452,7 @@ label.row{cursor:pointer}
 .mat i{display:block;width:var(--m);height:var(--m);border-radius:50%;background:var(--ink)}
 .attrezzi .ib[aria-pressed=true]{background:var(--bg3);box-shadow:0 0 0 3px var(--ink)}
 /* Il falsario con più telefoni: il foglio è quadrato per tutti, così il disegno è identico su ogni telefono */
-.tela.pari{flex:none;min-height:0;aspect-ratio:1;width:min(100%,calc(100svh - 330px));min-width:220px;margin:auto}
+.tela.pari{aspect-ratio:1;align-self:center;max-height:calc(min(100vw,640px) - 32px);margin:auto 0}
 .opera{display:block;max-width:100%;max-height:26vh;margin:0 auto;padding:10px;border-radius:20px;background:var(--bg2);animation:in .3s var(--ease) both}
 .res li b{margin-left:4px}
 /* Scarabocchi a catena: la frase da disegnare, cosa si vede, la catena svelata */
@@ -812,6 +834,9 @@ label.row{cursor:pointer}
 .stella svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:8;stroke-linejoin:round;opacity:.45}
 .stella[aria-pressed=true]{background:var(--wine);color:var(--lemon)}
 .stella[aria-pressed=true] svg{fill:currentColor;opacity:1}
+/* si riempie dal basso, come un liquido (primo reel, 10) */
+.stella.piena svg{animation:riempi .5s var(--ease)}
+@keyframes riempi{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
 
 /* Briscola: le carte napoletane (mazzi.js), più alte delle francesi; nelle frasi il colore del seme */
 .s-c{--s:#d7261e}
@@ -1200,3 +1225,25 @@ label.row{cursor:pointer}
 .occ-g.ap .giu{visibility:visible}
 .occ-g.ap .su{visibility:hidden}
 .occ-g .reveal{animation:none;padding:22px 16px}
+/* telefoni bassi (0.31.0): meno vuoti, così la schermata sta tutta senza scorrere anche in 12 */
+@media (max-height:760px){
+  .top{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:4px}
+  .stage{gap:10px;padding-top:4px;padding-bottom:4px}
+  .actions{gap:8px;padding-top:8px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  .btn.big,.tocca{min-height:62px}
+  .btn.big{font-size:22px}
+  .btn{min-height:52px;padding:8px 16px}
+  .row,.blk,.field{padding-top:8px;padding-bottom:8px}
+  .blk>span{margin-bottom:6px}
+  .row small{line-height:1.3}
+  .row.nomi .btn{min-height:46px}
+  .card{min-height:min(36vh,340px);padding:16px 20px}
+  .duo{min-height:min(38vh,380px)}
+  .duo div{padding:12px 16px}
+  .who{padding:16px}
+  .wheel{width:min(84vw,390px)}
+  .list{gap:6px;padding:0 0 6px}
+  .pill{min-height:42px}
+  .team{padding:10px 14px}
+  .res{gap:6px}
+}

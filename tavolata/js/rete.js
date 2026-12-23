@@ -547,7 +547,11 @@ T.rete.entra = (codice, subito) => T.casa(T.screen('Entra con un codice', `<div 
   cod.addEventListener('click', () => cod.select());   // toccandolo si riscrive: 4 lettere ci sono già
   cod.addEventListener('input', () => { cod.value = cod.value.toUpperCase().replace(/[^A-Z]/g, ''); });
   const dentro = el.querySelector('#dentro');
-  dentro.onclick = async () => {
+  // un'entrata alla volta (chi ha già un nome entra da solo, e magari tocca anche il tasto), e se
+  // intanto uno è tornato indietro resta fuori
+  let va = false;
+  dentro.onclick = async () => { if (va) return; va = true; await prova(); va = false; };
+  const prova = async () => {
     const s = cod.value, nome = el.querySelector('#mio').value.trim().replace(/\s+/g, ' ');
     if (s.length !== 4) return T.avviso('Il codice ha <b>4 lettere</b>');
     if (!nome) return T.avviso('Scrivi il tuo nome');
@@ -559,6 +563,7 @@ T.rete.entra = (codice, subito) => T.casa(T.screen('Entra con un codice', `<div 
     T.set('mio-nome', nome);
     // rientrando si tiene il posto nella fila
     try { await manda(`${s}/gente/${io}`, { nome, t: (x.gente && x.gente[io] && x.gente[io].t) || Date.now() }); } catch (e) { return T.avviso('Niente internet: riprova'); }
+    if (!dentro.isConnected) { if (!(x.gente && x.gente[io])) manda(`${s}/gente/${io}`, null).catch(() => {}); return; }
     ospite(s, x.gioco, !!x.a && !x.a[io] && x.host !== io);
   };
   if (subito && T.get('mio-nome')) dentro.click();

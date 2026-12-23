@@ -5,9 +5,11 @@
 //   Botta e risposta: la risposta che piace di più
 //   Chi l'ha scritto?: di chi è questa risposta
 //   Due verità e una bugia: qual è la bugia
+// In fondo i Bigliettini, che non si votano: una storia a pezzi, ognuno scrive senza leggere quelli prima
 const LUNGO = 90;
 const via = (st, k) => (st.via || []).includes(k);
 const posti = st => st.nomi.map((_, k) => k);
+const contano = (st, chi, cosa) => `<p class="nota" data-vivo>${chi.length ? `Manca${chi.length > 1 ? 'no' : ''} ${chi.length > 4 ? `<b>${chi.length}</b> persone` : `<b>${elenco(chi.map(k => T.esc(st.nomi[k])))}</b>`}` : cosa}</p>`;
 const elenco = l => l.join(', ').replace(/, ([^,]+)$/, ' e $1');
 
 // o: mazzo; giri (le scelte, se si gioca a giri); testo(st): cosa si legge mentre si scrive; campi: [[titolo, esempio]…];
@@ -107,7 +109,6 @@ const fatto = (g, o) => {
         el.querySelector('.stage').classList.add('alto');
       }];
   };
-  const contano = (st, chi, cosa) => `<p class="nota" data-vivo>${chi.length ? `Manca${chi.length > 1 ? 'no' : ''} ${chi.length > 4 ? `<b>${chi.length}</b> persone` : `<b>${elenco(chi.map(k => T.esc(st.nomi[k])))}</b>`}` : cosa}</p>`;
 
   g.scena = (st, j, capo) => {
     if (st.fase === 'fine') {
@@ -245,4 +246,92 @@ fatto({
   punti: (v, voti, p) => { voti.forEach((x, k) => { if (x === v.g) p[k]++; }); p[v.di] += presi(voti, v.g).length; },
   dice: (st, v, i) => i === v.g ? 'la bugia' : 'vera'
 });
+
+// ---- Bigliettini (0.31.0): il gioco di carta che si piega. Ognuno col suo telefono i foglietti sono tanti
+// quanti voi e girano insieme; con un telefono solo è uno, che passa di mano.
+// [domanda, esempio, come si legge nella storia, cosa ci va se chi scriveva è uscito]
+const PEZZI = [
+  ['Chi?', 'Uno famoso, o uno di voi', '', 'Un tizio qualunque'],
+  ['Con chi?', 'Un altro, più strano possibile', 'insieme a', 'sua cugina'],
+  ['Dove erano?', 'Nel bagno del treno', 'erano', 'in un posto segreto'],
+  ['Cosa facevano?', 'Pettinavano le capre', 'e intanto', 'non facevano niente'],
+  ['Cosa ha detto il primo?', 'Io qui non ci torno più', 'Il primo ha detto:', 'Boh'],
+  ['Cosa ha risposto l\'altro?', 'Te l\'avevo detto io', 'L\'altro ha risposto:', 'Va bene'],
+  ['Cosa ha detto la gente?', 'Chiamate qualcuno!', 'La gente ha detto:', 'Mah'],
+  ['Com\'è finita?', 'Si sono sposati a Las Vegas', 'Ed è finita così:', 'non si sa come']
+];
+const bg = {
+  id: 'biglietti', min: 3, max: 30, name: 'Bigliettini', color: 'sand', meta: 'Da 3 · chi, dove, con chi: storie assurde',
+  icon: T.icon('<path d="M20 6h60v26H20zM20 37h60v26H20z"/><path d="M20 68h60v26l-10-7-10 7-10-7-10 7-10-7-10 7z" opacity=".55"/>'),
+  rules: '<ol><li>Ognuno risponde a una domanda: <b>chi?</b> con chi? dove? cosa facevano?</li><li>Il foglietto si <b>piega</b> e passa a un altro: nessuno vede cosa c\'è scritto prima.</li><li>Alla fine si apre e si legge <b>ad alta voce</b>: la storia è assurda. Non vince nessuno, si ride e basta.</li></ol><p><b>Ognuno col suo telefono</b>: scrivete tutti insieme e i foglietti sono tanti quanti voi.</p>',
+  cosa: 'scrivono tutti insieme dal loro',
+  leggi: () => ({ tel: T.on('tel') })
+};
+bg.inizia = (cfg, nomi, prima) => ({
+  cfg, nomi, fase: 'scrivi', q: 0, fogli: cfg.tel ? nomi.length : 1, scritto: nomi.map(() => false), aperto: false,
+  turno: prima ? prima.turno : T.rnd(nomi.length), segreto: { t: Array.from({ length: cfg.tel ? nomi.length : 1 }, () => []) }
+});
+// chi arriva dopo non ha un foglietto: legge con gli altri e scrive dalla prossima
+bg.aggiungi = (st, nome) => { st.nomi.push(nome); st.scritto.push(true); };
+bg.mancano = st => st.fase !== 'scrivi' ? [] : posti(st).filter(k => k < st.fogli && !via(st, k) && !st.scritto[k]);
+// il foglio che si legge: una riga alla volta, a chi entra arrivano solo quelle già lette
+const righe = st => { st.storia = st.segreto.t[st.foglio].slice(0, st.riga); return true; };
+const gira = st => {
+  st.segreto.t.forEach(f => { f[st.q] = f[st.q] || PEZZI[st.q][3]; });
+  st.turno = (st.turno + 1) % st.nomi.length; st.aperto = false; st.suono = 'tic';
+  if (++st.q < PEZZI.length) { st.scritto = posti(st).map(k => st.cfg.tel && k >= st.fogli); return true; }
+  Object.assign(st, { fase: 'leggi', foglio: 0, riga: 1, suono: 'si' });
+  return righe(st);
+};
+const lettore = st => st.foglio % st.nomi.length;
+bg.mossa = (st, j, x, capo) => {
+  if (st.fase === 'leggi') {
+    if (x !== 'ok' || !(capo || j === lettore(st))) return;
+    st.suono = 'tic';
+    if (st.riga < PEZZI.length) st.riga++; else { st.foglio++; st.riga = 1; }
+    if (st.riga === PEZZI.length && st.foglio === st.fogli - 1) { st.finita = true; st.suono = 'vince'; }
+    return righe(st);
+  }
+  if (x === 'salta') return gira(st);
+  if (x === 'io') { if (j !== null) return; st.aperto = true; return true; }
+  const k = j === null ? st.turno : j;
+  if (!Array.isArray(x) || x[0] !== 't' || x.length !== 2 || k >= st.fogli && j !== null || st.scritto[k]) return;
+  const t = String(x[1]).replace(/\s+/g, ' ').trim().slice(0, LUNGO);
+  if (!t) return;
+  st.segreto.t[j === null ? 0 : (k + st.q) % st.fogli][st.q] = t;
+  if (j === null) return gira(st);
+  st.scritto[k] = true;
+  return bg.mancano(st).length ? 'resta' : gira(st);
+};
+bg.scena = (st, j, capo) => {
+  if (st.fase === 'leggi') {
+    const nome = st.nomi[lettore(st)], mio = j === lettore(st), pieno = st.riga === PEZZI.length;
+    const va = pieno ? 'Prossimo foglietto' : 'Apri un\'altra piega';
+    return [`<p class="fase giorno">${st.fogli > 1 ? `Foglietto ${st.foglio + 1} di ${st.fogli}: legge ${T.esc(nome)}` : 'Leggete ad alta voce'}</p>
+      <ol class="biglietto">${st.storia.map((t, i) => `<li${i === st.riga - 1 ? ' class="ora"' : ''}>${PEZZI[i][2]} <b>${T.esc(t)}</b></li>`).join('')}</ol>`,
+    st.finita ? T.fineTasti(capo) : j === null || mio ? `<button class="btn big" id="ok" data-x="ok">${va}</button>`
+      : `<p class="tocca">Legge ${T.esc(nome)}</p>${capo ? `<button class="btn alt" id="ok" data-x="ok">${va}</button>` : ''}`,
+    // storia lunga: si scende sulla riga appena aperta
+    el => { el.querySelector('.stage').classList.add('alto'); scrollTo(0, document.documentElement.scrollHeight); }];
+  }
+  const [dom, es] = PEZZI[st.q], giro = `<p class="fase giorno">Domanda ${st.q + 1} di ${PEZZI.length}</p>`, chiave = `${st.r}-b${st.q}`;
+  if (j === null && !st.aperto) {
+    const x = st.nomi[st.turno];
+    return [`${giro}<div class="who"><p class="lead">Passa il telefono ${T.ad(x)}</p><p class="n">${T.esc(x)}</p><p>Il foglietto è piegato: scrivi senza far vedere</p></div>`, '<button class="btn big" id="io" data-x="io">Sono io</button>'];
+  }
+  const manca = k => contano(st, bg.mancano(st).filter(x => x !== k), k === undefined ? 'Ci siete tutti' : 'Manchi solo tu!');
+  if (j !== null && st.scritto[j]) return [`${giro}<div class="who"><p class="lead">${j < st.fogli ? 'Piegato! Hai scritto' : 'Scrivono gli altri: tu dalla prossima'}</p><p class="scritto">${j < st.fogli ? T.esc(T.bozza(chiave)[0]) : ''}</p></div>${manca()}`, '<p class="tocca">Il foglietto sta per girare</p>'];
+  return [`${giro}${carta('', dom)}<label class="blk scrivo"><span>La tua risposta</span><textarea class="campo" rows="2" maxlength="${LUNGO}" placeholder="${es}" enterkeyhint="done"></textarea></label>${j === null ? '' : manca(j)}`,
+    '<button class="btn big" id="ok" disabled>Piega e passa</button>',
+    (el, tocca) => {
+      const t = el.querySelector('textarea'), ok = el.querySelector('#ok');
+      const manda = () => { if (ok.disabled) return; ok.disabled = true; ok.dataset.fermo = 1; tocca(['t', t.value]); };
+      t.value = j === null ? '' : T.bozza(chiave)[0] || ''; ok.disabled = !t.value.trim();
+      t.oninput = () => { ok.disabled = !t.value.trim(); if (j !== null) T.bozza(chiave, [t.value]); };
+      t.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); manda(); } };
+      ok.onclick = manda;
+      el.querySelector('.stage').classList.add('alto');
+    }];
+};
+T.scena.gioco(bg);
 }

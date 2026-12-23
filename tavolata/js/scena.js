@@ -60,6 +60,14 @@ const spoglia = h => {
 };
 // scarto: di quanto l'orologio di qui è avanti su quello di chi apre (si conta solo se è tanto)
 let scarto = 0;
+// i punti cambiati rotolano dal numero di prima, in ogni gioco (secondo reel, 2); poi tornano testo semplice
+let visti = { r: 0, v: [] };
+const rotola = st => {
+  const l = [...app.querySelectorAll('.res b.num')], v = l.map(b => b.textContent), prima = visti;
+  if (v.length !== st.nomi.length || v.some(x => !/^\d+$/.test(x))) return;
+  visti = { r: st.r, v };
+  if (prima.r === st.r) l.forEach((b, k) => { if (prima.v[k] !== undefined && prima.v[k] !== v[k]) { b.innerHTML = T.odo(v[k], prima.v[k]); T.roll(b); setTimeout(() => { b.textContent = v[k]; }, 950); } });
+};
 const disegna = (g, st, j, capo, manda, sopra) => {
   const nuovo = !ora || ora.g !== g || ora.st.r !== st.r || ora.st.n !== st.n, prima = ora;
   // le carte coperte: a chi entra arrivano da sole in st.mio, chi apre le prende dal suo stato
@@ -73,7 +81,10 @@ const disegna = (g, st, j, capo, manda, sopra) => {
     if (nuovo && g.effetto) g.effetto(app, st, j);
     return;
   }
+  // la stessa schermata che si aggiorna (un amico ha risposto): resta dove uno era sceso, se no torna su da sola
+  const y = prima && prima.g === g && prima.st.r === st.r && prima.st.fase === st.fase && prima.st.tocca === st.tocca ? scrollY : 0;
   T.view(T.screen(g.name, s, a + '<i hidden id="scena"></i>'), el => {
+    if (y) scrollTo(0, y);
     const tocca = x => { T.buzz(15); manda(x); };
     const clic = e => { const b = e.target.closest('[data-x]'); if (b && !b.disabled && !e.preso) { e.preso = true; tocca(b.dataset.x); } };   // preso: una riga di tasti dentro .actions sente il tocco due volte
     el.querySelectorAll('.stage,.actions').forEach(x => x.addEventListener('click', clic));
@@ -100,6 +111,7 @@ const disegna = (g, st, j, capo, manda, sopra) => {
     const id = setInterval(tempo, 100);
     return () => { clearInterval(id); if (smonta) smonta(); if (togli) togli(); };
   });
+  if (nuovo) rotola(st);
 };
 
 // ---- un telefono solo. Lo stato resta salvato: chiusa la pagina, dalla home si riprende (T.rete.torna)

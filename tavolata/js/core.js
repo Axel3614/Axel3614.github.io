@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.30.0';
+T.versione = '0.31.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -202,6 +202,20 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 // nascosta (T.pausa), e si riprende com'era (l'utente, 2026-12-21)
 const app = document.getElementById('app'), casa = document.getElementById('casa');
 const via = {};   // la pulizia della schermata di ognuno dei due posti
+// c'è altro sotto al tasto fisso? (la freccia)
+const altro = () => { const a = app.querySelector(':scope>.actions'); if (a) a.classList.toggle('altro', document.documentElement.scrollHeight - innerHeight - scrollY > 40); };
+window.addEventListener('scroll', altro, { passive: true });
+if (window.ResizeObserver) new ResizeObserver(altro).observe(app);
+// il tasto appena toccato: da lì nascono il gioco e i fogli (primo reel, 7; terzo reel, 2)
+let da = null;
+document.addEventListener('pointerdown', e => { const b = e.target.closest('button'); da = b && b.getBoundingClientRect(); }, true);
+T.nasce = tinta => {
+  if (!da) return;
+  app.style.setProperty('--da', `inset(${da.top}px ${innerWidth - da.right}px ${app.offsetHeight - da.bottom}px ${da.left}px round 22px)`);
+  app.style.setProperty('--tinta', tinta);
+  app.classList.add('nasce');
+};
+app.addEventListener('animationend', e => { if (e.animationName === 'nasce') app.classList.remove('nasce'); });
 const disegna = (el, html, mount) => {
   if (via[el.id]) { try { via[el.id](); } catch (e) {} via[el.id] = null; }
   el.innerHTML = html;
@@ -209,6 +223,7 @@ const disegna = (el, html, mount) => {
   if (mount) via[el.id] = mount(el) || null;
   T.pills(el);
   T.roll(el);
+  altro();
 };
 // quando si vede il gioco, fuori non resta niente: niente id doppi
 const mostra = gioco => { app.hidden = !gioco; casa.hidden = gioco; if (gioco) disegna(casa, ''); };
@@ -273,6 +288,8 @@ T.hold = (btn, fn, ms = 900) => {
   // da tastiera (Invio o spazio) non si può tenere premuto: vale il clic
   btn.addEventListener('click', e => { if (e.detail === 0) fn(); });
 };
+// toglie una riga: si chiude, poi fn ridisegna la lista (intanto non se ne toccano altre)
+T.togli = (el, fn) => { el.parentNode.style.pointerEvents = 'none'; el.classList.add('chiude'); setTimeout(fn, 180); };
 // con una stanza aperta, in alto anche la stanza: il QR, chi c'è, uscire (T.rete.foglio)
 const STANZA = '<button class="ib" data-act="stanza" aria-label="La stanza"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c0-4 2.8-6.4 6.5-6.4s6.5 2.4 6.5 6.4"/><path d="M15.5 4.7a3.6 3.6 0 0 1 0 6.6M18 14.2c2.2.9 3.5 2.9 3.5 5.8"/></svg></button>';
 const inStanza = () => { const v = !T.pausa && T.rete.viva(); return v && v.s; };
@@ -368,6 +385,8 @@ T.sheet = (html, label, mount) => {
   if (sheet.hidden) history.pushState({ tavolata: 'foglio' }, '');
   sheet.hidden = false;
   if (mount) mount(sheet);
+  const d = sheet.firstElementChild;
+  if (da) d.style.transformOrigin = `${(da.left + da.right) / 2 - d.offsetLeft}px ${(da.top + da.bottom) / 2 - d.offsetTop}px`;
   const c = sheet.querySelector('[data-close]');
   if (c) c.focus({ preventScroll: true });
 };
