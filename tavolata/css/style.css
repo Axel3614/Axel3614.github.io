@@ -396,6 +396,15 @@ label.row{cursor:pointer}
 .tv-una{display:grid;justify-items:center;gap:14px}
 .tv-una .cg{width:170px}
 .tv-una .cg>b{min-height:46px;font-size:24px}
+.tv-segni{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:0}
+.tv-segni span{padding:3px 9px;border-radius:9px;background:var(--bg3);font:700 15px/1.2 var(--f2)}
+.tv-segni b{color:var(--lemon)}
+.cg.dorso{background:var(--bg3)}
+.cg.dorso i{height:100%}
+#ciab{display:grid;gap:3px;min-height:52px}
+#ciab small{font:700 15px/1.1 var(--f2);color:var(--mut)}
+.tv-mano>div:not(.cg){text-align:center;font:800 16px/1.1 var(--f2)}
+.nn-zie{grid-template-columns:repeat(2,minmax(0,130px));justify-content:center}
 .tv-guida{display:grid;gap:12px}
 #sheet .cg b{color:var(--wine)}
 #sheet .cg.brutta b{color:#fff}
@@ -1463,3 +1472,26 @@ label.row{cursor:pointer}
   .team{padding:10px 14px}
   .res{gap:6px}
 }
+/* Chi l'ha scritto?: la risposta da dare a qualcuno, l'elenco da ricontrollare, e chi era davvero */
+#ab{display:grid;gap:12px}
+#ab .say{margin:4px 0}
+#ab .say small{font:700 16px/1 var(--f2);color:var(--mut)}
+.ab-ora{padding:18px 16px;border-radius:18px;background:var(--ink);color:var(--wine);font:700 25px/1.2 var(--f1);text-align:center;overflow-wrap:anywhere}
+.ab-nomi{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.ab-nomi .usato{opacity:.45}
+.ab-lista,.ab-svela{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.ab-lista button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--bg2);text-align:left}
+.ab-lista span,.ab-svela span{font:700 18px/1.25 var(--f2);overflow-wrap:anywhere}
+.ab-lista b{font:700 20px/1.1 var(--f1);color:var(--lemon)}
+.ab-svela li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 12px;padding:12px 14px;border-radius:16px;background:var(--bg2);border-left:8px solid var(--bg3)}
+.ab-svela li.si{border-color:var(--mint)}
+.ab-svela li.no{border-color:var(--coral)}
+.ab-svela b{font:700 23px/1.1 var(--f1);color:var(--lemon)}
+.ab-svela small{grid-column:1/-1;font:700 16px/1.25 var(--f2);color:var(--mut)}
+/* uno alla volta, per la suspense */
+@media (prefers-reduced-motion:no-preference){
+  .ab-svela b,.ab-svela small,.ab-punti{animation:scopre .4s calc(.6s + var(--i)*.9s) var(--ease) both}
+  .ab-svela li{animation:colora .3s calc(.6s + var(--i)*.9s) backwards}
+}
+@keyframes colora{from{border-color:var(--bg3)}}
+@keyframes scopre{from{opacity:0;transform:scale(.4)}}

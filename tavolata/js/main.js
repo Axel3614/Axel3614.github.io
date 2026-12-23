@@ -239,6 +239,8 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '<b>Chi l\'ha scritto?</b> rifatto: le risposte escono tutte insieme, dai un nome a ognuna e alla fine si scopre tutto. La tua non te la chiede più.',
+  '<b>Non svegliare la nonna</b>: dieci espansioni, più di 50 carte nuove. Il cane, le due zie, la ciabatta… O <b>A sorpresa</b>: ne esce una a caso.',
   '<b>Tavolo nuovo</b> per <b>Non svegliare la nonna</b> e <b>Ultima!</b>: carte grandi col disegno. Quelle che <b>brillano</b> si possono giocare.',
   '<b>Tocca una carta</b> e leggi cosa fa. Il mazzo si tocca per pescare.',
   '<b>Nomi chiari</b>: Salta, Attacca, Ruba, Annulla. Nelle regole («?») ci sono tutte le carte disegnate.',
