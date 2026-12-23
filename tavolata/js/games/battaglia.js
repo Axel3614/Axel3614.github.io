@@ -150,7 +150,7 @@ g.scena = (st, j, capo) => {
   const suo = p => mare(st.colpi[alt], null, { tocco: !p, piccolo: p, ult: u && u.t === io ? u.c : -1 }), mioM = p => mare(st.colpi[io], st.mio, { piccolo: p, ult: u && u.t === alt ? u.c : -1 });
   return [`<p class="frase">${u ? `${u.t === io ? 'Hai sparato' : `${nome(u.t)} spara`} in ${riga}` : riga}</p>
     ${spara ? suo(false) : mioM(false)}
-    <div class="sotto"><div><p class="lead">${spara ? 'Il tuo mare' : `Il mare di ${nome(alt)}`}</p>${spara ? mioM(true) : suo(true)}</div><div><p class="lead">Navi di ${nome(alt)}</p>${flotta(st.giu[alt])}</div></div>`,
+    <div class="sottomare"><div><p class="lead">${spara ? 'Il tuo mare' : `Il mare di ${nome(alt)}`}</p>${spara ? mioM(true) : suo(true)}</div><div><p class="lead">Navi di ${nome(alt)}</p>${flotta(st.giu[alt])}</div></div>`,
   spara ? '<p class="tocca">Tocca dove sparare</p>' : T.toccaRiga(st), alto];
 };
 T.scena.gioco(g);

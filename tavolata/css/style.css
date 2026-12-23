@@ -132,6 +132,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lemon);outline-
 .reveal .w{font:700 clamp(36px,11vw,58px)/1.05 var(--f1);overflow-wrap:anywhere}
 .reveal .w.lunga{font-size:clamp(26px,7.6vw,38px);line-height:1.15}
 .reveal.bad{background:var(--red);color:#fff}
+/* i disegni dei ruoli dei Lupi: sempre lo stesso spazio, il viso in alto */
+.fig{display:block;width:100%;height:clamp(180px,calc(100vh - 412px),380px);height:clamp(180px,calc(100dvh - 412px),380px);object-fit:cover;object-position:50% 25%;border-radius:18px;background:var(--bg2)}
+.fig.bassa{height:clamp(150px,26vh,260px)}
+.fig.mini{float:left;width:84px;height:84px;margin:0 12px 4px 0;border-radius:14px}
+.reveal.con-fig{padding:12px 12px 20px}
+.figure{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;max-width:420px;width:100%;margin:0 auto}
+.figure:has(>:only-child){max-width:min(420px,calc(100vh - 400px));max-width:min(420px,calc(100dvh - 400px))}
+.figure figure{margin:0;text-align:center;font:700 20px/1.2 var(--f1)}
+.figure .fig{height:auto;aspect-ratio:1;margin-bottom:6px}
 /* ognuno col suo telefono: chi gioca si sa dalla stanza, non da qui */
 .stage:has(#tel[aria-checked=true]) :is(.row:has([data-act=nomi]),.un-tel,.row:has(#n)){display:none}
 
@@ -689,6 +698,8 @@ label.row{cursor:pointer}
 .conto:active{transform:scale(.96)}
 .conto b{font:700 19px/1.15 var(--f1);overflow-wrap:anywhere}
 .conto .num{font:800 clamp(24px,7.4vw,32px)/1.1 var(--f2)}
+/* i milioni: più è lunga la cifra (--n), più è piccola, se no esce dal riquadro */
+.conti .num{font-size:min(clamp(24px,7.4vw,32px),calc((min(100vw,640px)/2 - 64px)/(var(--n,1)*.6)))}
 .conto.sotto .num{justify-self:start;background:var(--wine);color:#ff8a7a;border-radius:10px;padding:0 8px}
 .conto.solo{min-height:0;grid-template-columns:1fr auto;align-items:center;font-weight:800}
 .conto.solo .num{font-size:24px}
@@ -840,6 +851,12 @@ label.row{cursor:pointer}
 .sco .otto-nota{min-height:2.7em;display:grid;align-content:center}
 .sco-mano{display:flex;justify-content:center;align-items:flex-end;gap:10px;padding-top:4px}
 .sco-mano .oc{--w:max(56px,min(120px,calc((min(100vw,640px) - 52px)/3),calc((100dvh - var(--fissi) - var(--righe)*(var(--wt)*1.6 + 10px))/1.6)));transition:transform .15s var(--ease)}
+/* Scopone: più di cinque carte in mano vanno su due righe */
+.sco.piena{--file:1}
+.sco.file{--file:2;--max:clamp(60px,calc((100dvh - 560px)*.3),110px)}
+.sco.file.due{--max:clamp(48px,calc((100dvh - 560px)*.25),90px)}
+.piena .sco-mano{flex-wrap:wrap;align-content:flex-end;gap:8px}
+.piena .sco-mano .oc{--w:max(44px,min(100px,calc((min(100vw,560px) - 66px)/5),calc((100dvh - var(--fissi) - 10px - var(--righe)*(var(--wt)*1.6 + 10px))/(1.6*var(--file)))))}
 .sco-mano .sel{transform:translateY(-8px);box-shadow:0 0 0 4px var(--lemon),0 6px 14px #0008}
 .sco-conti{width:100%;border-collapse:separate;border-spacing:0 4px;table-layout:fixed;font:700 19px/1.2 var(--f1)}
 .sco-conti th{text-align:left;font:800 17px/1.2 var(--f2);color:var(--mut);padding:0 4px;overflow:hidden;text-overflow:ellipsis}
@@ -1070,8 +1087,8 @@ label.row{cursor:pointer}
 .mare.piccolo{width:100%;max-width:200px;gap:1px;padding:4px;border-radius:12px}
 .mare.piccolo>*{border-radius:3px}
 .mare.piccolo .c::after,.mare.piccolo .x::after{font-size:14px}
-.sotto{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:start}
-.sotto .lead,.mari .lead{margin:0 0 4px;font-size:16px;line-height:1.2}
+.sottomare{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:start}
+.sottomare .lead,.mari .lead{margin:0 0 4px;font-size:16px;line-height:1.2}
 .flotta{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px}
 .flotta span{display:flex;gap:2px}
 .flotta i{width:18px;height:18px;border-radius:4px;background:#d9e2e8}
@@ -1089,6 +1106,25 @@ label.row{cursor:pointer}
 .dama .sel b,.dama .deve b{box-shadow:0 0 0 3px var(--ink),inset 0 -4px 0 #0004}
 .dama .deve b{animation:batti .6s ease-in-out infinite alternate}
 .dama .via b{opacity:.35}
+/* scacchi: la tavola della dama, coi pezzi disegnati */
+.tav:has(.scac){position:relative}
+.scac button.chiara{background:#e9d3b4}
+.scac button.ult{background:#b98a4e}
+.scac button.chiara.ult{background:#e8bd7a}
+.scac button.sel{background:var(--c)}
+.dama.scac .scp,.promo .scp{width:92%;aspect-ratio:1;border-radius:0;box-shadow:none;background:none;color:var(--lemon)}
+.dama.scac .scp.c1,.promo .scp.c1{color:var(--pink)}
+.scp svg{width:100%;height:100%;display:block;overflow:visible}
+.scp path,.scp circle{fill:currentColor;stroke:#3a1620;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+.scp .o{fill:#3a1620;stroke:none}
+.dama.scac .sel .scp path,.dama.scac .sel .scp circle:not(.o){fill:#fff}
+.dama.scac .sel b{box-shadow:none}
+.dama.scac .presa::after{width:88%;background:none;border:4px solid var(--c);box-shadow:0 0 0 2px #3a1620}
+.dama.scac .meta:not(.presa)::after{box-shadow:0 0 0 2px #3a1620}
+.scac .scacco{background:var(--red)!important}
+.allarme{color:var(--red)}
+.promo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:8px;padding:12px;border-radius:20px;background:var(--bg3);box-shadow:0 8px 30px #000a;z-index:2}
+.promo button{width:64px;height:64px;padding:4px;border-radius:14px;background:#e9d3b4;display:grid;place-items:center}
 .dama .meta::after{content:"";position:absolute;width:36%;aspect-ratio:1;border-radius:50%;background:var(--c)}
 /* «Scegli tu!» */
 .fl.caso{background:var(--sky);color:var(--wine);box-shadow:none}

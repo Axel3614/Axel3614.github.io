@@ -4,7 +4,8 @@
 // sul tavolo: si prende la carta uguale o quelle che sommate fanno lo stesso
 // numero; chi porta via tutto fa scopa. Finito il mazzo si contano carte,
 // denari, settebello, primiera e scope: vince chi arriva a 11. Un telefono solo
-// come in Briscola, o ognuno col suo (rete.js); in 4 a coppie. La partita resta
+// come in Briscola, o ognuno col suo (rete.js); in 4 a coppie, anche a Scopone
+// (dieci carte a testa e niente sul tavolo: s.scopone). La partita resta
 // salvata (tavolata:scopa).
 const { kk, nome, carta } = T.nap;
 const { COL, coppie, lati, sq, dopo, nomeSq } = T.coppie;
@@ -29,9 +30,9 @@ const prese = (k, tav) => {
 
 const salva = s => { if (!T.rete.ospite(s)) T.set('scopa', s); };
 const g = {
-  id: 'scopa', min: 2, max: 4, squadre: 4, telefoni: true, name: 'Scopa', color: 'orange', meta: 'Da 2 a 4 · si arriva a 11, in 4 a coppie',
+  id: 'scopa', min: 2, max: 4, squadre: 4, telefoni: true, name: 'Scopa', color: 'orange', meta: 'Da 2 a 4 · fino a 11 punti, in 4 anche Scopone',
   icon: T.icon('<path d="M45 2h10v38H45zM31 44h38v9H31zM31 57h10l-5 41H19zM45 57h10v41H45zM59 57h10l12 41H64z"/>'),
-  rules: '<ol><li>Gioca una carta e prendi dal tavolo quella <b>uguale</b>, o quelle che <b>sommate</b> fanno lo stesso numero.</li><li>Non prendi niente? La tua carta <b>resta sul tavolo</b>.</li><li>Porti via <b>tutto</b>? È <b>scopa</b>: un punto!</li><li>Finito il mazzo, un punto a chi ha <b>più carte</b>, <b>più denari</b>, il <b>settebello</b> (7 di denari) e la <b>primiera</b>. Vince chi arriva a <b>11</b>.</li></ol><p>Se c\'è la carta uguale si prende quella, non la somma. Primiera: conta la carta migliore di ogni seme. Dalla migliore: <b>7, 6, asso</b>, 5, 4, 3, 2, figure. In 4 si gioca a coppie.</p>'
+  rules: '<ol><li>Gioca una carta e prendi dal tavolo quella <b>uguale</b>, o quelle che <b>sommate</b> fanno lo stesso numero.</li><li>Non prendi niente? La tua carta <b>resta sul tavolo</b>.</li><li>Porti via <b>tutto</b>? È <b>scopa</b>: un punto!</li><li>Finito il mazzo, un punto a chi ha <b>più carte</b>, <b>più denari</b>, il <b>settebello</b> (7 di denari) e la <b>primiera</b>. Vince chi arriva a <b>11</b>.</li></ol><p>Se c\'è la carta uguale si prende quella, non la somma. Primiera: conta la carta migliore di ogni seme. Dalla migliore: <b>7, 6, asso</b>, 5, 4, 3, 2, figure. In 4 si gioca a coppie, anche a <b>Scopone</b>: dieci carte a testa e tavolo vuoto.</p>'
 };
 
 g.start = () => {
@@ -47,22 +48,23 @@ const setup = () => {
   const c = T.get('scopa:opz', {});
   T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}
     ${T.quanti('n', Math.max(2, Math.min(4, c.n || 2)), 2, 4)}${T.rete.riga(c.tel)}
+    <label class="row" for="scopone"><span>Scopone<small>Solo in 4: dieci carte a testa e tavolo vuoto</small></span>${T.sw('scopone', c.scopone)}</label>
   </div><p class="nota">Vince chi arriva a <b>${TRAGUARDO} punti</b>. <span class="un-tel">In 4 si gioca a coppie: ${T.coppie.testo()}.</span></p>`,
   `<button class="btn big" id="go">Inizia</button>`), el => {
     T.rete.tasto(el, '#go', 'Inizia');   // con l'interruttore acceso il tasto dice «Apri la stanza»
     el.querySelector('#go').onclick = () => {
-      const n = T.num('n'), tel = T.on('tel');
-      T.set('scopa:opz', { n, tel });
-      if (tel) T.rete.apri(g, 2, (nomi, ids, io, stanza) => mostra({ ...mano(nomi), rete: { stanza, ids } })); else mostra(mano(T.names(n)));
+      const n = T.num('n'), tel = T.on('tel'), scopone = T.on('scopone');
+      T.set('scopa:opz', { n, tel, scopone });
+      if (tel) T.rete.apri(g, 2, (nomi, ids, io, stanza) => mostra({ ...mano(nomi, null, undefined, scopone), rete: { stanza, ids } })); else mostra(mano(T.names(n), null, undefined, scopone));
     };
   });
 };
 
 // una mano nuova. Con tre o quattro re sul tavolo si ridanno le carte (nessuno potrebbe più fare scopa)
-const mano = (nomi, tot, primo = T.rnd(nomi.length)) => {
-  const s = { nomi, tocca: primo, primo, fase: 'copri', ultimo: -1, nuova: '' };
-  do { s.mazzo = T.shuffle(T.nap.tutte); s.tavolo = s.mazzo.splice(-4); } while (s.tavolo.filter(k => k[0] === 'R').length > 2);
-  s.mani = nomi.map(() => s.mazzo.splice(-3));
+const mano = (nomi, tot, primo = T.rnd(nomi.length), scopone) => {
+  const s = { scopone: !!scopone && nomi.length === 4, nomi, tocca: primo, primo, fase: 'copri', ultimo: -1, nuova: '' };
+  do { s.mazzo = T.shuffle(T.nap.tutte); s.tavolo = s.scopone ? [] : s.mazzo.splice(-4); } while (s.tavolo.filter(k => k[0] === 'R').length > 2);
+  s.mani = nomi.map(() => s.mazzo.splice(s.scopone ? -10 : -3));
   s.prese = Array.from({ length: lati(s) }, () => []);
   s.scope = s.prese.map(() => 0); s.tot = tot || s.prese.map(() => 0);
   s.log = `Comincia @${primo}`;
@@ -130,22 +132,24 @@ g.mossa = (s, m) => {
 
 g.caso = s => T.rnd(s.mani[s.tocca].length) * 100;   // per chi non risponde (T.rete.partita)
 
+const titolo = s => s.scopone ? 'Scopone' : g.name;
+
 // le carte sul tavolo. presa: quelle scelte, altre: quelle che si potrebbero prendere
 const tavolo = (s, presa = [], altre = []) => s.tavolo.map(k => altre.includes(k)
   ? `<button class="oc np ${presa.includes(k) ? 'sel' : 'puo'}" data-t="${k}" aria-label="${nome(k)}" aria-pressed="${presa.includes(k)}">${T.nap.svg(k)}</button>`
   : carta(k, k === s.nuova && s.fase === 'copri' && !piano.matches ? ' nuova' : '')).join('')
-  || `<p class="sco-vuoto">${s.fase === 'copri' ? '<b>Scopa!</b>' : 'Il tavolo è vuoto'}</p>`;
+  || `<p class="sco-vuoto">${s.fase === 'copri' && s.ultimo >= 0 ? '<b>Scopa!</b>' : 'Il tavolo è vuoto'}</p>`;
 // da 6 carte in su il tavolo va su due righe; --col: quante per riga
 const sco = (s, dentro, cl = '') => { const n = s.tavolo.length, due = n > 5; return `<div class="sco${due ? ' due' : ''}${cl}" style="--col:${Math.max(3, due ? Math.ceil(n / 2) : n)}"><div class="sco-tav" id="tav">${tavolo(s)}</div>${dentro}</div>`; };
 
 // quante carte restano e le scope; sul proprio telefono (j) «tu» e gli altri, in coppia «voi» e «loro»
 const conto = (s, j) => {
   const di = q => j === undefined ? nomeSq(s, q) : q === sq(s, j) ? (coppie(s) ? 'voi' : 'tu') : coppie(s) ? 'loro' : nomeSq(s, q);
-  return `<p class="nota">Mazzo: <b>${s.mazzo.length}</b>${s.scope.some(Boolean) ? ` · Scope: ${s.scope.map((x, q) => x ? `${di(q)} <b>${x}</b>` : '').filter(Boolean).join(', ')}` : ''}</p>`;
+  return `<p class="nota">${s.scopone ? `Carte in mano: <b>${s.mani[s.tocca].length}</b>` : `Mazzo: <b>${s.mazzo.length}</b>`}${s.scope.some(Boolean) ? ` · Scope: ${s.scope.map((x, q) => x ? `${di(q)} <b>${x}</b>` : '').filter(Boolean).join(', ')}` : ''}</p>`;
 };
 
 // la copertina tra un turno e l'altro: il tavolo e cos'è successo, non le carte in mano
-const copri = s => T.view(T.screen(g.name, `${sco(s, '')}
+const copri = s => T.view(T.screen(titolo(s), `${sco(s, '')}
   <p class="otto-log" aria-live="polite">${T.frase(s.log, s.nomi, kk)}</p>
   ${conto(s)}
   <div class="who corto"><p class="lead">Passa il telefono ${T.ad(s.nomi[s.tocca])}</p><p class="n">${T.esc(s.nomi[s.tocca])}</p></div>`,
@@ -158,8 +162,8 @@ const copri = s => T.view(T.screen(g.name, `${sco(s, '')}
 const turno = (s, j, mossa) => {
   const tel = T.rete.tel(s), mio = j === s.tocca;
   let sel = null, modi = [], q = 0;   // la carta toccata, le prese possibili e quella scelta
-  T.view(T.screen(g.name, sco(s, `<div class="otto-nota"><p id="no" aria-live="polite">${tel ? T.frase(s.log, s.nomi, kk) : 'Tocca una delle tue carte'}</p></div>${tel ? conto(s, j) : ''}
-    <div class="sco-mano">${s.mani[j].slice().sort((a, b) => ordine(a) - ordine(b)).map(k => `<button class="oc np" data-k="${k}" aria-label="${nome(k)}" ${mio ? 'aria-pressed="false"' : 'disabled'}>${T.nap.svg(k)}</button>`).join('')}</div>`, tel ? ' turno tel' : ' turno'),
+  T.view(T.screen(titolo(s), sco(s, `<div class="otto-nota"><p id="no" aria-live="polite">${tel ? T.frase(s.log, s.nomi, kk) : 'Tocca una delle tue carte'}</p></div>${tel ? conto(s, j) : ''}
+    <div class="sco-mano">${s.mani[j].slice().sort((a, b) => ordine(a) - ordine(b)).map(k => `<button class="oc np" data-k="${k}" aria-label="${nome(k)}" ${mio ? 'aria-pressed="false"' : 'disabled'}>${T.nap.svg(k)}</button>`).join('')}</div>`, (tel ? ' turno tel' : ' turno') + (s.mani[j].length > 5 ? ' piena file' : s.mani[j].length > 3 ? ' piena' : '')),
     tel ? T.rete.tocca(s, j) : '<button class="btn big" id="gioca" disabled>Gioca</button>'), el => {
     el.querySelector('.stage').classList.add('otto');
     if (!mio) return;
@@ -197,7 +201,7 @@ const conta = s => {
   const pari = primi.length > 1, lead = fine ? (coppie(s) ? 'Vincono la partita' : 'Vince la partita') : `${pari ? 'Dopo questa mano' : 'In testa'} · si arriva a ${TRAGUARDO}`;
   if (!s.suonato) { [523, 659, 784, 1046].slice(0, fine ? 4 : 2).forEach((f, i) => setTimeout(() => T.tone(f, .15), i * 110)); T.buzz(fine ? [40, 40, 80] : 40); s.suonato = true; salva(s); }
   const cella = (v, x, pt) => `<td${pt ? ' class="si"' : ''}>${v === 'Settebello' ? (x ? kk('7d') : '–') : v === 'Primiera' && !x ? '–' : x}</td>`;
-  T.view(T.screen(g.name, `<div class="who corto"><p class="lead">${lead}</p><p class="n vince" style="--c:var(--${pari ? 'ink' : COL[primi[0]]})">${pari ? 'Pari!' : nomeSq(s, primi[0])}</p></div>
+  T.view(T.screen(titolo(s), `<div class="who corto"><p class="lead">${lead}</p><p class="n vince" style="--c:var(--${pari ? 'ink' : COL[primi[0]]})">${pari ? 'Pari!' : nomeSq(s, primi[0])}</p></div>
     <table class="sco-conti"><thead><tr><td></td>${s.tot.map((_, q) => `<th scope="col" style="--c:var(--${COL[q]})">${nomeSq(s, q)}</th>`).join('')}</tr></thead>
     <tbody>${s.conti.map(([v, l, pt]) => `<tr><th scope="row">${v}</th>${l.map((x, q) => cella(v, x, pt[q])).join('')}</tr>`).join('')}</tbody>
     <tfoot><tr><th scope="row">Punti</th>${s.punti.map(x => `<td>+${x}</td>`).join('')}</tr><tr><th scope="row">Totale</th>${s.tot.map(x => `<td>${x}</td>`).join('')}</tr></tfoot></table>`,
@@ -205,7 +209,7 @@ const conta = s => {
     : `<button class="btn big" id="ancora">${fine ? 'Nuova partita' : 'Un\'altra mano'}</button>${fine ? '<button class="btn alt" id="set">Cambia giocatori</button>' : ''}`), el => {
     if (T.rete.ospite(s)) return;
     // la mano dopo la comincia il vicino di chi ha cominciato questa
-    el.querySelector('#ancora').onclick = () => mostra({ ...mano(s.nomi, fine ? null : s.tot, dopo(s, s.primo)), rete: s.rete });
+    el.querySelector('#ancora').onclick = () => mostra({ ...mano(s.nomi, fine ? null : s.tot, dopo(s, s.primo), s.scopone), rete: s.rete });
     if (fine) el.querySelector('#set').onclick = setup;
   });
 };

@@ -66,7 +66,7 @@ const scegli = (accesi, n, L, cambia) => T.sheet(`<h3>Chi c'è nel villaggio?</h
   s.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
     const r = b.dataset.r, l = su(), via = l.includes(r);
     accesi = SPECIALI.filter(x => via ? l.includes(x) && x !== r && SERVE[x] !== r : l.includes(x) || x === r || x === SERVE[r]);
-    s.querySelector('#r-fa').innerHTML = `<b>${b.lastChild.textContent}</b> ${RUOLI[r].fa}`;
+    s.querySelector('#r-fa').innerHTML = `${T.figura(r, 'mini')}<b>${b.lastChild.textContent}</b> ${RUOLI[r].fa}`;
     disegna();
   });
   s.querySelector('[data-v=c]').onclick = () => { accesi = null; disegna(); };
@@ -150,13 +150,14 @@ const play = (cfg, names, ids, x) => {
       : r === 'taglie' ? ['Il tuo bersaglio', [taglia]] : r === 'ladro' ? ['Il nome', [tomba]] : ['', []];
   };
   let i = x ? x.i : 0;
+  T.figure(mazzo);
   const passa = () => { tieni('passa'); T.view(T.screen(g.name,
     `<div class="who"><p class="lead">Passa il telefono ${T.ad(names[i])}</p><p class="n">${nm(i)}</p><p class="count">${i + 1} di ${n}</p></div>`,
     `<button class="btn big" id="see">Sono io: mostra</button>`), el => { el.querySelector('#see').onclick = mostra; }); };
   const mostra = () => {
     const r = RUOLI[ruolo[i]], [t, l] = sa(i);
     T.tone(660, .1); // suono e colore uguali per tutti: diversi svelerebbero i lupi
-    T.view(T.screen(g.name, `<div class="reveal" style="--c:var(--lilac)"><p>Sei</p><p class="w${r.nome.length > 12 ? ' lunga' : ''}">${r.nome}</p><p class="fa">${r.fa}</p>
+    T.view(T.screen(g.name, `<div class="reveal con-fig" style="--c:var(--lilac)">${T.figura(ruolo[i])}<p>Sei</p><p class="w${r.nome.length > 12 ? ' lunga' : ''}">${r.nome}</p><p class="fa">${r.fa}</p>
       ${l.length ? `<p class="fa">${t}: <b>${l.map(nm).join(', ')}</b></p>` : ''}</div><p class="lead">Memorizza e non farti vedere.</p>`,
     `<button class="btn big" id="hide">Fatto, nascondi</button>`), el => {
       el.querySelector('#hide').onclick = () => { i++; i < n ? passa() : alNarratore(); };
@@ -466,6 +467,8 @@ const play = (cfg, names, ids, x) => {
     const l = [...js, ...amore];
     return (amore.length ? ` Per amore se ne va anche ${BB(amore)}.` : '') + (!cfg.svela || !l.length ? '' : l.length === 1 ? ` Era <b>${un(l[0])}</b>.` : ' ' + l.map(j => `${nm(j)} era <b>${un(j)}</b>`).join(', ') + '.');
   };
+  // il disegno di chi esce, quando il ruolo si svela
+  const figure = js => cfg.svela && js.length ? `<div class="figure">${js.map(j => `<figure>${T.figura(ruolo[j])}<figcaption>${RUOLI[ruolo[j]].nome}</figcaption></figure>`).join('')}</div>` : '';
   const note = l => l.filter(Boolean).map(x => `<p class="nota">${x}</p>`).join('');
   const zitti = (js, amore) => { const k = js.length + amore.length; return k ? `Da ora ${k > 1 ? 'non parlano' : 'non parla'} più.` : ''; };
 
@@ -498,7 +501,7 @@ const play = (cfg, names, ids, x) => {
     const altro = [s.torna >= 0 && vivo[s.torna] && `Torna nel villaggio ${B(s.torna)}, come semplice abitante: non può dire cosa ha visto.`, st.zitto >= 0 && vivo[st.zitto] && `Oggi ${B(st.zitto)} non parla e non vota.`].filter(Boolean).join(' ');
     narra(oggi(), (usciti.length ? `Stanotte ${usciti.length > 1 ? 'escono' : 'esce'} dal villaggio ${BB(usciti)}.${chiEra(usciti, amore)}`
       : notteN === 1 ? 'Prima notte tranquilla: <b>ci siete tutti</b>. Ma tra voi ci sono i lupi.' : 'Stanotte <b>non è uscito nessuno</b>!') + (altro && ` ${altro}`),
-    note([zitti(usciti, amore), sapere.length && `${sapere.join('. ')} (non dirlo!).`]), ...vai(poi('Si vota', voto)));
+    figure([...usciti, ...amore]) + note([zitti(usciti, amore), sapere.length && `${sapere.join('. ')} (non dirlo!).`]), ...vai(poi('Si vota', voto)));
   };
 
   // i poteri che si usano di giorno, quando vuole chi ce l'ha: [chi esce, cosa si legge, e poi?]
@@ -522,7 +525,7 @@ const play = (cfg, names, ids, x) => {
           const [js, testo, dopo] = p.fai(j, t);
           if (js.length) colpo();
           const [usciti, amore] = togli(js);
-          narra(oggi(), testo + chiEra(usciti, amore), note([zitti(usciti, amore)]), ...vai(dopo ? poi('Arriva la notte', dopo) : poi('Si vota', voto)));
+          narra(oggi(), testo + chiEra(usciti, amore), figure([...usciti, ...amore]) + note([zitti(usciti, amore)]), ...vai(dopo ? poi('Arriva la notte', dopo) : poi('Si vota', voto)));
         };
       });
   };
@@ -583,7 +586,7 @@ const play = (cfg, names, ids, x) => {
       [usciti, amore] = togli([j]);
       testo = `${B(j)} esce dal villaggio.${chiEra(usciti, amore)}${r === 'saggio' && st.senza ? ' Avete cacciato <b>il saggio</b>: il villaggio perde tutti i poteri!' : ''}`;
     }
-    narra(oggi(), testo, note([zitti(usciti, amore)]), ...vai(voti > 0 ? poi('Si vota ancora', voto) : poi('Arriva la notte', notte)));
+    narra(oggi(), testo, figure([...usciti, ...amore]) + note([zitti(usciti, amore)]), ...vai(voti > 0 ? poi('Si vota ancora', voto) : poi('Arriva la notte', notte)));
   };
 
   // il cacciatore e lo scienziato pazzo: appena escono, di notte o di giorno, portano con sé qualcuno
@@ -598,7 +601,7 @@ const play = (cfg, names, ids, x) => {
         ok.onclick = () => {
           colpo();
           const [usciti, amore] = togli(t);
-          narra(oggi(), `${boom ? 'Nell\'esplosione' : 'Con il cacciatore'} ${usciti.length > 1 ? 'escono' : 'esce'} ${BB(usciti)}.${chiEra(usciti, amore)}`, note([zitti(usciti, amore)]), ...vai(poi(tasto, avanti)));
+          narra(oggi(), `${boom ? 'Nell\'esplosione' : 'Con il cacciatore'} ${usciti.length > 1 ? 'escono' : 'esce'} ${BB(usciti)}.${chiEra(usciti, amore)}`, figure([...usciti, ...amore]) + note([zitti(usciti, amore)]), ...vai(poi(tasto, avanti)));
         };
       });
   };
@@ -610,7 +613,7 @@ const play = (cfg, names, ids, x) => {
     const [verbo, chiV] = FINE[w] || ['Vince', RUOLI[w].un], solo = chi('solitario');
     const loro = w === 'amanti' ? st.amanti : FINE[w] ? [] : tutti.filter(j => ruolo[j] === w);
     if (ids) T.rete.finale({ lead: verbo, w: chiV, p: tutti.map(j => `${names[j]}: ${RUOLI[ruolo[j]].nome}`).join(', ').slice(0, 900), bad: w === 'lupi' });
-    T.view(T.screen(g.name, `<div class="reveal${['lupi', 'solitario', 'assassino', 'piromane', 'setta'].includes(w) ? ' bad' : ''}" style="--c:var(--sky)"><p>${verbo}</p><p class="w${chiV.length > 14 ? ' lunga' : ''}">${chiV}</p>
+    T.view(T.screen(g.name, `<div class="reveal con-fig${['lupi', 'solitario', 'assassino', 'piromane', 'setta'].includes(w) ? ' bad' : ''}" style="--c:var(--sky)">${T.figura({ villaggio: 'abitante', lupi: 'lupo', amanti: 'cupido', nessuno: 'ladro' }[w] || w, 'bassa')}<p>${verbo}</p><p class="w${chiV.length > 14 ? ' lunga' : ''}">${chiV}</p>
       ${loro.length ? `<p class="fa"><b>${e(loro.map(nm))}</b></p>` : w === 'lupi' && solo >= 0 ? `<p class="fa">Ma non ${nm(solo)}: il lupo solitario vince solo se resta l'ultimo.</p>` : ''}</div>${elenco(' aperti')}`,
     `<button class="btn big" id="again">Nuova partita</button><button class="btn alt" id="set">Impostazioni</button>`), el => {
       el.querySelector('#again').onclick = () => ids ? T.rete.ancora() : play(cfg, names);

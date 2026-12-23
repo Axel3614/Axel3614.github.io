@@ -1,6 +1,6 @@
 {
 // Sfide a due: giochi da tavoliere per due sullo stesso telefono (Tris
-// fantasma, Quattro in fila, Reversi, Dama, Mulino), o ognuno col suo.
+// fantasma, Quattro in fila, Reversi, Dama, Scacchi, Mulino), o ognuno col suo.
 // Si scelgono i due tra i nomi della serata; dopo ogni partita c'è la
 // rivincita (comincia l'altro) o si cambia coppia. Le vittorie si contano
 // finché si resta nel gioco.
@@ -373,6 +373,114 @@ dama.gioca = ctx => {
   fai(null);
 };
 
+// ================= Scacchi =================
+// Regole vere, tutte: arrocco, presa al varco, promozione a scelta, scacco matto; patta per stallo,
+// pezzi insufficienti, 50 mosse senza mangiare né muovere pedoni, stessa posizione tre volte.
+// Un pezzo è {j, t, m}: t pedone, cavallo, alfiere, torre, donna, re; m: si è già mosso (per l'arrocco).
+const BASE = '<path d="M25 78h50v12H25z"/>';
+const PEZZI = {
+  p: ['pedone', '<path d="M39 46h22l-3 6c2 12 6 18 11 26H31c5-8 9-14 11-26z"/><circle cx="50" cy="32" r="15"/>'],
+  c: ['cavallo', '<path d="M35 78c0-18 13-22 14-34-6 5-10 9-16 9-5 0-9-4-9-9 2-10 12-17 17-23l2-11 9 8c15 2 25 16 25 34 0 11-4 18-4 26z"/><circle cx="47" cy="33" r="3" class="o"/>'],
+  a: ['alfiere', '<circle cx="50" cy="13" r="6"/><path d="M50 19c13 9 19 20 17 30-1 7-5 12-9 15l6 14H36l6-14c-4-3-8-8-9-15-2-10 4-21 17-30z"/><path d="M50 34v16M42 42h16"/>'],
+  t: ['torre', '<path d="M26 16h12v9h7v-9h10v9h7v-9h12v22l-8 8v24l6 8H28l6-8V46l-8-8z"/>'],
+  d: ['donna', '<path d="M20 32l14 16 3-27 13 23 13-23 3 27 14-16-9 46H29z"/><circle cx="20" cy="30" r="5"/><circle cx="37" cy="19" r="5"/><circle cx="63" cy="19" r="5"/><circle cx="80" cy="30" r="5"/>'],
+  r: ['re', '<path d="M50 7v22M40 15h20"/><path d="M50 32c-6-9-28-9-28 10 0 14 13 20 13 36h30c0-16 13-22 13-36 0-19-22-19-28-10z"/>']
+};
+const pezzo = (t, j) => `<b class="scp c${j}"><svg viewBox="0 0 100 100" aria-hidden="true">${PEZZI[t][1]}${BASE}</svg></b>`;
+const DRITTI = [[1, 0], [-1, 0], [0, 1], [0, -1]], STORTI = [[1, 1], [1, -1], [-1, 1], [-1, -1]], SALTI = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]];
+const VERSI = { c: SALTI, a: STORTI, t: DRITTI, d: [...DRITTI, ...STORTI], r: [...DRITTI, ...STORTI] };
+const scacchi = {
+  id: 'scacchi', min: 2, max: 2, name: 'Scacchi', color: 'mint', meta: 'In 2 · scacco matto al re dell\'altro',
+  icon: T.icon('<path d="M35 76c0-18 13-22 14-34-6 5-10 9-16 9-5 0-9-4-9-9 2-10 12-17 17-23l2-11 9 8c15 2 25 16 25 34 0 11-4 18-4 26z"/><path d="M24 80h54v13H24z"/>'),
+  rules: '<ol><li>Tocca un tuo pezzo: i <b>pallini</b> dicono dove può andare. Il re non può mai finire sotto attacco.</li><li>Se il tuo re è attaccato è <b>scacco</b>: devi rimediare subito.</li><li>Se non c\'è rimedio è <b>scacco matto</b>: ha vinto l\'altro.</li><li><b>Pedone in fondo</b>: diventa il pezzo che vuoi. <b>Arrocco</b>: tocca il re e poi due caselle di lato. Chi non è sotto scacco ma non può muovere fa <b>pari</b>.</li></ol>'
+};
+const passo = (i, r, c) => { const a = (i >> 3) + r, b = i % 8 + c; return a >= 0 && a < 8 && b >= 0 && b < 8 ? a * 8 + b : -1; };
+// la casella i è sotto tiro di j?
+const tiro = (cel, i, j) => {
+  const e = (k, tt) => k >= 0 && cel[k] && cel[k].j === j && tt.includes(cel[k].t);
+  if ([-1, 1].some(c => e(passo(i, j === 0 ? 1 : -1, c), 'p')) || SALTI.some(v => e(passo(i, ...v), 'c')) || VERSI.r.some(v => e(passo(i, ...v), 'r'))) return true;
+  return [[DRITTI, 'td'], [STORTI, 'ad']].some(([l, tt]) => l.some(v => { let k = passo(i, ...v); while (k >= 0 && !cel[k]) k = passo(k, ...v); return e(k, tt); }));
+};
+const scacco = (cel, j) => tiro(cel, cel.findIndex(p => p && p.j === j && p.t === 'r'), 1 - j);
+// cel dopo la mossa {da, a, pro: cosa diventa il pedone, via: chi si mangia, tor: [da, a] la torre dell'arrocco}
+const dopo = (cel, m) => {
+  const n = cel.slice();
+  if (m.via != null) n[m.via] = null;
+  n[m.a] = { ...n[m.da], m: 1, t: m.pro || n[m.da].t }; n[m.da] = null;
+  if (m.tor) { n[m.tor[1]] = { ...n[m.tor[0]], m: 1 }; n[m.tor[0]] = null; }
+  return n;
+};
+// le mosse permesse di j. al: la casella saltata dal pedone che ha appena fatto due passi (-1: nessuna)
+scacchi.mosse = (cel, j, al = -1) => {
+  const l = [], av = j === 0 ? -1 : 1, fondo = j === 0 ? 0 : 7;
+  const ped = m => m.a >> 3 === fondo ? [...'dtac'].forEach(pro => l.push({ ...m, pro })) : l.push(m);
+  cel.forEach((p, i) => {
+    if (!p || p.j !== j) return;
+    if (p.t === 'p') {
+      const u = passo(i, av, 0), d = passo(i, 2 * av, 0);
+      if (u >= 0 && !cel[u]) { ped({ da: i, a: u }); if (i >> 3 === (j === 0 ? 6 : 1) && !cel[d]) l.push({ da: i, a: d, al: u }); }
+      for (const c of [-1, 1]) { const a = passo(i, av, c); if (a >= 0 && (cel[a] ? cel[a].j !== j : a === al)) ped({ da: i, a, via: cel[a] ? a : passo(a, -av, 0) }); }
+      return;
+    }
+    for (const v of VERSI[p.t]) {
+      let a = passo(i, ...v);
+      while (a >= 0) { if (cel[a] && cel[a].j === j) break; l.push(cel[a] ? { da: i, a, via: a } : { da: i, a }); if (cel[a] || 'cr'.includes(p.t)) break; a = passo(a, ...v); }
+    }
+    if (p.t === 'r' && !p.m && i % 8 === 4 && !tiro(cel, i, 1 - j)) for (const [to, s] of [[i + 3, 1], [i - 4, -1]]) {
+      const q = cel[to], tra = s > 0 ? [i + 1, i + 2] : [i - 1, i - 2, i - 3];
+      if (q && q.t === 't' && q.j === j && !q.m && tra.every(k => !cel[k]) && !tiro(cel, i + s, 1 - j)) l.push({ da: i, a: i + 2 * s, tor: [to, i + s] });
+    }
+  });
+  return l.filter(m => !scacco(dopo(cel, m), j));
+};
+scacchi.dopo = dopo;
+scacchi.gioca = ctx => {
+  let cel = Array.from({ length: 64 }, (_, i) => i < 16 || i > 47 ? { j: i < 16 ? 1 : 0, t: i >> 3 === 1 || i >> 3 === 6 ? 'p' : 'tcadract'[i % 8], m: 0 } : null);
+  let cur = ctx.primo, al = -1, sel = -1, pro = null, calma = 0, ultima = [], nota = '';
+  const viste = {};
+  // la stessa posizione: pezzi, a chi tocca, chi può ancora arroccare o prendere al varco
+  const segna = tutte => { const k = cur + cel.map(p => p ? p.t + p.j + ('tr'.includes(p.t) ? p.m : '') : '.').join('') + (tutte.some(m => m.via != null && m.via !== m.a) ? al : ''); return viste[k] = (viste[k] || 0) + 1; };
+  const patta = tutte => {
+    const l = cel.filter(p => p && p.t !== 'r');
+    return !tutte.length ? 'Stallo: non può muovere' : !l.length || l.length === 1 && 'ac'.includes(l[0].t) ? 'Con questi pezzi nessuno può vincere' : calma >= 100 ? '50 mosse senza mangiare' : segna(tutte) >= 3 ? 'La stessa posizione per tre volte' : '';
+  };
+  const fai = esito => {
+    const finita = esito != null, tutte = finita ? [] : scacchi.mosse(cel, cur, al), sotto = scacco(cel, cur), mete = tutte.filter(m => m.da === sel).map(m => m.a);
+    const re = sotto ? cel.findIndex(p => p && p.j === cur && p.t === 'r') : -1;
+    ctx.vista(cur, `<div class="dama scac${ctx.mio === 1 ? ' gira' : ''}" style="--c:var(--${COL[cur]})">${cel.map((p, i) => {
+      const cls = [((i >> 3) + i % 8) % 2 ? '' : 'chiara', mete.includes(i) ? 'meta' + (p ? ' presa' : '') : '', i === sel ? 'sel' : '', i === re ? 'scacco' : '', ultima.includes(i) ? 'ult' : ''].filter(Boolean).join(' ');
+      return `<button data-i="${i}" class="${cls}" aria-label="Riga ${(i >> 3) + 1}, colonna ${i % 8 + 1}${p ? `, ${PEZZI[p.t][0]} di ${T.esc(ctx.nomi[p.j])}` : ''}${mete.includes(i) ? ', puoi andare qui' : ''}">${p ? pezzo(p.t, p.j) : ''}</button>`;
+    }).join('')}</div>${pro ? `<div class="promo">${[...'dtac'].map(t => `<button data-c="${t}" aria-label="${PEZZI[t][0]}">${pezzo(t, cur)}</button>`).join('')}</div>` : ''}`,
+    finita ? (esito >= 0 ? `Scacco matto!<small>Vince ${ctx.nome(esito)}</small>` : `<b>Patta!</b><small>${nota}</small>`)
+      : ctx.tocca(cur) + `<small>${pro ? 'cosa diventa il pedone?' : sotto ? '<b class="allarme">Scacco!</b> salva il re' : sel < 0 ? 'scegli un pezzo' : 'tocca dove va'}</small>`, finita, el => {
+      if (finita) return;
+      el.querySelectorAll('.promo button').forEach(b => b.onclick = () => muovi(pro.find(m => m.pro === b.dataset.c)));
+      el.querySelectorAll('.scac button').forEach(b => b.onclick = () => {
+        const i = +b.dataset.i, qui = tutte.filter(m => m.da === sel && m.a === i);
+        if (pro) { pro = null; sel = -1; return fai(null); }   // ci ripensa
+        if (qui.length > 1) { pro = qui; T.tone(660, .04); return fai(null); }
+        if (qui.length) return muovi(qui[0]);
+        if (!cel[i] || cel[i].j !== cur) return;
+        if (!tutte.some(m => m.da === i)) { T.tone(150, .12); T.buzz(30); T.avviso(sotto ? 'Sei sotto scacco: questo pezzo non può salvare il re' : 'Questo pezzo adesso non può muoversi'); return; }
+        sel = sel === i ? -1 : i; ultima = []; T.tone(660, .04); fai(null);
+      });
+    });
+    function muovi(m) {
+      suona(cur); if (m.via != null) T.buzz([40, 30, 40]);
+      calma = m.via != null || cel[m.da].t === 'p' ? 0 : calma + 1;
+      if (m.pro) setTimeout(() => T.tone(988, .16), 110);
+      cel = dopo(cel, m); al = m.al ?? -1; ultima = [m.da, m.a]; sel = -1; pro = null; cur = 1 - cur;
+      const l = scacchi.mosse(cel, cur, al);
+      if (!l.length && scacco(cel, cur)) { ctx.esito(1 - cur); return fai(1 - cur); }
+      nota = patta(l);
+      if (nota) { ctx.esito(-1); return fai(-1); }
+      if (scacco(cel, cur)) setTimeout(() => T.tone(784, .18), 110);
+      fai(null);
+    }
+  };
+  segna(scacchi.mosse(cel, cur)); fai(null);
+};
+
 // ================= Mulino =================
 // 24 punti su tre quadrati; i mulini sono le 16 file da tre
 const PM = [[0, 0], [3, 0], [6, 0], [1, 1], [3, 1], [5, 1], [2, 2], [3, 2], [4, 2], [0, 3], [1, 3], [2, 3], [4, 3], [5, 3], [6, 3], [2, 4], [3, 4], [4, 4], [1, 5], [3, 5], [5, 5], [0, 6], [3, 6], [6, 6]];
@@ -451,8 +559,8 @@ mulino.gioca = ctx => {
   fai(null);
 };
 
-dama.passi = mulino.passi = true;   // più tocchi per una mossa
-[tris, quattro, ribalta, dama, mulino].forEach(g => {
+dama.passi = scacchi.passi = mulino.passi = true;   // più tocchi per una mossa
+[tris, quattro, ribalta, dama, scacchi, mulino].forEach(g => {
   g.telefoni = true;
   g.start = () => scegli(g);
   g.riprendi = x => x.stanza ? g.tavolo(x.d, x.stanza, true) : solo(g, x);

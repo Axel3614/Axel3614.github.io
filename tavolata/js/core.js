@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.29.0';
+T.versione = '0.30.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -139,6 +139,10 @@ T.riprendi = (g, s, avanti, nuova) => T.view(T.screen(g.name, `<div class="who">
   if (s.rete) el.querySelector('#solo').onclick = () => { s.rete = undefined; avanti(); };
 });
 // "ad Anna", "a Bruno": la d davanti ai nomi che cominciano per a
+// il disegno di un ruolo dei Lupi. Stesso spazio per tutti, anche se manca: da lontano le carte sono uguali
+T.figura = (id, cl = '') => `<img class="fig ${cl}" src="ruoli/${id}.webp" alt="" decoding="sync">`;
+// caricati prima di mostrarli: un'attesa diversa farebbe capire chi ha cosa
+T.figure = ids => { for (const id of new Set(ids)) new Image().src = `ruoli/${id}.webp`; };
 T.ad = nome => /^a/i.test(String(nome).trim()) ? 'ad' : 'a';
 // a chi tocca quando lo sceglie l'app (lo psicologo, il delfino): a caso, ma
 // nessuno due volte finché non è toccato a tutti. Senza nomi: null

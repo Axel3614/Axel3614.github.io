@@ -9,7 +9,7 @@ const GROUPS = [
   ['Mimo, disegni e risate', ['indovina', 'chisono', 'canzoni', 'disegno', 'catena', 'delfino']],
   ['Quiz e numeri', ['quiz', 'occhio', 'primadopo']],
   ['Carte e tabelloni', ['fiera', 'settemezzo', 'cucu', 'briscola', 'scopa', 'otto', 'dubito', 'altobasso', 'cinquedadi', 'quadratini', 'tombola', 'oca']],
-  ['Sfide a due', ['battaglia', 'dama', 'quattro', 'ribalta', 'tris', 'mulino']],
+  ['Sfide a due', ['battaglia', 'scacchi', 'dama', 'quattro', 'ribalta', 'tris', 'mulino']],
   ['Strumenti da tavolo', ['punti', 'banca', 'primo', 'squadre', 'dadi', 'clessidra']]
 ];
 
@@ -237,14 +237,14 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>A squadre</b>: Il cappello, le stesse parole per tre giri.',
-  '<b>Coi dadi</b>: Dadi bugiardi e Cinque dadi.',
-  '<b>Con le carte</b>: Cucù, una carta sola e tre vite.',
-  '<b>Senza telefono in mano</b>: Né sì né no e Occhiolino assassino.',
-  '<b>Come sul quaderno</b>: I quadratini.'
+  '<b>Lupi</b>: ora ogni ruolo ha il suo disegno, tutti e 46.',
+  '<b>Lo vedi</b> sulla tua carta, quando qualcuno esce e alla fine.',
+  '<b>Scacchi</b>: gioco nuovo, nelle Sfide a due.',
+  '<b>Scopone</b>: si accende dentro la Scopa, se siete in 4.',
+  '<b>Banca</b>: chi va sotto zero vede di nuovo la sua cifra.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
-const NUOVI = ['fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino'];
+const NUOVI = ['fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi'];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');
   if (vista === T.versione) return;

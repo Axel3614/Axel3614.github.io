@@ -67,8 +67,9 @@ const play = (cfg, nomi, ids, x) => {
   const run = () => {
     T.inCorso = true;
     i = n; tieni();
-    // chi entra: i luoghi possibili sul suo telefono (servono soprattutto alla spia) e il suo segreto
-    if (ids) T.rete.tavolo(g, ids, j => ({ l: luoghi, s: sg[j] }));
+    // chi entra: i luoghi possibili sul suo telefono (servono soprattutto alla spia) e il suo segreto. I luoghi
+    // vanno col loro numero: 30 nomi non entrano sempre nei 600 caratteri, e il database rifiuta tutto (0.30.0)
+    if (ids) T.rete.tavolo(g, ids, j => ({ l: luoghi.map(x => T.data.spia.findIndex(p => p[0] === x)), s: sg[j] }));
     T.view(T.screen(g.name, `<div class="timer" id="tm">${fmt(left)}</div><div class="who"><p class="lead">${left < cfg.t * 60 ? 'Il tempo riparte. Domande!' : 'Fa la prima domanda'}</p>${left < cfg.t * 60 ? '' : `<p class="n">${T.esc(primo)}</p>`}<p>Non si rifà la domanda a chi te l'ha appena fatta.</p></div>
       <details class="dt"><summary>I luoghi possibili</summary><ul class="places">${luoghi.map(x => `<li>${T.esc(x)}</li>`).join('')}</ul></details>`,
       `<button class="btn big" id="acc">Accuso!</button><button class="btn alt" id="dice">La spia dice il luogo</button>`), el => {
@@ -167,7 +168,7 @@ g.via = (d, nomi, ids) => play(d.cfg, nomi, ids);
 // chi entra (con più telefoni), mentre si fanno le domande: i luoghi possibili, come la
 // tabella della scatola, e il suo segreto da rivedere. d arriva da fuori: solo testi, con T.esc
 g.tavolo = d => {
-  const l = Array.isArray(d.l) ? d.l.map(String) : [], mio = d.s && typeof d.s === 'object' ? d.s : null;
+  const l = Array.isArray(d.l) ? d.l.map(k => (T.data.spia[k] || [k])[0]).map(String) : [], mio = d.s && typeof d.s === 'object' ? d.s : null;
   T.view(T.screen(g.name, `<div class="who"><p class="lead">Fate domande a turno</p><p>Il tempo lo tiene chi ha aperto la stanza: per accusare, diteglielo.</p></div>
     <details class="dt" open><summary>I luoghi possibili</summary><ul class="places">${l.map(x => `<li>${T.esc(x)}</li>`).join('')}</ul></details>`,
   mio ? '<button class="btn alt" id="rivedi">Rivedi il tuo segreto</button>' : ''), el => {

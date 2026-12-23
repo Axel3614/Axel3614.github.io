@@ -68,16 +68,21 @@ const apriStanza = async gioco => {
 };
 
 // il segreto: prima la copertina (nessuno lo vede per caso), poi la carta
-const svela = (titolo, m, fatto) => T.view(T.screen(titolo,
+const svela = (titolo, m, fatto) => {
+  // nei Lupi il ruolo ha il suo disegno: si trova dal nome (le regole del database non fanno passare altro)
+  const fig = titolo === 'Lupi' && Object.keys(T.data.ruoli).find(k => T.data.ruoli[k].nome === m.w);
+  if (fig) T.figure([fig]);
+  T.view(T.screen(titolo,
   `<div class="who"><p class="lead">È arrivato il tuo segreto</p><p class="n">Tocca per vederlo</p><p>Non farlo vedere agli altri</p></div>`,
   `<button class="btn big" id="see">Mostra</button>`, false), el => {
   el.querySelector('#see').onclick = () => {
     // suono, vibrazione e colore uguali per tutti: chi è vicino capirebbe chi è il cattivo
     T.tone(660, .1); T.buzz(20); T.vista(String(m.w || ''));
-    T.view(T.screen(titolo, `<div class="reveal" style="--c:var(--sky)">${m.lead ? `<p>${T.esc(m.lead)}</p>` : ''}<p class="w${(m.w || '').length > 26 ? ' lunga' : ''}">${T.esc(m.w || '')}</p>${m.p ? `<p>${T.esc(m.p)}</p>` : ''}</div><p class="lead">Memorizza e non farti vedere.</p>`,
+    T.view(T.screen(titolo, `<div class="reveal${fig ? ' con-fig' : ''}" style="--c:var(--sky)">${fig ? T.figura(fig) : ''}${m.lead ? `<p>${T.esc(m.lead)}</p>` : ''}<p class="w${(m.w || '').length > (fig ? 12 : 26) ? ' lunga' : ''}">${T.esc(m.w || '')}</p>${m.p ? `<p>${T.esc(m.p)}</p>` : ''}</div><p class="lead">Memorizza e non farti vedere.</p>`,
       `<button class="btn big" id="hide">Fatto, nascondi</button>`, false), el2 => { el2.querySelector('#hide').onclick = fatto; });
   };
-});
+  });
+};
 
 T.rete = {};
 
@@ -372,12 +377,19 @@ T.rete.segni = (stanza, r, fn) => ascolta(stanza + '/a', v => {
   fn(l);
 }, '?orderBy=%22%24key%22&startAt=%22s%22&endAt=%22s~%22');
 T.rete.segno = (stanza, r, k, testo) => manda(`${stanza}/a/s${k}`, { n: r, ...spezza(testo) });
-// i pezzi lunghi (Telefono senza fili, 2026-12-21): il testo in parti da 600 lettere,
+// i pezzi lunghi (Telefono senza fili, 2026-12-21): il testo in parti da 599 lettere,
 // in a/<nome>_0, a/<nome>_1… (lead: quante parti, n: la partita), tutte insieme.
 // pezzi/pezziOra: solo le chiavi che cominciano con pre (in diretta o una volta)
 T.rete.pezzo = (stanza, nome, r, testo) => {
-  const parti = testo.match(/[\s\S]{1,600}/g) || [''];
+  const parti = T.rete.parti(testo);
   return manda(stanza + '/a', Object.fromEntries(parti.map((t, i) => [`${nome}_${i}`, { n: r, lead: String(parti.length), ...spezza(t) }])), 'PATCH');
+};
+// un testo lungo in parti che entrano in w + p: 599, non 600 (se spezza sposta un'emoji in p, lì ce ne
+// stanno 400 e il database rifiuta tutto), e mai a metà di un'emoji
+T.rete.parti = t => {
+  const l = [];
+  for (let i = 0; i < t.length || !i;) { const k = i + (/[\ud800-\udbff]/.test(t[i + 598]) ? 598 : 599); l.push(t.slice(i, k)); i = k; }
+  return l;
 };
 const tra = pre => `?orderBy=%22%24key%22&startAt=%22${encodeURIComponent(pre)}%22&endAt=%22${encodeURIComponent(pre)}~%22`;
 T.rete.pezzi = (stanza, pre, fn) => ascolta(stanza + '/a', v => fn(v || {}), tra(pre));

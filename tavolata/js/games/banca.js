@@ -61,7 +61,7 @@ const applica = (s, m, verso = 1) => {
 const conti = (s, prima) => {
   const ult = s.mosse.slice(-3).reverse(), ctx = banca(s);
   T.view(T.screen(g.name, `${segno(ctx.r)}<p class="nota">Tocca chi <b>incassa</b> o chi <b>paga</b></p>
-    <div class="conti">${s.nomi.map((nm, i) => `<button class="conto${s.saldi[i] < 0 ? ' sotto' : ''}" data-i="${i}" style="--c:var(--${COL[i % COL.length]})"><b>${T.esc(nm)}</b><span class="num">${T.odo(soldi(s.saldi[i]), prima ? soldi(prima[i]) : null)}</span></button>`).join('')}</div>
+    <div class="conti">${s.nomi.map((nm, i) => `<button class="conto${s.saldi[i] < 0 ? ' sotto' : ''}" data-i="${i}" style="--c:var(--${COL[i % COL.length]})"><b>${T.esc(nm)}</b><span class="num" style="--n:${soldi(s.saldi[i]).length}">${T.odo(soldi(s.saldi[i]), prima ? soldi(prima[i]) : null)}</span></button>`).join('')}</div>
     ${ult.length ? `<ul class="mosse" aria-label="Ultime mosse">${ult.map((m, k) => `<li${k ? '' : ' class="ult"'}>${frase(s, m)}</li>`).join('')}</ul>` : ''}`,
   `<div class="pair"><button class="btn alt" id="annulla"${s.mosse.length ? '' : ' disabled'}>Annulla l'ultima</button><button class="btn alt" id="nuova">Tieni premuto: nuova</button></div>`, false), el => {
     el.querySelector('.stage').classList.add('alto');
