@@ -341,6 +341,12 @@ label.row{cursor:pointer}
 .nn-mano .nuova{box-shadow:inset 0 0 0 3px var(--mint)}
 .nn-mano [aria-pressed=true]{background:var(--lemon);color:var(--wine);transform:translateY(-3px)}
 .nn-mano [aria-pressed=true] small{color:inherit}
+.nn-dolci{grid-template-columns:repeat(5,minmax(0,1fr))}
+.nn-dolci button{flex-direction:column;gap:2px;padding:6px 2px}
+.nn-tre>button{display:grid;gap:6px;padding:4px;border-radius:22px;text-align:center;font:800 16px var(--f2);color:var(--mut)}
+.nn-tre>button[aria-pressed=true]{background:var(--lemon);color:var(--wine)}
+#sheet .nn-mano button{background:var(--bg3)}
+#sheet .nn-mano [aria-pressed=true]{background:var(--lemon)}
 .nn-carta{display:grid;justify-items:center;gap:6px;width:min(100%,190px);margin:0 auto;padding:14px 10px;border-radius:20px;background:var(--c);color:var(--wine);text-align:center;animation:in .3s var(--ease)}
 .nn-carta svg{max-width:110px}
 .nn-carta b{font:700 19px/1.1 var(--f1)}
@@ -349,7 +355,45 @@ label.row{cursor:pointer}
 .nn-tre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}
 .nn-tre>div{display:grid;gap:6px;text-align:center;font:800 16px var(--f2);color:var(--mut)}
 .nn-tre b{font-size:16px}
+.nn-tre .nn-carta{padding-inline:4px}
 .nn-att.no .t{text-decoration:line-through}
+/* Ultima!: le carte colorate. Il frutto in alto dice il colore anche a chi i colori non li distingue */
+.ut{--w:56px;position:relative;flex:none;width:var(--w);height:calc(var(--w)*1.42);padding:0;border-radius:calc(var(--w)*.17);border:calc(var(--w)*.05) solid #fff8ef;background:var(--uc);display:grid;place-items:center;overflow:hidden}
+.c-r{--uc:var(--red)}.c-l{--uc:var(--lemon)}.c-v{--uc:var(--prato)}.c-b{--uc:var(--blu)}.c-j{--uc:#fff8ef}
+.ut i{position:absolute;left:5%;top:3%;width:40%}
+.ut svg{display:block;width:100%}
+.ut b{margin-top:22%;font:700 calc(var(--w)*.6)/1 var(--f1);color:#fff;-webkit-text-stroke:calc(var(--w)*.13) var(--wine);paint-order:stroke fill}
+.ut b.e{-webkit-text-stroke:0;font-size:calc(var(--w)*.5);filter:drop-shadow(0 0 1px var(--wine))}
+.ut.c-j{border-color:var(--wine);box-shadow:0 0 0 2px #fff8ef}
+.ut i.q{inset:6% 6% auto;width:auto;display:grid;grid-template-columns:1fr 1fr;gap:2%}
+.ut i.q:has(+b){grid-template-columns:repeat(4,1fr);inset:5% 4% auto}
+.ut.c-j b{margin-top:26%;font-size:calc(var(--w)*.54)}
+/* due righe sempre: se no scegliendo una carta le altre si spostano sotto il dito */
+.ut-dice{min-height:2.7em}
+.ut.dorso{background:repeating-linear-gradient(45deg,var(--viola) 0 8px,var(--lilac) 8px 16px)}
+.ut.dorso span{padding:3px 9px;border-radius:99px;background:#fff8ef;color:var(--wine);font:800 17px/1 var(--f2)}
+.ut-tav{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:14px;align-items:center}
+.ut.grande{--w:78px;animation:gira .35s var(--ease)}
+.ut-tav .frase{text-align:left}
+.ut-col{display:inline-flex;align-items:center;gap:6px;margin-bottom:4px;padding:3px 12px 3px 6px;border-radius:99px;background:var(--uc);color:#fff;font:700 18px/1 var(--f1)}
+.ut-col.c-l{color:var(--wine)}
+.ut-col svg{width:26px}
+.ut-mano{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.ut-mano.poche .ut{--w:70px}
+.ut-mano.tante .ut{--w:44px}
+.ut-mano.tantissime .ut{--w:36px}
+.ut-mano button{transition:transform .12s,opacity .15s}
+.ut-mano button:disabled{opacity:.42}
+.ut-mano.ferma button:disabled{opacity:.8}
+.ut-mano .sel{transform:translateY(-7px);box-shadow:0 0 0 4px var(--lemon),0 6px 14px #0008}
+.ut-mano .nuova{outline:3px solid var(--mint);outline-offset:1px}
+.ut-colori{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ut-colori button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:66px;border-radius:18px;background:var(--uc);color:#fff;font:700 22px var(--f1)}
+.ut-colori .c-l{color:var(--wine)}
+.ut-colori svg{width:36px}
+.res li.una{box-shadow:0 0 0 3px var(--coral)}
+.tardi{animation:tardi 0s 2s both}
+@keyframes tardi{from{visibility:hidden}to{visibility:visible}}
 /* chi comincia: i cerchi sotto le dita */
 .lampo{width:100%;height:min(46vh,320px);border-radius:28px;background:var(--bg2);font:700 30px/1 var(--f1);display:grid;place-items:center;touch-action:manipulation;-webkit-touch-callout:none}
 .lampo.fig{font-size:clamp(30px,26vw,120px)}

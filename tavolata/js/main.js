@@ -9,7 +9,7 @@ const GROUPS = [
   ['Mimo, disegni e risate', ['indovina', 'chisono', 'canzoni', 'disegno', 'catena', 'sasso', 'riflessi', 'delfino']],
   ['Quiz e numeri', ['quiz', 'verofalso', 'scala', 'occhio', 'solitario', 'primadopo']],
   ['Carte e tabelloni', ['fiera', 'settemezzo', 'cucu', 'briscola', 'scopa', 'otto', 'dubito', 'altobasso', 'cinquedadi', 'quadratini', 'tombola', 'oca']],
-  ['Come quelli in scatola', ['nonna']],
+  ['Come quelli in scatola', ['ultima', 'nonna']],
   ['Sfide a due', ['battaglia', 'scacchi', 'dama', 'quattro', 'ribalta', 'tris', 'mulino']],
   ['Strumenti da tavolo', ['punti', 'banca', 'primo', 'squadre', 'dadi', 'clessidra']]
 ];
@@ -239,7 +239,9 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Non svegliare la nonna</b>: il primo dei giochi come quelli in scatola, con carte e regole sue. Pesca e spera!',
+  '<b>Ultima!</b>: le carte colorate, complete di tutto. Sfida chi bluffa col +4 e grida «Ultima!» prima che ti becchino.',
+  '<b>Non svegliare la nonna</b>: pesca e spera! Ora anche con i dolci e le combinazioni: coppia, tris, cinque diverse.',
+  '<b>Espansioni</b>: carte in più nostre per Ultima! e per la nonna. Si accendono nelle impostazioni del gioco.',
   '<b>Quattro giochi nuovi</b>: Vero o falso, Un indizio a testa, Riflessi, La valigia. Tutti fino a 16.',
   '<b>Ognuno col suo telefono è più veloce</b>: si entra e si comincia subito, e se la rete cade riprova da solo.',
   '<b>La difficoltà si regola da sola</b> su quanti siete: indizi, impostori, vite, giri e tempi. Nelle impostazioni è <b>Auto</b>.',
@@ -250,7 +252,7 @@ const NOVITA = [
   '<b>Segnapunti</b>: in tanti, i punti di tutti in una schermata sola.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
-const NUOVI = ['fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna'];
+const NUOVI = ['fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima'];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');
   if (vista === T.versione) return;
