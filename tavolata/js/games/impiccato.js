@@ -129,7 +129,7 @@ g.scena = (st, j, capo) => {
     ${parola(st.m)}
     ${mia ? `<p class="frase">Tocca ${j === null ? `${T.ad(st.nomi[st.tocca])} <b>${T.esc(st.nomi[st.tocca])}</b>` : '<b>a te</b>'}: di’ una lettera</p>` : ''}
     ${j === st.boia ? `<p class="nota">La parola è tua: guarda e zitto</p>` : `<div class="tastiera${mia ? '' : ' spenta'}">${QWERTY.map(r => `<div>${[...r].map(l => `<button data-x="${l}" class="${l in st.dette ? st.dette[l] ? 'si' : 'no' : ''}"${mia && !(l in st.dette) ? '' : ' disabled'}>${l}</button>`).join('')}</div>`).join('')}</div>`}
-    <p class="nota">${st.nomi.map((x, k) => `<span class="unito">${T.esc(x)} <b>${st.punti[k]}</b></span>`).join(' · ')}</p>`,
+    <p class="nota">${st.nomi.map((x, k) => `<span class="unito">${T.esc(x)} <b>${st.punti[k]}</b>${k < st.nomi.length - 1 ? ' ·' : ''}</span>`).join(' ')}</p>`,
   mia ? `<button class="btn alt" id="so">So la parola!</button>` : T.toccaRiga(st),
   (el, tocca) => {
     alto(el);

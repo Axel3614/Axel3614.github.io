@@ -2,6 +2,8 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<script>// un file che non arriva (tanti telefoni sullo stesso Wi-Fi) lascerebbe l'app monca: si ricarica da sola, tre volte al massimo
+addEventListener('error', e => { const x = e.target, n = +sessionStorage.getItem('riprovo') || 0; if (x.tagName === 'SCRIPT' || x.rel === 'stylesheet') { window.monca = true; if (n > 2) return; sessionStorage.setItem('riprovo', n + 1); setTimeout(() => location.reload(), 600 * (n + 1)); } }, true);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tavolata</title>
 <meta name="claude:search" content="Raccolta di giochi di gruppo da fare seduti a tavola con un solo telefono: Impostore, Il falsario, La spia, Lupi, Chi è più propenso anche in versione impostore, Lo psicologo, Non ho mai, Obbligo o verità, Questa o quella, Ruota delle lettere, Passa la bomba, Parola proibita, Lettera dopo lettera, Per fortuna purtroppo, Prendi il microfono, Indovina chi sono a edizioni, Chi sono e Mimo, Indovina la canzone, Scarabocchi, Telefono senza fili disegnato, Addestratore di delfini, Rubaquiz, Alto o basso, Tombola con la smorfia, Gioco dell'oca, Otto matto, Briscola, Scopa e sfide a due (tris fantasma, quattro in fila, reversi, mulino). Schermate grandi e colorate su fondo scuro, centinaia di carte che non si ripetono, timer e suoni. Simile alle app di party game come Party In, Picolo o Heads Up.">
@@ -82,6 +84,7 @@
 <script src="js/compleanno.js"></script>
 <script>if (!location.hash) T.novitaSeServe();   // chi arriva dal QR vuole entrare, le novità dopo
 T.home(); T.rete.daQr();
+if (!window.monca) sessionStorage.removeItem('riprovo');   // c'è tutto
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor) {
   // c'era già una copia offline: se ne arriva una nuova, lo si dice (la prima volta no)
   const cera = !!navigator.serviceWorker.controller;

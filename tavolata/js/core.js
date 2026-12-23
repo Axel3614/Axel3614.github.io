@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.33.0';
+T.versione = '0.33.1';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -384,7 +384,9 @@ T.avviso = (testo, tasto, fn, ms = 3500) => {
   if (!tasto) setTimeout(via, ms);
   return via;
 };
-T.versioneNuova = () => T.avviso("<b>C'è una versione nuova</b> di Tavolata", 'Aggiorna', () => location.reload());
+// Fermi sulla home, o in attesa nella stanza entrando dal QR (ricaricando si rientra da soli), si aggiorna da sé: alla festa
+// chi ha la versione vecchia non deve accorgersene. A metà di qualcosa lo si propone e basta
+T.versioneNuova = () => sheet.hidden && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && (document.querySelector('main.home') || location.hash && document.querySelector('#app .codice')) ? location.reload() : T.avviso("<b>C'è una versione nuova</b> di Tavolata", 'Aggiorna', () => location.reload());
 
 // fogli sopra la schermata (regole, impostazioni): ognuno è un passo nella
 // cronologia, così il tasto indietro del telefono lo chiude

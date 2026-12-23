@@ -16,11 +16,28 @@ const url = p => `${DB}/stanze/${p}.json`;
 // con tanta gente sullo stesso Wi-Fi una richiesta può restare appesa: dopo 8 secondi si lascia perdere e chi l'ha
 // fatta riprova o lo dice (se no chi ha aperto la stanza fermava tutti, provato in 16). I browser vecchi aspettano
 const limite = () => AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined;
-const manda = (p, v, method = 'PUT') => fetch(url(p), { method, body: JSON.stringify(v), signal: limite() }).then(r => { if (!r.ok) throw new Error('rete ' + r.status); });
+// se la rete cade un attimo si riprova da soli, dopo 0,4 e 0,8 secondi. Un «no» del database (rete 4xx) invece resta un no
+const ritenta = (fn, volte = 2, tra = 400) => fn().catch(e => {
+  if (!volte || /^rete 4/.test(e.message)) throw e;
+  return new Promise(ok => setTimeout(ok, tra)).then(() => ritenta(fn, volte - 1, tra * 2));
+});
+// ultimi: chi ha scritto per ultimo ogni posto. Riprovando si lascia stare quello che intanto è stato riscritto
+const ultimi = new Map();
+let scritture = 0;
+const manda = (p, v, method = 'PUT') => {
+  const mia = ++scritture, posti = method === 'PATCH' ? Object.keys(v).map(k => [k, `${p}/${k}`]) : [['', p]];
+  posti.forEach(([, x]) => ultimi.set(x, mia));
+  return ritenta(() => {
+    const miei = posti.filter(([, x]) => ultimi.get(x) === mia);
+    if (!miei.length) return Promise.resolve();
+    const corpo = method === 'PATCH' ? Object.fromEntries(miei.map(([k]) => [k, v[k]])) : v;
+    return fetch(url(p), { method, body: JSON.stringify(corpo), signal: limite() }).then(r => { if (!r.ok) throw new Error('rete ' + r.status); });
+  });
+};
 // «ho visto»: se la rete salta proprio lì si riprova per mezzo minuto (perso, chi ha aperto aspettava per niente)
 let inViaggio = 0;
 const hoVisto = (s, n, volte = 12) => { inViaggio = n; return manda(`${s}/visto/${io}`, n).catch(() => { if (volte) setTimeout(() => { if (inViaggio === n) hoVisto(s, n, volte - 1); }, 2500); }); };
-const leggi = p => fetch(url(p), { signal: limite() }).then(r => r.ok ? r.json() : Promise.reject(new Error('rete ' + r.status)));
+const leggi = p => ritenta(() => fetch(url(p), { signal: limite() }).then(r => r.ok ? r.json() : Promise.reject(new Error('rete ' + r.status))));
 // un testo lungo nei posti di a, in w (200) e p (400): mai a metà di un'emoji
 const spezza = t => { const k = /[\ud800-\udbff]/.test(t[199]) ? 199 : 200; return { w: t.slice(0, k), p: t.slice(k) }; };
 // ---- in diretta: un collegamento solo a telefono (0.33.0). Il piano gratis ne regge 100 insieme: uno per ogni cosa
@@ -79,7 +96,7 @@ const collega = () => {
     ws = null; dentro = false;
     if (!voci.size) return;
     if (++falliti >= 3 && !T.get('filo')) { riserva = true; return voci.forEach(conRiserva); }
-    setTimeout(() => { if (!ws && voci.size) collega(); }, Math.min(8000, 1000 * falliti));
+    setTimeout(() => { if (!ws && voci.size) collega(); }, Math.min(8000, 300 * falliti ** 2));
   };
 };
 const riapri = () => { const w = ws; ws = null; dentro = false; if (w) w.close(); if (voci.size && !riserva) collega(); };
@@ -483,7 +500,7 @@ T.rete.intero = (v, pre, r) => {
   for (let i = 0; i < tot; i++) { const x = v[pre + i]; if (!x || x.n !== r) return null; parti.push(String(x.w || '') + String(x.p || '')); }
   return parti.join('');
 };
-T.rete.pezziOra = (stanza, pre) => fetch(url(stanza + '/a') + tra(daPre(pre)), { signal: limite() }).then(r => r.ok ? r.json() : Promise.reject(new Error('rete ' + r.status))).then(v => v || {});
+T.rete.pezziOra = (stanza, pre) => ritenta(() => fetch(url(stanza + '/a') + tra(daPre(pre)), { signal: limite() }).then(r => r.ok ? r.json() : Promise.reject(new Error('rete ' + r.status)))).then(v => v || {});
 // chi entra: il disegno sul suo telefono
 const tavoloOspite = (s, m) => {
   let x = null;
