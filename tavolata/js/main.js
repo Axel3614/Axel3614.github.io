@@ -2,14 +2,17 @@
 T.icon = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${d}</svg>`;
 
 // la home divisa per tipo di gioco
+// Una voce è un gioco, o una famiglia [nome, cosa fa, [giochi]]: una casella sola, e dentro si sceglie quale (l'utente,
+// 2026-12-24: «anziché sovraffollare la home li raggrupperei in un solo gioco dove poi scegli la versione»)
 const GROUPS = [
-  ['Bluff e indagini', ['impostore', 'falsario', 'spia', 'lupi', 'propimp', 'occhiolino', 'psicologo', 'bugia', 'bugiardi']],
+  ['Bluff e indagini', [['Impostori', 'Uno di voi bluffa: trovatelo', ['impostore', 'falsario', 'spia', 'propimp']], 'lupi', 'occhiolino', 'psicologo', 'bugia', 'bugiardi']],
+  ['Come quelli in scatola', ['paese', 'polpette', 'ultima', 'nonna']],
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa', 'quanti', 'firma', 'botta']],
   ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'proibita', 'cappello', 'sinono', 'impiccato', 'dizionario', 'lettere', 'testa', 'indizio', 'valigia', 'fortuna', 'biglietti', 'microfono']],
-  ['Mimo, disegni e risate', ['indovina', 'chisono', 'canzoni', 'disegno', 'catena', 'sasso', 'riflessi', 'delfino']],
+  ['Mimo, disegni e risate', [['Chi sono?', 'Con le domande, sulla fronte o mimando', ['indovina', 'chisono']], ['Disegni', 'Disegnate col dito, gli altri indovinano', ['disegno', 'catena']], 'canzoni', 'sasso', 'riflessi', 'delfino']],
   ['Quiz e numeri', ['quiz', 'verofalso', 'scala', 'occhio', 'solitario', 'primadopo']],
-  ['Carte e tabelloni', ['fiera', 'settemezzo', 'cucu', 'briscola', 'scopa', 'otto', 'dubito', 'altobasso', 'cinquedadi', 'quadratini', 'tombola', 'oca']],
-  ['Come quelli in scatola', ['paese', 'polpette', 'ultima', 'nonna']],
+  ['Carte', ['briscola', 'scopa', 'otto', 'dubito', 'settemezzo', 'cucu', 'fiera', 'altobasso']],
+  ['Dadi e tabelloni', ['tombola', 'oca', 'cinquedadi', 'quadratini']],
   ['Sfide a due', ['battaglia', 'scacchi', 'dama', 'quattro', 'ribalta', 'tris', 'mulino']],
   ['Strumenti da tavolo', ['punti', 'banca', 'primo', 'squadre', 'dadi', 'clessidra']]
 ];
@@ -22,8 +25,20 @@ const pref = () => T.get('preferiti', []);
 const gioco = id => T.games.find(g => g.id === id);
 const STELLA = T.icon('<path d="M50 7l12.6 25.6 28.2 4.1-20.4 19.9 4.8 28.1L50 71.4 24.8 84.7l4.8-28.1L9.2 36.7l28.2-4.1z"/>');
 const card = (g, i) =>
-  `<div class="gc" style="--c:var(--${g.color});--i:${i}" data-gc="${g.id}"><button class="g" data-g="${g.id}">${g.icon}${nuovi().includes(g.id) ? '<i class="tag-nuovo">Nuovo</i>' : ''}<b>${g.name}</b><small>${g.meta}</small></button>` +
+  `<div class="gc" style="--c:var(--${g.color});--i:${i}" data-gc="${g.id}"><button class="g" data-g="${g.id}">${g.icon}${nuovi().includes(g.id) ? '<i class="tag-nuovo">Nuovo</i>' : ''}<b>${g.name}</b><small>${g.meta}</small>${g.esp ? `<em>${g.esp} espansioni</em>` : ''}</button>` +
   `<button class="stella" data-fav="${g.id}" aria-pressed="${pref().includes(g.id)}" aria-label="${T.esc(g.name)} nei preferiti">${STELLA}</button></div>`;
+
+const NUOVO = l => l.some(g => nuovi().includes(g.id)) ? '<i class="tag-nuovo">Nuovo</i>' : '';
+const famiglia = ([nome, cosa, ids], i) => {
+  const l = ids.map(gioco);
+  return `<details class="fam" style="--c:var(--${l[0].color});--i:${i}"><summary class="g">${l[0].icon}${NUOVO(l)}<b>${nome}</b><small>${cosa}</small><em>${l.length} giochi</em></summary><div class="grid">${l.map(card).join('')}</div></details>`;
+};
+// un gruppo: chiuso è una riga sola, e se ne apre uno alla volta (il resto è in T.home). Resta aperto l'ultimo
+const gruppo = ([titolo, voci]) => {
+  const l = voci.flatMap(v => Array.isArray(v) ? v[2].map(gioco) : gioco(v));
+  return `<details class="grp" data-grp="${titolo}"${T.get('aperto') === titolo ? ' open' : ''}><summary style="--c:var(--${l[0].color})"><i class="ic">${l[0].icon}</i><span><h2 class="sec">${titolo}</h2><small>${voci.map(v => Array.isArray(v) ? v[0] : gioco(v).name).join(', ')}</small></span>${NUOVO(l)}<em>${l.length}</em></summary>
+    <div class="grid">${voci.map((v, i) => Array.isArray(v) ? famiglia(v, i) : card(gioco(v), i)).join('')}</div></details>`;
+};
 
 // i filtri della home (l'utente, 2026-12-18: con 31 giochi "non si trova
 // niente"): cerca, quanti siete, a squadre. Restano finché l'app è aperta. I
@@ -47,13 +62,17 @@ const quanti = (n, uno, tanti) => `<b>${n}</b> ${n === 1 ? uno : tanti}`;
 // ricerca resta col suo testo e la tastiera aperta). Filtrando, i preferiti
 // non si ripetono in cima: restano nei loro gruppi
 const filtra = el => {
-  const on = attivi(), forse = !T.games.some(g => passa(g, false));
+  const on = attivi(), forse = !T.games.some(g => passa(g, false)), main = el.querySelector('main'), era = main.classList.contains('filtrata');
+  main.classList.toggle('filtrata', on);
   let giochi = 0, strumenti = 0;
   el.querySelectorAll('.grp').forEach(s => {
     const inPref = s.id === 'pref';
     const vis = [...s.querySelectorAll('.gc')].filter(c => { c.hidden = !passa(gioco(c.dataset.gc), forse); return !c.hidden; });
-    // con un numero dispari di carte la prima è larga, come prima dei filtri
-    vis.forEach((c, i) => c.classList.toggle('wide', vis.length % 2 === 1 && i === 0));
+    // con un numero dispari di carte la prima è larga, in ogni griglia (anche in quella di una famiglia)
+    [s, ...s.querySelectorAll('.fam')].forEach(x => { const v = vis.filter(c => c.parentNode === x.querySelector('.grid')); v.forEach((c, i) => c.classList.toggle('wide', v.length % 2 === 1 && i === 0)); });
+    // filtrando è tutto aperto, e delle famiglie restano solo i giochi giusti; tolti i filtri torna com'era
+    s.querySelectorAll('.fam').forEach(f => { f.hidden = !vis.some(c => f.contains(c)); if (on || era) f.open = on; });
+    if (!inPref && (on || era)) s.open = on || s.dataset.grp === T.get('aperto');
     s.hidden = !vis.length || (inPref && on);
     if (!inPref) vis.forEach(c => { if (gioco(c.dataset.gc).tool) strumenti++; else giochi++; });
   });
@@ -124,20 +143,12 @@ const chiudiPausa = () => T.sheet(`<h3>Chiudere la partita?</h3><p><b>${T.esc(T.
 
 T.home = () => {
   if (!T.pausa) T.chiudi();
-  const p = T.players(), seen = new Set(), pausa = T.pausa, torna = !pausa && T.rete.torna();
+  const p = T.players(), pausa = T.pausa, torna = !pausa && T.rete.torna();
   const last = T.games.find(g => g.id === T.get('ultimo'));
-  let k = 0;
-  const sections = GROUPS.map(([title, ids]) => {
-    const list = ids.map(id => T.games.find(g => g.id === id)).filter(Boolean);
-    list.forEach(g => seen.add(g.id));
-    return [title, list];
-  });
-  const rest = T.games.filter(g => !seen.has(g.id));
-  if (rest.length) sections.push(['Altri giochi', rest]);
   T.casa(`<header class="hero"><div class="wrap"><div class="hrow"><h1>Tavolata</h1><button class="ib opz" id="opz" aria-label="Impostazioni">${T.icon('<circle cx="50" cy="50" r="37" class="denti"/><circle cx="50" cy="50" r="24" class="anello"/>')}</button></div>
     <p>${T.games.filter(g => !g.tool).length} giochi da fare seduti a tavola: un telefono solo, o ognuno col suo.</p>
     <div class="chips">${!pausa && !torna && last ? `<button class="chip last" id="last" style="--c:var(--${last.color})"><span class="play" aria-hidden="true"></span>Rigioca ${T.esc(last.name)}</button>` : ''}
-    <button class="chip" id="pl">${p.length ? p.length + ' giocatori · modifica' : 'Aggiungi i giocatori'}</button>
+    <button class="chip" id="pl">${p.length ? p.length + ' giocatori' : 'Giocatori'}</button>
     <button class="chip" id="entra">Entra con un codice</button></div></div></header>
     <main class="wrap home">${T.festa.scheda()}<div class="filtri" role="search">
       <label class="cerca">${LENTE}<input type="search" id="q" value="${T.esc(F.q)}" placeholder="Cerca un gioco" autocomplete="off" enterkeyhint="search" aria-label="Cerca un gioco"><button class="x" id="q-x" aria-label="Cancella la ricerca"${F.q ? '' : ' hidden'}>×</button></label>
@@ -145,7 +156,7 @@ T.home = () => {
       <div class="row f-quanti" id="f-quanti" hidden><span>Quanti siete?</span>${T.stepper('fn', F.n || (p.length >= 2 ? Math.min(30, p.length) : 4), 2, 30)}</div>
       <div class="trovati" id="trovati" hidden><p id="trovati-t" role="status"></p><button class="btn alt" id="f-via">Togli i filtri</button></div></div>
     <section class="grp pref" id="pref"><h2 class="sec">I vostri preferiti</h2><div class="grid"></div></section>
-    ${sections.map(([title, list]) => `<section class="grp"><h2 class="sec">${title}</h2><div class="grid">${list.map(g => card(g, k++)).join('')}</div></section>`).join('')}
+    ${GROUPS.map(gruppo).join('')}
     ${installa()}<p class="foot">Le carte non si ripetono finché non le avete viste tutte.</p></main>
     ${pausa || torna ? `<div class="actions wrap ripresa"><button class="btn big" id="${pausa ? 'last' : 'torna'}">${pausa ? `Riprendi ${T.esc(pausa.nome())}` : torna.testo}</button><button class="btn alt" id="lascia" aria-label="${pausa ? 'Chiudi la partita' : 'Non mi serve più'}">×</button></div>` : ''}`, el => {
     el.querySelector('#pl').onclick = () => T.playersView();
@@ -184,6 +195,15 @@ T.home = () => {
     el.querySelector('main').addEventListener('click', e => {
       const s = e.target.closest('[data-fav]');
       if (s) return stella(el, s);
+      const r = e.target.closest('.grp>summary');
+      // uno alla volta, e la riga toccata resta sotto al dito anche se si chiude un gruppo più in alto
+      if (r) {
+        const y = r.getBoundingClientRect().top;
+        el.querySelectorAll('details.grp[open]').forEach(d => { if (d !== r.parentNode) d.open = false; });
+        T.set('aperto', r.parentNode.open ? '' : r.parentNode.dataset.grp);
+        window.scrollBy(0, r.getBoundingClientRect().top - y);
+        return;
+      }
       const b = e.target.closest('[data-g]');
       if (b) T.open(gioco(b.dataset.g));
     });
@@ -239,6 +259,7 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '<b>La home è in ordine</b>: i giochi stanno in dieci gruppi. <b>Tocca un gruppo</b> e si apre. I giochi simili, come gli Impostori, stanno in una casella sola.',
   '<b>Guerra di polpette</b>: <b>Il trenino della festa</b>. Gira per casa, e a ogni fermata paghi e prendi un <b>vagone</b>. Al capolinea succede qualcosa a tutti!',
   '<b>Se qualcosa si rompe</b>, Tavolata lo dice a chi la fa: arrivano l\'errore, il tuo nome e a cosa giochi. <b>Mai</b> carte, ruoli o quello che scrivi. Si spegne nelle impostazioni.',
   '<b>Guerra di polpette</b>: <b>Giocattoli a pile</b>. Ventotto carte che si caricano e si scaricano, e undici invitati nuovi.',

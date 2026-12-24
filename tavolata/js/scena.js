@@ -307,6 +307,7 @@ T.scena.gioco = g => {
 };
 // le espansioni di un gioco, da accendere nelle impostazioni (spente: è quello della scatola). l: [[chiave, nome, cosa fa]…]
 T.scena.espansioni = (g, l) => {
+  g.esp = l.length;
   const ora = () => T.get(g.id + '-esp', {}), testo = () => l.filter(([k]) => ora()[k]).map(x => x[1]).join(', ') || 'Nessuna: il gioco classico';
   g.start = () => {
     T.scena.impostazioni(g);

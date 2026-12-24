@@ -1763,3 +1763,33 @@ label.row{cursor:pointer}
 /* i nomi lunghi (Telecomando, Aspirapolvere) non si spezzano */
 #sheet .pp-g .cg b{font-size:12px;letter-spacing:-.6px}
 .pp-mano .cg>b{letter-spacing:-.5px}
+/* la home per gruppi e famiglie (0.45.0): chiusi, si apre con un tocco */
+.grp>summary,.fam>summary{list-style:none;cursor:pointer}
+.grp>summary::-webkit-details-marker,.fam>summary::-webkit-details-marker{display:none}
+details.grp{margin-top:10px}
+.grp>summary{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;align-items:center;gap:0 12px;min-height:76px;padding:10px 14px 10px 10px;border-radius:20px;background:var(--bg2);transition:transform .12s}
+.grp>summary:active{transform:scale(.98)}
+.grp .ic{width:52px;height:52px;display:grid;place-items:center;border-radius:15px;background:var(--c)}
+.grp .ic svg{width:36px;height:36px;fill:var(--wine)}
+.grp>summary .sec{margin:0;font-size:22px;line-height:1.1}
+.grp>summary small{display:block;margin-top:3px;font:700 16px/1.25 var(--f2);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grp>summary em{font:700 22px/1 var(--f1);color:var(--ink)}
+.grp>summary .tag-nuovo{font:800 15px/1 var(--f2);font-style:normal;padding:6px 10px 7px;border-radius:99px;background:var(--lemon);color:var(--wine)}
+.grp[open]>summary{background:var(--bg3);margin-bottom:12px}
+.grp[open]>summary small{display:none}
+.grp[open]{padding-bottom:10px}
+.g em{position:relative;align-self:flex-start;margin-top:9px;padding:5px 11px 6px;border-radius:99px;background:var(--wine);color:var(--ink);font:800 16px/1 var(--f2)}
+.fam{grid-column:span 2;border-radius:24px;animation:in .35s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*25ms)}
+.fam>summary{min-height:126px;animation:none}
+.fam>summary .tag-nuovo{left:12px}
+.fam[open]{background:color-mix(in srgb,var(--c) 26%,var(--bg))}
+.fam[open]>summary{min-height:0;margin-bottom:10px}
+.fam[open]>.grid{padding:0 10px 10px}
+.fermo .fam{animation:none}
+/* con la ricerca o i filtri: via le caselle delle famiglie, solo i giochi trovati */
+.filtrata .fam>summary{display:none}
+.filtrata .fam[open]{background:none}
+.filtrata .fam[open]>.grid{padding:0}
+.filtrata .grp>summary{pointer-events:none;min-height:0;padding:6px 4px;background:none}
+.filtrata .grp>summary .ic,.filtrata .grp>summary em{display:none}
+.filtrata .grp>summary{grid-template-columns:minmax(0,1fr)}
