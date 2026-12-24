@@ -133,7 +133,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lemon);outline-
 #sheet p b{color:var(--lemon);font-family:var(--f1);font-size:21px}
 #sheet .btn{width:100%}
 /* la seconda ombra copre la striscia sotto il tasto: scorrendo ci spuntava il testo */
-#sheet .btn[data-close]{position:sticky;bottom:0;z-index:2;box-shadow:0 -10px 14px var(--bg2),0 50px 0 6px var(--bg2)}
+/* solo se è l'ultimo: se no la striscia copre il tasto dopo («Chiudila» non si vedeva) */
+#sheet>div>.btn[data-close]+.btn{margin-top:10px}
+#sheet .btn[data-close]:last-child{position:sticky;bottom:0;z-index:2;box-shadow:0 -10px 14px var(--bg2),0 50px 0 6px var(--bg2)}
 /* a quale gioco vero somiglia (data/veri.js) */
 .g .vero{font-size:16px;opacity:1}
 /* le categorie di parole: pastiglie che si accendono e si spengono */
@@ -1750,7 +1752,7 @@ label.row{cursor:pointer}
 /* i tasti di un foglio stanno insieme, in basso, sempre in vista */
 .pa-giu{position:sticky;bottom:0;z-index:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;padding:8px 0 2px;background:var(--bg2)}
 #sheet .pa-foglio p{margin:0}
-#sheet .pa-giu .btn,#sheet .pa-giu .btn[data-close]{position:static;margin:0;outline:0;box-shadow:none;width:100%;font-size:18px;padding:10px 6px}
+#sheet .pa-giu .btn,#sheet .pa-giu .btn[data-close]:last-child{position:static;margin:0;outline:0;box-shadow:none;width:100%;font-size:18px;padding:10px 6px}
 .pa-giu .btn.big{grid-column:1/-1}
 /* fine Mezzo paese */
 
@@ -2171,7 +2173,7 @@ button.ca-muc[disabled]{opacity:1}
 .mn-i>*+*{margin-left:-10px;transform:rotate(9deg)}
 .mn-i>:first-child:not(:last-child){transform:rotate(-7deg)}
 .mn-fondo{position:sticky;bottom:0;z-index:2;background:var(--bg2);box-shadow:0 -10px 14px var(--bg2),0 50px 0 6px var(--bg2)}
-#sheet .mn-fondo .btn{position:static;box-shadow:none}
+#sheet .mn-fondo .btn[data-close]:last-child{position:static;box-shadow:none}
 #sheet .mn-fondo p{margin:0;padding:0 2px 12px;font-size:18px}
 
 /* il foglio delle voci da accendere (T.scelte): pastiglie grandi, spente o gialle */

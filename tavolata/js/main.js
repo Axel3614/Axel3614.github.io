@@ -259,11 +259,12 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '<b>Non svegliare la nonna</b> arriva a <b>12 persone</b>: le espansioni aggiungono giocatori, come nella scatola.',
+  'Quando chiudi una partita a metà, il tasto <b>Chiudila</b> adesso si vede.',
   'Accanto al nome c\'è <b>il gioco vero</b>: Ultima! (UNO), Non svegliare la nonna (Exploding Kittens). Anche nelle espansioni.',
   '<b>Le espansioni</b> si scelgono da caselle col disegno: ne tocchi una e ti dice cosa fa.',
   'I giochi in scatola tornano al loro <b>numero di persone</b> vero. Siete in tanti? Ultima! con <b>Festa</b> va fino a 16.',
-  '<b>Nonne contro nipoti</b>, gioco nuovo in 2 o in 3: ciabatte contro gavettoni.',
-  '<b>Battaglia di cuscini</b>, da 3 a 8: ruoli segreti, e nessuno esce mai.'
+  '<b>Nonne contro nipoti</b>, gioco nuovo in 2 o in 3: ciabatte contro gavettoni.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
 const NUOVI = ['duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];

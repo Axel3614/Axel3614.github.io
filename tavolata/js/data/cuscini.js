@@ -101,6 +101,6 @@ const TIPI2 = {
   orso: ['Il Gigante buono', '🐻', 8, 'Ha <b>otto energie</b>, ma ogni cuscino gliene toglie una in più', 1],
   riccio: ['Il Riccio', '🦔', 4, 'Chi gli toglie un\'energia gira una carta: con la <b>💤</b> ne perde una anche lui']
 };
-const ESPANSIONI = { notte: ['Notte fonda', 'Altre quaranta carte e dodici ragazzi. Le carte hanno un segno: 🌙 ⭐ ☁️ 💤'] };
+const ESPANSIONI = { notte: ['Notte fonda', 'Altre quaranta carte e dodici ragazzi. Porta il gioco a 8 persone. Le carte hanno un segno: 🌙 ⭐ ☁️ 💤'] };
 T.data.cuscini = { RUOLI, QUANTI, SONNO, STELLA, SEGNI, CARTE, MAZZO, NOTTE, TIPI, TIPI2, ESPANSIONI };
 }

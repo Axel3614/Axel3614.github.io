@@ -379,7 +379,7 @@ const SHOW = {
 const EVENTI = { ...SERATA, ...SCENA, ...FINALI, ...SHOW };
 
 const ESPANSIONI = {
-  doppia: ['Doppia porzione', 'Quaranta carte e diciotto invitati in più'],
+  doppia: ['Doppia porzione', 'Quaranta carte e diciotto invitati in più. Porta il gioco a 8 persone'],
   serata: ['Serata movimentata', 'A ogni giro succede qualcosa che vale per tutti. Alla fine suona mezzanotte'],
   scena: ['Colpi di scena', 'Altri quindici eventi, più cattivi'],
   buio: ['Luci spente', 'Sedici carte e otto invitati: fantasmi, vespe e fughe'],

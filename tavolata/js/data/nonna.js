@@ -80,10 +80,10 @@ const CARTE = {
 const BASE = { piedi: 4, spinta: 4, piacere: 4, mescola: 4, sbircia: 5, silenzio: 5, biscotto: 4, torta: 4, gelato: 4, ciambella: 4, caramella: 4 };
 // chiave: nome, cosa cambia, le carte in più
 const ESPANSIONI = {
-  nonno: ['Arriva il nonno', 'Una nonna diventa il nonno: la seconda volta non c\'è camomilla che tenga', { sistema: 4, fondo: 4, misto: 4, giro: 4, indica: 3 }],
-  armadio: ['Roba nascosta', 'Una nonna in più. E un armadio dove nasconderla', { armadio: 1, sistema5: 1, sbircia5: 1, tutte: 1, buio: 2, pulizie: 1, vetrina: 3, basta: 1, sotto: 3 }],
-  cane: ['Il cane', 'Due cani che si cercano, un cestino e tante carte rubate', { cane: 2, sistemaora: 2, rimetti: 2, mia: 4, tre: 4, ognuno: 2, indue: 2, basta: 1, cestino: 1 }],
-  ritorno: ['Chi esce torna', 'Chi è fuori tiene le carte e può rientrare con la minestra', { tifo: 3, occhio: 2, copione: 3, scava: 4, merenda: 2, restituite: 1, mescolaora: 2 }],
+  nonno: ['Arriva il nonno', 'Una nonna diventa il nonno: la seconda volta non c\'è camomilla che tenga. Aggiunge una persona', { sistema: 4, fondo: 4, misto: 4, giro: 4, indica: 3 }],
+  armadio: ['Roba nascosta', 'Una nonna in più, e un armadio dove nasconderla. Aggiunge una persona', { armadio: 1, sistema5: 1, sbircia5: 1, tutte: 1, buio: 2, pulizie: 1, vetrina: 3, basta: 1, sotto: 3 }],
+  cane: ['Il cane', 'Due cani che si cercano, un cestino e tante carte rubate. Aggiunge una persona', { cane: 2, sistemaora: 2, rimetti: 2, mia: 4, tre: 4, ognuno: 2, indue: 2, basta: 1, cestino: 1 }],
+  ritorno: ['Chi esce torna', 'Chi è fuori tiene le carte e può rientrare con la minestra. Aggiunge quattro persone', { tifo: 3, occhio: 2, copione: 3, scava: 4, merenda: 2, restituite: 1, mescolaora: 2 }],
   zie: ['Le due zie', 'Una zia vale qualsiasi carta, l\'altra ti manda fuori', { litigio: 3, sopra: 2, svela: 3, misto: 4, indica: 2 }],
   bassi: ['Colpi bassi', 'Turni in più, carte sepolte, nonne spostate', { basta: 2, sistema: 3, contro: 4, tesoro: 1, lascia: 1 }],
   notte: ['Di notte', 'Si guarda sotto, si blocca e si pesca a occhi chiusi', { guardafondo: 2, dove: 1, sorte: 1, fondo: 2, mescola: 1, quattro: 4 }],
