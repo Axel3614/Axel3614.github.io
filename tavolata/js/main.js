@@ -239,6 +239,7 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '<b>Guerra di polpette</b>: <b>Il trenino della festa</b>. Gira per casa, e a ogni fermata paghi e prendi un <b>vagone</b>. Al capolinea succede qualcosa a tutti!',
   '<b>Se qualcosa si rompe</b>, Tavolata lo dice a chi la fa: arrivano l\'errore, il tuo nome e a cosa giochi. <b>Mai</b> carte, ruoli o quello che scrivi. Si spegne nelle impostazioni.',
   '<b>Guerra di polpette</b>: <b>Giocattoli a pile</b>. Ventotto carte che si caricano e si scaricano, e undici invitati nuovi.',
   '<b>Guerra di polpette</b>: la partita non si blocca più se gli ultimi rimasti se ne vanno o devono saltare il turno.',

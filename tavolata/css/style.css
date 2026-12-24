@@ -1754,3 +1754,12 @@ label.row{cursor:pointer}
 .dg-e span,.dg-p span,.dg-e i,.dg-p i{grid-column:1/-1;font-style:normal}
 .dg-e span{color:var(--lemon)}
 .dg-t{max-height:46vh;overflow:auto;margin:0 0 12px;padding:12px;border-radius:14px;background:var(--bg3);font:600 14px/1.4 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+/* il trenino della festa */
+.pp-treno em{padding:3px 6px;border-radius:8px;background:var(--wine);font-size:14px!important}
+.pp-banco+.pp-banco{margin-top:6px}
+#sheet .pp-paga{margin:0 0 16px}
+#sheet .pp-paga .btn{margin:0}
+#sheet .pp-scheda p{margin:4px 0 0}
+/* i nomi lunghi (Telecomando, Aspirapolvere) non si spezzano */
+#sheet .pp-g .cg b{font-size:12px;letter-spacing:-.6px}
+.pp-mano .cg>b{letter-spacing:-.5px}
