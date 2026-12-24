@@ -10,17 +10,16 @@ const tipo = c => c.slice(0, 2), valore = c => +c.slice(3), genere = c => CARTE[
 const daTavola = c => genere(c) !== 'm';
 
 const g = {
-  id: 'polpette', min: 3, max: 16, name: 'Guerra di polpette', color: 'coral', meta: 'Da 3 · ruoli segreti e polpette che volano',
+  id: 'polpette', min: 3, max: 8, name: 'Guerra di polpette', color: 'coral', meta: 'Da 3 a 8 · ruoli segreti e polpette che volano',
   icon: T.icon('<circle cx="42" cy="58" r="26"/><circle cx="34" cy="50" r="4" fill="var(--bg)"/><circle cx="50" cy="56" r="4" fill="var(--bg)"/><circle cx="38" cy="68" r="4" fill="var(--bg)"/><path d="M66 34l18-14M72 46l20-6M56 24l8-16" stroke="currentColor" stroke-width="8" stroke-linecap="round" fill="none"/>'),
   cosa: 'tengono le carte e il ruolo sul loro'
 };
 const ESP = T.scena.espansioni(g, Object.entries(ESPANSIONI).map(([k, [n, d]]) => [k, n, d]), {
-  pronti: [['🍝', 'Classico', 'ruoli segreti e polpette, e basta', []], ['🍽️', 'Più carte', 'più invitati e più oggetti, stesse regole', ['doppia']], ['🎉', 'Festa movimentata', 'a ogni giro succede qualcosa a tutti', ['doppia', 'serata']], ['🤪', 'Caos', 'fantasmi, aggeggi ed eventi pazzi: solo se la conoscete', ['doppia', 'buio', 'show', 'pile']]],
-  liv: { doppia: 1, serata: 1, scena: 2, buio: 2, negozio: 2, show: 3, pile: 3, treno: 3, leggende: 2 }, img: k => `<em>${{leggende:'👑',doppia:'🍽️',serata:'🎉',scena:'🎬',buio:'🕯️',negozio:'🍬',show:'🤪',pile:'🔋',treno:'🚂'}[k]}</em>`
+  pronti: [['🍝', 'Classico', 'ruoli segreti e polpette', []], ['🍽️', 'Più carte', 'più invitati e oggetti', ['doppia']], ['🎉', 'Festa movimentata', 'a ogni giro una sorpresa', ['doppia', 'serata']], ['🤪', 'Caos', 'solo se la conoscete', ['doppia', 'buio', 'show', 'pile']]],
+  liv: { doppia: 1, serata: 1, ombre: 1, scena: 2, buio: 2, negozio: 2, show: 3, pile: 3, treno: 3, leggende: 2 }, img: k => `<em>${{leggende:'👑',ombre:'👻',doppia:'🍽️',serata:'🎉',scena:'🎬',buio:'🕯️',negozio:'🍬',show:'🤪',pile:'🔋',treno:'🚂'}[k]}</em>`
 });
-g.auto = { meno: [[0, 0], [9, 1]], ombre: [[0, 0], [8, 1]] };
-g.righe = c => ESP.riga() + T.segAuto('Chi esce', 'ombre', [[0, 'Guarda'], [1, 'Torna a dar fastidio']], c.ombre) + T.segAuto('Vite', 'meno', [[0, 'Normali'], [1, 'Una in meno']], c.meno);
-g.leggi = () => ({ ombre: +(T.segv('ombre') ?? 0), meno: +(T.segv('meno') ?? 0), tel: T.on('tel'), ...ESP.leggi() });
+g.righe = () => ESP.riga();
+g.leggi = () => ({ tel: T.on('tel'), ...ESP.leggi() });
 
 // ---- chi c'è, e quanto è lontano. Tutto quello che serve a chi gioca sta nello stato pubblico: funziona anche sul suo telefono
 const nome = (st, q) => T.esc(st.nomi[q]);
@@ -196,7 +195,6 @@ const suAz = (st, k, a) => a === 'ladro' ? pileDi(st, k, 'io') < 4 ? altri(st, k
 
 // ---- le leggende: st.imprese = [{ id, s: { chi: quante stelle } }], st.fama[q] le stelle che restano da mettere, st.leg[q] chi lo è già.
 // Quasi tutte si contano da sole mentre si gioca; quelle della Crocevia (IMPRESE[id][4]) si fanno anche dal loro foglio
-const FAMA = n => n < 9 ? 5 : n < 13 ? 4 : 3;   // in tanti i turni sono pochi
 const vittime = (st, k) => altri(st, k).filter(q => st.leg[q] && conVite(st, q) && (st.vita[q] > 1 || leg(st, k, 'cannone')));
 const puoi = (st, k, id) => { const x = !!st.imprese && !st.usi.imp && k === st.turno && conVite(st, k) && st.imprese.find(y => y.id === id); return !!x && (st.leg[k] ? !st.usi['no' + id] && vittime(st, k).length > 0 : st.fama[k] > 0 && !x.s[k]); };
 const nuovaImpresa = st => { const S = st.segreto; if (!S.imprese.length) { S.imprese = T.shuffle(S.fatte); S.fatte = []; } const id = S.imprese.pop(); if (id) st.imprese.push({ id, s: {} }); return id; };
@@ -344,7 +342,7 @@ const chiedi = (st, t) => {
   st.fase = !st.cfg.tel && st.ha !== st.tocca ? 'copri' : t.f;
   return true;
 };
-const limite = n => n < 6 ? 12 : n < 9 ? 8 : n < 13 ? 5 : 4;   // dopo tanti giri arriva mezzanotte: così finisce sempre
+const limite = n => n < 6 ? 12 : 8;   // dopo tanti giri arriva mezzanotte: così finisce sempre
 const cambia = st => {
   const S = st.segreto, l = st.nomi.length;
   if (FINALI[st.evento]) return;
@@ -1014,15 +1012,15 @@ const turno = (st, k, x) => {
 const ripara = st => { st.pile = st.pile || st.nomi.map(() => ({})); if (st.posti) return; Object.assign(st, { posti: st.nomi.map((_, q) => q), salti: [], soldi: st.nomi.map(() => 0), roba: st.nomi.map(() => []), banco: [], show: null, scoperte: null, giocate: 0, fatta: null, extra: false, ripete: false }); if (st.segreto) Object.assign(st.segreto, { oggetti: [], resti: [], show: [] }); };
 
 g.inizia = (cfg, nomi, prima) => {
-  const n = nomi.length, tre = n === 3, giocano = Object.keys(cfg.leggende ? TIPI : { ...TIPI, ...(cfg.doppia && TIPI2), ...(cfg.buio && TIPI3), ...(cfg.negozio && TIPI4), ...(cfg.show && TIPI5), ...(cfg.pile && TIPI6), ...(cfg.treno && TIPI7) }), tutti = T.shuffle([...new Set([...giocano, ...(cfg.leggende ? [] : Object.keys(TIPI2))])]), pers = T.shuffle(giocano).slice(0, n);
-  const ruoli = T.shuffle([...(tre ? 'agi' : QUANTI[n])]), capo = ruoli.indexOf(tre ? 'a' : 'f'), mazzo = T.shuffle(Array(n > 8 ? 2 : 1).fill([...MAZZO, ...(cfg.doppia ? DOPPIA : []), ...(cfg.buio ? BUIO : []), ...(cfg.pile ? GIOCATTOLI : []), ...(cfg.treno ? TRENINO : [])]).flat()), vagoni = cfg.treno ? T.shuffle(VAGONI.map(x => x + 'x0')) : [];
-  // in più di otto le vite in più del Festeggiato crescono: se no gli Imbucati vincono sempre (misurato con polpette-caso.js)
-  const max = pers.map((p, q) => TUTTI[p][2] - (cfg.meno ? 1 : 0) + (tre || q !== capo ? 0 : n < 9 ? 1 : (n < 13 ? 3 : 4) + (cfg.leggende ? n < 13 ? 2 : 3 : 0))), doppi = tutti.filter(p => !pers.includes(p));
+  const n = nomi.length, tre = n === 3; if (n > 7) cfg = { ...cfg, doppia: true };   // in 8 ci vuole Doppia porzione, come nella scatola
+  const giocano = Object.keys(cfg.leggende ? TIPI : { ...TIPI, ...(cfg.doppia && TIPI2), ...(cfg.buio && TIPI3), ...(cfg.negozio && TIPI4), ...(cfg.show && TIPI5), ...(cfg.pile && TIPI6), ...(cfg.treno && TIPI7) }), tutti = T.shuffle([...new Set([...giocano, ...(cfg.leggende ? [] : Object.keys(TIPI2))])]), pers = T.shuffle(giocano).slice(0, n);
+  const ruoli = T.shuffle([...(tre ? 'agi' : QUANTI[n])]), capo = ruoli.indexOf(tre ? 'a' : 'f'), mazzo = T.shuffle([...MAZZO, ...(cfg.doppia ? DOPPIA : []), ...(cfg.buio ? BUIO : []), ...(cfg.pile ? GIOCATTOLI : []), ...(cfg.treno ? TRENINO : [])]), vagoni = cfg.treno ? T.shuffle(VAGONI.map(x => x + 'x0')) : [];
+  const max = pers.map((p, q) => TUTTI[p][2] + (tre || q !== capo ? 0 : 1)), doppi = tutti.filter(p => !pers.includes(p));
   const eventi = T.shuffle([...(cfg.serata ? Object.keys(SERATA) : []), ...(cfg.scena ? Object.keys(SCENA) : [])]);
-  const oggetti = cfg.negozio ? T.shuffle(Array(n > 8 ? 2 : 1).fill(Object.entries(OGGETTI).flatMap(([id, o]) => Array(o[3]).fill(id))).flat()) : [], show = cfg.show ? [...T.shuffle(Object.keys(SHOW).filter(y => y !== 'ultimo' && !(tre && y === 'elena'))), 'ultimo'] : [];
+  const oggetti = cfg.negozio ? T.shuffle(Object.entries(OGGETTI).flatMap(([id, o]) => Array(o[3]).fill(id))) : [], show = cfg.show ? [...T.shuffle(Object.keys(SHOW).filter(y => y !== 'ultimo' && !(tre && y === 'elena'))), 'ultimo'] : [];
   const imprese = cfg.leggende ? T.shuffle(Object.keys(IMPRESE)) : [];
   const st = {
-    imprese: cfg.leggende ? [{ id: imprese.pop(), s: {} }] : null, fama: nomi.map(() => FAMA(n)), leg: nomi.map(() => false),
+    imprese: cfg.leggende ? [{ id: imprese.pop(), s: {} }] : null, fama: nomi.map(() => 5), leg: nomi.map(() => false),
     posti: nomi.map((_, q) => q), salti: [], soldi: nomi.map(() => 0), roba: nomi.map(() => []), pile: pers.map(p => p === 'previdente' ? { io: 4 } : {}), banco: oggetti.splice(-3), show: null, scoperte: null, giocate: 0, fatta: null, extra: false, ripete: false,
     cfg, nomi, tre, capo, pers, max, vita: max.slice(), copia: {}, lato: {}, palesi: ruoli.map((r, q) => tre || q === capo ? r : null), tavola: nomi.map(() => []), turno: capo, tocca: capo, giro: 1,
     treno: cfg.treno ? { staz: T.shuffle(Object.keys(FERMATE)).slice(0, Math.min(8, n)), pos: 0, vag: vagoni.splice(-3), loco: T.pick(['a', 'b']), resto: 13 } : null, ultime: [], marrone: null,

@@ -84,6 +84,7 @@ const ESPANSIONI = {
   speciali: ['Ruoli con la sorpresa', 'Ogni ruolo ha un colpo segreto, da usare una volta sola'],
   fantasma: ['Il fantasma', 'Da cinque in su: il primo che esce resta e dà fastidio'],
   nostri: ['Quattro in più', 'Quattro invitati inventati da noi'],
+  zombi: ['Gli zombi', 'Chi è fuori può tornare, tutti insieme: da lì sono vivi contro zombi'],
   eredita: ['Una partita dopo l\'altra', 'Chi manda via il Festeggiato, alla prossima è lui il Festeggiato']
 };
 T.data.poldadi = { FACCE, DADI, BASE, TRUCCATI, SFIDE, NOSTRI, SPECIALI, RABBIA, LIVIDI, RINTOCCHI, ESPANSIONI };

@@ -206,7 +206,7 @@ const palco = (g, st, ids, stanza) => {
   const arriva = (id, nome) => {
     let j = ids.indexOf(id);
     if (j < 0) {
-      if (st.finita || !g.aggiungi || ids.length >= g.max) return false;
+      if (st.finita || !g.aggiungi || ids.length >= (g.tetto ? g.tetto(st) : g.max)) return false;
       g.aggiungi(st, nome); ids.push(id); j = ids.length - 1;
     }
     invita(id, j); mostra();
@@ -305,32 +305,38 @@ T.scena.gioco = g => {
   g.start = g.start || (() => T.scena.impostazioni(g));
   T.add(g);
 };
-// un foglio di interruttori dietro a un tasto solo (espansioni, regole in più), spenti di partenza. l: [[chiave, nome, cosa fa]…]
+// le regole in più dietro a un tasto solo (espansioni, mazzi), spente di partenza. l: [[chiave, nome, cosa fa]…]
 // m, tutto facoltativo: pronti [[disegno, nome, com'è, [cosa accende], mazzo]] (le partite già fatte, si tocca e via), liv {k: 1 facile, 2 medio, 3 da
-// esperti; 0 = solo nelle pronte}, img(k) il disegno, piu(k) cosa cambia, quando è acceso, e mazzo { base, ora(), metti(k), voci: [[k, nome, com'è]] }
-// (l'utente, 2026-12-24: «un puttanaio da capire quale abilitare… un menu più esplicativo, con qualche grafica»)
-const LIVELLI = ['', '<b>Facili</b> si spiegano in una frase', '<b>Un po\' di più</b> qualche carta da imparare', '<b>Per esperti</b> se ci avete già giocato'];
+// esperti; 0 = solo nelle pronte}, img(k) il disegno, e mazzo { base, ora(), metti(k), voci: [[k, nome, com'è]] }
+// Una cosa alla volta (l'utente, 2026-12-24: «un wall of text con 8740 spunte… troppo confusionario»): prima le partite pronte; «Scelgo io» apre delle
+// caselle con disegno, nome e nome vero (T.vero). Cosa fa si legge in un posto solo, in basso, quando se ne tocca una
+const LIVELLI = ['', 'Facili', 'Un po\' di più', 'Per esperti'];
 T.extra = (id, l, titolo, senza, m = {}) => {
-  const ora = () => T.get(id, {}), accese = () => l.filter(([k]) => ora()[k]).map(x => x[0]), mz = m.mazzo, base = mz && mz.base;
+  const ora = () => T.get(id, {}), accese = () => l.filter(([k]) => ora()[k]).map(x => x[0]), mz = m.mazzo, base = mz && mz.base, gioco = id.replace(/-esp$/, ''), voglio = m.pronti && (mz || l.length > 1);   // una cosa sola è già tra le pronte
   const uguale = ([, , , su, c = base]) => su.length === accese().length && su.every(k => ora()[k]) && (!mz || mz.ora() === c), pronta = () => (m.pronti || []).find(uguale);
-  const testo = () => { const p = pronta(); return p ? `${p[1]}: ${p[2]}` : [mz && mz.ora() !== base && (mz.voci.find(x => x[0] === mz.ora()) || [])[1], ...l.filter(([k]) => ora()[k]).map(x => x[1])].filter(Boolean).join(', ') || senza; };
-  const voce = ([k, n, d], uno) => `<button class="mn-v" ${uno ? `role="radio" data-m="${k}"` : `role="switch" id="e-${k}"`}>${m.img ? `<span class="mn-i">${m.img(k, uno)}</span>` : ''}<span><b>${n}</b>${d}</span><i></i></button>${m.piu ? `<div class="mn-piu" hidden></div>` : ''}`;
-  const aLivelli = (v, uno) => m.liv ? [1, 2, 3].map(q => { const x = v.filter(([k]) => m.liv[k] === q); return x.length ? `<p class="mn-l">${LIVELLI[q]}</p>${x.map(y => voce(y, uno)).join('')}` : ''; }).join('') : v.map(y => voce(y, uno)).join('');
-  const foglio = () => T.sheet(`<h3>${titolo}</h3>${m.pronti ? `<div class="mn-pronti">${m.pronti.map(([e, n, d], i) => `<button data-p="${i}"><i>${e}</i><span><b>${n}</b>${d}</span></button>`).join('')}</div><details class="mn-voi"${pronta() ? '' : ' open'}><summary>Scelgo io le regole</summary>` : ''}
-    ${mz ? `<h4>Il mazzo <small>uno solo</small></h4>${aLivelli(mz.voci, true)}<h4>Regole in più <small>quante volete</small></h4>` : ''}${aLivelli(l)}${m.pronti ? '</details>' : ''}<button class="btn" data-close>Fatto</button>`, titolo, s => {
+  const tra = v => v ? `(${v})` : '', vero = k => tra(T.vero(gioco, k));
+  // di una partita pronta: le espansioni vere che accende; il classico è il gioco vero
+  const veri = ([, , , su, c = base]) => { const x = [...new Set([c, ...su].map(k => k && T.vero(gioco, k)).filter(Boolean))]; return tra(x.length > 2 ? `${su.length} espansioni` : x.join(' + ') || (su.length || c !== base ? '' : T.vero(gioco))); };
+  const testo = () => { const p = pronta(); return p ? `${p[1]} ${veri(p)}` : [mz && mz.ora() !== base && (mz.voci.find(x => x[0] === mz.ora()) || [])[1], ...l.filter(([k]) => ora()[k]).map(x => x[1])].filter(Boolean).join(', ') || senza; };
+  const voce = ([k, n], uno) => `<button class="mn-v" ${uno ? `role="radio" data-m="${k}"` : `role="switch" id="e-${k}"`}>${m.img ? `<span class="mn-i">${m.img(k, uno)}</span>` : ''}<b>${n}</b><small>${vero(k)}</small></button>`;
+  const caselle = (v, uno) => (m.liv ? [1, 2, 3] : [0]).map(q => { const x = m.liv ? v.filter(([k]) => m.liv[k] === q) : v; return x.length ? `${q ? `<p class="mn-l">${LIVELLI[q]}</p>` : ''}<div class="mn-g">${x.map(y => voce(y, uno)).join('')}</div>` : ''; }).join('');
+  const foglio = () => T.sheet(`<h3>${titolo}</h3>${m.pronti ? `<div class="mn-pronti">${m.pronti.map((p, i) => `<button data-p="${i}"><i>${p[0]}</i><span><b>${p[1]}</b><small>${veri(p)}</small>${p[2]}</span></button>`).join('')}</div>` : ''}${voglio ? `<details class="mn-voi"${pronta() ? '' : ' open'}><summary>Scelgo io</summary>` : ''}
+    ${m.pronti && !voglio ? '' : mz ? `<div class="mn-tab"><button data-t="0" aria-pressed="true">Il mazzo</button><button data-t="1" aria-pressed="false">Regole in più</button></div><div class="mn-pag">${caselle(mz.voci, true)}</div><div class="mn-pag" hidden>${caselle(l)}</div>` : caselle(l)}${voglio ? '</details>' : ''}
+    <div class="mn-fondo"><p id="mn-dice" role="status" hidden></p><button class="btn" data-close>Fatto</button></div>`, titolo, s => {
+    const dice = s.querySelector('#mn-dice'), voi = s.querySelector('.mn-voi');
     const segna = () => {
       const p = pronta(); s.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', m.pronti[b.dataset.p] === p));
-      s.querySelectorAll('.mn-v').forEach(b => {
-        const k = b.dataset.m || b.id.slice(2), su = b.dataset.m ? mz.ora() === k : !!ora()[k], g = b.nextElementSibling; b.setAttribute('aria-checked', su);
-        if (m.piu && g && g.className === 'mn-piu') { const h = su ? m.piu(k, !!b.dataset.m) : ''; g.innerHTML = h || ''; g.hidden = !h; }
-      });
+      s.querySelectorAll('.mn-v').forEach(b => b.setAttribute('aria-checked', b.dataset.m ? mz.ora() === b.dataset.m : !!ora()[b.id.slice(2)]));
       app.querySelector('#esp-t').textContent = testo();
     };
+    if (voi) voi.ontoggle = () => { dice.hidden = true; s.firstElementChild.scrollTop = 0; };
+    s.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { s.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b)); s.querySelectorAll('.mn-pag').forEach((x, i) => { x.hidden = i !== +b.dataset.t; }); dice.hidden = true; s.firstElementChild.scrollTop = 0; });
     s.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const [, , , su, c] = m.pronti[b.dataset.p]; T.set(id, Object.fromEntries(su.map(k => [k, true]))); if (mz) mz.metti(c || base); T.tone(660, .06); segna(); T.closeSheet(); });
     s.querySelectorAll('.mn-v').forEach(b => b.onclick = () => {
-      const k = b.dataset.m || b.id.slice(2), su = b.getAttribute('aria-checked') !== 'true';
+      const k = b.dataset.m || b.id.slice(2), su = b.getAttribute('aria-checked') !== 'true', [, n, d] = (b.dataset.m ? mz.voci : l).find(x => x[0] === k);
       if (b.dataset.m) mz.metti(k); else { const o = { ...ora(), [k]: su }; l.forEach(([x]) => { if (m.liv && !m.liv[x]) delete o[x]; }); T.set(id, o); }   // quelle solo «pronte» (A sorpresa) si spengono appena scegli tu
-      T.tone(su ? 660 : 440, .06); segna();
+      dice.innerHTML = `<b>${n}</b> ${d}.`; dice.hidden = false; T.tone(su ? 660 : 440, .06); segna(); 
+      const giu = b.getBoundingClientRect().bottom + 10 - dice.parentNode.getBoundingClientRect().top; if (giu > 0) s.firstElementChild.scrollTop += giu;   // la riga che spiega non copre la casella toccata
     });
     segna();
   });

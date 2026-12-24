@@ -18,10 +18,10 @@ const spietato = st => st.mz.startsWith('pieta'), senza = st => st.mz === 'jolly
 
 // con Tutto jolly non ci sono né colori né numeri: queste carte non farebbero niente
 const COLORATI = ['j0', 'j1', 'j9', 'jw', 'jf', 'jx', 'jb', 'jE', 'ju', 'jN'];
-// il mazzo più le aggiunte accese; oltre le persone della scatola vera, più mazzi (al massimo tre)
+// il mazzo più le aggiunte accese
 const lista = (mz, cfg) => { const piu = Object.keys(AGGIUNTE).filter(x => cfg[x] && AGGIUNTE[x][2]).flatMap(x => AGGIUNTE[x][2]); return [...MAZZI[mz][3], ...(mz === 'jolly' ? piu.filter(c => jolly(c) && !COLORATI.includes(tipo(c))) : piu)]; };
 const componi = (mz, cfg, n) => {
-  const m = T.shuffle(Array(Math.min(3, Math.ceil(n / MAZZI[mz][2]))).fill(lista(mz, cfg)).flat());
+  const m = T.shuffle(lista(mz, cfg));
   if (mz !== 'facce') return m;
   // dietro a ogni carta ce n'è una della notte
   const b = []; while (b.length < m.length) b.push(...T.shuffle(BUIO.slice()));
@@ -46,7 +46,7 @@ const g = {
   },
   cosa: 'tengono le carte sul loro'
 };
-g.auto = { carte: [[0, 7], [11, 5]], goal: [[0, 500], [5, 200], [9, 1]] };
+g.auto = { goal: [[0, 500], [5, 200], [9, 1]] };
 // quello che il mazzo cambia oltre alle carte
 const EXTRA = {
   pieta: 'Si risponde a un più con un più uguale o più grande: paga chi non ce l\'ha. Col <b>7</b> scambi le carte con chi vuoi, con lo <b>0</b> girano tutte. Vince anche chi resta da solo.',
@@ -68,14 +68,13 @@ const mazzoScelto = () => { const x = T.get('ultima-mazzo', 'classico'); return 
 const nuove = (k, uno) => { const l = uno ? [...MAZZI[k][3], ...(k === 'facce' ? BUIO : [])] : AGGIUNTE[k][2] || [], v = {}; l.forEach(c => { const b = bollo(c), t = tipo(c); if (b) v['+' + (COLORI[b] ? 'due' : b)] ||= c; else if (CARTE[t] && !NOTE.includes(t)) v[t] ||= c; }); return Object.values(v); };
 const NOTE = [...new Set(MAZZI.classico[3].map(tipo))].filter(t => CARTE[t]), VOLTI = { somma: ['r+', 'b+'], sette: ['l7', 'v0'], volo: ['r5', 'r5'], finche: ['b2', 'l9'], classico: ['r7', 'b+'], spara: ['jH', 'rX'], jolly: ['jC', 'j2'], ruota: ['r3*', 'v5*'], facce: ['p5', 'jC'] };
 const ventaglio = (k, uno) => (VOLTI[k] || nuove(k, uno).slice(0, 2)).map(c => carta(c)).join('');
-const spiegate = (k, uno) => { if (k === 'classico') return ''; const l = nuove(k, uno), t = uno ? EXTRA[k] : REGOLA[k] && REGOLA[k][0].toUpperCase() + REGOLA[k].slice(1) + '.'; return (t ? `<p>${t}</p>` : '') + (l.length ? `<div class="tv-guida">${l.slice(0, 4).map(c => { const b = bollo(c), B = b && (COLORI[b] ? ['', 'Due colori', 'Vale per il primo colore. Col fulmine anche per il secondo.'] : BOLLINI[b]); return `<div>${carta(c)}<p><b>${B ? B[1] : CARTE[tipo(c)][1]}</b>${B ? B[2] : cosaFa(c, k)}</p></div>`; }).join('')}</div>${l.length > 4 ? `<p class="mn-altre">E altre ${l.length - 4}: le trovi nel <b>?</b> in alto mentre giocate.</p>` : ''}` : ''); };
 const ESP = T.scena.espansioni(g, Object.entries(AGGIUNTE).map(([k, [n, d]]) => [k, n, d]), {
-  pronti: [['🃏', 'Classico', 'come lo conoscete tutti', []], ['🏠', 'Come a casa', 'i +2 si sommano, col 7 si scambiano le carte', ['somma', 'sette']], ['😈', 'Senza pietà', 'Pesca 6 e Pesca 10. A 25 carte sei fuori', [], 'pieta'],
-    ['🎉', 'In tanti', 'carta identica? La butti anche se non tocca a te', [], 'festa'], ['🎁', 'A sorpresa', 'ogni partita un mazzo diverso', [], 'sorpresa']],
+  pronti: [['🃏', 'Classico', 'come lo conoscete tutti', []], ['🏠', 'Come a casa', 'i +2 si sommano', ['somma', 'sette']], ['😈', 'Senza pietà', 'Pesca 6 e Pesca 10', [], 'pieta'],
+    ['🎉', 'Festa', 'per quando siete in tanti', [], 'festa'], ['🎁', 'A sorpresa', 'ogni partita un mazzo diverso', [], 'sorpresa']],
   liv: { somma: 1, sette: 1, volo: 1, finche: 1, pazze: 2, scambi: 2, pila: 2, rimbalzi: 2, casa: 2, corsa: 3, nemici: 3, speciali: 3, classico: 1, jolly: 1, spara: 1, sfide: 1, festa: 2, ruota: 2, pieta: 2, pieta2: 3, facce: 3, fulmini: 3, mucchi: 3, torri: 3 },
-  img: ventaglio, piu: spiegate, mazzo: { base: 'classico', ora: mazzoScelto, metti: k => T.set('ultima-mazzo', k), voci: Object.entries(MAZZI).map(([k, [n, d]]) => [k, n, d]) }
+  img: ventaglio, mazzo: { base: 'classico', ora: mazzoScelto, metti: k => T.set('ultima-mazzo', k), voci: Object.entries(MAZZI).map(([k, [n, d, max]]) => [k, n, `${d}. Fino a ${max} persone`]) }
 });
-g.righe = c => ESP.riga() + T.segAuto('Quando si vince?', 'goal', [[1, 'Una mano'], [200, '200 punti'], [500, '500 punti']], c.goal) + T.segAuto('Carte a testa', 'carte', [[5, '5'], [7, '7'], [10, '10']], c.carte);
+g.righe = c => ESP.riga() + T.segAuto('Quando si vince?', 'goal', [[1, 'Una mano'], [200, '200 punti'], [500, '500 punti']], c.goal) + `<div class="blk"><span>Carte a testa</span>${T.seg('carte', [[5, '5'], [7, '7'], [10, '10']], c.carte > 0 ? c.carte : 7)}</div>`;
 g.leggi = () => ({ goal: +(T.segv('goal') || 200), carte: +(T.segv('carte') || 7), tel: T.on('tel'), mazzo: mazzoScelto(), ...ESP.leggi() });
 
 const via = (st, k) => (st.via || []).includes(k) || st.fuori.includes(k);
@@ -159,13 +158,13 @@ const daMano = st => {
     torri: st.mz === 'torri' ? [null, null, null, null] : null, fulmine: st.mz === 'fulmini' ? st.nomi.map(() => true) : null, monete: st.mz === 'pieta2' ? st.nomi.map(() => true) : null });
   // si aspetta prima di pagare solo se nel mazzo c'è qualcosa con cui rispondere
   st.risp = !!st.cfg.somma || spietato(st) || m.some(c => [...RISPOSTE, ...PILA].includes(tipo(c)));
-  S.mani = st.nomi.map(() => m.splice(-st.cfg.carte));
+  S.mani = st.nomi.map(() => m.splice(-(st.cfg.carte || 7)));
   // la prima in mezzo: niente +4 né carte strane, tornano nel mazzo
   const va1 = senza(st) ? /^jC/ : st.mz === 'classico' ? /^([rlvb][0-9SG+]|jC)$/ : /^[rlvb]\d(\/|$)/;
   const scopri = () => { let i = m.length - 1; while (i > 0 && !va1.test(m[i])) i--; return m.splice(i, 1)[0]; };
   const c = st.cima = scopri(); S.scarti = [c]; st.colore = jolly(c) ? '' : c[0];
   if (st.mz === 'mucchi') { st.mucchi = [c, scopri(), scopri()].map(x => ({ c: x, col: jolly(x) ? '' : x[0], q: 0 })); S.scarti = st.mucchi.map(x => x.c); st.mu = 0; }
-  st.log = `${st.cfg.mazzo === 'sorpresa' ? `Stavolta: *${MAZZI[st.mz][0]}*` : 'Si comincia'}: tocca ${alui(st, p)}`;
+  st.log = `${st.cfg.mazzo === 'sorpresa' ? `Stavolta: *${MAZZI[st.mz][0]}*` : MAZZI[st.cfg.mazzo] && st.cfg.mazzo !== st.mz ? `Siete in ${st.nomi.length}: si gioca con *${MAZZI[st.mz][0]}*` : 'Si comincia'}: tocca ${alui(st, p)}`;
   tocca(st, p);
   // se la prima è una carta speciale vale già per chi comincia
   if (c === 'jC' && !senza(st)) { st.fase = 'colore'; st.log = `Il primo colore lo sceglie ${lui(st, p)}`; }
@@ -174,7 +173,9 @@ const daMano = st => {
   if (c[1] === '+') { prendi(st, p, 2); tocca(st, segue(st, p)); st.log = `Si comincia con un Pesca 2: ${lui(st, p)} pesca 2 e salta`; }
   return true;
 };
-g.inizia = (cfg, nomi, prima) => { const st = { cfg, nomi, mz: cfg.mazzo === 'sorpresa' ? T.pick(Object.keys(MAZZI)) : MAZZI[cfg.mazzo] ? cfg.mazzo : 'classico', punti: nomi.map(() => 0), mano: 1, apre: T.rnd(nomi.length), vinte: prima ? prima.vinte : nomi.map(() => 0) }; daMano(st); return st; };
+const vanno = n => Object.keys(MAZZI).filter(k => n <= MAZZI[k][2]);
+g.tetto = st => MAZZI[st.mz][2];
+g.inizia = (cfg, nomi, prima) => { const l = vanno(nomi.length), voluto = MAZZI[cfg.mazzo] ? cfg.mazzo : 'classico', st = { cfg, nomi, mz: cfg.mazzo === 'sorpresa' ? T.pick(l) : l.includes(voluto) ? voluto : 'festa', punti: nomi.map(() => 0), mano: 1, apre: T.rnd(nomi.length), vinte: prima ? prima.vinte : nomi.map(() => 0) }; daMano(st); return st; };
 // una partita lasciata a metà prima della 0.39.0 non ha i pezzi nuovi
 const sano = st => { if (!st.mz) { Object.assign(st, { mz: 'classico', lato: 0, fino: null, coda: [], ora: st.fase === 'regola' ? { f: 'regola', q: st.tocca, frase: st.frase, n: 2 } : null, dopo: st.tocca ?? 0, ha: null, chi: st.tocca ?? 0, fuori: [], legati: null, nemico: {}, forza: null, doppio: null, vel: 1, resto: 1, turni: 0, regole: {}, mucchi: null, accesi: null, torri: null, fulmine: null, monete: null, risp: st.cfg.somma || st.cfg.pazze }); if (st.segreto) Object.assign(st.segreto, { scelte: {}, pila: [] }); } return st; };
 g.aggiungi = (st, x) => { sano(st); st.nomi.push(x); st.punti.push(0); st.vinte.push(0); st.detto.push(false); [st.fulmine, st.monete].forEach(l => l && l.push(true)); st.segreto.mani.push([]); if (!st.finita) prendi(st, st.nomi.length - 1, st.cfg.carte); conta(st); };

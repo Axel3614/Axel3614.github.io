@@ -9,16 +9,15 @@ const TUTTI = { ...TIPI, ...TIPI2 };
 const tipo = c => c.slice(0, 2), genere = c => CARTE[tipo(c)][2], segno = c => c[2], cuscino = c => genere(c) === 'w', nomeC = c => CARTE[tipo(c)][0].replace(/\u00AD/g, '');
 
 const g = {
-  id: 'cuscini', min: 3, max: 16, name: 'Battaglia di cuscini', color: 'blu', meta: 'Da 3 · ruoli segreti, nessuno esce',
+  id: 'cuscini', min: 3, max: 8, name: 'Battaglia di cuscini', color: 'blu', meta: 'Da 3 a 8 · ruoli segreti, nessuno esce',
   icon: T.icon('<path d="M14 26q36 12 72 0q-10 24 0 48q-36-12-72 0q10-24 0-48z"/><circle cx="50" cy="50" r="8" fill="var(--bg)"/>'),
   cosa: 'vedono le loro carte e giocano dal loro'
 };
 const ESP = T.scena.espansioni(g, Object.entries(ESPANSIONI).map(([k, [n, d]]) => [k, n, d]), {
-  pronti: [['🛏️', 'Classico', 'novanta carte e dodici ragazzi', []], ['🌙', 'Notte fonda', 'altre quaranta carte coi segni, e ragazzi nuovi', ['notte']]],
+  pronti: [['🛏️', 'Classico', 'cuscini e ruoli segreti', []], ['🌙', 'Notte fonda', 'altre quaranta carte', ['notte']]],
   liv: { notte: 2 }, img: () => '<em>🌙</em>'
 });
-g.auto = { bis: [[0, 1], [14, 2]] };   // 1: quelli della scatola
-g.righe = c => ESP.riga() + T.segAuto('Biscotti', 'bis', [[0, 'Uno in meno'], [1, 'Normali'], [2, 'Uno in più']], c.bis);
+g.righe = c => ESP.riga() + `<div class="blk"><span>Quanto dura?</span>${T.seg('bis', [[0, 'Poco'], [1, 'Il giusto'], [2, 'Tanto']], c.bis > -1 ? c.bis : 1)}</div>`;
 g.leggi = () => ({ bis: +(T.segv('bis') ?? 1), tel: T.on('tel'), ...ESP.leggi() });
 
 // ---- chi c'è
@@ -302,15 +301,16 @@ const turno = (st, k, x) => {
 // ---- la partita
 const CARTE_INIZIO = [4, 5, 5, 6, 6, 7, 7, 8];
 g.inizia = (cfg, nomi, prima) => {
-  const n = nomi.length, tre = n === 3, ruoli = T.shuffle([...QUANTI[n]]), capo = ruoli.indexOf('c'), stelle = nomi.map(() => 0), dai = (r, l) => ruoli.forEach((x, q) => { if (x === r) stelle[q] = l.pop(); });
+  const n = nomi.length, tre = n === 3; if (n > 7) cfg = { ...cfg, notte: true };   // in 8 ci vuole Notte fonda, come nella scatola
+  const ruoli = T.shuffle([...QUANTI[n]]), capo = ruoli.indexOf('c'), stelle = nomi.map(() => 0), dai = (r, l) => ruoli.forEach((x, q) => { if (x === r) stelle[q] = l.pop(); });
   dai('i', T.shuffle(ruoli.filter(r => r === 'i').map((_, i) => i + 1).concat(tre ? [] : [ruoli.filter(r => r === 'i').length + 1])));   // una carta Intruso resta fuori: nessuno sa se ha più stelle di tutti
   dai('a', T.shuffle([1, 3, 1, 3, 1, 3])); dai('s', T.shuffle(SONNO[n] || []));
-  const base = Object.keys(TIPI), nuovi = Object.keys(TIPI2), chi = T.shuffle(cfg.notte ? [...base, ...nuovi] : base).slice(0, n); if (chi.length < n) chi.push(...T.shuffle(nuovi.filter(p => TIPI2[p][4])).slice(0, n - chi.length));
-  const pers = T.shuffle(chi), max = pers.map(p => TUTTI[p][2]), carte = [...MAZZO, ...(cfg.notte ? NOTTE : [])], mazzo = T.shuffle(n > 8 ? [...carte, ...carte.map(c => c + 'b')] : carte);
+  const base = Object.keys(TIPI), nuovi = Object.keys(TIPI2), chi = T.shuffle(cfg.notte ? [...base, ...nuovi] : base).slice(0, n);
+  const pers = T.shuffle(chi), max = pers.map(p => TUTTI[p][2]), carte = [...MAZZO, ...(cfg.notte ? NOTTE : [])], mazzo = T.shuffle(carte);
   const st = {
-    cfg, nomi, tre, pers, max, vita: max.slice(), capo, turno: capo, giro: 1, bis: nomi.map((_, q) => (q === capo ? tre ? 6 : 5 : n < 6 ? 3 : 4) + cfg.bis - 1), tavola: nomi.map(() => []), palesi: ruoli.map(r => tre || r === 'c' ? r : null),
+    cfg, nomi, tre, pers, max, vita: max.slice(), capo, turno: capo, giro: 1, bis: nomi.map((_, q) => (q === capo ? tre ? 6 : 5 : n < 6 ? 3 : 4) + (cfg.bis ?? 1) - 1), tavola: nomi.map(() => []), palesi: ruoli.map(r => tre || r === 'c' ? r : null),
     tirati: 0, extra: 0, usi: {}, colpiti: [], crolli: nomi.map(() => 0), volo: [], diario: [], coda: [{ f: 'ruolo', chi: posti({ nomi }) }, { f: 'via' }], ora: null, quante: [],
-    vinte: prima && prima.vinte && prima.vinte.length === n ? prima.vinte.slice() : nomi.map(() => 0), segreto: { ruoli, stelle, mazzo, scarti: [], mostrate: [], mani: nomi.map((_, q) => mazzo.splice(-CARTE_INIZIO[Math.floor((q - capo + n) % n * (n > 8 ? 8 / n : 1))])) }
+    vinte: prima && prima.vinte && prima.vinte.length === n ? prima.vinte.slice() : nomi.map(() => 0), segreto: { ruoli, stelle, mazzo, scarti: [], mostrate: [], mani: nomi.map((_, q) => mazzo.splice(-CARTE_INIZIO[(q - capo + n) % n])) }
   };
   avanti(st); return st;
 };

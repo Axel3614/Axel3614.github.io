@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.51.0';
+T.versione = '0.52.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -194,7 +194,7 @@ T.nomiRiga = (min = 2) => {
 T.quanti = (id, n, min, max) => {
   const k = T.players().length;
   return k >= min && k <= max ? `<output id="${id}" hidden>${k}</output>`
-    : `<div class="row"><span>Quanti siete?</span>${T.stepper(id, n, min, max)}</div>`;
+    : `<div class="row"><span>${k > max ? `Quanti giocano?<small>Fino a ${max} persone</small>` : 'Quanti siete?'}</span>${T.stepper(id, k > max ? max : n, min, max)}</div>`;
 };
 
 // suoni, vibrazione, schermo acceso (suoni e vibrazione si spengono nelle impostazioni)

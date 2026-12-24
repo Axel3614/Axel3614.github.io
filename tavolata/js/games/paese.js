@@ -11,7 +11,7 @@ const g = {
   cosa: 'comprano, costruiscono e scambiano dal loro'
 };
 const ESP = T.scena.espansioni(g, Object.entries(ESPANSIONI).map(([k, [n, d]]) => [k, n, d]), {
-  pronti: [['🛵', 'Classico', 'compri, costruisci, incassi', []], ['🏠', 'Come a casa', 'le tasse vanno al parco: chi ci arriva prende tutto', ['casa']], ['🚀', 'Veloce', 'un dado in più, e scegli dove andare', ['casa', 'turbo']], ['🏙️', 'Alla grande', 'tabellone gigante, grattacieli e aste', ['grande', 'turbo']]],
+  pronti: [['🛵', 'Classico', 'compri, costruisci, incassi', []], ['🏠', 'Come a casa', 'le tasse vanno al parco', ['casa']], ['🚀', 'Veloce', 'un dado in più', ['casa', 'turbo']], ['🏙️', 'Alla grande', 'tabellone gigante', ['grande', 'turbo']]],
   liv: { casa: 1, turbo: 1, borsa: 2, grande: 3 }, img: k => `<em>${{casa:'🏠',turbo:'🚀',borsa:'📈',grande:'🏙️'}[k]}</em>`
 });
 g.auto = { dura: [[0, 2], [5, 1]], sq: [[0, 1], [9, 2], [13, 3]] };

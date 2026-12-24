@@ -20,7 +20,7 @@ const accese = () => { const e = T.get('nonna-esp', {}); return Object.keys(ESPA
 const nelGioco = (esp, tel = true) => ORDINE.filter(c => (c === (esp.includes('ritorno') ? 'minestra' : 'camomilla') || BASE[c] || c === 'buona' && esp.includes('zie') || esp.includes('fortuna') && BUSTE.includes(c) || esp.some(x => ESPANSIONI[x][2][c])) && (tel || !SOLO_TEL.includes(c)));
 
 const g = {
-  id: 'nonna', min: 2, max: 16, name: 'Non svegliare la nonna', color: 'lilac', meta: 'Da 2 a 16 · pesca e spera: chi la sveglia è fuori',
+  id: 'nonna', min: 2, max: 11, name: 'Non svegliare la nonna', color: 'lilac', meta: 'Da 2 a 11 · pesca e spera: chi la sveglia è fuori',
   icon: T.icon('<circle cx="46" cy="18" r="11"/><path d="M12 62c0-24 12-34 34-34s34 10 34 34c0 20-14 30-34 30S12 82 12 62z" opacity=".55"/><path d="M26 58q7 6 14 0M52 58q7 6 14 0" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M76 6h16L76 24h16" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'),
   get rules() {
     // le espansioni della partita aperta (chi è entrato nella stanza di un altro non ha le sue impostazioni), se no quelle accese
@@ -32,12 +32,12 @@ const g = {
   },
   cosa: 'tengono le carte sul loro'
 };
-g.auto = { carte: [[0, 6], [6, 4], [10, 3]] };
+g.auto = { carte: [[0, 6], [6, 4]] };
 const VOLTO = { nonno: 'sistema', cane: 'cestino', ritorno: 'minestra', armadio: 'armadio', zie: 'litigio', bassi: 'contro', ciabatta: 'trappola', notte: 'guardafondo', fortuna: 'gatto', rare: 'moneta' };
 const ESP = T.scena.espansioni(g, [['sorpresa', 'A sorpresa', 'A ogni partita ne esce una a caso'], ...Object.entries(ESPANSIONI).map(([x, [n, d]]) => [x, n, d])], {
-  pronti: [['👵', 'Classico', 'peschi e speri: chi sveglia la nonna è fuori', []], ['🔁', 'Chi esce torna', 'nessuno resta a guardare: meglio in tanti', ['ritorno']], ['🐶', 'Più dispetti', 'il cane ruba le carte e arriva il nonno', ['cane', 'nonno']], ['🎁', 'A sorpresa', 'ogni partita un\'espansione diversa', ['sorpresa']]],
+  pronti: [['👵', 'Classico', 'peschi, e speri', []], ['🔁', 'Chi esce torna', 'nessuno resta a guardare', ['ritorno']], ['🐶', 'Più dispetti', 'il cane ruba le carte', ['cane', 'nonno']], ['🎁', 'A sorpresa', 'ogni partita una diversa', ['sorpresa']]],
   liv: { sorpresa: 0, nonno: 1, cane: 1, ritorno: 1, armadio: 2, zie: 2, bassi: 2, ciabatta: 2, notte: 3, fortuna: 3, rare: 3 },
-  img: k => carta(VOLTO[k]), piu: k => { const l = Object.keys(ESPANSIONI[k][2]).filter(c => CARTE[c]); return `<div class="tv-guida">${l.slice(0, 4).map(c => `<div>${carta(c)}<p><b>${TIPI[CARTE[c][2]][0]}</b>${CARTE[c][1]}</p></div>`).join('')}</div>${l.length > 4 ? `<p class="mn-altre">E altre ${l.length - 4}: le trovi nel <b>?</b> in alto mentre giocate.</p>` : ''}`; }
+  img: k => carta(VOLTO[k])
 });
 g.righe = c => ESP.riga() + T.segAuto('Quanto dura?', 'carte', [[3, 'Poco'], [4, 'Il giusto'], [6, 'Tanto']], c.carte);
 g.leggi = () => ({ carte: +(T.segv('carte') || 4), tel: T.on('tel'), ...ESP.leggi() });
@@ -55,6 +55,7 @@ const conta = st => { const { mani, mazzo } = st.segreto; st.quante = mani.map(m
 const UNICHE = ['armadio', 'cestino', 'cane'];   // mai doppie; i cani vanno a coppie
 g.inizia = (cfg, nomi, prima) => {
   const n = nomi.length, tutte = Object.keys(ESPANSIONI), esp = cfg.sorpresa ? [T.pick(tutte)] : tutte.filter(x => cfg[x]), partite = prima ? (prima.partite || 0) + 1 : 0;
+  if (n > 10 && !esp.includes('nonno')) esp.push('nonno');   // fino a 10 col mazzo grande; l'undicesimo entra col nonno, come nella scatola
   const lista = o => Object.entries(o).flatMap(([c, q]) => Array(q).fill(c)).filter(c => cfg.tel || !SOLO_TEL.includes(c));
   const giro = lista(BASE), extra = esp.flatMap(x => lista(ESPANSIONI[x][2]));
   if (esp.includes('fortuna')) BUSTE.slice(0, 2 + partite).forEach(c => extra.push(c, c, c));

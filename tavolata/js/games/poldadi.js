@@ -8,17 +8,16 @@ const { turno: riga, spiega } = T.tavolo;
 const TUTTI = { ...BASE, ...TRUCCATI, ...SFIDE, ...NOSTRI };
 
 const g = {
-  id: 'poldadi', min: 3, max: 16, name: 'Polpette ai dadi', color: 'orange', meta: 'Da 3 · ruoli segreti e cinque dadi',
+  id: 'poldadi', min: 3, max: 8, name: 'Polpette ai dadi', color: 'orange', meta: 'Da 3 a 8 · ruoli segreti e cinque dadi',
   icon: T.icon('<rect x="8" y="30" width="54" height="54" rx="13"/><circle cx="35" cy="57" r="13" fill="var(--bg)"/><circle cx="76" cy="26" r="18" opacity=".6"/>'),
   cosa: 'vedono il loro ruolo e tirano i dadi dal loro'
 };
 const ESP = T.scena.espansioni(g, Object.entries(ESPANSIONI).map(([k, [n, d]]) => [k, n, d]), {
-  pronti: [['🎲', 'Classico', 'cinque dadi e ruoli segreti, e basta', []], ['🎁', 'Con le sorprese', 'ogni ruolo ha un colpo segreto, e chi esce fa il fantasma', ['speciali', 'fantasma']], ['🃏', 'Dadi truccati', 'due dadi strani da scegliere e più invitati', ['truccati', 'nostri']], ['🤯', 'Tutto insieme', 'dadi truccati, sfide e sorprese: solo se la conoscete', ['truccati', 'sfide', 'speciali', 'fantasma', 'nostri']]],
-  liv: { speciali: 1, fantasma: 1, nostri: 1, eredita: 1, truccati: 2, sfide: 3 }, img: k => `<em>${{speciali:'🎁',fantasma:'👻',nostri:'🙋',eredita:'👑',truccati:'🃏',sfide:'⚔️'}[k]}</em>`
+  pronti: [['🎲', 'Classico', 'dadi e ruoli segreti', []], ['🎁', 'Con le sorprese', 'un colpo segreto a testa', ['speciali', 'fantasma']], ['🃏', 'Dadi truccati', 'due dadi strani in più', ['truccati', 'nostri']], ['🤯', 'Tutto insieme', 'solo se la conoscete', ['truccati', 'sfide', 'speciali', 'fantasma', 'nostri']]],
+  liv: { speciali: 1, fantasma: 1, nostri: 1, eredita: 1, truccati: 2, zombi: 2, sfide: 3 }, img: k => `<em>${{speciali:'🎁',zombi:'🧟',fantasma:'👻',nostri:'🙋',eredita:'👑',truccati:'🃏',sfide:'⚔️'}[k]}</em>`
 });
-g.auto = { meno: [[0, 0], [9, 2], [13, 4]], zombi: [[0, 0], [9, 1]] };
-g.righe = c => ESP.riga() + T.segAuto('Chi esce', 'zombi', [[0, 'Guarda'], [1, 'Può tornare zombi']], c.zombi) + T.segAuto('Vite', 'meno', [[0, 'Normali'], [2, 'Due in meno'], [4, 'Quattro in meno']], c.meno);
-g.leggi = () => ({ zombi: +(T.segv('zombi') ?? 0), meno: +(T.segv('meno') ?? 0), tel: T.on('tel'), ...ESP.leggi() });
+g.righe = () => ESP.riga();
+g.leggi = () => ({ tel: T.on('tel'), ...ESP.leggi() });
 
 // ---- chi c'è
 const nome = (st, q) => T.esc(st.nomi[q]), lui = (st, q) => `*${st.nomi[q]}*`, alui = (st, q) => `${T.ad(st.nomi[q])} ${lui(st, q)}`;
@@ -103,9 +102,9 @@ const rintocco = (st, q) => {
   if (st.mani <= n) return false;
   const R = st.segreto.ruoli, l = vivi(st), g = [...altri(st, st.turno), st.turno].find(y => vivo(st, y) && R[y] === 'g');
   st.zombi = posti(st).map(y => !vivo(st, y)); st.capoZ = g === undefined ? null : g; st.fantasma = null; st.lato = {};
-  st.zombi.forEach((z, y) => { if (z) { st.vita[y] = st.max[y] = Math.min(l.length, 8 - st.cfg.meno); st.vespe[y] = 0; } });
+  st.zombi.forEach((z, y) => { if (z) { st.vita[y] = st.max[y] = Math.min(l.length, 8); st.vespe[y] = 0; } });
   if (g !== undefined) st.palesi[g] = 'g';
-  st.segna = true; st.suono = 'boom'; dillo(st, `*Tornano gli zombi!* Chi era fuori rientra con ${vite(Math.min(l.length, 8 - st.cfg.meno))}${g === undefined ? '' : `, e il loro capo è ${lui(st, g)}`}. Adesso: vivi contro zombi`);
+  st.segna = true; st.suono = 'boom'; dillo(st, `*Tornano gli zombi!* Chi era fuori rientra con ${vite(Math.min(l.length, 8))}${g === undefined ? '' : `, e il loro capo è ${lui(st, g)}`}. Adesso: vivi contro zombi`);
   return true;
 };
 
@@ -418,11 +417,11 @@ g.inizia = (cfg, nomi, prima) => {
   const spec = zero(null); if (cfg.speciali && !tre) for (const r of 'faig') { const l = T.shuffle(Object.keys(SPECIALI).filter(s => SPECIALI[s][0] === r)); T.shuffle(posti({ nomi }).filter(q => ruoli[q] === r)).forEach((q, i) => { spec[q] = l[i] || null; }); }
   const chi = { ...BASE, ...(cfg.truccati ? TRUCCATI : {}), ...(cfg.sfide ? SFIDE : { ...(cfg.truccati || cfg.nostri ? { barista: 1, prestigiatore: 1 } : {}) }), ...(cfg.nostri ? NOSTRI : {}) };
   const pers = T.shuffle(Object.keys(chi)).slice(0, n), capo = tre ? -1 : ruoli.indexOf('f');
-  const vita = pers.map((p, q) => TUTTI[p][2] - cfg.meno + (q === capo ? spec[q] === 're' ? 3 : 2 : 0)), comincia = tre ? ruoli.indexOf('a') : capo;
+  const vita = pers.map((p, q) => TUTTI[p][2] + (q === capo ? spec[q] === 're' ? 3 : 2 : 0)), comincia = tre ? ruoli.indexOf('a') : capo;
   const st = {
-    cfg, nomi, tre, pers, vita, max: vita.slice(), vespe: zero(0), regina: cfg.truccati ? -1 : null, tot: n < 9 ? 9 : n + 1, palesi: ruoli.map(r => tre || r === 'f' ? r : null), spec: spec[capo] === 're' ? ['re'] : [], capo, comincia, turno: comincia,
+    cfg, nomi, tre, pers, vita, max: vita.slice(), vespe: zero(0), regina: cfg.truccati ? -1 : null, tot: 9, palesi: ruoli.map(r => tre || r === 'f' ? r : null), spec: spec[capo] === 're' ? ['re'] : [], capo, comincia, turno: comincia,
     dadi: [], nuovi: [], lanci: 0, aperte: [], lividi: nomi.map(() => []), persi: zero(0), fuori: [], colpiti: [], usi: {}, torte: 0, lato: {}, zombi: null, capoZ: null, fantasma: null, regalo: null, mani: 0, giro: 1, erede: null, diario: [], coda: [{ f: 'ruolo', chi: posti({ nomi }) }, { f: 'via' }], ora: null,
-    vinte: prima && prima.vinte && prima.vinte.length === n ? prima.vinte.slice() : zero(0), segreto: { ruoli, spec, mani: nomi.map(() => []), mazzo: T.shuffle(RABBIA.map((_, i) => i)), scarti: [], usate: null, due: null, cimitero: T.shuffle([...RINTOCCHI, ...(n > 8 ? RINTOCCHI : [])]) }
+    vinte: prima && prima.vinte && prima.vinte.length === n ? prima.vinte.slice() : zero(0), segreto: { ruoli, spec, mani: nomi.map(() => []), mazzo: T.shuffle(RABBIA.map((_, i) => i)), scarti: [], usate: null, due: null, cimitero: T.shuffle([...RINTOCCHI]) }
   };
   if (tre) st.coda.shift();
   avanti(st); return st;

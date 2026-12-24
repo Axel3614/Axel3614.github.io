@@ -134,6 +134,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lemon);outline-
 #sheet .btn{width:100%}
 /* la seconda ombra copre la striscia sotto il tasto: scorrendo ci spuntava il testo */
 #sheet .btn[data-close]{position:sticky;bottom:0;z-index:2;box-shadow:0 -10px 14px var(--bg2),0 50px 0 6px var(--bg2)}
+/* a quale gioco vero somiglia (data/veri.js) */
+.g .vero{font-size:16px;opacity:1}
 /* le categorie di parole: pastiglie che si accendono e si spengono */
 #cat-tutte{margin:16px 0 12px}
 #sheet .pair{margin-top:6px}
@@ -2133,37 +2135,44 @@ button.ca-muc[disabled]{opacity:1}
 .mn-pronti button{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;min-height:74px;padding:10px 14px;border-radius:18px;background:var(--bg3);font:700 17px/1.25 var(--f2);text-align:left;transition:transform .1s}
 .mn-pronti button:active,.mn-v:active{transform:scale(.98)}
 .mn-pronti i{font:normal 38px/1 var(--f2);text-align:center}
-.mn-pronti b,.mn-v b{display:block;font:700 22px/1.15 var(--f1);color:var(--lemon)}
+.mn-pronti b{display:block;font:700 22px/1.15 var(--f1);color:var(--lemon)}
+.mn-pronti small{display:block;font:800 16px/1.2 var(--f2)}
+.mn-pronti small:empty{display:none}
 .mn-pronti [aria-pressed=true]{background:var(--lemon);color:var(--wine)}
 .mn-pronti [aria-pressed=true] b{color:inherit}
 .mn-voi{margin-bottom:14px}
 .mn-voi>summary{display:grid;place-items:center;min-height:58px;border-radius:18px;box-shadow:inset 0 0 0 2px var(--lemon);color:var(--lemon);font:700 20px var(--f1);list-style:none;cursor:pointer}
 .mn-voi>summary::-webkit-details-marker{display:none}
-.mn-voi[open]>summary{min-height:44px;box-shadow:none}
+/* una cosa alla volta: aperto «Scelgo io», le partite pronte spariscono e il tasto riporta indietro */
+.mn-pronti:has(+.mn-voi[open]){display:none}
+.mn-pronti+.mn-voi[open]>summary{place-content:center;min-height:48px;margin-bottom:12px;box-shadow:none;background:var(--bg3);font-size:0}
+.mn-pronti+.mn-voi[open]>summary::before{content:"← Partite pronte";font-size:18px}
+.mn-tab{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;padding:5px;border-radius:18px;background:#0003}
+.mn-tab button{min-height:48px;border-radius:14px;font:700 18px var(--f1)}
+.mn-tab [aria-pressed=true]{background:var(--lemon);color:var(--wine)}
 #sheet h4{margin:18px 0 0;font:700 24px/1.1 var(--f1)}
 #sheet h4 small{margin-left:6px;font:800 17px var(--f2);color:var(--mut)}
-#sheet .mn-l{margin:14px 0 8px;font:700 16px/1.25 var(--f2);color:var(--mut)}
-#sheet .mn-l b{display:inline-block;margin-right:6px;padding:3px 11px 4px;border-radius:99px;background:var(--lemon);color:var(--wine);font:700 16px var(--f1)}
-.mn-v{display:grid;grid-template-columns:auto minmax(0,1fr) 34px;gap:13px;align-items:center;width:100%;min-height:78px;margin-bottom:9px;padding:9px 12px 9px 9px;border-radius:18px;background:var(--bg3);font:700 17px/1.25 var(--f2);text-align:left;transition:transform .1s}
-.mn-v:not(:has(.mn-i)){grid-template-columns:minmax(0,1fr) 34px;padding-left:16px}
-.mn-v>i{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;box-shadow:inset 0 0 0 3px #fff5;font:800 20px/1 var(--f2)}
-.mn-v[aria-checked=true]{box-shadow:inset 0 0 0 3px var(--lemon)}
-.mn-v[aria-checked=true]>i{background:var(--lemon);box-shadow:none;color:var(--wine)}
-.mn-v[aria-checked=true]>i::after{content:"✓"}
-.mn-i{display:flex;justify-content:center;width:74px;pointer-events:none}
+#sheet .mn-l{margin:14px 0 8px;font:700 19px/1.2 var(--f1);color:var(--lemon)}
+#sheet .mn-l:first-child{margin-top:0}
+.mn-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:9px}
+.mn-v{position:relative;display:grid;justify-items:center;align-content:center;gap:5px;min-height:132px;padding:12px 6px;border-radius:18px;background:var(--bg3);text-align:center;transition:transform .1s}
+.mn-v b{font:700 19px/1.1 var(--f1)}
+.mn-v small{font:800 16px/1.15 var(--f2);color:var(--mut)}
+.mn-v small:empty{display:none}
+.mn-v[aria-checked=true]{box-shadow:inset 0 0 0 3px var(--lemon);background:color-mix(in srgb,var(--lemon) 22%,var(--bg3))}
+.mn-v[aria-checked=true]::after{content:"✓";position:absolute;right:8px;top:8px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--lemon);color:var(--wine);font:800 19px/1 var(--f2)}
+.mn-i{display:flex;justify-content:center;pointer-events:none}
 .mn-i em{font:normal 44px/1 var(--f2)}
 .mn-i>*{flex:none}
-.mn-i .ut{--w:40px}
-.mn-i .oc{--w:40px}
-.mn-i .cg{width:52px}
+.mn-i .ut{--w:36px}
+.mn-i .oc{--w:36px}
+.mn-i .cg{width:44px}
 .mn-i .cg>b{display:none}
 .mn-i>*+*{margin-left:-10px;transform:rotate(9deg)}
 .mn-i>:first-child:not(:last-child){transform:rotate(-7deg)}
-.mn-piu{margin:-3px 0 14px;padding:12px 14px;border-radius:18px;background:#0003}
-.mn-piu>p:last-child{margin-bottom:0!important}
-#sheet .mn-piu>p{font-size:17px}
-#sheet .mn-piu>p b{font:inherit;color:var(--lemon)}
-#sheet .mn-altre{margin:12px 0 0}
+.mn-fondo{position:sticky;bottom:0;z-index:2;background:var(--bg2);box-shadow:0 -10px 14px var(--bg2),0 50px 0 6px var(--bg2)}
+#sheet .mn-fondo .btn{position:static;box-shadow:none}
+#sheet .mn-fondo p{margin:0;padding:0 2px 12px;font-size:18px}
 
 /* il foglio delle voci da accendere (T.scelte): pastiglie grandi, spente o gialle */
 .sc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -2178,3 +2187,28 @@ button.ca-muc[disabled]{opacity:1}
 .sc-q{margin:12px 0 0;text-align:left}
 #nc-scegli{width:100%;margin-top:12px}
 .nc label>small{grid-column:2;font:700 15px/1.2 var(--f2);color:var(--lemon)}
+/* Nonne contro nipoti: ognuno ha due personaggi, chiaro quello davanti */
+.du-campo{display:grid;gap:5px}
+.du-sq{display:grid;grid-template-columns:50px repeat(2,minmax(0,1fr));gap:5px;padding:5px;border-radius:16px;background:var(--bg2)}
+.du-sq.y{box-shadow:inset 0 0 0 3px var(--lemon)}
+.du-sq>p{display:grid;align-content:center;justify-items:center;gap:5px;font:800 15px/1 var(--f2)}
+.du-sq>p>b{max-width:100%;overflow:hidden;white-space:nowrap}
+.du-sq>p span{display:flex;align-items:center;gap:3px;font-size:19px}
+.du-sq .tv-q{height:24px;font-size:16px}
+.du-p{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;gap:1px 6px;min-height:46px;padding:4px 6px;border-radius:12px;background:var(--bg3);text-align:left}
+.du-p.su{background:#fff8ef;color:var(--wine)}
+.du-p i{font:400 27px/1 var(--f2)}
+.du-p span{font:800 15.5px/1.08 var(--f2);overflow:hidden}
+.du-p .l{font-size:14px;letter-spacing:-.6px;white-space:nowrap}
+.du-p em{display:block;margin-top:3px;font:400 13px/1 var(--f2);letter-spacing:-2.6px;white-space:nowrap}
+.du-p u{grid-column:1/-1;font:400 17px/1.15 var(--f2);letter-spacing:2px;text-decoration:none}
+.du-p u svg{width:1em;height:1em;vertical-align:-.12em}
+.du-p.vuoto{justify-content:center;grid-template-columns:auto;font:700 15px/1.2 var(--f2);opacity:.7}
+.du-p.colpito{animation:scuoti .12s 4 alternate;box-shadow:inset 0 0 0 3px var(--red)}
+
+.du-tasti{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.du-tasti .btn{padding-inline:8px;font-size:17px;line-height:1.15}
+.du-due{width:100%;color:var(--wine)}
+.du-due[aria-pressed=true]{box-shadow:0 0 0 5px var(--lemon)}
+.cg.du .pp-r{font-size:14px}
+@media (prefers-reduced-motion:reduce){.du-p.colpito{animation:none}}

@@ -134,11 +134,11 @@ const NUMERI = '0112233445566778899', SU = '112233445566778899';
 const LUCE = [...tutti(SU + 'uuSSGGZZ'), ...jolly({ C: 4, 2: 4 })], BUIO = [...[...'ptaw'].flatMap(k => giri(SU + 'EEAAGGZZ', k)), ...jolly({ C: 4, B: 4 })];
 const bollo = (n, b) => tutti(n, (s, k) => [...s].map((x, i) => k + x + (typeof b === 'string' ? b : b(k, i))));
 const PIETA = [...tutti('00112233445566778899+++FFSSSAAGGGXXX'), ...jolly({ V: 8, 6: 4, T: 4, L: 8 })];
-// nome, com'è in una riga, per quante persone è la scatola vera (oltre si mettono più mazzi), le carte
+// nome, com'è in una riga, fino a quanti si gioca (la scatola vera), le carte. Oltre si gioca con Festa
 const MAZZI = {
   classico: ['Classico', 'Quello che conoscete tutti', 10, [...tutti(NUMERI + 'SSGG++'), ...jolly({ C: 4, 4: 4, M: 1, U: 3 })]],
-  pieta: ['Senza pietà', 'Pesca 6, Pesca 10, si somma tutto. A 25 carte sei fuori', 6, PIETA],
-  pieta2: ['Nessuna pietà', 'Ancora più cattivo: Pesca 8, attacco finale e una moneta a testa', 6, [...PIETA, ...tutti('DD'), ...jolly({ x: 8, 8: 4, a: 2, s: 2 })]],
+  pieta: ['Senza pietà', 'Pesca 6, Pesca 10, si somma tutto. A 25 carte sei fuori', 10, PIETA],
+  pieta2: ['Nessuna pietà', 'Ancora più cattivo: Pesca 8, attacco finale e una moneta a testa', 10, [...PIETA, ...tutti('DD'), ...jolly({ x: 8, 8: 4, a: 2, s: 2 })]],
   facce: ['Due facce', 'Le carte hanno due lati: quando si girano, di notte si pesca di più', 10, LUCE],
   jolly: ['Tutto jolly', 'Va sempre tutto: conta solo cosa fanno le carte', 10, jolly({ C: 54, 2: 10, S: 14, G: 14, J: 6, t: 4, 4: 6, W: 4 })],
   spara: ['Sparacarte', 'Invece di pescare si preme lo sparacarte: ne escono zero, o dodici', 10, [...tutti(SU + 'SSGGHHXXfh'), ...jolly({ C: 4, K: 4, H: 2 })]],

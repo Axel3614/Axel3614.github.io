@@ -1,0 +1,17 @@
+// A quale gioco vero somiglia ognuno dei nostri, scritto tra parentesi nella home e nel menu delle regole (l'utente, 2026-12-24: «il nome
+// del gioco tra parentesi cosa dovrebbe essere davvero e il DLC tra parentesi»). id: [il gioco, { le sue espansioni }].
+// I nomi sono di chi li vende e servono solo a capirsi: stanno tutti qui, e svuotando T.data.veri spariscono da tutta l'app.
+{
+T.data.veri = {
+  nonna: ['Exploding Kittens', { nonno: 'Imploding Kittens', armadio: 'Streaking Kittens', cane: 'Barking Kittens', ritorno: 'Zombie Kittens', zie: 'Good vs. Evil', bassi: 'Aggro', notte: 'Creepy', ciabatta: 'Rage Mode', fortuna: 'Curse You!', rare: 'carte omaggio' }],
+  ultima: ['UNO', { pieta: 'UNO No Mercy', pieta2: 'No Mercy + espansione', facce: 'UNO Flip', jolly: 'UNO All Wild', spara: 'UNO Attack', fulmini: 'UNO Flex', festa: 'UNO Party', sfide: 'UNO Dare', ruota: 'UNO Spin', mucchi: 'UNO Triple Play', torri: 'UNO Power Grab', nemici: 'UNO Frenemies', rimbalzi: 'UNO Reverse', pila: 'UNO Stack', scambi: 'UNO Swap', corsa: 'UNO Speed', casa: 'UNO House Rules' }],
+  polpette: ['BANG!', { doppia: 'Dodge City', serata: 'High Noon', scena: 'A Fistful of Cards', buio: 'Valley of Shadows', negozio: 'Gold Rush', ombre: 'Gold Rush', show: 'Wild West Show', pile: 'Armed & Dangerous', treno: 'Great Train Robbery', leggende: 'Legends' }],
+  poldadi: ['BANG! The Dice Game', { truccati: 'Old Saloon', speciali: 'Old Saloon', fantasma: 'Old Saloon', sfide: 'Undead or Alive', zombi: 'Undead or Alive', eredita: 'Undead or Alive', nostri: 'The Brave Four' }],
+  cuscini: ['Samurai Sword', { notte: 'Rising Sun' }],
+  duello: ['BANG! The Duel', { zii: 'Renegades' }],
+  paese: ['Monopoly', { turbo: 'Speed Die', borsa: 'Stock Exchange', grande: 'Monopoly Mega' }],
+  frasacce: ['Coco Rido'], torre: ['Jenga'], spia: ['Spyfall'], lupi: ['Lupus in Tabula'], falsario: ['A Fake Artist'], catena: ['TeleSketch'], indizio: ['Just One'], testa: ['Effetto Mandria'],
+  primadopo: ['Timeline'], cappello: ['Time\'s Up!'], proibita: ['Taboo'], disegno: ['Pictionary'], bugiardi: ['Perudo'], cinquedadi: ['Yahtzee'], quattro: ['Forza 4'], ribalta: ['Othello'], dizionario: ['Balderdash'], botta: ['Quiplash']
+};
+T.vero = (id, k) => { const v = T.data.veri[id]; return v && (k ? (v[1] || {})[k] : v[0]) || ''; };
+}

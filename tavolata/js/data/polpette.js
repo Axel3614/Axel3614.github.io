@@ -8,8 +8,8 @@ const RUOLI = {
   i: ['Imbucato', '🥷', 'Manda via il <b>Festeggiato</b>, insieme agli altri Imbucati'],
   g: ['Guastafeste', '😈', 'Resta <b>l\'ultimo</b>. Prima via tutti gli altri, poi il Festeggiato']
 };
-// quanti di ogni ruolo: da 4 a 8 come nella scatola, fino a 16 con le stesse proporzioni
-const QUANTI = { 4: 'fgii', 5: 'fgiia', 6: 'fgiiia', 7: 'fgiiiaa', 8: 'fggiiiaa', 9: 'fggiiiiaa', 10: 'fggiiiiaaa', 11: 'fggiiiiiaaa', 12: 'fggiiiiiaaaa', 13: 'fggiiiiiiaaaa', 14: 'fgggiiiiiiaaaa', 15: 'fgggiiiiiiaaaaa', 16: 'fgggiiiiiiiaaaaa' };
+// quanti di ogni ruolo, come nella scatola (in 3 è una variante a parte)
+const QUANTI = { 4: 'fgii', 5: 'fgiia', 6: 'fgiiia', 7: 'fgiiiaa', 8: 'fggiiiaa' };
 const SEMI = { c: ['♥', 'cuori'], q: ['♦', 'quadri'], f: ['♣', 'fiori'], p: ['♠', 'picche'] };
 
 const palla = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#a8622f" stroke="#2a0f12" stroke-width="6"/><circle cx="${x - r * .35}" cy="${y - r * .3}" r="${r * .16}" fill="#7a3f1b"/><circle cx="${x + r * .3}" cy="${y + r * .1}" r="${r * .19}" fill="#7a3f1b"/><circle cx="${x - r * .2}" cy="${y + r * .45}" r="${r * .14}" fill="#7a3f1b"/><path d="M${x + r * .1} ${y - r * .6}q${r * .4} ${r * .05} ${r * .5} ${r * .42}" stroke="#e0a26b" stroke-width="5" stroke-linecap="round" fill="none"/>`;
@@ -387,6 +387,7 @@ const ESPANSIONI = {
   show: ['Che spettacolo!', 'Dieci eventi pazzi e otto invitati. Alla fine ognuno per sé'],
   pile: ['Giocattoli a pile', 'Ventotto carte e otto invitati: aggeggi fortissimi, finché durano le pile'],
   treno: ['Il trenino della festa', 'Un trenino gira per casa: a ogni fermata si paga e si prende un vagone. Con otto invitati'],
+  ombre: ['Chi esce torna', 'Chi è fuori torna a ogni suo turno con due carte, per dare fastidio'],
   leggende: ['Leggende di famiglia', 'Fai le imprese e diventi una leggenda, con poteri fortissimi. Giocano solo i sedici invitati del Classico']
 };
 T.data.polpette = { RUOLI, QUANTI, SEMI, CARTE, MAZZO, DOPPIA, BUIO, GIOCATTOLI, APILE, TRENINO, VAGONI, VAGONI_USA, FERMATE, LOCO, OGGETTI, TIPI, TIPI2, TIPI3, TIPI4, TIPI5, TIPI6, TIPI7, SERATA, SCENA, FINALI, SHOW, EVENTI, ESPANSIONI, LEGGENDE, IMPRESE };

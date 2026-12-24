@@ -67,7 +67,7 @@ const gioca = (el, t, m, mia, dice, va) => {
 
 // ---- Scala 40
 const sc = {
-  id: 'scala40', min: 2, max: 8, name: 'Scala 40', color: 'coral', meta: 'Da 2 a 8 · tris e scale, si apre con 40 punti',
+  id: 'scala40', min: 2, max: 6, name: 'Scala 40', color: 'coral', meta: 'Da 2 a 6 · tris e scale, si apre con 40 punti',
   icon: T.icon('<rect x="4" y="34" width="36" height="52" rx="6" opacity=".45"/><rect x="24" y="24" width="36" height="52" rx="6" opacity=".7"/><rect x="46" y="12" width="46" height="66" rx="8"/><text x="69" y="56" text-anchor="middle" font-size="32" font-weight="700" fill="var(--c)">40</text>'),
   rules: '<ol><li>Hai <b>13 carte</b>. Al tuo turno ne <b>peschi</b> una e alla fine ne <b>scarti</b> una.</li><li>Metti giù <b>tris</b> (3 o 4 carte uguali, semi diversi) e <b>scale</b> (almeno 3 di fila, stesso seme).</li><li>La <b>prima volta</b> devono valere almeno <b>40 punti</b> in un turno solo.</li><li>Dopo aver aperto puoi <b>attaccare</b> carte ai giochi di tutti, e prendere l\'ultimo scarto.</li><li>Chi finisce le carte chiude. Gli altri contano quello che hanno in mano: chi <b>passa il limite</b> è fuori.</li></ol><p>Il <b>jolly</b> vale la carta che sostituisce, uno solo per gioco. Hai la carta vera? Tocca il gioco e prendi il jolly: va usato subito.</p><p>In mano: jolly 25, asso 11, figure 10. Una carta che si attacca a un gioco non si può scartare.</p>',
   cosa: 'tengono le carte sul loro'
@@ -86,7 +86,7 @@ const scartabile = (st, m, k) => m.length < 2 || !attacca1(st, k) || m.every(x =
 const vivi = st => st.nomi.flatMap((_, k) => st.fuori.includes(k) ? [] : [k]);
 const dopoS = (st, k) => { do k = (k + 1) % st.nomi.length; while (st.fuori.includes(k)); return k; };
 const daiS = st => {
-  const v = vivi(st), m = mazzo(st.nomi.length > 6 ? 3 : 2), mani = st.nomi.map((_, k) => v.includes(k) ? m.splice(0, 13) : []);
+  const v = vivi(st), m = mazzo(2), mani = st.nomi.map((_, k) => v.includes(k) ? m.splice(0, 13) : []);
   let i = m.length - 1; while (jolly(m[i])) i--;   // la prima scoperta non può essere un jolly
   const pozzo = m.splice(i, 1);
   Object.assign(st, { giochi: [], aperto: st.nomi.map(() => false), scarto: pozzo[0], scarti: 1, conti: null, mano: st.mano + 1, segreto: { mani, mazzo: m, pozzo } });

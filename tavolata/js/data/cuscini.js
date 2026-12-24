@@ -7,10 +7,10 @@ const RUOLI = {
   i: ['Intruso', '🥷', 'Vieni dall\'altra camera. Vinci <b>con gli altri Intrusi</b>'],
   s: ['Sonnambulo', '🧟', 'Non stai con nessuna camera, ma i tuoi biscotti <b>valgono di più</b>']
 };
-// da 3 a 8 come nella scatola; fino a 16 fatti da noi, così che le tre squadre partano pari
-const QUANTI = { 3: 'cii', 4: 'caii', 5: 'caiis', 6: 'caiiis', 7: 'caaiiis', 8: 'caaiiiss', 9: 'caaaiiiss', 10: 'caaaiiiiss', 11: 'caaaaiiiiss', 12: 'caaaaiiiiiss', 13: 'caaaaiiiiisss', 14: 'caaaaaiiiiiiss', 15: 'caaaaaiiiiiisss', 16: 'caaaaaaiiiiiisss' };
+// come nella scatola: fino a 7, e in 8 con l'espansione
+const QUANTI = { 3: 'cii', 4: 'caii', 5: 'caiis', 6: 'caiiis', 7: 'caaiiis', 8: 'caaiiiss' };
 // per quanto contano i biscotti dei Sonnambuli; in quanti l'Intruso con più stelle conta doppio
-const SONNO = { 5: [2], 6: [3], 7: [3], 8: [1, 2], 9: [2, 2], 10: [2, 2], 11: [2, 3], 12: [2, 3], 13: [1, 2, 2], 14: [3, 3], 15: [2, 2, 2], 16: [2, 2, 3] }, STELLA = [4, 9, 11, 16];
+const SONNO = { 5: [2], 6: [3], 7: [3], 8: [1, 2] }, STELLA = [4, 9, 11, 16];
 const SEGNI = { l: ['🌙', 'luna'], k: ['⭐', 'stella'], n: ['☁️', 'nuvola'], s: ['💤', 'sonno'] };
 
 const cuscino = (w, h, c, r = 0, sopra = '') => { const a = 50 - w / 2, b = 50 + w / 2, s = 50 - h / 2, g = 50 + h / 2, k = h * .13; return `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(${r} 50 50)"><path d="M${a} ${s}Q50 ${s + k} ${b} ${s}Q${b - k} 50 ${b} ${g}Q50 ${g - k} ${a} ${g}Q${a + k} 50 ${a} ${s}Z" fill="${c}" stroke="#2a0f12" stroke-width="6" stroke-linejoin="round"/>${sopra}</g></svg>`; };

@@ -6,7 +6,7 @@ T.icon = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${d}</svg>`;
 // 2026-12-24: «anziché sovraffollare la home li raggrupperei in un solo gioco dove poi scegli la versione»)
 const GROUPS = [
   ['Bluff e indagini', [['Impostori', 'Uno di voi bluffa: trovatelo', ['impostore', 'falsario', 'spia', 'propimp']], 'lupi', 'occhiolino', 'psicologo', 'bugia', 'bugiardi']],
-  ['Come quelli in scatola', ['paese', ['Guerra di polpette', 'Ruoli segreti: carte, dadi o cuscini', ['polpette', 'poldadi', 'cuscini']], 'ultima', 'nonna', 'frasacce', 'torre']],
+  ['Come quelli in scatola', ['paese', ['Guerra di polpette', '(BANG!) Carte, dadi, cuscini o un duello', ['polpette', 'poldadi', 'cuscini', 'duello']], 'ultima', 'nonna', 'frasacce', 'torre']],
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa', 'quanti', 'firma', 'botta']],
   ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'proibita', 'cappello', 'sinono', 'impiccato', 'dizionario', 'lettere', 'testa', 'indizio', 'valigia', 'fortuna', 'biglietti', 'microfono']],
   ['Mimo, disegni e risate', [['Chi sono?', 'Con le domande, sulla fronte o mimando', ['indovina', 'chisono']], ['Disegni', 'Disegnate col dito, gli altri indovinano', ['disegno', 'catena']], 'canzoni', 'sasso', 'riflessi', 'delfino']],
@@ -25,7 +25,7 @@ const pref = () => T.get('preferiti', []);
 const gioco = id => T.games.find(g => g.id === id);
 const STELLA = T.icon('<path d="M50 7l12.6 25.6 28.2 4.1-20.4 19.9 4.8 28.1L50 71.4 24.8 84.7l4.8-28.1L9.2 36.7l28.2-4.1z"/>');
 const card = (g, i) =>
-  `<div class="gc" style="--c:var(--${g.color});--i:${i}" data-gc="${g.id}"><button class="g" data-g="${g.id}">${g.icon}${nuovi().includes(g.id) ? '<i class="tag-nuovo">Nuovo</i>' : ''}<b>${g.name}</b><small>${g.meta}</small>${g.esp ? `<em>${g.esp} espansioni</em>` : ''}</button>` +
+  `<div class="gc" style="--c:var(--${g.color});--i:${i}" data-gc="${g.id}"><button class="g" data-g="${g.id}">${g.icon}${nuovi().includes(g.id) ? '<i class="tag-nuovo">Nuovo</i>' : ''}<b>${g.name}</b>${T.vero(g.id) ? `<small class="vero">(${T.vero(g.id)})</small>` : ''}<small>${g.meta}</small>${g.esp ? `<em>${g.esp} extra</em>` : ''}</button>` +
   `<button class="stella" data-fav="${g.id}" aria-pressed="${pref().includes(g.id)}" aria-label="${T.esc(g.name)} nei preferiti">${STELLA}</button></div>`;
 
 const NUOVO = l => l.some(g => nuovi().includes(g.id)) ? '<i class="tag-nuovo">Nuovo</i>' : '';
@@ -54,7 +54,7 @@ const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toL
 const parole = s => norm(s).split(/[^a-z0-9]+/).filter(Boolean);
 const lev = (a, b) => { let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = c; } return p[b.length]; };
 const somiglia = (q, w, forse) => w.startsWith(q) || forse && q.length >= 4 && [0, -1, 1].some(d => lev(q, w.slice(0, q.length + d)) <= 1);
-const trova = (g, q, forse) => { const ws = parole(g.name + ' ' + g.meta); return parole(q).every(x => ws.some(w => somiglia(x, w, forse))); };
+const trova = (g, q, forse) => { const ws = parole(`${g.name} ${T.vero(g.id)} ${g.meta}`); return parole(q).every(x => ws.some(w => somiglia(x, w, forse))); };
 const passa = (g, forse) => (!F.q.trim() || trova(g, F.q, forse)) && (!F.n || (g.min || 1) <= F.n && F.n <= (g.max || 99)) && (!F.sq || !!g.squadre && !(F.n && F.n < g.squadre)) && (!F.tel || !!g.telefoni);
 const quanti = (n, uno, tanti) => `<b>${n}</b> ${n === 1 ? uno : tanti}`;
 
@@ -259,14 +259,14 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Battaglia di cuscini</b>, gioco nuovo da 3 a 16: ruoli segreti, cuscini che volano, e <b>nessuno esce mai</b>. È insieme a Guerra di polpette.',
-  '<b>Guerra di polpette, i leggendari</b>: sedici imprese da fare. Finisci le stelle e diventi una <b>leggenda</b> 👑, con un potere fortissimo. Si accende da «Come si gioca?».',
-  '<b>Dal PC</b> è tutto più grande, e si gioca nella stessa stanza di chi è al telefono.',
-  '<b>La torre che trema</b>: i pezzi si tirano, si spingono o si spostano di lato. Più pende e più è difficile.',
-  '<b>Nomi, cose, città</b>: scegli le categorie, anche vostre. Lettere e parole non si ripetono.'
+  'Accanto al nome c\'è <b>il gioco vero</b>: Ultima! (UNO), Non svegliare la nonna (Exploding Kittens). Anche nelle espansioni.',
+  '<b>Le espansioni</b> si scelgono da caselle col disegno: ne tocchi una e ti dice cosa fa.',
+  'I giochi in scatola tornano al loro <b>numero di persone</b> vero. Siete in tanti? Ultima! con <b>Festa</b> va fino a 16.',
+  '<b>Nonne contro nipoti</b>, gioco nuovo in 2 o in 3: ciabatte contro gavettoni.',
+  '<b>Battaglia di cuscini</b>, da 3 a 8: ruoli segreti, e nessuno esce mai.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
-const NUOVI = ['paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];
+const NUOVI = ['duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');
   if (vista === T.versione) return;
@@ -305,7 +305,7 @@ T.opzioni = () => {
     <button class="btn alt" id="o-cond">Manda il link agli amici</button></div>
     <div class="blocco"><label class="row" for="o-diario"><span>Manda gli errori</span>${T.sw('o-diario', T.get('diario', true))}</label><p>A chi fa Tavolata arrivano gli <b>errori</b>, il tuo nome e a cosa giochi. <b>Mai</b> carte, ruoli o quello che scrivi.</p>
     ${T.get('diario-chiave') ? '<button class="btn alt" id="o-diagnosi">Diagnosi</button>' : ''}</div>
-    <p class="ver">Tavolata ${T.versione}</p>
+    <p class="ver">Tavolata ${T.versione}</p><p class="nota">I nomi tra parentesi sono di altri giochi e di chi li vende: servono solo a capirsi.</p>
     <button class="btn" data-close>Fatto</button>`, 'Impostazioni', s => {
     s.querySelectorAll('[role=switch]').forEach(w => w.onclick = () => {
       const on = w.getAttribute('aria-checked') !== 'true', k = w.id.slice(2);
