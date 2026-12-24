@@ -18,7 +18,7 @@ const url = p => `${DB}/stanze/${p}.json`;
 const limite = () => AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined;
 // se la rete cade un attimo si riprova da soli, dopo 0,4 e 0,8 secondi. Un «no» del database (rete 4xx) invece resta un no
 const ritenta = (fn, volte = 2, tra = 400) => fn().catch(e => {
-  if (!volte || /^rete 4/.test(e.message)) throw e;
+  if (!volte || /^rete 4/.test(e.message)) { T.diario.rete(e); throw e; }
   return new Promise(ok => setTimeout(ok, tra)).then(() => ritenta(fn, volte - 1, tra * 2));
 });
 // ultimi: chi ha scritto per ultimo ogni posto. Riprovando si lascia stare quello che intanto è stato riscritto
@@ -38,6 +38,8 @@ const manda = (p, v, method = 'PUT') => {
 let inViaggio = 0;
 const hoVisto = (s, n, volte = 12) => { inViaggio = n; return manda(`${s}/visto/${io}`, n).catch(() => { if (volte) setTimeout(() => { if (inViaggio === n) hoVisto(s, n, volte - 1); }, 2500); }); };
 const leggi = p => ritenta(() => fetch(url(p), { signal: limite() }).then(r => r.ok ? r.json() : Promise.reject(new Error('rete ' + r.status))));
+// per il diario (diario.js): una volta sola, senza riprovare
+const grezzo = (s, v) => fetch(url(s), v ? { method: 'PATCH', body: JSON.stringify(v), signal: limite(), keepalive: true } : { signal: limite() }).then(r => r.ok ? r.json() : Promise.reject(new Error('rete ' + r.status)));
 // un testo lungo nei posti di a, in w (200) e p (400): mai a metà di un'emoji
 const spezza = t => { const k = /[\ud800-\udbff]/.test(t[199]) ? 199 : 200; return { w: t.slice(0, k), p: t.slice(k) }; };
 // ---- in diretta: un collegamento solo a telefono (0.33.0). Il piano gratis ne regge 100 insieme: uno per ogni cosa
@@ -84,7 +86,7 @@ const collega = () => {
     else if (/^\d{1,6}$/.test(s)) { attesi = +s; return; }
     const { t, d } = JSON.parse(s);
     if (t === 'c') {
-      if (d.t === 'h') { clearTimeout(tardi); dentro = true; falliti = 0; if (!T.get('filo')) T.set('filo', 1); voci.forEach(senti); }
+      if (d.t === 'h') { clearTimeout(tardi); if (falliti) T.diario.nota('ricollegato'); dentro = true; falliti = 0; if (!T.get('filo')) T.set('filo', 1); voci.forEach(senti); }
       else if (d.t === 'r') { casa = d.d; riapri(); }
     }
     else if (d.a) arrivato(d.a, d.b);
@@ -95,6 +97,7 @@ const collega = () => {
     if (w !== ws) return;
     ws = null; dentro = false;
     if (!voci.size) return;
+    T.diario.nota('collegamento caduto');
     if (++falliti >= 3 && !T.get('filo')) { riserva = true; return voci.forEach(conRiserva); }
     setTimeout(() => { if (!ws && voci.size) collega(); }, Math.min(8000, 300 * falliti ** 2));
   };
@@ -184,7 +187,7 @@ const svela = (titolo, m, fatto) => {
   });
 };
 
-T.rete = {};
+T.rete = { grezzo };
 
 // ---- chi c'è, a partita avviata (0.25.0). Chi apre ascolta «gente»: chi esce (o lo si toglie)
 // si salta, chi arriva dopo entra dal giro dopo (g.entra) o facendo ricominciare tutti.
@@ -301,7 +304,7 @@ T.rete.torna = () => {
 // "Comincia" da min persone a quante ne vuole il gioco (g.max); poi(nomi, ids,
 // io, stanza), in ordine di arrivo: io è il posto di chi ha aperto la stanza
 T.rete.apri = (g, min, poi) => {
-  T.rete.lascia();
+  T.rete.lascia(); T.diario.nota('apre la stanza: ' + g.name);
   mioSegreto = urna = null; viva = { nome: () => g.name, capo: true }; ultima = { g, min, poi };
   T.rete.scorda();
   T.view(T.screen(g.name, '<div class="who"><p class="lead">Apro la stanza…</p></div>', '', false));
@@ -713,7 +716,7 @@ const ospite = (s, gioco, tardi) => {
     if (st.v && !prima.v) { T.tone(880, .1); T.buzz(40); }
     votoOspite();
   });
-  T.chiudi(); viva = { nome, s };
+  T.chiudi(); viva = { nome, s }; T.diario.nota('entra nella stanza: ' + nome());
   const stopA = ascolta(`${s}/a/${io}`, m => {
     // il posto svuotato: chi apre ha riaperto la stanza (anche per un altro gioco), si torna ad aspettare
     if (!m) { T.scena.spegni(); if (visto && (ultimo || dopo || !qui)) { ultimo = dopo = urnaSt = null; guarda = false; aspetta(); } return; }

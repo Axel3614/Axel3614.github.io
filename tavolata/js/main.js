@@ -101,7 +101,7 @@ T.cambiaNomi = () => { const g = T.cur; T.playersView(g ? () => T.open(g) : null
 // (gli strumenti da tavolo no: si capiscono da soli)
 T.open = g => {
   if (T.pausa) return T.libero(T.pausa.g === g ? 'Nuova partita' : `Chiudila e apri ${g.name}`, () => T.open(g));
-  T.chiudi(); T.cur = g; if (!g.tool) T.set('ultimo', g.id);
+  T.chiudi(); T.cur = g; T.diario.nota('apre ' + g.name); if (!g.tool) T.set('ultimo', g.id);
   if (nuovi().includes(g.id)) T.set('nuovi', nuovi().filter(id => id !== g.id));
   T.dentro(); T.awake(); g.start(); T.nasce(`var(--${g.color})`); if (!g.tool) T.firstRules(g);
 };
@@ -239,6 +239,8 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '<b>Se qualcosa si rompe</b>, Tavolata lo dice a chi la fa: arrivano l\'errore, il tuo nome e a cosa giochi. <b>Mai</b> carte, ruoli o quello che scrivi. Si spegne nelle impostazioni.',
+  '<b>Guerra di polpette</b>: <b>Giocattoli a pile</b>. Ventotto carte che si caricano e si scaricano, e undici invitati nuovi.',
   '<b>Guerra di polpette</b>: la partita non si blocca più se gli ultimi rimasti se ne vanno o devono saltare il turno.',
   '<b>Gioco nuovo: Mezzo paese è mio</b>. Compri botteghe, costruisci case e incassi gli affitti. Da 2 a 16, in tanti <b>a squadre</b>.',
   '<b>Suoni e pedine</b>: mancavano sul telefono di chi apre la stanza. Adesso ci sono, e nel <b>Gioco dell\'oca</b> la pedina cammina.',
@@ -302,16 +304,20 @@ T.opzioni = () => {
     <button class="btn alt" id="o-regole">Riaprile alla prossima partita</button></div>
     <div class="blocco"><p id="o-link" role="status">Fate giocare anche gli altri: il link apre Tavolata sul loro telefono.</p>
     <button class="btn alt" id="o-cond">Manda il link agli amici</button></div>
-    <p class="ver">Tavolata ${T.versione} · tutto resta su questo telefono</p>
+    <div class="blocco"><label class="row" for="o-diario"><span>Manda gli errori</span>${T.sw('o-diario', T.get('diario', true))}</label><p>A chi fa Tavolata arrivano gli <b>errori</b>, il tuo nome e a cosa giochi. <b>Mai</b> carte, ruoli o quello che scrivi.</p>
+    ${T.get('diario-chiave') ? '<button class="btn alt" id="o-diagnosi">Diagnosi</button>' : ''}</div>
+    <p class="ver">Tavolata ${T.versione}</p>
     <button class="btn" data-close>Fatto</button>`, 'Impostazioni', s => {
     s.querySelectorAll('[role=switch]').forEach(w => w.onclick = () => {
       const on = w.getAttribute('aria-checked') !== 'true', k = w.id.slice(2);
       w.setAttribute('aria-checked', on);
+      if (k === 'diario') return T.set('diario', on);
       T.setOpz(k, on);
       // appena acceso si sente (o si sente vibrare): così si capisce che va
       if (on && k === 'suoni') T.tone(660, .12);
       if (on && k === 'vibra') T.buzz(80);
     });
+    const dg = s.querySelector('#o-diagnosi'); if (dg) dg.onclick = () => T.dalFoglio(() => T.diagnosi());
     s.querySelector('#o-vostre').onclick = () => T.dalFoglio(() => T.vostre());
     T.hold(s.querySelector('#o-mazzi'), () => {
       T.keys('deck:').forEach(T.del);

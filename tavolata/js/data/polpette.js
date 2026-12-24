@@ -76,8 +76,33 @@ const CARTE = {
   tg: ['Cartello «Tirami»', '🪧', 'b', 'Appendilo a uno: chi lo colpisce con una Polpetta <b>pesca una carta</b>'],
   sn: ['Vespa', '🐝', 'b', 'Mettila davanti a uno: a ogni suo turno si gira una carta, col <b>♠ perde una vita</b>'],
   sg: ['Mestolo', '🥣', 'a', 'Arriva a <b>1</b>. Chi colpisci <b>butta anche una carta</b>', 1],
-  lm: ['Guantone', '🧤', 'a', 'Arriva a <b>1</b>, ma <b>ogni tua carta</b> vale come una Polpetta', 1]
+  lm: ['Guantone', '🧤', 'a', 'Arriva a <b>1</b>, ma <b>ogni tua carta</b> vale come una Polpetta', 1],
+  // Giocattoli a pile
+  pq: ['Pistola ad acqua', '🔫', 'a', 'Arriva a <b>2</b>. Chi schiva la tua Polpetta <b>butta una carta</b>', 2],
+  sk: ['Spara-coriandoli', '🎉', 'a', 'Arriva a <b>1</b>. Le tue Polpette di <b>♦ non si schivano</b>', 1],
+  yo: ['Yo-yo luminoso', '🪀', 'a', 'Arriva a <b>3</b>. La Polpetta che tiri <b>ti torna in mano</b>', 3],
+  dn: ['Drone', '🚁', 'a', 'Arriva a <b>6</b>. Contro la tua Polpetta non valgono <b>carte davanti e bravure</b>', 6],
+  rb: ['Robottino impazzito', '🤖', 'b', 'Mettilo davanti a uno. A ogni turno si gira una carta: ♥ ♦ passa a un altro, ♠ ♣ perde due pile. A zero <b>scoppia: due vite</b>'],
+  nt: ['Nastro trasportatore', '⏩', 'b', 'Una pila: puoi tirare <b>un\'altra Polpetta</b>. Una volta per turno'],
+  te: ['Telecomando', '🎮', 'b', 'Una pila: con la prossima carta <b>sono tutti a distanza 1</b>'],
+  sd: ['Scudo elettrico', '🛡️', 'b', 'Due pile: <b>schivi</b>. Si usa quando serve'],
+  mv: ['Moviola', '⏮️', 'b', 'Si gira una carta per te e va male? Una pila, e <b>se ne gira un\'altra</b>. Fa da sola'],
+  bk: ['Braccio robot', '🕹️', 'b', 'Tre pile: <b>rubi una carta dalla mano</b> di chi vuoi'],
+  as: ['Aspirapolvere', '🌪️', 'b', 'Tre pile: fai buttare <b>una carta davanti</b> a chi vuoi'],
+  dc: ['Stampante', '🖨️', 'b', 'Due pile: <b>peschi una carta</b>'],
+  mg: ['Macchina del gelato', '🍧', 'b', 'Tre pile: riprendi <b>una vita</b>'],
+  cq: ['Cortocircuito', '⚡', 'm', 'Togli <b>una pila</b> a ogni giocattolo e a ogni persona. Le prendi tu'],
+  sq: ['Sequestro', '👮', 'm', 'Fai buttare <b>una carta davanti</b> a chi vuoi. Con <b>due pile</b> la prendi tu'],
+  nd: ['Un nipotino', '👦', 'm', 'Uno a scelta butta una <b>polpetta</b>, o perde una vita. Con <b>una pila</b> ne colpisci un altro'],
+  rz: ['Rimbalzina', '🔴', 'm', 'Colpisce uno <b>a portata</b>, e non conta come polpetta del turno. Se la schiva, con <b>due pile</b> la riprendi'],
+  rq: ['Raffica', '💨', 'm', 'Colpisce uno <b>a portata</b>, e non conta come polpetta del turno. Con <b>una pila</b> ne colpisci un altro'],
+  zu: ['Zucchero filato', '🍡', 'm', 'Riprendi <b>una vita</b>. Con <b>tre pile</b> ne riprendi un\'altra'],
+  cz: ['Carrello pieno', '🛍️', 'm', 'Pesca <b>due</b> carte. Con <b>due pile</b> ne peschi un\'altra'],
+  pp: ['Pacco di pile', '🔋', 'm', 'Prendi <b>tre pile</b>'],
+  kp: ['Capriola', '🤾', 'm', '<b>Schivi</b>. Con <b>due pile</b> la riprendi in mano. Si gioca quando serve']
 };
+// i giocattoli: entrano con tre pile, al massimo quattro. A zero si buttano
+const APILE = 'pq sk yo dn rb nt te sd mv bk as dc mg'.split(' ');
 // 'q2-14' = quadri dal 2 all'asso
 const carte = t => t.trim().split(/\s+/).reduce((l, x) => {
   if (x.endsWith(':')) return [...l, x.slice(0, 2)];
@@ -94,6 +119,9 @@ const DOPPIA = carte(`po: p8 f5-6 f13  sc: q8  ss: q7 c13  to: c6 p6  om: f14  b
   tf: p10  bi: q10  st: q13  ll: p13  tt: p11  ml: c9  bt: c12  oi: f9
   vl: c10  fg: f12  ga: f11  ge: c7  cr: q9  ce: p7  fo: p9  pa: q14 p12  pl: c8  pe: f7  co: q12  cp: f7  cc: q11`);
 // 16 carte
+// 28 carte (i semi sono nostri)
+const GIOCATTOLI = carte(`pq: f12  sk: p11  yo: q8  dn: f14  rb: p3  nt: q7  te: p12  sd: c7  mv: f6  bk: q10  as: f5  dc: p7  mg: c8
+  cq: p10  sq: q9  nd: q13  rz: f4  rq: p6  zu: c9  cz: c12  pp: q3  kp: f11  po: p5 p10 f11 c11  sp: q12  sc: p9`);
 const BUIO = carte('sf: p2  mi: f6  th: q14  bd: q12  pk: c11  tr: f14  ug: q8  rf: f12  fu: c3  sv: c5  fn: p9-10  tg: f9  sn: c7  sg: p13  lm: q4');
 
 // la bancarella: nome, disegno, quanto costa (caramelle), quanti ce ne sono, s vale subito o r resta davanti, cosa fa
@@ -149,7 +177,10 @@ const TIPI2 = {
   ghiottone: ['Il Ghiottone', '🐷', 3, 'Pesca <b>tre carte</b> invece di due'],
   formica: ['La Formica', '🐜', 3, 'A fine turno può tenere fino a <b>dieci carte</b>'],
   pasticciere: ['Il Pasticciere', '🧁', 4, 'Con la Fetta di torta riprende <b>due vite</b>'],
-  imitatore: ['L\'Imitatore', '🎭', 3, 'A ogni turno sceglie uno e <b>fa quello che sa fare lui</b>']
+  imitatore: ['L\'Imitatore', '🎭', 3, 'A ogni turno sceglie uno e <b>fa quello che sa fare lui</b>'],
+  zione: ['Lo Zio del buffet', '🍱', 4, 'Una volta per turno una carta qualsiasi gli vale come <b>Buffet</b>'],
+  esclusivo: ['Il Modello unico', '🕶️', 4, 'Quando mette una carta 📌, <b>quelle uguali</b> davanti agli altri si buttano'],
+  babbo: ['Babbo Natale', '🎅', 3, 'Pesca una carta per ognuno e ne <b>regala una a testa</b>. Due le tiene lui']
 };
 // Luci spente
 const TIPI3 = {
@@ -183,6 +214,18 @@ const TIPI5 = {
   pappagallo: ['Il Pappagallo', '🦜', 4, 'Butta una Polpetta e <b>ripete l\'ultima carta</b> che ha giocato'],
   gatto: ['Il Gatto dalle sette vite', '🐱', 3, 'Se sta per uscire gira una carta: se non è <b>♠ resta con una vita</b>'],
   invidioso: ['L\'Invidioso', '😒', 4, 'Prima di pescare, chi ha più carte di lui <b>gliene dà una</b>']
+};
+
+// Giocattoli a pile
+const TIPI6 = {
+  collaudatore: ['Il Collaudatore', '🧪', 4, 'Un altro mette una carta 📌? Se ha due pile <b>addosso</b> le usa e <b>pesca una carta</b>'],
+  elettricista: ['L\'Elettricista', '🔌', 4, 'Una volta per turno butta una carta e <b>prende due pile</b>'],
+  testarda: ['La Testarda', '🐏', 4, 'Quando le schivano una Polpetta <b>pesca una carta</b>'],
+  ladropile: ['Il Ladro di pile', '🧛', 4, 'Una volta per turno <b>ruba una pila</b> a chi vuole'],
+  vendicativa: ['La Vendicativa', '😾', 4, 'Chi le toglie una vita gira una carta: con <b>♥ o ♦ si becca una polpetta</b>'],
+  tecnologico: ['Il Tecnologico', '🤓', 4, 'Una volta per turno, con due pile, tira <b>una polpetta in più</b>'],
+  snob: ['La Snob', '💅', 4, 'Le carte <b>J, Q, K e A</b> giocate solo contro di lei non le fanno niente'],
+  previdente: ['Il Previdente', '🧑‍🚀', 5, 'Comincia con <b>quattro pile</b>. A ogni turno ne sposta due sui suoi giocattoli']
 };
 
 // gli eventi: uno per giro, vale per tutti finché non esce il prossimo. L'ultimo resta fino alla fine
@@ -238,12 +281,13 @@ const SHOW = {
 const EVENTI = { ...SERATA, ...SCENA, ...FINALI, ...SHOW };
 
 const ESPANSIONI = {
-  doppia: ['Doppia porzione', 'Quaranta carte e quindici invitati in più'],
+  doppia: ['Doppia porzione', 'Quaranta carte e diciotto invitati in più'],
   serata: ['Serata movimentata', 'A ogni giro succede qualcosa che vale per tutti. Alla fine suona mezzanotte'],
   scena: ['Colpi di scena', 'Altri quindici eventi, più cattivi'],
   buio: ['Luci spente', 'Sedici carte e otto invitati: fantasmi, vespe e fughe'],
   negozio: ['La bancarella', 'Chi toglie una vita prende una caramella, e compra oggetti'],
-  show: ['Che spettacolo!', 'Dieci eventi pazzi e otto invitati. Alla fine ognuno per sé']
+  show: ['Che spettacolo!', 'Dieci eventi pazzi e otto invitati. Alla fine ognuno per sé'],
+  pile: ['Giocattoli a pile', 'Ventotto carte e otto invitati: aggeggi fortissimi, finché durano le pile']
 };
-T.data.polpette = { RUOLI, QUANTI, SEMI, CARTE, MAZZO, DOPPIA, BUIO, OGGETTI, TIPI, TIPI2, TIPI3, TIPI4, TIPI5, SERATA, SCENA, FINALI, SHOW, EVENTI, ESPANSIONI };
+T.data.polpette = { RUOLI, QUANTI, SEMI, CARTE, MAZZO, DOPPIA, BUIO, GIOCATTOLI, APILE, OGGETTI, TIPI, TIPI2, TIPI3, TIPI4, TIPI5, TIPI6, SERATA, SCENA, FINALI, SHOW, EVENTI, ESPANSIONI };
 }
