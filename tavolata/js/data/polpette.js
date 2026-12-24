@@ -286,6 +286,46 @@ const TIPI7 = {
   macchinista: ['Il Macchinista', '🧑‍🔧', 4, 'Una volta per turno fa andare avanti il trenino <b>di una fermata</b>']
 };
 
+// Leggende di famiglia: cosa sa fare ognuno dei sedici quando diventa una leggenda (al posto di quello che sapeva fare prima)
+const LEGGENDE = {
+  assunta: 'Per ogni vita che perde pesca <b>due carte</b>',
+  fortunato: 'Pesca una carta dopo l\'altra <b>finché supera 21</b>, e le tiene tutte',
+  gemella: '<b>Qualunque carta</b> le vale come Polpetta o come Schivata',
+  dispetto: 'Chi lo colpisce gli dà una carta a caso, e lui si prende <b>anche quella che l\'ha colpito</b>',
+  cuginetto: 'Guarda le carte di uno e <b>si prende quella che vuole</b>. Poi pesca',
+  ombrellaio: 'Giocano una carta contro di lui? Ne gira una: con <b>J, Q, K o A</b> non gli fa niente',
+  cuoco: 'Pesca <b>tre carte</b>, e se vuole ne regala una',
+  lotto: 'Se una carta fa girare una carta, a chiunque, ne gira due e <b>sceglie lei</b>. Nel suo turno se la tiene',
+  timida: 'Gli altri la vedono più lontana di 1, e per tirarle una Polpetta <b>buttano anche un\'altra carta</b>',
+  spazzino: 'Pesca due carte <b>più quella degli scarti</b>',
+  vicina: 'Per lei sono <b>tutti a distanza 1</b>. Una volta per turno una carta 📌 le vale come Mano lunga',
+  goloso: 'Butta due carte e riprende una vita. Se riprende una vita tira <b>una polpetta gratis</b>, una volta per turno',
+  cannone: 'Le sue Polpette <b>non si schivano</b>. Con un\'impresa può togliere anche l\'ultima vita',
+  sprecona: 'Quando resta con meno di due carte <b>torna a due</b>',
+  erede: 'Prende le carte di chi esce. Se deve uscire lui <b>resta con quattro vite</b>, ma non è più una leggenda',
+  bambino: 'Tira quante polpette vuole. Invece di un\'impresa può tirare <b>una polpetta gratis</b>'
+};
+// le imprese: nome, disegno, cosa bisogna fare nel proprio turno (in breve e per intero). Quelle con 1 si fanno quando si vuole, dal loro foglio.
+// Le prime undici sono quelle della scatola, le altre cinque nostre (le vere non si trovano)
+const IMPRESE = {
+  gira: ['La mano del destino', '🎴', 'Gira una carta', 'Nel tuo turno si deve <b>girare una carta</b>: Ombrello, Bottiglia o Bagno'],
+  mano: ['A mani vuote', '🫳', 'Butta tutta la mano', 'Butta <b>tutta la mano</b>. Vale anche se non hai carte', 1],
+  copia: ['Due gocce d\'acqua', '🪞', 'Butta una uguale', 'Butta una carta <b>uguale</b> all\'ultima che hai giocato', 1],
+  blu: ['Via dal tavolo', '🧽', 'Via una carta 📌', 'Butta una carta 📌 <b>già in tavola</b>, tua o di un altro', 1],
+  rinuncia: ['Grazie, sono sazio', '🙅', 'Pesca una in meno', 'Quando peschi, <b>rinuncia a una carta</b>'],
+  lontano: ['Da fondo sala', '🌠', 'Tira a distanza 2', 'Tira una Polpetta a uno a <b>distanza 2 o più</b>'],
+  schivata: ['Per un pelo', '😤', 'Fatti schivare', 'Un altro <b>schiva</b> una tua Polpetta'],
+  vita: ['Che botta!', '🤕', 'Perdi una vita', '<b>Perdi una vita</b> e resta in gioco'],
+  arma: ['Caccia alle posate', '🥄', 'Prendi un\'arma', 'Prendi o fai buttare <b>un\'arma</b>: Fionda, Cucchiaio o Racchetta'],
+  due: ['Strage di camicie', '👔', 'Colpisci due persone', 'Togli una vita a <b>due persone</b> nello stesso turno'],
+  torta: ['Che spreco', '🍰', 'Butta una torta', 'Butta una <b>Fetta di torta</b>', 1],
+  cura: ['Come nuovo', '💪', 'Riprendi una vita', 'Riprendi <b>una vita</b>'],
+  tante: ['Chi si ferma è perduto', '🏃', 'Gioca quattro carte', 'Gioca <b>quattro carte</b> in un turno'],
+  nuda: ['Petto in fuori', '🦸', 'Butta una Schivata', 'Butta una <b>Schivata</b>', 1],
+  tavola: ['Apparecchio io', '🍽️', 'Metti due carte 📌', 'Metti in tavola <b>due carte 📌</b> in un turno'],
+  ruba: ['Mani veloci', '🤏', 'Ruba una carta', '<b>Prendi una carta</b> a un altro']
+};
+
 // gli eventi: uno per giro, vale per tutti finché non esce il prossimo. L'ultimo resta fino alla fine
 const SERATA = {
   cuori: ['Tutto a cuori', '♥️', 'Ogni carta vale come <b>♥</b>'],
@@ -346,7 +386,8 @@ const ESPANSIONI = {
   negozio: ['La bancarella', 'Chi toglie una vita prende una caramella, e compra oggetti'],
   show: ['Che spettacolo!', 'Dieci eventi pazzi e otto invitati. Alla fine ognuno per sé'],
   pile: ['Giocattoli a pile', 'Ventotto carte e otto invitati: aggeggi fortissimi, finché durano le pile'],
-  treno: ['Il trenino della festa', 'Un trenino gira per casa: a ogni fermata si paga e si prende un vagone. Con otto invitati']
+  treno: ['Il trenino della festa', 'Un trenino gira per casa: a ogni fermata si paga e si prende un vagone. Con otto invitati'],
+  leggende: ['Leggende di famiglia', 'Fai le imprese e diventi una leggenda, con poteri fortissimi. Giocano solo i sedici invitati del Classico']
 };
-T.data.polpette = { RUOLI, QUANTI, SEMI, CARTE, MAZZO, DOPPIA, BUIO, GIOCATTOLI, APILE, TRENINO, VAGONI, VAGONI_USA, FERMATE, LOCO, OGGETTI, TIPI, TIPI2, TIPI3, TIPI4, TIPI5, TIPI6, TIPI7, SERATA, SCENA, FINALI, SHOW, EVENTI, ESPANSIONI };
+T.data.polpette = { RUOLI, QUANTI, SEMI, CARTE, MAZZO, DOPPIA, BUIO, GIOCATTOLI, APILE, TRENINO, VAGONI, VAGONI_USA, FERMATE, LOCO, OGGETTI, TIPI, TIPI2, TIPI3, TIPI4, TIPI5, TIPI6, TIPI7, SERATA, SCENA, FINALI, SHOW, EVENTI, ESPANSIONI, LEGGENDE, IMPRESE };
 }

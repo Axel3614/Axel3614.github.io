@@ -259,11 +259,10 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Dal PC</b> adesso è tutto più grande: tabelloni a tutto schermo, tastiera, e si gioca nella stessa stanza di chi è al telefono.',
-  '<b>La torre che trema</b>: i pezzi si tirano, si spingono o si spostano di lato, anche al centro. Pende davvero, e più è bucata più ogni movimento costa.',
-  '<b>Ultima! e gli altri giochi con le regole in più</b>: tocchi una partita pronta e via. O scegli tu, con le carte disegnate.',
-  '<b>Nomi, cose, città</b>: scegli le categorie, anche vostre. La stessa lettera non torna, e le parole già usate non valgono.',
-  '<b>Gioco nuovo: Polpette ai dadi</b>. Ruoli segreti, cinque dadi e tre tiri. È dentro «Guerra di polpette».'
+  '<b>Guerra di polpette, i leggendari</b>: sedici imprese da fare. Finisci le stelle e diventi una <b>leggenda</b> 👑, con un potere fortissimo. Si accende da «Come si gioca?».',
+  '<b>Dal PC</b> è tutto più grande, e si gioca nella stessa stanza di chi è al telefono.',
+  '<b>La torre che trema</b>: i pezzi si tirano, si spingono o si spostano di lato. Più pende e più è difficile.',
+  '<b>Nomi, cose, città</b>: scegli le categorie, anche vostre. Lettere e parole non si ripetono.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
 const NUOVI = ['paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi'];

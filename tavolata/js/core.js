@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.49.0';
+T.versione = '0.50.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -427,8 +427,9 @@ T.sheet = (html, label, mount) => {
   sheet.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${T.esc(label)}">${html}</div>`;
   if (sheet.hidden) history.pushState({ tavolata: 'foglio' }, '');
   sheet.hidden = false;
-  if (mount) mount(sheet);
   const d = sheet.firstElementChild;
+  if (!d.querySelector('button')) d.insertAdjacentHTML('beforeend', '<button class="btn" data-close>Chiudi</button>');   // da un foglio solo da leggere si esce sempre con un tasto
+  if (mount) mount(sheet);
   if (da) d.style.transformOrigin = `${(da.left + da.right) / 2 - d.offsetLeft}px ${(da.top + da.bottom) / 2 - d.offsetTop}px`;
   const c = sheet.querySelector('[data-close]');
   if (c) c.focus({ preventScroll: true });

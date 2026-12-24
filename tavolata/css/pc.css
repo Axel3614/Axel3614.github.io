@@ -85,6 +85,7 @@ body{font-size:18px}
 .duecol:not(.tabella)>.stage>*{width:100%;max-width:760px;margin-inline:auto}
 #app.duecol>.actions{position:sticky;top:20px;bottom:auto;align-self:start;max-width:none;margin:6px 0 28px;padding:20px;border-radius:26px;background:#35151c;box-shadow:none;gap:14px}
 #app.duecol>.actions.altro::before{display:none}
+#app.duecol>.actions:not(:has(*)){display:none}
 
 /* col tabellone: lui grande a sinistra, tutto il resto a destra */
 #app.duecol.tabella{grid-template:auto repeat(9,auto) 1fr/minmax(0,1fr) 400px}
