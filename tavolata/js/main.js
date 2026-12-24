@@ -6,7 +6,7 @@ T.icon = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${d}</svg>`;
 // 2026-12-24: «anziché sovraffollare la home li raggrupperei in un solo gioco dove poi scegli la versione»)
 const GROUPS = [
   ['Bluff e indagini', [['Impostori', 'Uno di voi bluffa: trovatelo', ['impostore', 'falsario', 'spia', 'propimp']], 'lupi', 'occhiolino', 'psicologo', 'bugia', 'bugiardi']],
-  ['Come quelli in scatola', ['paese', 'polpette', 'ultima', 'nonna']],
+  ['Come quelli in scatola', ['paese', 'polpette', 'ultima', 'nonna', 'frasacce', 'torre']],
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa', 'quanti', 'firma', 'botta']],
   ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'proibita', 'cappello', 'sinono', 'impiccato', 'dizionario', 'lettere', 'testa', 'indizio', 'valigia', 'fortuna', 'biglietti', 'microfono']],
   ['Mimo, disegni e risate', [['Chi sono?', 'Con le domande, sulla fronte o mimando', ['indovina', 'chisono']], ['Disegni', 'Disegnate col dito, gli altri indovinano', ['disegno', 'catena']], 'canzoni', 'sasso', 'riflessi', 'delfino']],
@@ -259,6 +259,8 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '<b>Gioco nuovo: Frasacce</b>. Una frase col buco, e ognuno ci mette la risposta più scema che ha in mano. Quasi <b>800 carte</b>, anche le vostre. Fino a 16.',
+  '<b>Gioco nuovo: La torre che trema</b>. Sfila un pezzo col dito, <b>piano e dritto</b>, col telefono fermo in mano. Chi la fa cadere perde!',
   '<b>Straccia camicia</b>: escono due carte uguali? Il più veloce che <b>batte sul mucchio</b> lo prende tutto. Se batti a vuoto, ci metti <b>2 carte</b>.',
   '<b>Lettera dopo lettera</b>: tocchi la lettera, la vedi, poi <b>Metti</b>. Una volta messa <b>non si torna più indietro</b>: basta furbate.',
   '<b>Nomi, cose, città</b> ha un <b>arbitro</b>: chi ha aperto la stanza. Decide se una parola vale, e se due sono la stessa scritta in modo diverso (<b>5 punti</b> a testa).',

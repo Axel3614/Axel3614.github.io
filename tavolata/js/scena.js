@@ -92,7 +92,7 @@ const disegna = (g, st, j, capo, manda, sopra) => {
   const y = prima && prima.g === g && prima.era.r === st.r && prima.era.fase === st.fase && prima.era.tocca === st.tocca ? scrollY : 0;
   T.view(T.screen(g.name, s, a + '<i hidden id="scena"></i>'), el => {
     if (y) scrollTo(0, y);
-    const tocca = x => { T.buzz(15); manda(x); };
+    const tocca = (x, zitto) => { if (!zitto) T.buzz(15); manda(x); };   // zitto: la torre, dove la vibrazione conta come mano che trema
     const clic = e => { const b = e.target.closest('[data-x]'); if (b && !b.disabled && !e.preso) { e.preso = true; tocca(b.dataset.x); } };   // preso: una riga di tasti dentro .actions sente il tocco due volte
     el.querySelectorAll('.stage,.actions').forEach(x => x.addEventListener('click', clic));
     const smonta = mount && mount(el, tocca, nuovo), togli = sopra && sopra(el);
