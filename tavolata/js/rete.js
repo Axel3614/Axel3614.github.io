@@ -16,9 +16,18 @@ const url = p => `${DB}/stanze/${p}.json`;
 // con tanta gente sullo stesso Wi-Fi una richiesta può restare appesa: dopo 8 secondi si lascia perdere e chi l'ha
 // fatta riprova o lo dice (se no chi ha aperto la stanza fermava tutti, provato in 16). I browser vecchi aspettano
 const limite = () => AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined;
-// se la rete cade un attimo si riprova da soli, dopo 0,4 e 0,8 secondi. Un «no» del database (rete 4xx) invece resta un no
-const ritenta = (fn, volte = 2, tra = 400) => fn().catch(e => {
-  if (!volte || /^rete 4/.test(e.message)) { T.diario.rete(e); throw e; }
+// se la rete cade un attimo si riprova da soli, dopo 0,4 e 0,8 secondi. Un «no» del database (rete 4xx) invece resta un no.
+// Se non arriva proprio (la notte del 25 dicembre una VPN ha fermato chi aveva aperto la stanza, e con lui tutti) l'avviso resta
+// su e dice cosa fare, finché non si torna collegati
+let giu = 0, cartello = null;
+const collegato = si => {
+  giu = si ? 0 : giu + 1;
+  if (giu > 1 && !cartello) cartello = T.avviso('Il tuo telefono <b>non si collega</b>. Spegni la <b>VPN</b>, o passa dal Wi-Fi ai dati', '', null, 1e9);
+  else if (si && cartello) { cartello(); cartello = null; T.avviso('<b>Di nuovo collegato</b>'); }
+};
+const ritenta = (fn, volte = 2, tra = 400) => fn().then(x => { collegato(true); return x; }, e => {
+  const no = /^rete 4/.test(e.message);
+  if (no || !volte) { collegato(no); T.diario.rete(e); throw e; }
   return new Promise(ok => setTimeout(ok, tra)).then(() => ritenta(fn, volte - 1, tra * 2));
 });
 // ultimi: chi ha scritto per ultimo ogni posto. Riprovando si lascia stare quello che intanto è stato riscritto
