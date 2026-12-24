@@ -239,6 +239,7 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '<b>Guerra di polpette</b>: la partita non si blocca più se gli ultimi rimasti se ne vanno o devono saltare il turno.',
   '<b>Gioco nuovo: Mezzo paese è mio</b>. Compri botteghe, costruisci case e incassi gli affitti. Da 2 a 16, in tanti <b>a squadre</b>.',
   '<b>Suoni e pedine</b>: mancavano sul telefono di chi apre la stanza. Adesso ci sono, e nel <b>Gioco dell\'oca</b> la pedina cammina.',
   '<b>Guerra di polpette</b>: tre espansioni nuove. <b>Luci spente</b> (fantasmi e vespe), <b>La bancarella</b> (caramelle e oggetti) e <b>Che spettacolo!</b> (regole pazze). E 24 invitati in più.',

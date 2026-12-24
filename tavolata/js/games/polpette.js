@@ -262,10 +262,11 @@ const passa = st => {
   const S = st.segreto, n = st.nomi.length, v = ev(st, 'contrario') ? -1 : 1, da = st.turno, i0 = st.posti.indexOf(da);
   if (st.ombra !== null) { const o = st.ombra; st.ombra = null; svuota(st, o); }
   st.bis = false;
-  for (let i = 1; i <= n; i++) {
+  // due giri: se chi resta deve saltare, al secondo gioca. Al terzo tocca anche a chi non c'è più, se no il turno torna a chi è uscito
+  for (let i = 1; i <= 3 * n; i++) {
     const x = st.posti[((i0 + i * v) % n + n) % n];
     if (x === st.capo) { st.giro++; cambia(st); }
-    if (andato(st, x) || !vivo(st, x) && !torna(st, x)) continue;
+    if (i > 2 * n ? !vivo(st, x) : andato(st, x) || !vivo(st, x) && !torna(st, x)) continue;
     if (leva(st.salti, x)) { dillo(st, `${lui(st, x)} salta il turno`); continue; }
     if (!vivo(st, x)) st.ombra = x;
     return apri(st, x);
@@ -667,7 +668,7 @@ const speciale = (st, k, x) => {
       paga(2); const id = nuovoOggetto(st); if (!id) return; dillo(st, `esce *${OGGETTI[id][0]}*`);
       if (COME[id] || id === 'bic' || id === 'ric') st.coda.push({ f: 'usalo', q: k, id }); else if (oggettoVa(st, k, id)) usaOggetto(st, k, id, {}); else { S.resti.push(id); dillo(st, 'ma adesso non serve'); }
     },
-    rosa: () => { usi.x = 1; const p = altri(st, k).pop(), i = st.posti.indexOf(k), j = st.posti.indexOf(p); st.posti[i] = p; st.posti[j] = k; st.salti.push(p); dillo(st, `si scambia di posto con ${lui(st, p)}`); },
+    rosa: () => { usi.x = 1; const p = altri(st, k).pop(), i = st.posti.indexOf(k), j = st.posti.indexOf(p); st.posti[i] = p; st.posti[j] = k; if (!st.salti.includes(p)) st.salti.push(p); dillo(st, `si scambia di posto con ${lui(st, p)}`); },
     dorotea: () => { usi.d = 1; const y = S.mani[su].find(z => tipo(z) === x[4]); dillo(st, `chiede *${CARTE[x[4]][0]}* ${alui(st, su)}`); if (y) st.coda.push({ f: 'ordina', q: k, per: su, c: y }); else dillo(st, `Non ce l'ha. Ha in mano: ${S.mani[su].map(nomeC).join(', ')}`); },
     gag: () => ferisci(st, su, 1)
   })[c]();
