@@ -85,8 +85,8 @@ const insieme = (g, o) => {
       }];
     }
     if (st.fase !== 'esito') return o.scena(st, j, capo, testa);
-    return [`${testa}${o.esito(st, j)}${o.fine ? '' : T.punteggi(st, st.punti.map((n, k) => st.p[k] ? `${n + st.p[k]} (+${st.p[k]})` : n))}`,
-      capo ? `<button class="btn big" id="ok" data-x="ok">${st.giro < st.cfg.giri ? 'Avanti' : o.ultimo || 'Chi ha vinto?'}</button>` : aspetta, (el, tocca) => { alto(el); if (o.monta) o.monta(el, tocca); }];
+    return [`${testa}${o.esito(st, j, capo)}${o.fine ? '' : T.punteggi(st, st.punti.map((n, k) => st.p[k] ? `${n + st.p[k]} (+${st.p[k]})` : n))}`,
+      capo ? `<button class="btn big" id="ok" data-x="ok">${st.giro < st.cfg.giri ? 'Avanti' : o.ultimo || 'Chi ha vinto?'}</button>` : aspetta, (el, tocca) => { alto(el); if (o.monta) o.monta(el, tocca, capo); }];
   };
   g.auto = { giri: o.auto };
   g.righe = c => T.segAuto(o.quanti, 'giri', o.giri.map(n => [n, String(n)]), c.giri);
@@ -146,7 +146,7 @@ const puntiTesta = st => {
 insieme({
   id: 'testa', min: 3, max: 30, name: 'Stessa testa', color: 'pink', meta: 'Da 3 a 30 · scrivi quello che scrivono gli altri', wide: true,
   icon: T.icon('<path d="M34 14a24 24 0 0 0-24 24c0 9 5 14 5 22v26h28V74h8V14z" opacity=".5"/><path d="M66 14a24 24 0 0 1 24 24c0 9-5 14-5 22v26H57V74h-8V14z"/>'),
-  rules: '<ol><li>Esce una cosa da dire, per esempio «un colore».</li><li>Tutti scrivono <b>una parola</b>, senza parlarsi: non la tua preferita, ma quella che scriveranno <b>gli altri</b>.</li><li><b>1 punto</b> per ogni persona che ha scritto come te. Se l\'hai scritta solo tu, niente.</li></ol><p>«Cane» e «cagnolino»? Decidete voi: toccate le due parole e si <b>uniscono</b>.</p>',
+  rules: '<ol><li>Esce una cosa da dire, per esempio «un colore».</li><li>Tutti scrivono <b>una parola</b>, senza parlarsi: non la tua preferita, ma quella che scriveranno <b>gli altri</b>.</li><li><b>1 punto</b> per ogni persona che ha scritto come te. Se l\'hai scritta solo tu, niente.</li></ol><p>«Cane» e «cagnolino»? Decide <b>chi ha aperto la stanza</b>: tocca le due parole e si uniscono.</p>',
   cosa: 'scrivono la parola sul loro'
 }, {
   mazzo: 'testa', giri: [5, 8, 12], auto: [[0, 8], [10, 6]], quanti: 'Quante parole?', nomeGiro: 'Parola',
@@ -158,9 +158,9 @@ insieme({
   }],
   hai: (st, [t = '']) => T.esc(t),
   conta: (st, l) => { st.e = { l, g: gruppi(l) }; puntiTesta(st); },
-  // il tavolo unisce due parole che per voi sono la stessa, o rimette tutto com'era
-  mossa: (st, x) => {
-    if (st.fase !== 'esito') return;
+  // chi ha aperto fa da arbitro: unisce due parole che per voi sono la stessa, o rimette tutto com'era
+  mossa: (st, x, capo) => {
+    if (st.fase !== 'esito' || !capo) return;
     if (x === 'sciogli') { st.e.g = gruppi(st.e.l); puntiTesta(st); return 'resta'; }
     const [, a, b] = /^unisci (\d+) (\d+)$/.exec(x) || [], di = k => st.e.g.findIndex(y => y.k.includes(+k)), ga = di(a), gb = di(b);
     if (ga < 0 || gb < 0 || ga === gb) return;
@@ -168,10 +168,10 @@ insieme({
     puntiTesta(st); st.suono = 'tic';
     return 'resta';
   },
-  esito: st => `${scheda(st.d)}${st.e.g.length > 1 ? '<p class="nota">Due sono la stessa cosa? <b>Toccatele</b> e si uniscono</p>' : ''}
+  esito: (st, j, capo) => `${scheda(st.d)}${st.e.g.length > 1 ? `<p class="nota">Due sono la stessa cosa? ${capo ? '<b>Toccale</b> e si uniscono' : 'Le unisce <b>chi ha aperto la stanza</b>'}</p>` : ''}
     <div class="nc-punti teste" data-vivo><section>${st.e.g.map(x => `<button data-k="${x.k[0]}" class="${x.k.length > 1 && x.k.length === st.e.g[0].k.length ? 'top' : ''}"><small>${x.k.map(k => T.esc(st.nomi[k])).join(', ')}</small><span>${T.esc(x.t)}</span><b>${x.k.length > 1 ? `+${x.k.length - 1}` : '0'}</b></button>`).join('') || '<p>Nessuno ha scritto</p>'}</section>
-      ${gruppi(st.e.l).length > st.e.g.length ? '<button class="btn alt" data-x="sciogli">Dividi di nuovo</button>' : ''}</div>`,
-  monta: (el, tocca) => due(el, (a, b) => tocca(`unisci ${a} ${b}`))
+      ${capo && gruppi(st.e.l).length > st.e.g.length ? '<button class="btn alt" data-x="sciogli">Dividi di nuovo</button>' : ''}</div>`,
+  monta: (el, tocca, capo) => { if (capo) due(el, (a, b) => tocca(`unisci ${a} ${b}`)); }
 });
 // si toccano due cose, una dopo l'altra: fn(la prima, la seconda)
 function due(el, fn) {

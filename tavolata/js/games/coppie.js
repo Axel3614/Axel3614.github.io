@@ -71,32 +71,60 @@ ru.prova = { cfg: [{}, { asso: true }], conta: st => st.quanti.reduce((a, b) => 
 T.scena.gioco(ru);
 
 // ---- Straccia camicia (l'utente, 2026-12-24: «strazza cammise»): si girano carte alla cieca; asso, due e tre si fanno pagare 1, 2 o 3 carte.
-// Regole da it.wikipedia.org/wiki/Straccia_camicia. Nessuno sceglie niente e si vede tutto: niente telefono da passare di nascosto
+// Regole da it.wikipedia.org/wiki/Straccia_camicia. Si vede tutto: niente telefono da passare di nascosto.
+// Si batte sulla coppia (l'utente, 2026-12-24): due uguali di fila, e chi batte sul mucchio lo prende; a vuoto ci mette 2 carte.
 const PAGA = { A: 1, 2: 2, 3: 3 }, BASTA = n => n > 3 ? 300 : 500;   // certe partite non finirebbero mai: dopo tante carte girate vince chi ne ha di più
 const ca = {
-  id: 'camicia', min: 2, max: 8, name: 'Straccia camicia', color: 'red', meta: 'Da 2 a 8 · asso, due e tre si fanno pagare',
+  id: 'camicia', min: 2, max: 8, name: 'Straccia camicia', color: 'red', meta: 'Da 2 a 8 · due uguali? Batti sul mucchio!',
   icon: T.icon('<path d="M34 8 8 22l8 24 10-4v48h48V42l10 4 8-24L66 8c-3 9-9 13-16 13S37 17 34 8z"/><path d="m50 30-8 14 13 8-12 13 11 8-6 17" fill="none" stroke="var(--c)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>'),
-  rules: '<ol><li>Le carte si dividono tra tutti, <b>coperte</b>. A turno se ne gira una nel mucchio.</li><li>Esce un <b>asso</b>, un <b>due</b> o un <b>tre</b>? Il prossimo deve <b>pagare</b> 1, 2 o 3 carte.</li><li>Mentre paga gli esce un asso, un due o un tre? Smette: adesso paga <b>chi viene dopo</b>.</li><li>Se paga tutto senza che esca niente, chi ha fatto pagare <b>prende il mucchio</b>.</li><li>Chi finisce le carte è <b>fuori</b>. Vince chi le prende tutte.</li></ol><p>In dialetto: strazza cammisa. Se non finisce più, dopo un po\' vince chi ha <b>più carte</b>.</p>',
+  rules: '<ol><li>Le carte si dividono tra tutti, <b>coperte</b>. A turno se ne gira una nel mucchio.</li><li>Esce un <b>asso</b>, un <b>due</b> o un <b>tre</b>? Il prossimo <b>paga</b> 1, 2 o 3 carte, poi il mucchio va a chi l\'ha fatto pagare. Ma se pagando gli esce un asso, un due o un tre, tocca pagare a <b>chi viene dopo</b>.</li><li><b>Due carte uguali</b> di fila? Il più veloce che <b>batte sul mucchio</b> lo prende tutto!</li><li>Batti e la coppia non c\'è? <b>2 carte</b> tue finiscono sotto al mucchio.</li><li>Vince chi prende tutte le carte. Le hai finite? Puoi ancora <b>rientrare battendo</b>.</li></ol><p>In dialetto: strazza cammisa. Se non finisce più, dopo un po\' vince chi ha <b>più carte</b>.</p>',
   cosa: 'girano le carte dal loro'
 };
 ca.righe = () => ''; ca.leggi = () => ({ tel: T.on('tel') });
 const quanteCa = st => { st.quante = st.segreto.mani.map(m => m.length); };
 ca.inizia = (cfg, nomi, prima) => {
   const mani = nomi.map(() => []); mazzi(nomi.length > 6 ? 2 : 1).forEach((c, i) => mani[i % nomi.length].push(c));
-  const st = { cfg, nomi, tocca: T.rnd(nomi.length), fase: 'gioca', mucchio: [], paga: null, girate: 0, vinte: prima ? prima.vinte : nomi.map(() => 0), segreto: { mani } };
+  const st = { cfg, nomi, tocca: T.rnd(nomi.length), fase: 'gioca', mucchio: [], sotto: 0, muti: [], colpo: '', preso: false, paga: null, girate: 0, vinte: prima ? prima.vinte : nomi.map(() => 0), segreto: { mani } };
   st.log = `Comincia ${chi(st, st.tocca)}`; quanteCa(st);
   return st;
 };
-ca.scelte = st => st.fase === 'gioca' ? ['gira'] : [];
+// sotto: le carte di chi ha battuto a vuoto, in fondo al mucchio: non fanno coppia
+const coppia = st => { const [a, b] = st.mucchio.slice(st.sotto).slice(-2); return !!b && a[0] === b[0]; };
+ca.scelte = st => st.fase !== 'gioca' ? [] : coppia(st) ? ['gira', 'batti 0'] : ['gira'];
 // il prossimo che ha ancora carte (null: non ce n'è)
 const dopoCa = (st, k) => { const n = st.nomi.length; for (let q = 1; q < n; q++) { const j = (k + q) % n; if (st.quante[j]) return j; } return null; };
-const prende = (st, k) => { st.prende = k; st.fase = 'prende'; st.tocca = undefined; st.dura = 1700; st.fine = Date.now() + 1700; st.log = `${chi(st, k)} prende il mucchio: *${st.mucchio.length}* carte!`; st.suono = 'boom'; return true; };
+const prende = (st, k, preso = false) => { Object.assign(st, { prende: k, preso, fase: 'prende', tocca: undefined, dura: 1700, fine: Date.now() + 1700, log: '', suono: 'boom' }); return true; };
+// ognuno col suo telefono: si aspettano un attimo gli altri, e vince chi ci ha messo meno da quando ha visto la carta (la rete non conta)
+const veloce = st => prende(st, st.colpi.sort((a, b) => a[1] - b[1])[0][0], true);
+const batte = (st, k, ms, solo) => {
+  const { fase } = st;
+  if (!st.nomi[k] || st.preso || !st.mucchio.length || st.muti.includes(k)) return;
+  if (coppia(st)) {
+    if (fase !== 'batte') Object.assign(st, { fase: 'batte', colpi: [], colpo: '', tocca: undefined, dura: 300, fine: Date.now() + 300 });
+    if (st.colpi.some(([q]) => q === k)) return;
+    st.colpi.push([k, ms]); st.suono = 'si';
+    return solo ? veloce(st) : 'resta';
+  }
+  const l = st.segreto.mani[k].splice(0, 2); st.mucchio.unshift(...l); st.sotto += l.length; quanteCa(st); st.suono = 'no';
+  if (!l.length) st.muti.push(k);   // senza carte non ha niente da perdere: aspetta il prossimo mucchio
+  st.colpo = `${chi(st, k)} batte a vuoto: ${l.length ? `*${l.length > 1 ? '2 carte' : '1 carta'}* nel mucchio` : 'aspetta il prossimo mucchio'}`;
+  if (fase !== 'gioca' || st.quante[st.tocca]) return 'resta';
+  // chi toccava ha finito le carte così
+  const q = dopoCa(st, st.tocca);
+  if (st.paga || q === null) return prende(st, st.paga ? st.paga.a : st.tocca);
+  st.tocca = q;
+  return true;
+};
 ca.mossa = (st, j, x) => {
   const S = st.segreto;
   if (st.fase === 'fine') return;
+  const [, b] = /^batti (\d{1,6})$/.exec(x) || [];   // il numero: chi batte (un telefono solo), o in quanti millesimi
+  if (b) return j === null ? batte(st, +b, 0, true) : batte(st, j, +b);
+  if (st.fase === 'batte') return x === 'tempo' ? veloce(st) : undefined;
   if (st.fase === 'prende') {
     if (x !== 'tempo') return;
-    const k = st.prende; S.mani[k].push(...st.mucchio); st.mucchio = []; st.paga = null; st.fine = null; quanteCa(st);
+    const k = st.prende; S.mani[k].push(...st.mucchio); quanteCa(st);
+    Object.assign(st, { mucchio: [], sotto: 0, muti: [], colpo: '', preso: false, paga: null, fine: null });
     if (dopoCa(st, k) === null) return finita(st, [k]);
     if (st.girate >= BASTA(st.nomi.length)) { const max = Math.max(...st.quante); return finita(st, st.quante.flatMap((q, i) => q === max ? [i] : [])); }
     st.fase = 'gioca'; st.tocca = k; st.log = `Riparte ${chi(st, k)}`;
@@ -105,20 +133,40 @@ ca.mossa = (st, j, x) => {
   if (x === 'salta') x = 'gira'; else if (!T.tua(st, j)) return;
   if (x !== 'gira') return;
   const k = st.tocca, c = S.mani[k].shift(), v = PAGA[c[0]]; st.mucchio.push(c); st.girate++; quanteCa(st);
-  const q = dopoCa(st, k); st.suono = 'tic'; st.log = '';
+  const q = dopoCa(st, k); st.suono = 'tic'; st.log = st.colpo = '';
   if (v) { if (q === null) return prende(st, k); st.paga = { n: v, a: k }; st.tocca = q; st.suono = 'si'; return true; }
   if (st.paga) { st.paga.n--; if (!st.paga.n || !st.quante[k]) return prende(st, st.paga.a); return true; }
   if (q === null) return prende(st, k);
   st.tocca = q;
   return true;
 };
+// quando questo telefono ha visto l'ultima carta; e prima di girarne un'altra passa un attimo, uguale per tutti, se no non si batte mai
+let vista = { q: '', t: 0 }, colpo = { k: '', t: 0 };
+const ATTIMO = 700;
+const monta = st => (el, tocca) => {
+  alto(el);
+  const q = `${st.r}-${st.girate}`, da = () => Math.round(performance.now() - vista.t), g = el.querySelector('#gira'), m = el.querySelector('#batti');
+  if (vista.q !== q) vista = { q, t: performance.now() };
+  let id;
+  if (g) g.onclick = e => { const n = ATTIMO - da(); if (n <= 0) return; e.stopPropagation(); clearTimeout(id); id = setTimeout(() => g.click(), n); };
+  // un tocco doppio per sbaglio non si paga due volte
+  const doppio = k => { const t = performance.now(), d = colpo.k === k && t - colpo.t < 400; if (!d) colpo = { k, t }; return d; };
+  if (m) m.onclick = () => { if (doppio('io')) return; m.disabled = true; m.dataset.fermo = 1; tocca(`batti ${Math.min(da(), 99999)}`); };
+  el.querySelectorAll('.ca-nomi button').forEach(b => b.addEventListener('click', e => { if (doppio(b.dataset.x)) e.stopPropagation(); }));
+  return () => clearTimeout(id);
+};
 ca.scena = (st, j, capo) => {
+  if (!st.muti) Object.assign(st, { muti: [], sotto: 0, colpo: '' });   // una partita in pausa dalla 0.46.0
   if (st.fase === 'fine') return vinta(st, `<ul class="res">${st.nomi.map((x, k) => `<li class="${st.vince.includes(k) ? 'y' : ''}">${T.esc(x)} <b>${st.quante[k]} carte</b></li>`).join('')}</ul><p class="nota">Carte girate: <b>${st.girate}</b></p>`, capo);
   const p = st.fase === 'gioca' && st.paga, mia = st.fase === 'gioca' && T.tua(st, j), n = st.mucchio.length, chie = k => `<b>${T.esc(st.nomi[k])}</b>`;
-  const testa = st.fase === 'prende' ? T.tavolo.turno(false, `Prende ${T.esc(st.nomi[st.prende])}`) : T.tavolo.turno(mia, j !== null && mia ? 'Tocca a te!' : `Tocca ${T.ad(st.nomi[st.tocca])} ${T.esc(st.nomi[st.tocca])}`, `Nel mucchio ${n}`);
-  return [`${testa}${T.tavolo.gente(st, { fuori: q => !st.quante[q] && !(st.paga && st.paga.a === q) })}<div class="cm-tav ca-muc${st.fase === 'prende' ? ' prende' : ''}">${st.mucchio.slice(-4).map((c, i, l) => `<span class="oc np${i === l.length - 1 ? ' nuova' : ''}" style="--i:${i - l.length + 1}" role="img" aria-label="${nome(c)}">${svg(c)}</span>`).join('') || '<span class="cm-posto"></span>'}</div>
-    <p class="ca-dice">${st.fase === 'prende' ? T.frase(st.log, st.nomi, kk) : p ? `${j !== null && mia ? 'Devi' : `${chie(st.tocca)} deve`} pagare <b>${p.n}</b> ${p.n > 1 ? 'carte' : 'carta'} ${T.ad(st.nomi[p.a])} ${chie(p.a)}` : T.frase(st.log, st.nomi, kk)}</p>`,
-  mia ? `<button class="btn big" id="gira" data-x="gira">${p ? 'Paga una carta' : 'Gira una carta'}</button>` : st.fase === 'prende' ? '<p class="tocca">Un attimo…</p>' : T.toccaRiga(st), alto];
+  const testa = st.fase === 'batte' ? T.tavolo.turno(true, 'Battuta!', `Nel mucchio ${n}`) : st.fase === 'prende' ? T.tavolo.turno(false, `Prende ${T.esc(st.nomi[st.prende])}`) : T.tavolo.turno(mia, j !== null && mia ? 'Tocca a te!' : `Tocca ${T.ad(st.nomi[st.tocca])} ${T.esc(st.nomi[st.tocca])}`, `Nel mucchio ${n}`);
+  const nota = `<p class="ca-nota${st.colpo ? ' no' : ''}">${st.colpo ? T.frase(st.colpo, st.nomi, kk) : j === null ? 'Due uguali? <b>Batti sul tuo nome!</b>' : 'Due uguali? <b>Batti sul mucchio!</b>'}</p>`;
+  // col telefono solo, in mezzo al tavolo, si batte sul proprio nome; ognuno col suo, sul mucchio
+  const puo = n && !st.preso, tag = j !== null && puo && !st.muti.includes(j) ? 'button' : 'div', fuori = q => !st.quante[q] && !(st.paga && st.paga.a === q);
+  const nomi = `<div class="ca-nomi" style="--n:${st.nomi.length > 4 ? Math.ceil(st.nomi.length / 2) : st.nomi.length > 3 ? 2 : st.nomi.length}">${st.nomi.map((x, k) => `<button data-x="batti ${k}" class="${k === st.tocca ? 'y' : ''}${fuori(k) ? ' x' : ''}"${puo && !st.muti.includes(k) ? '' : ' disabled'} aria-label="Batte ${T.esc(x)}"><span>${T.esc(x)}</span><b>${st.quante[k]}</b></button>`).join('')}</div>`;
+  return [`${testa}${j === null ? '' : T.tavolo.gente(st, { fuori })}<${tag} class="cm-tav ca-muc${st.fase === 'prende' ? ' prende' : ''}${j === null && st.nomi.length > 4 ? ' basso' : ''}"${tag === 'button' ? ' id="batti" aria-label="Batti sul mucchio"' : ''}>${st.mucchio.slice(-4).map((c, i, l) => `<span class="oc np${i === l.length - 1 ? ' nuova' : ''}" style="--i:${i - l.length + 1}" role="img" aria-label="${nome(c)}">${svg(c)}</span>`).join('') || '<span class="cm-posto"></span>'}</${tag}>
+    <p class="ca-dice">${st.fase === 'batte' ? 'Chi è il più veloce?' : st.fase === 'prende' ? `${chie(st.prende)} ${st.preso ? 'batte e ' : ''}prende il mucchio: <b>${n}</b> carte!` : p ? `${j !== null && mia ? 'Devi' : `${chie(st.tocca)} deve`} pagare <b>${p.n}</b> ${p.n > 1 ? 'carte' : 'carta'} ${T.ad(st.nomi[p.a])} ${chie(p.a)}` : T.frase(st.log, st.nomi, kk)}</p>${nota}${j === null ? nomi : ''}`,
+  mia ? `<button class="btn big" id="gira" data-x="gira">${p ? 'Paga una carta' : 'Gira una carta'}</button>` : st.fase === 'gioca' ? T.toccaRiga(st) : '<p class="tocca">Un attimo…</p>', monta(st)];
 };
 ca.prova = { conta: st => st.segreto.mani.flat().length + st.mucchio.length };
 T.scena.gioco(ca);

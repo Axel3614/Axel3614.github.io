@@ -12,7 +12,7 @@ const { nuda } = T;
 const g = {
   id: 'nomicose', min: 2, max: 16, name: 'Nomi, cose, città', color: 'lemon', meta: 'Da 2 a 16 · una lettera, tante categorie',
   icon: T.icon('<path d="M18 8h50l16 16v68H18z" opacity=".45"/><path d="M28 34h34v7H28zM28 52h44v7H28zM28 70h26v7H28z"/>'),
-  rules: '<ol><li>Esce una <b>lettera</b>: per ogni categoria scrivi una parola che comincia così.</li><li>Chi le ha tutte dice <b>Stop!</b> Gli altri hanno ancora 10 secondi.</li><li><b>10 punti</b> a ogni parola giusta, <b>5</b> se l\'ha scritta anche un altro, <b>20</b> se l\'hai solo tu.</li><li>Le parole che l\'app non conosce le decidete voi: <b>Sì</b> o <b>No</b>. Toccando una parola si cambia idea.</li></ol>',
+  rules: '<ol><li>Esce una <b>lettera</b>: per ogni categoria scrivi una parola che comincia così.</li><li>Chi le ha tutte dice <b>Stop!</b> Gli altri hanno ancora 10 secondi.</li><li><b>10 punti</b> a ogni parola giusta, <b>5</b> se l\'ha scritta anche un altro, <b>20</b> se l\'hai solo tu.</li><li>I dubbi li decide <b>chi ha aperto la stanza</b>: se una parola vale, e se due sono <b>la stessa</b> scritta in modo diverso.</li></ol>',
   cosa: 'scrivono sul loro'
 };
 g.righe = c => `<div class="blk"><span>Categorie</span>${T.seg('cat', [['c', 'Classiche'], ['t', 'Tante'], ['s', 'A sorpresa']], c.cat || 'c')}</div>
@@ -45,18 +45,36 @@ const giudizio = (cat, t, l) => {
   return !e || e.has(w.join('')) || w.length > 1 && cat !== 'Città' && e.has(w[0]) ? 'si' : 'forse';
 };
 g.giudizio = giudizio;   // per le prove
-// i punti di ogni risposta: x = [testo, cosa ha deciso il tavolo (null: niente)]; i: la categoria
+// L'arbitro (l'utente, 2026-12-24: «ziggurat e ziqqurat sono la stessa parola, devono contare la metà», e decide chi apre).
+// L'app non unisce da sola: chiede quando due parole si somigliano. Se le conosce tutte e due e sono diverse (pala e palla) non chiede.
+const fono = t => nuda(t).replace(/ph/g, 'f').replace(/[kq]/g, 'c').replace(/[yj]/g, 'i').replace(/w/g, 'v').replace(/x/g, 's').replace(/h/g, '').replace(/(.)\1+/g, '$1');
+const lontane = (a, b) => { let r = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const n = [i]; for (let k = 1; k <= b.length; k++) n[k] = Math.min(r[k] + 1, n[k - 1] + 1, r[k - 1] + (a[i - 1] === b[k - 1] ? 0 : 1)); r = n; } return r[b.length]; };
+const simili = (cat, a, b, l) => {
+  const x = fono(a), y = fono(b), ga = giudizio(cat, a, l), gb = giudizio(cat, b, l), rad = t => spezza(t).map(w => radice(w, cat)).join('');
+  if (ga === 'no' || gb === 'no' || nuda(a) === nuda(b)) return false;
+  if (precisa(cat)) return x === y;
+  return rad(a) === rad(b) || !(elenco(cat) && ga === 'si' && gb === 'si') && (x === y || Math.min(x.length, y.length) > 4 && lontane(x, y) <= (x.length > 8 ? 2 : 1));
+};
+g.simili = simili;
+// i punti di ogni risposta: x = [testo, cosa ha deciso l'arbitro (null: niente), la chiave: uguale per le parole che contano come una]; i: la categoria
 const dice = (st, i, x) => giudizio(st.cat[i], x[0], st.l.toLowerCase());
-const vale = (st, i, x) => !!x && (x[1] === null ? dice(st, i, x) === 'si' : x[1]);
-const dubbia = (st, i, x) => !!x && x[1] === null && dice(st, i, x) === 'forse';
+const vale = (st, i, x) => !!x && (x[1] === null ? st.r1[i].some(y => y && y[2] === x[2] && dice(st, i, y) === 'si') : x[1]);
+const dubbia = (st, i, x) => !!x && x[1] === null && !vale(st, i, x) && dice(st, i, x) === 'forse';
 // chi ha scritto la stessa parola di k: una riga sola, e un tocco vale per tutti loro
-const stessa = (c, k) => c.map((_, q) => q).filter(q => c[q] && (q === k || nuda(c[q][0]) && nuda(c[q][0]) === nuda(c[k][0])));
+const stessa = (c, k) => c.map((_, q) => q).filter(q => c[q] && c[q][2] === c[k][2]);
+const scritte = (c, k) => [...new Map(stessa(c, k).map(q => [nuda(c[q][0]), c[q][0]])).values()].map(T.esc).join(' / ');   // «Ziggurat / Ziqqurat»
+// le parole unite: quelle che ha chiesto l'app (coppie: [categoria, uno, l'altro, sì o no]) e quelle unite a mano
+const unisci = st => {
+  st.r1.forEach(c => c.forEach((x, k) => { if (x) x[2] = nuda(x[0]) || 'v' + k; }));
+  [...st.coppie.filter(x => x[3]), ...st.unite].forEach(([i, a, b]) => { const c = st.r1[i], da = c[a][2], al = c[b][2]; c.forEach(x => { if (x && x[2] === da) x[2] = al; }); });
+};
 const conta = st => {
+  unisci(st);
   st.p = st.nomi.map(() => 0);
   st.v = st.r1.map((c, i) => {
     const buone = c.filter(x => vale(st, i, x));
     return c.map((x, k) => {
-      const n = !vale(st, i, x) ? 0 : buone.length === 1 ? 20 : buone.filter(y => nuda(y[0]) === nuda(x[0])).length > 1 ? 5 : 10;
+      const n = !vale(st, i, x) ? 0 : buone.length === 1 ? 20 : buone.filter(y => y[2] === x[2]).length > 1 ? 5 : 10;
       st.p[k] += n;
       return n;
     });
@@ -65,6 +83,8 @@ const conta = st => {
 const pronte = st => {
   st.fase = 'punti'; st.fine = null;
   st.r1 = st.cat.map((_, c) => st.nomi.map((_, k) => st.segreto.t[k][c] ? [st.segreto.t[k][c], null] : null));
+  st.coppie = []; st.unite = []; unisci(st);
+  st.r1.forEach((c, i) => { const l = c.flatMap((x, k) => x && stessa(c, k)[0] === k ? [k] : []); l.forEach((a, q) => l.slice(q + 1).forEach(b => { if (st.coppie.length < 20 && simili(st.cat[i], c[a][0], c[b][0], st.l.toLowerCase())) st.coppie.push([i, a, b, null]); })); });
   conta(st);
   return true;
 };
@@ -72,7 +92,7 @@ const ferma = (st, chi) => { st.fase = 'stop'; st.stop = chi; st.dura = RESTANO 
 g.mossa = (st, j, x, capo) => {
   if (st.fase === 'pronti') {
     if (x !== 'via' || !capo) return;
-    st.fase = 'scrivi'; st.solo = j === null; st.suono = 'si';
+    st.fase = 'scrivi'; st.solo = j === null; st.capo = j; st.suono = 'si';
     st.dura = TEMPO * 1000; st.fine = Date.now() + st.dura;
     return true;
   }
@@ -94,11 +114,20 @@ g.mossa = (st, j, x, capo) => {
     return pronte(st);
   }
   if (st.fase !== 'punti') return;
+  // decide solo l'arbitro: chi ha aperto la stanza
+  if (st.r1 && !capo) return;
   const [, c, k] = /^no (\d+) (\d+)$/.exec(x) || [];
   if (c && st.r1 && st.r1[c] && st.r1[c][k]) { const v = !vale(st, +c, st.r1[c][k]); stessa(st.r1[c], +k).forEach(q => { st.r1[c][q][1] = v; }); conta(st); return 'resta'; }
   // una parola che l'app non conosce: vale o no, per tutti quelli che l'hanno scritta
   const [, dc, dk, si] = /^d (\d+) (\d+) ([01])$/.exec(x) || [];
   if (dc && st.r1 && st.r1[dc] && st.r1[dc][dk]) { stessa(st.r1[dc], +dk).forEach(q => { st.r1[dc][q][1] = si === '1'; }); st.suono = si === '1' ? 'si' : 'no'; conta(st); return 'resta'; }
+  // due parole sono la stessa: quelle chieste (s), quelle unite a mano (u), e il ripensamento (div)
+  const [, sq, ss] = /^s (\d+) ([01])$/.exec(x) || [];
+  if (sq && st.r1 && st.coppie[sq]) { st.coppie[sq][3] = ss === '1'; st.suono = 'tic'; conta(st); return 'resta'; }
+  const [, uc, ua, ub] = /^u (\d+) (\d+) (\d+)$/.exec(x) || [];
+  if (uc && st.r1 && st.r1[uc] && st.r1[uc][ua] && st.r1[uc][ub] && st.r1[uc][ua][2] !== st.r1[uc][ub][2]) { st.unite.push([+uc, +ua, +ub]); st.suono = 'tic'; conta(st); return 'resta'; }
+  const [, vc, vk] = /^div (\d+) (\d+)$/.exec(x) || [];
+  if (vc && st.r1 && st.r1[vc] && st.r1[vc][vk]) { const l = stessa(st.r1[vc], +vk), dentro = y => y[0] === +vc && l.includes(y[1]); st.coppie.forEach(y => { if (y[3] && dentro(y)) y[3] = false; }); st.unite = st.unite.filter(y => !dentro(y)); st.suono = 'tic'; conta(st); return 'resta'; }
   const [, q, d] = /^p (\d+) (-?5)$/.exec(x) || [];
   if (q && j === null && +q < st.nomi.length) { st.p[q] = Math.max(0, st.p[q] + +d); return 'resta'; }
   if (x !== 'ok' || !capo) return;
@@ -138,15 +167,27 @@ g.scena = (st, j, capo) => {
       el.querySelector('.stage').classList.add('alto');
     }];
   }
+  if (j !== null && !st.coppie) { st.coppie = []; st.unite = []; unisci(st); }   // una partita in pausa dalla 0.46.0
   // i punti: col telefono solo si contano sui fogli
-  // quelle decise restano al loro posto: se sparissero, chi sta toccando prenderebbe la parola dopo
-  const forse = j === null ? [] : st.r1.flatMap((c, i) => c.flatMap((x, k) => x && dice(st, i, x) === 'forse' && stessa(c, k)[0] === k ? [[i, k, x[0], x[1], stessa(c, k).map(q => T.esc(st.nomi[q])).join(', ')]] : []));
-  const righe = j === null
-    ? `<p class="nota">Leggete a turno e contate: 10 giusta, 5 doppia, 20 solo tua</p><ul class="res conta5" data-vivo>${st.nomi.map((x, k) => `<li><span>${T.esc(x)}</span><button class="ib" data-x="p ${k} -5" aria-label="Meno 5">−5</button><b class="num">${st.p[k]}</b><button class="ib" data-x="p ${k} 5" aria-label="Più 5">+5</button></li>`).join('')}</ul>`
-    : `<div class="nc-punti" data-vivo>${forse.length ? `<div class="nc-forse"><h3>Valgono?</h3>${forse.map(([i, k, t, v, chi]) => `<div><p><b>${T.esc(t)}</b><small>${st.cat[i]} · ${chi}</small></p><button data-x="d ${i} ${k} 1" class="si" aria-pressed="${v === true}" aria-label="${T.esc(t)}: sì, vale">Sì</button><button data-x="d ${i} ${k} 0" class="no" aria-pressed="${v === false}" aria-label="${T.esc(t)}: no">No</button></div>`).join('')}</div>` : ''}<p class="nota"><b>Non siete d'accordo?</b> Toccate la parola</p>${st.cat.map((c, i) => `<section><h3>${c}</h3>${st.r1[i].map((x, k) => x && stessa(st.r1[i], k)[0] === k ? `<button data-x="no ${i} ${k}" class="${dubbia(st, i, x) ? 'boh' : st.v[i][k] ? '' : 'zero'}"><small>${stessa(st.r1[i], k).map(q => T.esc(st.nomi[q])).join(', ')}</small><span>${T.esc(x[0])}</span><b>${dubbia(st, i, x) ? '?' : st.v[i][k]}</b></button>` : '').join('') || '<p>Nessuno</p>'}</section>`).join('')}
-        ${T.punteggi(st, st.p.map((n, k) => `+${n} = ${n + st.punti[k]}`))}</div>`;
-  return [`${testa(st)}${grande(st)}${righe}`,
-    capo ? `<button class="btn big" id="ok" data-x="ok">${st.giro < st.cfg.giri ? 'Un\'altra lettera' : 'Chi ha vinto?'}</button>` : '<p class="tocca">Va avanti chi ha aperto la stanza</p>', el => { el.querySelector('.stage').classList.add('alto'); }];
+  const riga = st.giro < st.cfg.giri ? 'Un\'altra lettera' : 'Chi ha vinto?', basso = capo ? `<button class="btn big" id="ok" data-x="ok">${riga}</button>` : '<p class="tocca">Va avanti chi ha aperto la stanza</p>', alto = el => { el.querySelector('.stage').classList.add('alto'); };
+  if (j === null) return [`${testa(st)}${grande(st)}<p class="nota">Leggete a turno e contate: 10 giusta, 5 doppia, 20 solo tua</p><ul class="res conta5" data-vivo>${st.nomi.map((x, k) => `<li><span>${T.esc(x)}</span><button class="ib" data-x="p ${k} -5" aria-label="Meno 5">−5</button><b class="num">${st.p[k]}</b><button class="ib" data-x="p ${k} 5" aria-label="Più 5">+5</button></li>`).join('')}</ul>`, basso, alto];
+  // i dubbi: due tasti a chi decide; gli altri vedono il «?» accanto alla parola. Quelli decisi restano al loro posto: se sparissero, chi sta toccando prenderebbe quello dopo
+  const chi = (c, k) => stessa(c, k).map(q => T.esc(st.nomi[q])).join(', '), nome = T.esc(st.nomi[st.capo] || 'chi ha aperto la stanza');
+  const dubbio = (testo, sotto, x, v, cosa) => `<div><p><b>${testo}</b><small>${sotto}</small></p><button data-x="${x} 1" class="si" aria-pressed="${v === true}" aria-label="${cosa}: sì">Sì</button><button data-x="${x} 0" class="no" aria-pressed="${v === false}" aria-label="${cosa}: no">No</button></div>`;
+  const uguali = st.coppie.map(([i, a, b, v], q) => { const c = st.r1[i], x = T.esc(c[a][0]), y = T.esc(c[b][0]); return dubbio(`${x} = ${y}?`, `${st.cat[i]} · ${T.esc(st.nomi[a])}, ${T.esc(st.nomi[b])}`, `s ${q}`, v, `${x} e ${y} sono la stessa parola`); });
+  const forse = st.r1.flatMap((c, i) => c.flatMap((x, k) => x && dice(st, i, x) === 'forse' && !c.slice(0, k).some(y => y && nuda(y[0]) === nuda(x[0])) ? [dubbio(T.esc(x[0]), `${st.cat[i]} · ${chi(c, k)}`, `d ${i} ${k}`, x[1] === null && vale(st, i, x) ? true : x[1], `${T.esc(x[0])} vale`)] : []));
+  const box = (titolo, l) => l.length ? `<h3>${titolo}</h3>${l.join('')}` : '';
+  return [`${testa(st)}${grande(st)}<div class="nc-punti" data-vivo>${capo && (uguali.length || forse.length) ? `<div class="nc-forse"><h2>Decidi tu</h2>${box('È la stessa parola?', uguali)}${box('Vale?', forse)}</div>` : ''}
+        <p class="nota">${capo ? '<b>L\'arbitro sei tu</b>: tocca una parola per cambiarla' : `L'arbitro è <b>${nome}</b>: se qualcosa non va, ditelo!`}</p>${st.cat.map((c, i) => `<section><h3>${c}</h3>${st.r1[i].map((x, k) => x && stessa(st.r1[i], k)[0] === k ? `<${capo ? `button data-p="${i} ${k}"` : 'div'} class="pz ${dubbia(st, i, x) ? 'boh' : st.v[i][k] ? '' : 'zero'}"><small>${chi(st.r1[i], k)}</small><span>${scritte(st.r1[i], k)}</span><b>${dubbia(st, i, x) ? '?' : st.v[i][k]}</b></${capo ? 'button' : 'div'}>` : '').join('') || '<p>Nessuno</p>'}</section>`).join('')}
+        ${T.punteggi(st, st.p.map((n, k) => `+${n} = ${n + st.punti[k]}`))}</div>`, basso, (el, tocca) => {
+    alto(el);
+    // l'arbitro tocca una parola: vale o no, ed è la stessa di un'altra
+    if (capo) el.querySelector('.stage').addEventListener('click', e => {
+      const b = e.target.closest('[data-p]'); if (!b) return;
+      const st = T.scena.vista().st, [i, k] = b.dataset.p.split(' ').map(Number), c = st.r1[i], x = c[k], altre = c.flatMap((y, q) => y && y[2] !== x[2] && stessa(c, q)[0] === q ? [q] : []), t = scritte(c, k);
+      T.sheet(`<h3>${t}</h3><div class="cm-scelte"><button class="btn ${vale(st, i, x) ? 'alt' : ''}" data-m="no ${i} ${k}">${vale(st, i, x) ? 'Non vale' : 'Vale'}</button>${scritte(c, k).includes(' / ') ? `<button class="btn alt" data-m="div ${i} ${k}">Sono parole diverse: dividi</button>` : ''}</div>${altre.length ? `<p class="nota">È la stessa parola di…</p><div class="cm-scelte">${altre.map(q => `<button class="btn alt" data-m="u ${i} ${q} ${k}">${scritte(c, q)}</button>`).join('')}</div>` : ''}`, t, s => s.querySelectorAll('[data-m]').forEach(m => m.onclick = () => { T.closeSheet(); tocca(m.dataset.m); }));
+    });
+  }];
 };
 T.scena.gioco(g);
 }

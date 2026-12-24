@@ -259,6 +259,9 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '<b>Straccia camicia</b>: escono due carte uguali? Il più veloce che <b>batte sul mucchio</b> lo prende tutto. Se batti a vuoto, ci metti <b>2 carte</b>.',
+  '<b>Lettera dopo lettera</b>: tocchi la lettera, la vedi, poi <b>Metti</b>. Una volta messa <b>non si torna più indietro</b>: basta furbate.',
+  '<b>Nomi, cose, città</b> ha un <b>arbitro</b>: chi ha aperto la stanza. Decide se una parola vale, e se due sono la stessa scritta in modo diverso (<b>5 punti</b> a testa).',
   '<b>Dodici giochi tradizionali nuovi</b>, tutti anche <b>ognuno col suo telefono</b>. Li trovi in <b>Carte</b>, <b>Dadi e tabelloni</b> e <b>Sfide a due</b>.',
   '<b>Carte</b>: Scala 40, Burraco, Poker (fiches finte), Tressette, Briscola chiamata, Rubamazzo, Straccia camicia, Uomo nero.',
   '<b>Tabelloni</b>: Non t\'arrabbiare fino a <b>8</b>, Dama cinese, Domino, Backgammon.',

@@ -3,7 +3,8 @@
 // lettere devono sempre poter diventare una parola vera; chi completa una
 // parola (di almeno 4 lettere) perde una vita. Chi non ci crede sfida chi ha
 // messo l'ultima lettera: se non sa dire una parola che comincia così, perde
-// lui. L'ultimo con delle vite vince. Il telefono non conosce le parole: decide
+// lui. La lettera si tocca, si vede, e poi si mette: messa, non si toglie più (l'utente, 2026-12-24: qualcuno tornava
+// indietro apposta per cambiare parola). L'ultimo con delle vite vince. Il telefono non conosce le parole: decide
 // il gruppo.
 const QWERTY = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']; // come la tastiera del telefono: l'hanno chiesta giocando
 const MINIMO = 4;
@@ -40,8 +41,6 @@ g.mossa = (st, j, x) => {
   if (st.fase === 'turno') {
     // chi non risponde si salta: la parola resta a chi viene dopo
     if (x === 'salta') { st.tocca = dopo(st, st.tocca); return true; }
-    // tocco sbagliato: la lettera torna a chi l'aveva messa
-    if (x === 'togli' && st.mani.length && (j === null || j === ultimo(st))) { st.parola = st.parola.slice(0, -1); st.tocca = st.mani.pop(); return true; }
     // «parola finita» la può dire chiunque, tranne chi ha messo l'ultima lettera
     if (x === 'finita' && st.parola.length >= MINIMO && (j === null || j !== ultimo(st))) { st.fase = 'finita'; return true; }
     if (!T.tua(st, j)) return;
@@ -75,14 +74,28 @@ g.scena = (st, j, capo) => {
       <p>È una parola vera, finita, di almeno ${MINIMO} lettere?</p></div>`,
   giudica(st, j) ? '<div class="pair"><button class="btn" id="si" data-x="si">Sì, è finita</button><button class="btn alt" id="no" data-x="no">No, si va avanti</button></div>' : '<p class="tocca">Decidono gli altri</p>'];
   // il turno: la parola fin qui, la tastiera per chi tocca, sfida o parola finita
-  const finita = j === null || j !== u, togli = st.parola && (j === null || j === u);
+  const finita = j === null || j !== u;
   // in tanti i nomi vanno sotto: se no la tastiera esce dallo schermo
   return [`${n > 6 ? '' : tabella}
     <div class="turn${n > 6 ? ' riga' : ''}"><span>Tocca ${T.ad(st.nomi[st.tocca])}</span><b>${nome(st.tocca)}</b></div>
-    <div class="framr"><div class="fram" style="--n:${st.parola.length}" aria-live="polite">${lettere}</div>${togli ? '<button class="ib" id="togli" data-x="togli" aria-label="Togli l\'ultima lettera (tocco sbagliato)">↶</button>' : ''}</div>
-    ${mia ? `<div class="tastiera">${QWERTY.map(r => `<div>${[...r].map(l => `<button data-l="${l}" data-x="${l}">${l}</button>`).join('')}</div>`).join('')}</div>${st.parola ? '<p class="nota">Non sai continuare? <b>Bluffa</b> o <b>sfida</b>!</p>' : ''}` : ''}${n > 6 ? tabella : ''}`,
-  (st.parola && (mia || finita) ? `<div class="${mia ? 'pair' : 'gruppo'}">${mia ? `<button class="btn alt" id="sfida" data-x="sfida">Sfida ${nome(u)}</button>` : ''}${finita ? `<button class="btn alt" id="finita" data-x="finita"${st.parola.length < MINIMO ? ' disabled' : ''}>Parola finita!</button>` : ''}</div>` : '') + (mia ? '' : T.toccaRiga(st)),
-  el => { if (mia) el.querySelector('.stage').classList.add('alto'); }];
+    <div class="framr"><div class="fram" style="--n:${st.parola.length}" aria-live="polite">${lettere}</div></div>
+    ${mia ? `<div class="tastiera">${QWERTY.map(r => `<div>${[...r].map(l => `<button data-l="${l}" aria-pressed="false">${l}</button>`).join('')}</div>`).join('')}</div>${st.parola ? '<p class="nota">Non sai continuare? <b>Bluffa</b> o <b>sfida</b>!</p>' : ''}` : ''}${n > 6 ? tabella : ''}`,
+  (mia ? '<button class="btn big" id="metti" hidden></button>' : '') + (st.parola && (mia || finita) ? `<div id="altro" class="${mia ? 'pair' : 'gruppo'}">${mia ? `<button class="btn alt" id="sfida" data-x="sfida">Sfida ${nome(u)}</button>` : ''}${finita ? `<button class="btn alt" id="finita" data-x="finita"${st.parola.length < MINIMO ? ' disabled' : ''}>Parola finita!</button>` : ''}</div>` : '') + (mia ? '' : T.toccaRiga(st)),
+  (el, tocca) => {
+    if (!mia) return;
+    el.querySelector('.stage').classList.add('alto');
+    const metti = el.querySelector('#metti'), altro = el.querySelector('#altro'), fram = el.querySelector('.fram'), l = [...el.querySelectorAll('.tastiera button')], prima = fram.innerHTML;
+    let su = '';
+    // toccata la lettera si vede solo qui, in fondo alla parola; ritoccata, si toglie
+    l.forEach(b => b.onclick = () => {
+      if (metti.dataset.fermo) return;
+      su = su === b.dataset.l ? '' : b.dataset.l; T.tone(520, .05); T.buzz(12);
+      l.forEach(y => y.setAttribute('aria-pressed', y.dataset.l === su));
+      fram.innerHTML = su ? `${st.parola ? prima : ''}<span class="forse">${su}</span>` : prima;
+      metti.textContent = `Metti ${su}`; metti.hidden = !su; if (altro) altro.hidden = !!su;
+    });
+    metti.onclick = () => { if (!su || metti.dataset.fermo) return; metti.disabled = true; metti.dataset.fermo = 1; tocca(su); };
+  }];
 };
 
 T.scena.gioco(g);
