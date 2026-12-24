@@ -1610,3 +1610,131 @@ label.row{cursor:pointer}
 }
 @keyframes colora{from{border-color:var(--bg3)}}
 @keyframes scopre{from{opacity:0;transform:scale(.4)}}
+/* Mezzo paese è mio: il tabellone, gli atti, l'asta, gli scambi */
+:root{--pa-m:#a9713f}
+.pa-vivo{display:grid;gap:10px}
+.pa-tab{display:grid;grid-template:repeat(var(--n),minmax(0,1fr))/repeat(var(--n),minmax(0,1fr));gap:2px;width:100%;max-width:min(100%,calc(100dvh - 300px));min-width:min(100%,320px);margin:0 auto;aspect-ratio:1;padding:4px;border-radius:16px;background:#1c4d35;isolation:isolate}
+.pa-c{position:relative;display:grid;place-items:center;padding:0;border-radius:4px;background:#fff3e6;color:var(--wine);overflow:hidden}
+.pa-c>i{font:400 clamp(12px,4.1vw,19px)/1 var(--f2)}
+.grande .pa-c>i{font-size:clamp(10px,3.3vw,16px)}
+.pa-c.x{background:#dfe9d8}
+.pa-c.ang{background:var(--mint)}
+.pa-c.mia{background:var(--lemon)}
+.pa-c.sua{background:#ff9d8c}
+.pa-c.ip{background:#a08e86}
+.pa-c.ip>i{opacity:.45}
+.pa-c.qui{outline:4px solid #fff;outline-offset:-1px;z-index:3;animation:pa-qui 1s ease-in-out infinite}
+@keyframes pa-qui{50%{outline-color:var(--lemon)}}
+/* la striscia del colore sta verso il centro */
+.pa-c s{position:absolute;background:var(--c)}
+.pa-c.l0 s{inset:auto 0 0;height:6px}.pa-c.l1 s{inset:0 auto 0 0;width:6px}.pa-c.l2 s{inset:0 0 auto;height:6px}.pa-c.l3 s{inset:0 0 0 auto;width:6px}
+/* le case: puntini scuri; il palazzo: una barra */
+.pa-c u,.pa-m u{position:absolute;display:flex;gap:1px;inset:0 0 auto;justify-content:center;padding:1px;text-decoration:none}
+.pa-c.l2 u{inset:auto 0 0}
+.pa-c.l1 u{inset:0 0 0 auto;flex-direction:column}.pa-c.l3 u{inset:0 auto 0 0;flex-direction:column}
+.pa-c u b,.pa-m u b{width:5px;height:5px;border-radius:2px;background:#187a37;box-shadow:0 0 0 1px #fff}
+.pa-c u b.h{width:13px;height:6px;background:#c0190a}.pa-c.l1 u b.h,.pa-c.l3 u b.h{width:6px;height:13px}
+.pa-p{z-index:2;place-self:center;display:grid;place-items:center;width:min(24px,6.6vw);aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--wine);font:400 min(14px,3.9vw)/1 var(--f2);pointer-events:none}
+.pa-p.tanti{width:min(17px,4.7vw);font-size:min(10px,2.8vw);transform:translate(calc(var(--x)*10px),calc(var(--y)*10px))}
+.pa-p.tanti.ora{width:min(21px,5.8vw);font-size:min(13px,3.6vw)}
+.pa-p.ora{z-index:4;box-shadow:0 0 0 2px var(--wine),0 0 0 5px #fff}
+.pa-centro{position:relative;grid-area:2/2/-2/-2;display:grid;align-content:center;gap:8px;padding:6px;min-height:0;overflow:hidden}
+/* i dadi si vedono finché la pedina cammina, poi arriva il resto */
+.pa-tiro{position:absolute;inset:0;display:grid;place-content:center;pointer-events:none;opacity:0;animation:pa-tiro var(--att,0s) steps(1,end)}
+@keyframes pa-tiro{from,to{opacity:1}}
+.pa-centro>:not(.pa-dadi,.pa-tiro){animation:pa-poi .25s var(--att,0s) both}
+#app:has(.pa-tab)>.actions{animation:pa-poi .25s var(--att,0s) both}
+@keyframes pa-poi{from{opacity:0}}
+.pa-dadi{display:flex;justify-content:center;gap:10px}
+.pa-dadi .die{width:clamp(36px,12vw,52px);filter:none}
+.pa-turbo{display:grid;place-items:center;width:clamp(36px,12vw,52px);aspect-ratio:1;border-radius:12px;background:var(--red);color:#fff;font:700 26px/1 var(--f1)}
+.pa-dice{display:grid;gap:5px;text-align:center}
+.pa-dice p{font:700 15px/1.25 var(--f2);color:#cfe5d6}
+.pa-dice p.ora{font-size:18px;color:#fff}
+.pa-dice p.ora b{color:var(--lemon)}
+.pa-parco{text-align:center;font:700 16px/1.2 var(--f2);color:var(--mut)}
+.pa-parco b{color:var(--lemon)}
+.pa-atto{width:100%;max-width:270px;margin:0 auto;border-radius:14px;overflow:hidden;background:#fff8ef;color:var(--wine);font:700 15px/1.2 var(--f2)}
+.pa-atto h4{display:flex;align-items:center;justify-content:center;gap:7px;margin:0;padding:6px 8px;background:var(--c);font:700 19px/1.1 var(--f1)}
+.pa-atto h4 i{font:400 22px/1 var(--f2)}
+.pa-atto ul{list-style:none;margin:0;padding:4px 6px}
+.pa-atto li{display:flex;justify-content:space-between;padding:2px 8px;border-radius:7px}
+.pa-atto li.si{background:var(--lemon)}
+.pa-atto p{padding:0 10px 7px;text-align:center;font-size:14px}
+.pa-foglio{display:grid;gap:12px}
+.pa-foglio .pa-atto{font-size:17px;max-width:320px}
+.pa-foglio .pa-atto li{padding:4px 10px}
+.pa-di{text-align:center;font:700 18px/1.3 var(--f2)}
+.pa-di b{color:var(--lemon)}
+.pa-carta{display:grid;justify-items:center;gap:8px;padding:14px 12px;border-radius:16px;background:#fff8ef;color:var(--wine);text-align:center;font:700 18px/1.3 var(--f2)}
+.pa-carta.sorpresa{box-shadow:inset 0 0 0 5px var(--orange)}
+.pa-carta.posta{box-shadow:inset 0 0 0 5px var(--sky)}
+.pa-carta i{font:400 40px/1 var(--f2)}
+.pa-carta b{color:#b3200f}
+/* chi c'è: la pedina, il nome, i soldi */
+.pa-gente{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.pa-gente.q2{grid-template-columns:repeat(2,minmax(0,1fr))}.pa-gente.q3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pa-gente button{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:1px 5px;padding:5px 6px;border-radius:12px;background:var(--bg2);text-align:left}
+.pa-gente span{overflow:hidden;white-space:nowrap;font:700 14px/1.2 var(--f2)}
+.pa-gente b{grid-column:1/-1;font:800 16px/1.15 var(--f2);text-align:center}
+.pa-gente .y{background:var(--lemon);color:var(--wine)}
+.pa-gente .io{box-shadow:inset 0 0 0 2px var(--lemon)}
+.pa-gente .x{opacity:.5}
+.pa-f{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--c);font:400 14px/1 var(--f2)}
+/* le botteghe di uno, piccole: disegno e quanto rende. Verdi: si può costruire */
+.pa-mie{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px}
+.pa-m{position:relative;display:grid;justify-items:center;gap:2px;padding:9px 2px 5px;border-radius:10px;border-top:9px solid var(--c);background:#fff8ef;color:var(--wine)}
+.pa-m i{font:400 24px/1 var(--f2)}
+.pa-m b{font:800 15px/1 var(--f2)}
+.pa-m.ip{background:#a08e86}
+.pa-m.su{box-shadow:0 0 0 3px var(--mint)}
+.pa-m[aria-pressed=true]{background:var(--lemon);box-shadow:0 0 0 4px var(--lemon);transform:translateY(-3px)}
+.pa-m u b{width:7px;height:7px}.pa-m u b.h{width:18px;height:8px}
+.pa-m u{top:-8px}
+.pa-prop{min-height:48px;padding:9px 14px;border-radius:14px;background:var(--bg2);font:700 16px/1.2 var(--f2);text-align:left}
+.pa-prop.si{background:var(--mint);color:var(--wine);animation:pa-prop 1.2s ease-in-out infinite}
+@keyframes pa-prop{50%{box-shadow:0 0 0 5px #7fdba066}}
+.pa-cambio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pa-cambio>div{padding:12px;border-radius:16px;background:var(--bg2)}
+#sheet .pa-cambio>div{background:var(--bg3)}
+.pa-cambio b{font:700 18px/1.2 var(--f1);color:var(--lemon)}
+.pa-cambio ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;font:700 16px/1.2 var(--f2)}
+.pa-cambio li{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:10px;background:#fff8ef;color:var(--wine);border-left:8px solid var(--c,#fff8ef)}
+.pa-passi{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px}
+.pa-passi .btn{padding:8px 4px}
+.pa-passi [aria-pressed=true],.pa-foglio [data-esci][aria-pressed=true]{background:var(--lemon);color:var(--wine)}
+.pa-asta{display:grid;justify-items:center;gap:5px;text-align:center;font:700 16px/1.2 var(--f2)}
+.pa-asta h4{display:flex;align-items:center;gap:7px;margin:0;padding:7px 14px;border-radius:12px;background:var(--c);color:var(--wine);font:700 20px/1.1 var(--f1)}
+.pa-asta>b{font:700 clamp(32px,11vw,46px)/1 var(--f1);color:var(--lemon)}
+.pa-frecce{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:8px}
+.pa-borsa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pa-borsa button{display:grid;justify-items:center;gap:3px;padding:8px 2px;border-radius:12px;background:#fff8ef;color:var(--wine)}
+.pa-borsa button:disabled{opacity:.45}
+.pa-borsa i{font:400 26px/1 var(--f2)}
+.pa-borsa b{font:800 16px/1 var(--f2)}
+.pa-borsa small{font:700 13px/1.1 var(--f2)}
+.pa-colori{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font:700 16px/1.2 var(--f2)}
+.pa-colori li{display:flex;align-items:center;gap:8px}
+.pa-colori i{flex:none;width:24px;height:24px;border-radius:7px;background:var(--c)}
+/* in otto: il nome sopra, tutto intero */
+.pa-gente.q4 span{grid-area:1/1/2/3;text-align:center;font-size:13.5px}
+.pa-gente.q4 button{padding:5px 3px;justify-content:center;grid-template-columns:auto auto}
+.pa-gente.q4 .pa-f{grid-area:2/1;width:auto;height:auto;background:none;font-size:13px}
+.pa-gente.q4 b{grid-area:2/2;font-size:15px;white-space:nowrap}
+.pa-gente.q4 button{gap:1px 3px}
+.pa-gente button:disabled{opacity:.45}
+/* negli atti dentro ai fogli niente numeri gialli delle regole */
+#sheet .pa-atto li,#sheet .pa-cambio li{min-height:0;margin:0;counter-increment:none}
+#sheet .pa-atto li::before,#sheet .pa-cambio li::before,#sheet .pa-colori li::before{content:none}
+#sheet .pa-atto li{padding:3px 10px;font:700 17px/1.25 var(--f2)}
+#sheet .pa-atto li b,#sheet .pa-atto p b,#sheet .pa-cambio li b{color:inherit}
+#sheet .pa-atto ul,#sheet .pa-cambio ul,#sheet .pa-colori{padding:4px 6px;display:block}
+#sheet .pa-cambio ul,#sheet .pa-colori{padding:0;display:grid}
+#sheet .pa-cambio li{padding:6px 8px;font:700 16px/1.2 var(--f2)}
+#sheet .pa-atto h4{margin:0;color:var(--wine)}
+/* i tasti di un foglio stanno insieme, in basso, sempre in vista */
+.pa-giu{position:sticky;bottom:0;z-index:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;padding:8px 0 2px;background:var(--bg2)}
+#sheet .pa-foglio p{margin:0}
+#sheet .pa-giu .btn,#sheet .pa-giu .btn[data-close]{position:static;margin:0;outline:0;box-shadow:none;width:100%;font-size:18px;padding:10px 6px}
+.pa-giu .btn.big{grid-column:1/-1}
+/* fine Mezzo paese */

@@ -35,7 +35,9 @@ T.bozza = (k, t) => { if (t) T.set('bozza', bozza = { k, t }); return bozza.k ==
 T.detto = s => T.esc(String(s ?? '')).replace(/\*([^*]+)\*/g, '<b>$1</b>');
 const pulito = t => JSON.parse(t, (_, v) => typeof v === 'string' ? v.replace(/[<>]/g, '').replace(/"/g, '”') : v);
 const app = document.getElementById('app');
-let ora = null;   // la scena che si vede: { g, st, j, html, vivi }
+// la scena che si vede: { g, st, j, html, vivi, era }. era: com'era lo stato, perché chi apre cambia sempre lo stesso oggetto
+// (fino alla 0.41 si guardava st: sul suo telefono niente suoni, niente pedina che cammina, niente «tocca a te»)
+let ora = null;
 let spegni = null;   // chi apre o chi entra: ferma gli ascolti della partita
 T.scena = { spegni: () => { if (spegni) { spegni(); spegni = null; } ora = null; }, vista: () => ora };   // vista: per le prove
 // tocca a chi guarda (col telefono solo sempre)
@@ -74,12 +76,12 @@ const rotola = st => {
   if (prima.r === st.r) l.forEach((b, k) => { if (prima.v[k] !== undefined && prima.v[k] !== v[k]) { b.innerHTML = T.odo(v[k], prima.v[k]); T.roll(b); setTimeout(() => { b.textContent = v[k]; }, 950); } });
 };
 const disegna = (g, st, j, capo, manda, sopra) => {
-  const nuovo = !ora || ora.g !== g || ora.st.r !== st.r || ora.st.n !== st.n, prima = ora;
+  const nuovo = !ora || ora.g !== g || ora.era.r !== st.r || ora.era.n !== st.n, prima = ora;
   // le carte coperte: a chi entra arrivano da sole in st.mio, chi apre le prende dal suo stato
   const [s, a = '', mount] = g.scena(g.privato && st.mio === undefined ? { ...st, mio: g.privato(st, j) } : st, j, capo), [html, vivi] = spoglia(`${s}<hr>${a}`);
   if (nuovo && st.suono && SUONI[st.suono]) SUONI[st.suono]();
-  if (nuovo && j !== null && !st.finita && st.tocca === j && !(prima && prima.st.r === st.r && prima.st.tocca === j)) { T.buzz([60, 40, 60]); T.tone(660, .1); }
-  ora = { g, st, j, html, vivi };
+  if (nuovo && j !== null && !st.finita && st.tocca === j && !(prima && prima.era.r === st.r && prima.era.tocca === j)) { T.buzz([60, 40, 60]); T.tone(660, .1); }
+  ora = { g, st, j, html, vivi, era: { r: st.r, n: st.n, fase: st.fase, tocca: st.tocca } };
   if (prima && prima.html === html && prima.j === j && app.querySelector('#scena')) {
     app.querySelectorAll('[data-vivo]').forEach((x, k) => { if (prima.vivi[k] !== vivi[k]) x.innerHTML = vivi[k]; });
     app.querySelectorAll('[data-fermo]').forEach(b => { b.disabled = false; b.removeAttribute('data-fermo'); });
@@ -87,7 +89,7 @@ const disegna = (g, st, j, capo, manda, sopra) => {
     return;
   }
   // la stessa schermata che si aggiorna (un amico ha risposto): resta dove uno era sceso, se no torna su da sola
-  const y = prima && prima.g === g && prima.st.r === st.r && prima.st.fase === st.fase && prima.st.tocca === st.tocca ? scrollY : 0;
+  const y = prima && prima.g === g && prima.era.r === st.r && prima.era.fase === st.fase && prima.era.tocca === st.tocca ? scrollY : 0;
   T.view(T.screen(g.name, s, a + '<i hidden id="scena"></i>'), el => {
     if (y) scrollTo(0, y);
     const tocca = x => { T.buzz(15); manda(x); };

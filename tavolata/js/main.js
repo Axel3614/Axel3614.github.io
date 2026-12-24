@@ -9,7 +9,7 @@ const GROUPS = [
   ['Mimo, disegni e risate', ['indovina', 'chisono', 'canzoni', 'disegno', 'catena', 'sasso', 'riflessi', 'delfino']],
   ['Quiz e numeri', ['quiz', 'verofalso', 'scala', 'occhio', 'solitario', 'primadopo']],
   ['Carte e tabelloni', ['fiera', 'settemezzo', 'cucu', 'briscola', 'scopa', 'otto', 'dubito', 'altobasso', 'cinquedadi', 'quadratini', 'tombola', 'oca']],
-  ['Come quelli in scatola', ['polpette', 'ultima', 'nonna']],
+  ['Come quelli in scatola', ['paese', 'polpette', 'ultima', 'nonna']],
   ['Sfide a due', ['battaglia', 'scacchi', 'dama', 'quattro', 'ribalta', 'tris', 'mulino']],
   ['Strumenti da tavolo', ['punti', 'banca', 'primo', 'squadre', 'dadi', 'clessidra']]
 ];
@@ -239,6 +239,8 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '<b>Gioco nuovo: Mezzo paese è mio</b>. Compri botteghe, costruisci case e incassi gli affitti. Da 2 a 16, in tanti <b>a squadre</b>.',
+  '<b>Suoni e pedine</b>: mancavano sul telefono di chi apre la stanza. Adesso ci sono, e nel <b>Gioco dell\'oca</b> la pedina cammina.',
   '<b>Guerra di polpette</b>: tre espansioni nuove. <b>Luci spente</b> (fantasmi e vespe), <b>La bancarella</b> (caramelle e oggetti) e <b>Che spettacolo!</b> (regole pazze). E 24 invitati in più.',
   '<b>Telefono senza fili disegnato</b>: alla fine le catene si guardano <b>tutti insieme</b>, una alla volta, su ogni telefono.',
   '<b>Gioco nuovo: Guerra di polpette</b>. Ruoli segreti, distanze, duelli: chi rovina la festa? Da 3 a 16, meglio <b>ognuno col suo telefono</b>.',
@@ -262,7 +264,7 @@ const NOVITA = [
   '<b>Segnapunti</b>: in tanti, i punti di tutti in una schermata sola.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
-const NUOVI = ['fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette'];
+const NUOVI = ['paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette'];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');
   if (vista === T.versione) return;
