@@ -305,23 +305,26 @@ T.scena.gioco = g => {
   g.start = g.start || (() => T.scena.impostazioni(g));
   T.add(g);
 };
-// le espansioni di un gioco, da accendere nelle impostazioni (spente: è quello della scatola). l: [[chiave, nome, cosa fa]…]
-T.scena.espansioni = (g, l) => {
-  g.esp = l.length;
-  const ora = () => T.get(g.id + '-esp', {}), testo = () => l.filter(([k]) => ora()[k]).map(x => x[1]).join(', ') || 'Nessuna: il gioco classico';
-  g.start = () => {
-    T.scena.impostazioni(g);
-    app.querySelector('#esp').onclick = () => T.sheet(`<h3>Espansioni</h3>${l.map(([k, t, d]) => `<label class="row" for="e-${k}"><span>${t}<small>${d}</small></span>${T.sw('e-' + k, ora()[k])}</label>`).join('')}<button class="btn" data-close>Fatto</button>`, 'Espansioni', s =>
+// un foglio di interruttori dietro a un tasto solo (espansioni, regole in più), spenti di partenza. l: [[chiave, nome, cosa fa]…]
+T.extra = (id, l, titolo, senza) => {
+  const ora = () => T.get(id, {}), testo = () => l.filter(([k]) => ora()[k]).map(x => x[1]).join(', ') || senza;
+  return {
+    riga: () => `<div class="row nomi"><span>${titolo}<small id="esp-t">${testo()}</small></span><button class="btn alt" id="esp">Scegli</button></div>`,
+    leggi: () => Object.fromEntries(l.map(([k]) => [k, !!ora()[k]])),
+    attacca: () => { app.querySelector('#esp').onclick = () => T.sheet(`<h3>${titolo}</h3>${l.map(([k, t, d]) => `<label class="row" for="e-${k}"><span>${t}<small>${d}</small></span>${T.sw('e-' + k, ora()[k])}</label>`).join('')}<button class="btn" data-close>Fatto</button>`, titolo, s =>
       s.querySelectorAll('[role=switch]').forEach(w => w.onclick = () => {
         const on = w.getAttribute('aria-checked') !== 'true';
-        w.setAttribute('aria-checked', on); T.set(g.id + '-esp', { ...ora(), [w.id.slice(2)]: on }); T.tone(on ? 660 : 440, .06);
+        w.setAttribute('aria-checked', on); T.set(id, { ...ora(), [w.id.slice(2)]: on }); T.tone(on ? 660 : 440, .06);
         app.querySelector('#esp-t').textContent = testo();
-      }));
+      })); }
   };
-  return {
-    riga: () => `<div class="row nomi"><span>Espansioni<small id="esp-t">${testo()}</small></span><button class="btn alt" id="esp">Scegli</button></div>`,
-    leggi: () => Object.fromEntries(l.map(([k]) => [k, !!ora()[k]]))
-  };
+};
+// le espansioni di un gioco, da accendere nelle impostazioni (spente: è quello della scatola)
+T.scena.espansioni = (g, l, titolo = 'Espansioni', senza = 'Nessuna: il gioco classico') => {
+  const x = T.extra(g.id + '-esp', l, titolo, senza);
+  if (titolo === 'Espansioni') g.esp = l.length;
+  g.start = () => { T.scena.impostazioni(g); x.attacca(); };
+  return x;
 };
 T.scena.impostazioni = g => {
   T.inCorso = null;

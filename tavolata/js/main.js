@@ -11,9 +11,9 @@ const GROUPS = [
   ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'proibita', 'cappello', 'sinono', 'impiccato', 'dizionario', 'lettere', 'testa', 'indizio', 'valigia', 'fortuna', 'biglietti', 'microfono']],
   ['Mimo, disegni e risate', [['Chi sono?', 'Con le domande, sulla fronte o mimando', ['indovina', 'chisono']], ['Disegni', 'Disegnate col dito, gli altri indovinano', ['disegno', 'catena']], 'canzoni', 'sasso', 'riflessi', 'delfino']],
   ['Quiz e numeri', ['quiz', 'verofalso', 'scala', 'occhio', 'solitario', 'primadopo']],
-  ['Carte', ['briscola', 'scopa', 'otto', 'dubito', 'settemezzo', 'cucu', 'fiera', 'altobasso']],
-  ['Dadi e tabelloni', ['tombola', 'oca', 'cinquedadi', 'quadratini']],
-  ['Sfide a due', ['battaglia', 'scacchi', 'dama', 'quattro', 'ribalta', 'tris', 'mulino']],
+  ['Carte', [['Briscola', 'In 2 o in 4, o col compagno segreto', ['briscola', 'chiamata']], 'scopa', 'scala40', 'burraco', 'poker', 'tressette', 'rubamazzo', 'camicia', 'uomonero', 'otto', 'dubito', 'settemezzo', 'cucu', 'fiera', 'altobasso']],
+  ['Dadi e tabelloni', ['tombola', 'oca', 'nonarrabbiare', 'damacinese', 'domino', 'cinquedadi', 'quadratini']],
+  ['Sfide a due', ['battaglia', 'scacchi', 'dama', 'quattro', 'ribalta', 'tris', 'mulino', 'backgammon']],
   ['Strumenti da tavolo', ['punti', 'banca', 'primo', 'squadre', 'dadi', 'clessidra']]
 ];
 
@@ -259,6 +259,10 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '<b>Dodici giochi tradizionali nuovi</b>, tutti anche <b>ognuno col suo telefono</b>. Li trovi in <b>Carte</b>, <b>Dadi e tabelloni</b> e <b>Sfide a due</b>.',
+  '<b>Carte</b>: Scala 40, Burraco, Poker (fiches finte), Tressette, Briscola chiamata, Rubamazzo, Straccia camicia, Uomo nero.',
+  '<b>Tabelloni</b>: Non t\'arrabbiare fino a <b>8</b>, Dama cinese, Domino, Backgammon.',
+  '<b>Scopa</b> ha le <b>Regole in più</b>: asso piglia tutto, a quindici, napola, re bello.',
   '<b>La home è in ordine</b>: i giochi stanno in dieci gruppi. <b>Tocca un gruppo</b> e si apre. I giochi simili, come gli Impostori, stanno in una casella sola.',
   '<b>Guerra di polpette</b>: <b>Il trenino della festa</b>. Gira per casa, e a ogni fermata paghi e prendi un <b>vagone</b>. Al capolinea succede qualcosa a tutti!',
   '<b>Se qualcosa si rompe</b>, Tavolata lo dice a chi la fa: arrivano l\'errore, il tuo nome e a cosa giochi. <b>Mai</b> carte, ruoli o quello che scrivi. Si spegne nelle impostazioni.',
