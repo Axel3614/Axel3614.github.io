@@ -33,7 +33,12 @@ const g = {
   cosa: 'tengono le carte sul loro'
 };
 g.auto = { carte: [[0, 6], [6, 4], [10, 3]] };
-const ESP = T.scena.espansioni(g, [['sorpresa', 'A sorpresa', 'A ogni partita ne esce una a caso'], ...Object.entries(ESPANSIONI).map(([x, [n, d]]) => [x, n, d])]);
+const VOLTO = { nonno: 'sistema', cane: 'cestino', ritorno: 'minestra', armadio: 'armadio', zie: 'litigio', bassi: 'contro', ciabatta: 'trappola', notte: 'guardafondo', fortuna: 'gatto', rare: 'moneta' };
+const ESP = T.scena.espansioni(g, [['sorpresa', 'A sorpresa', 'A ogni partita ne esce una a caso'], ...Object.entries(ESPANSIONI).map(([x, [n, d]]) => [x, n, d])], {
+  pronti: [['👵', 'Classico', 'peschi e speri: chi sveglia la nonna è fuori', []], ['🔁', 'Chi esce torna', 'nessuno resta a guardare: meglio in tanti', ['ritorno']], ['🐶', 'Più dispetti', 'il cane ruba le carte e arriva il nonno', ['cane', 'nonno']], ['🎁', 'A sorpresa', 'ogni partita un\'espansione diversa', ['sorpresa']]],
+  liv: { sorpresa: 0, nonno: 1, cane: 1, ritorno: 1, armadio: 2, zie: 2, bassi: 2, ciabatta: 2, notte: 3, fortuna: 3, rare: 3 },
+  img: k => carta(VOLTO[k]), piu: k => { const l = Object.keys(ESPANSIONI[k][2]).filter(c => CARTE[c]); return `<div class="tv-guida">${l.slice(0, 4).map(c => `<div>${carta(c)}<p><b>${TIPI[CARTE[c][2]][0]}</b>${CARTE[c][1]}</p></div>`).join('')}</div>${l.length > 4 ? `<p class="mn-altre">E altre ${l.length - 4}: le trovi nel <b>?</b> in alto mentre giocate.</p>` : ''}`; }
+});
 g.righe = c => ESP.riga() + T.segAuto('Quanto dura?', 'carte', [[3, 'Poco'], [4, 'Il giusto'], [6, 'Tanto']], c.carte);
 g.leggi = () => ({ carte: +(T.segv('carte') || 4), tel: T.on('tel'), ...ESP.leggi() });
 

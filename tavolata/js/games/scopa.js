@@ -20,7 +20,7 @@ const e = l => l.length > 1 ? `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}
 // Asso piglia tutto: l'asso prende tutto, ma se sul tavolo c'è un altro asso prende solo quello
 const ricca = l => l.reduce((t, k) => t + 1 + (k[1] === 'd' ? 2 : 0) + (k[0] === '7' ? 2 : 0) + (k === '7d' ? 9 : 0), 0);
 const REGOLE = T.extra('scopa-esp', [['asso', 'Asso piglia tutto', 'L\'asso prende tutto il tavolo. Non vale come scopa'], ['quindici', 'Scopa a quindici', 'Prendi le carte che, con la tua, fanno 15'],
-  ['napola', 'Napola', 'Asso, 2 e 3 di denari: 3 punti, e uno in più per ogni denaro di fila'], ['re', 'Re bello', 'Un punto a chi prende il re di denari']], 'Regole in più', 'Nessuna: la Scopa classica');
+  ['napola', 'Napola', 'Asso, 2 e 3 di denari: 3 punti, e uno in più per ogni denaro di fila'], ['re', 'Re bello', 'Un punto a chi prende il re di denari']], 'Regole in più', 'Nessuna: la Scopa classica', { img: k => ({ asso: ['Ad'], quindici: ['7b', 'Fc'], napola: ['2d', '3d'], re: ['Rd'] })[k].map(c => carta(c)).join('') });
 const tutto = (k, s) => !!(s.regole || {}).asso && k[0] === 'A' && !s.tavolo.some(x => x[0] === 'A');   // l'asso che piglia tutto
 const prese = (k, s) => {
   const tav = s.tavolo, r = s.regole || {}, q = r.quindici;

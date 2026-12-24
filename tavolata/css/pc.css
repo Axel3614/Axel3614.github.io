@@ -1,0 +1,113 @@
+/* Solo sugli schermi larghi (index.html lo carica da 1000px in su): dal telefono non cambia niente.
+   La home diventa un sito: i gruppi a sinistra, i giochi a destra. Le partite che non ci stanno in altezza vanno in due colonne:
+   il tavolo a sinistra, cosa fare e i tasti a destra (.duecol lo mette js/pc.js). */
+:root{--z:1}
+body{font-size:18px}
+.wrap,.top{max-width:760px}
+.top{max-width:1240px;padding-top:16px}
+.top h2{font-size:28px}
+.ib{width:52px;height:52px}
+@media (hover:hover){
+  .btn:not(:disabled):hover,.ib:hover,.chip:hover,.fl:hover,.pill button:hover,.seg button:hover,.step button:hover{filter:brightness(1.12)}
+  .gc>.g:hover,.fam>summary:hover{transform:translateY(-4px);box-shadow:0 10px 22px #0006}
+  .grp>summary:hover{background:var(--bg3)}
+  button:not(:disabled){cursor:pointer}
+}
+
+/* ---- la home */
+.hero{padding:26px 0 30px}
+.hero .wrap,.home.wrap{max-width:1240px;padding-inline:28px}
+.hero .wrap{position:relative}
+.hero h1{font-size:72px}
+.hero p{max-width:46ch;font-size:21px;margin:6px 0 18px}
+.hrow{justify-content:flex-start;gap:18px}
+.chip{min-height:52px;padding:10px 22px;font-size:18px}
+.pc-tel{position:absolute;right:28px;top:-4px;display:flex;align-items:center;gap:16px;text-align:right}
+.pc-tel .qr{width:128px;height:128px}
+.pc-tel p{margin:0;max-width:15ch;font:700 19px/1.25 var(--f2)}
+.pc-tel b{display:block;font:700 23px/1.1 var(--f1)}
+.filtri{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px 18px}
+.filtri .f-quanti,.filtri .trovati{grid-column:1/-1}
+.gruppi{position:relative;margin-top:20px}
+.home:not(.filtrata) .grp:not(.pref){width:332px}
+.home:not(.filtrata) .grp[open]:not(.pref){padding:0;margin-bottom:0}
+.home:not(.filtrata) .grp:not(.pref)>.grid{position:absolute;left:360px;right:0;top:0}
+.home .grp:not(.pref){margin-block:0 8px}
+.grp>summary{grid-template-columns:46px minmax(0,1fr) auto auto;min-height:62px;padding:8px 14px 8px 8px;border-radius:18px}
+.grp .ic{width:46px;height:46px}
+.grp>summary .sec{font-size:20px}
+.grp>summary small,.grp>summary::after{display:none}
+.home:not(.filtrata) .grp[open]>summary{margin:0;background:var(--lemon);color:var(--wine)}
+.home:not(.filtrata) .grp[open]>summary :is(.sec,em){color:inherit}
+.grid{grid-template-columns:repeat(auto-fill,minmax(204px,1fr));gap:14px}
+.gc>.g{min-height:166px;padding:58px 18px 16px}
+.gc.wide{grid-column:auto}
+.gc.wide>.g{min-height:166px}
+.g b{font-size:23px}
+.g small{font-size:16px}
+.fam{grid-column:1/-1}
+.fam>summary{min-height:0;padding-block:18px}
+.fam>.grid{padding:12px 12px 12px}
+.foot{display:none}
+
+/* ---- fogli: in mezzo allo schermo, non attaccati sotto */
+#sheet{align-items:center;padding:24px}
+#sheet>div{max-width:720px;max-height:92%;border-radius:28px;padding:28px 30px}
+
+/* ---- i giochi: scritte e tasti più grandi; le schermate basse stanno in mezzo allo schermo, coi tasti subito sotto */
+.card .t{font-size:46px}
+.say{font-size:52px}
+.lead,.count,.nota{font-size:19px}
+.btn{min-height:64px;font-size:22px}
+.btn.big{min-height:78px;font-size:27px}
+.row>span,.blk>span{font-size:19px}
+.row small{font-size:17px}
+.seg button{min-height:50px;padding:9px 18px;font-size:18px}
+.tv-turno,.tv-turno.tua{font-size:28px;padding:12px 20px}
+.tv-turno span{font-size:19px}
+.tv-gente li{font-size:18px;padding:5px 7px 5px 12px}
+.tv-mano{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tastiera button{min-height:62px;font-size:26px}
+.card{min-height:min(40vh,300px)}
+.wheel{width:min(560px,calc(100dvh/var(--z) - 300px))}
+.wheel .l{font-size:26px}
+.otto-mano{display:flex;flex-wrap:wrap}
+.pa-gente span{font-size:17px}
+.pa-gente b{font-size:20px}
+.otto-mano .oc{--w:76px}
+#app:not(.duecol)>.stage:has(+.actions),#casa>.stage:has(+.actions){flex:none;margin-top:auto}
+#app:not(.duecol)>.stage+.actions,#casa>.stage+.actions{margin-bottom:auto;padding-bottom:32px}
+
+/* ---- due colonne (.duecol lo mette js/pc.js): a sinistra il gioco, a destra i tasti */
+#app.duecol{display:grid;grid-template:auto 1fr/minmax(0,1fr) 380px;column-gap:32px;width:100%;max-width:1320px;margin:0 auto;padding:0 28px}
+.duecol>.top{grid-column:1/-1;max-width:none;padding-inline:0}
+.duecol>.stage{max-width:none;padding:6px 0 28px;justify-content:flex-start;gap:18px}
+.duecol:not(.tabella)>.stage>*{width:100%;max-width:760px;margin-inline:auto}
+#app.duecol>.actions{position:sticky;top:20px;bottom:auto;align-self:start;max-width:none;margin:6px 0 28px;padding:20px;border-radius:26px;background:#35151c;box-shadow:none;gap:14px}
+#app.duecol>.actions.altro::before{display:none}
+
+/* col tabellone: lui grande a sinistra, tutto il resto a destra */
+#app.duecol.tabella{grid-template:auto repeat(9,auto) 1fr/minmax(0,1fr) 400px}
+.duecol.tabella>.stage{display:contents}
+.duecol.tabella>.stage>*{grid-column:2;margin-block:0 16px}
+.duecol.tabella>.stage>.pc-tab{grid-column:1;grid-row:2/-1;align-self:start;margin-inline:auto}
+:where(.duecol.tabella>.stage>.pc-tab){width:100%}
+.duecol.tabella>.actions{grid-column:2}
+.duecol.tabella :is(.tris,.quattro,.ribalta,.mulino,.dama,.qd,.pa-tab,.pd-tav,.bg-tav),.duecol.tabella .mare:not(.piccolo){margin-inline:auto;max-width:none;width:min(100%,calc(100dvh/var(--z) - 124px))}
+.duecol.tabella .quattro{width:min(100%,calc((100dvh/var(--z) - 124px)*1.12))}
+.duecol.tabella .mulino{width:min(100%,calc(100dvh/var(--z) - 160px))}
+.duecol.tabella .bg-tav{width:min(100%,calc((100dvh/var(--z) - 124px)*1.15))}
+.duecol.tabella .pd-stella{width:min(100%,calc((100dvh/var(--z) - 124px)*.8))}
+.duecol.tabella .oca{grid-template-rows:repeat(8,clamp(30px,calc((100dvh/var(--z) - 150px)/8),100px))}
+.duecol.tabella .to-svg{height:calc(100dvh - 124px);max-height:none}
+.duecol.tabella>.stage>.pa-vivo{display:contents}
+.duecol.tabella .pa-vivo>*{grid-column:2;margin-block:0 16px}
+.duecol.tabella .pa-vivo>.pa-tab{grid-column:1;grid-row:2/-1;align-self:start}
+
+/* ---- schermi grandi: tutto in proporzione (chi legge la posizione del dito in pixel no: torre, disegni, «Chi comincia») */
+@media (min-width:1700px) and (min-height:850px){:root{--z:1.25}}
+@media (min-width:2300px) and (min-height:1200px){:root{--z:1.6}}
+#app:not(:has(.to-svg,.tela,.dita))>:is(.top,.stage,.actions),#casa>*,#sheet>div{zoom:var(--z)}
+#app.duecol{max-width:calc(1320px*var(--z))}
+#app.duecol.tabella{grid-template-columns:minmax(0,1fr) calc(400px*var(--z))}
+#app.duecol:not(.tabella){grid-template-columns:minmax(0,1fr) calc(380px*var(--z))}

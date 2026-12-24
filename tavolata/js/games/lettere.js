@@ -52,7 +52,7 @@ g.mossa = (st, j, x) => {
   if (!giudica(st, j) && x !== 'salta') return;
   const u = ultimo(st), nome = st.nomi[u];
   if (x === 'torna' || x === 'salta' || (st.fase === 'finita' && x === 'no')) { st.fase = 'turno'; return true; }
-  if (st.fase === 'finita' && x === 'si') return perde(st, u, `«${st.parola}» è una parola: l'ha finita ${nome}`);
+  if (st.fase === 'finita' && x === 'si') { st.uscite = [...(st.uscite || []), st.parola].slice(-30); return perde(st, u, `«${st.parola}» è una parola: l'ha finita ${nome}`); }
   if (st.fase === 'sfida' && x === 'si') return perde(st, st.tocca, `${nome} aveva la parola: la sfida è persa`);
   if (st.fase === 'sfida' && x === 'no') return perde(st, u, `Nessuna parola comincia con «${st.parola}»`);
 };
@@ -67,7 +67,7 @@ g.scena = (st, j, capo) => {
       <p>${st.vite[st.perde] > 0 ? `perde una vita: ne ${st.vite[st.perde] === 1 ? 'resta' : 'restano'} <b>${st.vite[st.perde]}</b>` : '<b>è fuori!</b>'}</p></div>${tabella}`,
   `<button class="btn big" id="ok" data-x="ok">Parola nuova: comincia ${nome(st.tocca)}</button>`];
   if (st.fase === 'sfida') return [`<div class="who"><p class="lead">${nome(st.tocca)} sfida</p><p class="n">${nome(u)}</p>
-      <p>Dì una parola vera che comincia con</p>${fram}</div>`,
+      <p>Dì una parola vera che comincia con</p>${fram}${(l => l.length ? `<p>Già uscita, non vale: <b>${l.join(', ')}</b></p>` : '')((st.uscite || []).filter(p => p.startsWith(st.parola)))}</div>`,
   giudica(st, j) ? `<div class="pair"><button class="btn" id="si" data-x="si">L'ha detta</button><button class="btn alt" id="no" data-x="no">Non c'è</button></div><button class="btn alt" id="torna" data-x="torna">Torna al gioco</button>`
     : `<p class="tocca${j === u ? ' io' : ''}">${j === u ? 'Dilla ad alta voce!' : 'Decidono gli altri'}</p>`];
   if (st.fase === 'finita') return [`<div class="who"><p class="lead">${nome(u)} ha messo l'ultima lettera</p>${fram}

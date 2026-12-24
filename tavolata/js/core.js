@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.48.0';
+T.versione = '0.49.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -123,6 +123,37 @@ T.catScegli = () => T.sheet(`<h3>Quali parole?</h3><p id="cat-n" role="status"><
   bs.forEach(b => b.onclick = () => { b.setAttribute('aria-pressed', !su(b)); salva(); });
   s.querySelector('#cat-tutte').onclick = () => { const on = !bs.every(su); bs.forEach(b => b.setAttribute('aria-pressed', on)); salva(); };
   scrivi();
+});
+// il foglio per accendere e spegnere delle voci, divise in gruppi, e scriverne di vostre (Nomi cose città, Rubaquiz).
+// o: titolo, gruppi [[nome, [voci]]], ora() le accese, metti(l), min, max, e se se ne possono scrivere: mie() e mettiMie(l)
+T.scelte = o => T.sheet(`<h3>${o.titolo}</h3><p id="sc-n" role="status"></p><div id="sc"></div>${o.mie ? '<div class="field"><input id="sc-mia" maxlength="28" placeholder="Scrivine una vostra" aria-label="Scrivine una vostra" autocomplete="off" enterkeyhint="done"><button class="btn" id="sc-piu">Aggiungi</button></div>' : ''}<button class="btn" data-close>Fatto</button>`, o.titolo, s => {
+  const min = o.min || 1, max = o.max || 99;
+  const disegna = () => {
+    const su = o.ora(), v = t => `<button data-v="${T.esc(t)}" aria-pressed="${su.includes(t)}">${T.esc(t)}</button>`, mie = o.mie ? o.mie() : [];
+    s.querySelector('#sc').innerHTML = [...o.gruppi, ...(mie.length ? [['Le vostre', mie]] : [])].map(([n, l]) => `${n ? `<h4>${n}</h4>` : ''}<div class="sc">${l.map(t => n === 'Le vostre' ? `<span>${v(t)}<button data-via="${T.esc(t)}" aria-label="Cancella ${T.esc(t)}">×</button></span>` : v(t)).join('')}</div>`).join('');
+    s.querySelector('#sc-n').innerHTML = `Accese: <b>${su.length}</b>${max < 99 ? `, da ${min} a ${max}` : ''}. Toccale per accenderle o spegnerle.`;
+  };
+  const prova = (t, on) => {
+    const l = o.ora().filter(x => x !== t);
+    if (!on && l.length < min) return T.avviso(`Ne ${min === 1 ? 'serve' : 'servono'} almeno <b>${min}</b>`);
+    if (on && l.length >= max) return T.avviso(`Al massimo <b>${max}</b>: prima spegnine una`);
+    o.metti(on ? [...l, t] : l); return true;
+  };
+  s.querySelector('#sc').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.via !== undefined) { const t = b.dataset.via; if (o.ora().includes(t) && !prova(t, false)) return; o.mettiMie(o.mie().filter(x => x !== t)); }
+    else if (prova(b.dataset.v, b.getAttribute('aria-pressed') !== 'true')) T.tone(660, .06);
+    disegna();
+  };
+  const campo = s.querySelector('#sc-mia'), piu = () => {
+    const t = campo.value.replace(/\s+/g, ' ').trim(), c = t && t[0].toUpperCase() + t.slice(1); if (!c) return campo.focus();
+    const cera = [...o.gruppi.flatMap(x => x[1]), ...o.mie()].find(x => T.nuda(x) === T.nuda(c));
+    if (!cera) o.mettiMie([...o.mie(), c].slice(-30));
+    if (!o.ora().includes(cera || c)) prova(cera || c, true);
+    campo.value = ''; disegna();
+  };
+  if (campo) { s.querySelector('#sc-piu').onclick = piu; campo.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); piu(); } }; }
+  disegna();
 });
 T.tagVostra = '<span class="tag">scritta da voi</span>';
 

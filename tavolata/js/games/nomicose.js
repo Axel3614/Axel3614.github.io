@@ -4,27 +4,45 @@
 // scrive su un foglio: il telefono dà la lettera, il tempo e tiene i punti.
 const LETTERE = 'ABCDEFGILMNOPRSTV', RESTANO = 10, TEMPO = 180;   // decide lo Stop; i 3 minuti sono per chi si incanta
 const CLASSICHE = ['Nomi', 'Cose', 'Città', 'Animali', 'Mestieri', 'Frutta e verdura'];
-const TANTE = [...CLASSICHE, 'Personaggi famosi', 'Film e serie', 'Cose da mangiare', 'Sport e giochi'];
-const SORPRESA = [...TANTE, 'Cose in cucina', 'Cose in valigia', 'Cantanti', 'Marche', 'Parti del corpo', 'Cose che volano', 'Parole d\'amore', 'Regali', 'Cose rosse', 'Paesi del mondo', 'Verbi', 'Cose da spiaggia', 'Cose a scuola', 'Fiori e piante', 'Cose che fanno paura', 'Insulti gentili'];
+// tutte quelle tra cui scegliere (l'utente, 2026-12-24: «selezionare altre categorie, o toglierne alcune: sono sempre le stesse»)
+const GRUPPI = [['Di sempre', CLASSICHE],
+  ['Famosi', ['Personaggi famosi', 'Cantanti', 'Attori', 'Sportivi', 'Film e serie', 'Canzoni', 'Cartoni animati', 'Libri e fumetti', 'Videogiochi', 'Marche']],
+  ['Da mangiare', ['Cose da mangiare', 'Dolci', 'Bevande', 'Cose in cucina']],
+  ['Il mondo', ['Paesi del mondo', 'Fiumi, laghi e monti', 'Fiori e piante', 'Mezzi di trasporto']],
+  ['Cose', ['Vestiti', 'Sport e giochi', 'Strumenti musicali', 'Parti del corpo', 'Cose in valigia', 'Cose in bagno', 'Cose da spiaggia', 'Cose a scuola', 'Cose di Natale', 'Cose che volano', 'Cose rosse', 'Cose rotonde', 'Regali']],
+  ['Per ridere', ['Insulti gentili', 'Parole d\'amore', 'Cose che fanno paura', 'Cose che puzzano', 'Cose della nonna', 'Soprannomi', 'Scuse per non uscire']],
+  ['Parole', ['Verbi', 'Aggettivi', 'Parole straniere']]];
+const DIFFICILI = ['Fiumi, laghi e monti', 'Strumenti musicali', 'Scuse per non uscire', 'Cose di Natale'];   // a sorpresa non escono: con certe lettere non c'è niente
+const mie = () => T.get('nc-mie', []), scelte = () => { const l = T.get('nc-scelte', CLASSICHE), ci = [...GRUPPI.flatMap(x => x[1]), ...mie()], ok = l.filter(x => ci.includes(x)); return ok.length < 3 ? CLASSICHE : ok; };
 
 const { nuda } = T;
 
 const g = {
   id: 'nomicose', min: 2, max: 16, name: 'Nomi, cose, città', color: 'lemon', meta: 'Da 2 a 16 · una lettera, tante categorie',
   icon: T.icon('<path d="M18 8h50l16 16v68H18z" opacity=".45"/><path d="M28 34h34v7H28zM28 52h44v7H28zM28 70h26v7H28z"/>'),
-  rules: '<ol><li>Esce una <b>lettera</b>: per ogni categoria scrivi una parola che comincia così.</li><li>Chi le ha tutte dice <b>Stop!</b> Gli altri hanno ancora 10 secondi.</li><li><b>10 punti</b> a ogni parola giusta, <b>5</b> se l\'ha scritta anche un altro, <b>20</b> se l\'hai solo tu.</li><li>I dubbi li decide <b>chi ha aperto la stanza</b>: se una parola vale, e se due sono <b>la stessa</b> scritta in modo diverso.</li></ol>',
+  rules: '<ol><li>Esce una <b>lettera</b>: per ogni categoria scrivi una parola che comincia così.</li><li>Chi le ha tutte dice <b>Stop!</b> Gli altri hanno ancora 10 secondi.</li><li><b>10 punti</b> a ogni parola giusta, <b>5</b> se l\'ha scritta anche un altro, <b>20</b> se l\'hai solo tu.</li><li>Una lettera non torna finché non sono uscite tutte. Quando torna, <b>le parole già usate non valgono</b>.</li><li>I dubbi li decide <b>chi ha aperto la stanza</b>: se una parola vale, e se due sono <b>la stessa</b> scritta in modo diverso.</li></ol>',
   cosa: 'scrivono sul loro'
 };
-g.righe = c => `<div class="blk"><span>Categorie</span>${T.seg('cat', [['c', 'Classiche'], ['t', 'Tante'], ['s', 'A sorpresa']], c.cat || 'c')}</div>
-  ${T.segAuto('Quante lettere?', 'giri', [[3, '3'], [5, '5'], [8, '8']], c.giri)}`;
+const quali = m => m === 's' ? 'Sei a caso, diverse a ogni lettera' : (m === 'v' ? scelte() : CLASSICHE).join(', ');
+g.righe = c => { const m = 'csv'.includes(c.cat) ? c.cat : 'c'; return `<div class="blk"><span>Categorie</span>${T.seg('cat', [['c', 'Classiche'], ['s', 'A sorpresa'], ['v', 'Scelgo io']], m)}
+    <p class="nota sc-q" id="nc-q">${T.esc(quali(m))}</p><button class="btn alt" id="nc-scegli"${m === 'v' ? '' : ' hidden'}>Cambia categorie</button></div>
+  ${T.segAuto('Quante lettere?', 'giri', [[3, '3'], [5, '5'], [8, '8']], c.giri)}`; };
 g.auto = { giri: [[0, 5], [9, 4], [12, 3]] };
-g.leggi = () => ({ cat: T.segv('cat') || 'c', giri: +(T.segv('giri') || 5) });
+g.leggi = () => { const cat = T.segv('cat') || 'c'; return { cat, giri: +(T.segv('giri') || 5), ...(cat === 'v' ? { l: scelte() } : cat === 's' ? { l: [...GRUPPI.flatMap(x => x[1]).filter(x => !DIFFICILI.includes(x)), ...mie()] } : {}) }; };
+
+// La memoria della serata, sul telefono di chi apre: le lettere uscite non tornano finché non sono finite tutte, anche facendo una partita
+// nuova; quando tornano, le parole che hanno già dato punti in quella categoria non valgono più (l'utente, 2026-12-24)
+const SERA = 12 * 36e5, ricordi = () => { const m = { l: '', d: {}, t: 0, ...T.get('nc-ricordi', {}) }; if (Date.now() - m.t > SERA) m.d = {}; return m; };
 
 const lettera = st => {
-  if (st.usate.length >= LETTERE.length) st.usate = '';
-  st.l = T.pick([...LETTERE].filter(x => !st.usate.includes(x))); st.usate += st.l;
+  const m = ricordi(), libere = no => [...LETTERE].filter(x => !no.includes(x)); let l = libere(m.l + st.usate);
+  if (!l.length) { m.l = ''; l = libere(st.usate); }
+  if (!l.length) l = [...LETTERE];
+  st.l = T.pick(l); st.usate += st.l; m.l += st.l; m.t = Date.now(); T.set('nc-ricordi', m);
   st.giro++; st.fase = 'pronti'; st.fine = null; st.stop = -1;
-  st.cat = st.cfg.cat === 's' ? T.shuffle(SORPRESA).slice(0, 6) : st.cfg.cat === 't' ? TANTE : CLASSICHE;
+  const lista = (st.cfg.l || []).length > 2 && st.cfg.l;
+  if (lista && st.cfg.cat === 's') { const d = T.deck('nc-cat', lista), c = new Set(); while (c.size < Math.min(6, lista.length)) c.add(d.next()); st.cat = [...c]; } else st.cat = lista || CLASSICHE;
+  st.dette = st.cat.map(c => m.d[`${st.l}|${c}`] || []);
   st.segreto = { t: st.nomi.map(() => []) }; st.resi = null;
   return true;
 };
@@ -57,7 +75,8 @@ const simili = (cat, a, b, l) => {
 };
 g.simili = simili;
 // i punti di ogni risposta: x = [testo, cosa ha deciso l'arbitro (null: niente), la chiave: uguale per le parole che contano come una]; i: la categoria
-const dice = (st, i, x) => giudizio(st.cat[i], x[0], st.l.toLowerCase());
+const chiave = (cat, t) => spezza(t).map(w => radice(w, cat)).join(''), gia = (st, i, t) => ((st.dette || [])[i] || []).some(d => d[0] === chiave(st.cat[i], t));
+const dice = (st, i, x) => gia(st, i, x[0]) ? 'no' : giudizio(st.cat[i], x[0], st.l.toLowerCase());
 const vale = (st, i, x) => !!x && (x[1] === null ? st.r1[i].some(y => y && y[2] === x[2] && dice(st, i, y) === 'si') : x[1]);
 const dubbia = (st, i, x) => !!x && x[1] === null && !vale(st, i, x) && dice(st, i, x) === 'forse';
 // chi ha scritto la stessa parola di k: una riga sola, e un tocco vale per tutti loro
@@ -132,6 +151,7 @@ g.mossa = (st, j, x, capo) => {
   if (q && j === null && +q < st.nomi.length) { st.p[q] = Math.max(0, st.p[q] + +d); return 'resta'; }
   if (x !== 'ok' || !capo) return;
   st.p.forEach((n, i) => { st.punti[i] += n; });
+  if (st.r1) { const m = ricordi(); st.cat.forEach((c, i) => { const k = `${st.l}|${c}`, l = m.d[k] = m.d[k] || []; st.r1[i].forEach(x => { if (vale(st, i, x) && !l.some(d => d[0] === chiave(c, x[0]))) l.push([chiave(c, x[0]), x[0]]); }); }); m.t = Date.now(); T.set('nc-ricordi', m); }
   if (st.giro < st.cfg.giri) return lettera(st);
   st.fase = 'fine'; st.finita = true; st.suono = 'vince';
   return true;
@@ -144,15 +164,15 @@ g.scena = (st, j, capo) => {
     const top = Math.max(...st.punti), w = st.nomi.filter((_, k) => st.punti[k] === top);
     return [`<div class="who"><p class="lead">${w.length > 1 ? 'Vincono' : 'Vince'}</p><p class="n">${w.map(T.esc).join(' e ')}</p></div>${T.punteggi(st, st.punti, st.punti.indexOf(top))}`, T.fineTasti(capo)];
   }
-  if (st.fase === 'pronti') return [`${testa(st)}<div class="who"><p class="lead">Le categorie</p><p>${st.cat.join(' · ')}</p>${j === null ? '<p>Ognuno le scrive su un foglio.</p>' : ''}</div>`,
+  if (st.fase === 'pronti') return [`${testa(st)}<div class="who"><p class="lead">Le categorie</p><p>${st.cat.map(T.esc).join(' · ')}</p>${j === null ? '<p>Ognuno le scrive su un foglio.</p>' : ''}</div>`,
     capo ? '<button class="btn big" id="via" data-x="via">Scopri la lettera</button>' : '<p class="tocca">La lettera la scopre chi ha aperto la stanza</p>'];
   const orologio = st.fine ? `<span class="timer num" id="tm" data-fine>${Math.ceil(st.dura / 1000)}</span>` : '';
   if (st.fase === 'raccolta') return [`${testa(st)}${grande(st)}<div class="who"><p class="n">Fermi tutti!</p><p>Si leggono le risposte</p></div>`, '', (el, tocca) => { setTimeout(() => tocca(['t', 0, ...T.bozza(`${st.r}-${st.giro}`)]), 0); }];
   if (st.fase === 'scrivi' || st.fase === 'stop') {
-    if (j === null) return [`${testa(st)}${grande(st)}${orologio}<ul class="res">${st.cat.map(c => `<li>${c}</li>`).join('')}</ul>`,
+    if (j === null) return [`${testa(st)}${grande(st)}${orologio}<ul class="res">${st.cat.map(c => `<li>${T.esc(c)}</li>`).join('')}</ul>`,
       st.fase === 'scrivi' ? '<button class="btn big" id="stop" data-x="stop">Stop! Ho finito</button>' : '<p class="tocca io">Stop! Ultimi 10 secondi</p><button class="btn alt" id="giu" data-x="stop">Penne giù: contiamo</button>', el => { el.querySelector('.stage').classList.add('alto'); }];
     return [`<div class="nc-testa">${grande(st)}<div data-vivo>${orologio}${st.fase === 'stop' ? `<p class="nota"><b>${st.stop === j ? 'Hai detto Stop!' : `${T.esc(st.nomi[st.stop] || '')} ha finito!`}</b></p>` : ''}</div></div>
-      <div class="nc">${st.cat.map((c, i) => `<label><span>${c}</span><input class="campo" maxlength="30" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" placeholder="${st.l}…" data-i="${i}"></label>`).join('')}</div>`,
+      <div class="nc">${st.cat.map((c, i) => `<label><span>${T.esc(c)}</span><input class="campo" maxlength="30" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" placeholder="${st.l}…" data-i="${i}">${(st.dette || [])[i] && st.dette[i].length ? `<small>Già usate: ${st.dette[i].map(d => T.esc(d[1])).join(', ')}</small>` : ''}</label>`).join('')}</div>`,
     '<button class="btn big" id="stop" disabled>Stop!</button>', (el, tocca) => {
       const k = `${st.r}-${st.giro}`, l = [...el.querySelectorAll('.nc input')], stop = el.querySelector('#stop');
       const mie = T.bozza(k), testi = () => l.map(x => x.value);
@@ -174,11 +194,11 @@ g.scena = (st, j, capo) => {
   // i dubbi: due tasti a chi decide; gli altri vedono il «?» accanto alla parola. Quelli decisi restano al loro posto: se sparissero, chi sta toccando prenderebbe quello dopo
   const chi = (c, k) => stessa(c, k).map(q => T.esc(st.nomi[q])).join(', '), nome = T.esc(st.nomi[st.capo] || 'chi ha aperto la stanza');
   const dubbio = (testo, sotto, x, v, cosa) => `<div><p><b>${testo}</b><small>${sotto}</small></p><button data-x="${x} 1" class="si" aria-pressed="${v === true}" aria-label="${cosa}: sì">Sì</button><button data-x="${x} 0" class="no" aria-pressed="${v === false}" aria-label="${cosa}: no">No</button></div>`;
-  const uguali = st.coppie.map(([i, a, b, v], q) => { const c = st.r1[i], x = T.esc(c[a][0]), y = T.esc(c[b][0]); return dubbio(`${x} = ${y}?`, `${st.cat[i]} · ${T.esc(st.nomi[a])}, ${T.esc(st.nomi[b])}`, `s ${q}`, v, `${x} e ${y} sono la stessa parola`); });
-  const forse = st.r1.flatMap((c, i) => c.flatMap((x, k) => x && dice(st, i, x) === 'forse' && !c.slice(0, k).some(y => y && nuda(y[0]) === nuda(x[0])) ? [dubbio(T.esc(x[0]), `${st.cat[i]} · ${chi(c, k)}`, `d ${i} ${k}`, x[1] === null && vale(st, i, x) ? true : x[1], `${T.esc(x[0])} vale`)] : []));
+  const uguali = st.coppie.map(([i, a, b, v], q) => { const c = st.r1[i], x = T.esc(c[a][0]), y = T.esc(c[b][0]); return dubbio(`${x} = ${y}?`, `${T.esc(st.cat[i])} · ${T.esc(st.nomi[a])}, ${T.esc(st.nomi[b])}`, `s ${q}`, v, `${x} e ${y} sono la stessa parola`); });
+  const forse = st.r1.flatMap((c, i) => c.flatMap((x, k) => x && dice(st, i, x) === 'forse' && !c.slice(0, k).some(y => y && nuda(y[0]) === nuda(x[0])) ? [dubbio(T.esc(x[0]), `${T.esc(st.cat[i])} · ${chi(c, k)}`, `d ${i} ${k}`, x[1] === null && vale(st, i, x) ? true : x[1], `${T.esc(x[0])} vale`)] : []));
   const box = (titolo, l) => l.length ? `<h3>${titolo}</h3>${l.join('')}` : '';
   return [`${testa(st)}${grande(st)}<div class="nc-punti" data-vivo>${capo && (uguali.length || forse.length) ? `<div class="nc-forse"><h2>Decidi tu</h2>${box('È la stessa parola?', uguali)}${box('Vale?', forse)}</div>` : ''}
-        <p class="nota">${capo ? '<b>L\'arbitro sei tu</b>: tocca una parola per cambiarla' : `L'arbitro è <b>${nome}</b>: se qualcosa non va, ditelo!`}</p>${st.cat.map((c, i) => `<section><h3>${c}</h3>${st.r1[i].map((x, k) => x && stessa(st.r1[i], k)[0] === k ? `<${capo ? `button data-p="${i} ${k}"` : 'div'} class="pz ${dubbia(st, i, x) ? 'boh' : st.v[i][k] ? '' : 'zero'}"><small>${chi(st.r1[i], k)}</small><span>${scritte(st.r1[i], k)}</span><b>${dubbia(st, i, x) ? '?' : st.v[i][k]}</b></${capo ? 'button' : 'div'}>` : '').join('') || '<p>Nessuno</p>'}</section>`).join('')}
+        <p class="nota">${capo ? '<b>L\'arbitro sei tu</b>: tocca una parola per cambiarla' : `L'arbitro è <b>${nome}</b>: se qualcosa non va, ditelo!`}</p>${st.cat.map((c, i) => `<section><h3>${T.esc(c)}</h3>${st.r1[i].map((x, k) => x && stessa(st.r1[i], k)[0] === k ? `<${capo ? `button data-p="${i} ${k}"` : 'div'} class="pz ${dubbia(st, i, x) ? 'boh' : st.v[i][k] ? '' : 'zero'}"><small>${chi(st.r1[i], k)}${gia(st, i, x[0]) ? ' · <b>già usata</b>' : ''}</small><span>${scritte(st.r1[i], k)}</span><b>${dubbia(st, i, x) ? '?' : st.v[i][k]}</b></${capo ? 'button' : 'div'}>` : '').join('') || '<p>Nessuno</p>'}</section>`).join('')}
         ${T.punteggi(st, st.p.map((n, k) => `+${n} = ${n + st.punti[k]}`))}</div>`, basso, (el, tocca) => {
     alto(el);
     // l'arbitro tocca una parola: vale o no, ed è la stessa di un'altra
@@ -190,4 +210,11 @@ g.scena = (st, j, capo) => {
   }];
 };
 T.scena.gioco(g);
+const parte = g.start;
+g.start = () => {
+  parte();
+  const app = document.getElementById('app'), q = app.querySelector('#nc-q'), b = app.querySelector('#nc-scegli'), scrivi = () => { const m = T.segv('cat'); q.textContent = quali(m); b.hidden = m !== 'v'; };
+  const foglio = b.onclick = () => T.scelte({ titolo: 'Quali categorie?', gruppi: GRUPPI, min: 3, max: 10, ora: scelte, metti: l => { T.set('nc-scelte', l); scrivi(); }, mie, mettiMie: l => T.set('nc-mie', l) });
+  app.querySelector('[data-seg="cat"]').addEventListener('click', () => setTimeout(() => { scrivi(); if (T.segv('cat') === 'v') foglio(); }));
+};
 }

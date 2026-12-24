@@ -21,16 +21,17 @@ g.auto = { sq: [[0, 2], [9, 3], [14, 4]] };
 g.start = () => {
   T.inCorso = null;
   const c = Object.assign({ sq: -1, cat: 'Tutte', fino: 10, t: 30 }, T.get('quiz', {}));
-  const keys = Object.keys(T.data.quiz);
+  const keys = Object.keys(T.data.quiz), ora = () => { const l = [].concat(T.get('quiz-cat', c.cat)).filter(k => keys.includes(k)); return l.length ? l : keys; }, testo = () => { const l = ora(); return l.length === keys.length ? 'Tutte le categorie' : l.join(', '); };
   T.view(T.screen(g.name, `<div class="set">${T.rete.riga(c.tel, '', 'Ognuno risponde dal suo, come nei quiz in TV')}<div class="senza-tel">${T.nomiRiga(4)}</div>
     ${T.segAuto('Squadre', 'sq', [[2, '2'], [3, '3'], [4, '4']], c.sq)}
-    <div class="blk"><span>Domande</span>${T.seg('cat', [['Tutte', 'Tutte'], ...keys.map(k => [k, k])], keys.includes(c.cat) ? c.cat : 'Tutte')}</div>
+    <div class="row nomi"><span>Domande<small id="qz-t">${testo()}</small></span><button class="btn alt" id="qz">Scegli</button></div>
     <div class="blk"><span>Punti per vincere</span>${T.seg('fino', [[10, '10'], [15, '15'], [20, '20']], c.fino)}</div>
     <div class="blk"><span>Secondi per rispondere</span>${T.seg('secondi', [[20, '20'], [30, '30'], [0, 'Senza tempo']], c.t)}</div>
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
     T.rete.tasto(el, '#go', 'Inizia');
+    el.querySelector('#qz').onclick = () => T.scelte({ titolo: 'Quali domande?', gruppi: [['', keys]], ora, metti: l => { T.set('quiz-cat', l); el.querySelector('#qz-t').textContent = testo(); } });
     el.querySelector('#go').onclick = () => {
-      const cfg = { sq: +(T.segv('sq') || 2), cat: T.segv('cat') || 'Tutte', fino: +(T.segv('fino') || 10), t: +(T.segv('secondi') || 0) }, tel = T.on('tel'), p = T.players();
+      const cfg = { sq: +(T.segv('sq') || 2), cat: ora().length === keys.length ? 'Tutte' : ora().length === 1 ? ora()[0] : ora(), fino: +(T.segv('fino') || 10), t: +(T.segv('secondi') || 0) }, tel = T.on('tel'), p = T.players();
       T.set('quiz', { ...cfg, tel });
       // con abbastanza nomi le squadre si fanno a caso; se no si gioca a squadre senza nomi
       tel ? T.scena.apri(g, cfg) : T.scena.solo(g, g.inizia(cfg, p.length >= T.auto(g, cfg, p.length).sq * 2 ? p : []));
@@ -42,7 +43,7 @@ g.start = () => {
 const memoria = cfg => 'quiz:' + (cfg.cat !== 'Tutte' && T.data.quiz[cfg.cat] ? cfg.cat : 'Tutte');
 const domande = cfg => {
   const una = cfg.cat !== 'Tutte' && T.data.quiz[cfg.cat];
-  return T.deck(memoria(cfg), una ? una.map(d => [cfg.cat, d]) : Object.entries(T.data.quiz).flatMap(([k, l]) => l.map(d => [k, d])));
+  return T.deck(memoria(cfg), una ? una.map(d => [cfg.cat, d]) : Object.entries(T.data.quiz).filter(([k]) => !Array.isArray(cfg.cat) || cfg.cat.includes(k)).flatMap(([k, l]) => l.map(d => [k, d])));
 };
 const domanda = st => {
   const carta = domande(st.cfg).next(), [cat, [testo, ...risposte]] = carta, ordine = T.shuffle([0, 1, 2]);

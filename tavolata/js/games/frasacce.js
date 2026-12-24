@@ -18,7 +18,7 @@ const esp = T.scena.espansioni(g, [
   ['web', 'Tutti connessi', 'Un mazzo su chat, foto, video e videochiamate'],
   ['feste', 'Parenti serpenti', 'Un mazzo su Natale, compleanni, matrimoni e pranzi infiniti'],
   ['voto', 'Votano tutti', 'Gioca anche chi legge, e la migliore la scegliete insieme']
-]);
+], { img: k => `<em>${{web:'📱',feste:'🎄',voto:'🗳️'}[k]}</em>` });
 g.auto = { goal: [[0, 5], [6, 4], [9, 3], [13, 2]] };
 g.righe = c => T.segAuto('Vince chi arriva a', 'goal', [[2, '2'], [3, '3'], [5, '5'], [7, '7']], c.goal) + esp.riga();
 g.leggi = () => ({ goal: +(T.segv('goal') || 5), tel: T.on('tel'), ...esp.leggi() });

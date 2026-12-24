@@ -14,7 +14,10 @@ const g = {
   icon: T.icon('<circle cx="42" cy="58" r="26"/><circle cx="34" cy="50" r="4" fill="var(--bg)"/><circle cx="50" cy="56" r="4" fill="var(--bg)"/><circle cx="38" cy="68" r="4" fill="var(--bg)"/><path d="M66 34l18-14M72 46l20-6M56 24l8-16" stroke="currentColor" stroke-width="8" stroke-linecap="round" fill="none"/>'),
   cosa: 'tengono le carte e il ruolo sul loro'
 };
-const ESP = T.scena.espansioni(g, Object.entries(ESPANSIONI).map(([k, [n, d]]) => [k, n, d]));
+const ESP = T.scena.espansioni(g, Object.entries(ESPANSIONI).map(([k, [n, d]]) => [k, n, d]), {
+  pronti: [['🍝', 'Classico', 'ruoli segreti e polpette, e basta', []], ['🍽️', 'Più carte', 'più invitati e più oggetti, stesse regole', ['doppia']], ['🎉', 'Festa movimentata', 'a ogni giro succede qualcosa a tutti', ['doppia', 'serata']], ['🤪', 'Caos', 'fantasmi, aggeggi ed eventi pazzi: solo se la conoscete', ['doppia', 'buio', 'show', 'pile']]],
+  liv: { doppia: 1, serata: 1, scena: 2, buio: 2, negozio: 2, show: 3, pile: 3, treno: 3 }, img: k => `<em>${{doppia:'🍽️',serata:'🎉',scena:'🎬',buio:'🕯️',negozio:'🍬',show:'🤪',pile:'🔋',treno:'🚂'}[k]}</em>`
+});
 g.auto = { meno: [[0, 0], [9, 1]], ombre: [[0, 0], [8, 1]] };
 g.righe = c => ESP.riga() + T.segAuto('Chi esce', 'ombre', [[0, 'Guarda'], [1, 'Torna a dar fastidio']], c.ombre) + T.segAuto('Vite', 'meno', [[0, 'Normali'], [1, 'Una in meno']], c.meno);
 g.leggi = () => ({ ombre: +(T.segv('ombre') ?? 0), meno: +(T.segv('meno') ?? 0), tel: T.on('tel'), ...ESP.leggi() });

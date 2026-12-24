@@ -6,7 +6,7 @@ T.icon = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${d}</svg>`;
 // 2026-12-24: «anziché sovraffollare la home li raggrupperei in un solo gioco dove poi scegli la versione»)
 const GROUPS = [
   ['Bluff e indagini', [['Impostori', 'Uno di voi bluffa: trovatelo', ['impostore', 'falsario', 'spia', 'propimp']], 'lupi', 'occhiolino', 'psicologo', 'bugia', 'bugiardi']],
-  ['Come quelli in scatola', ['paese', 'polpette', 'ultima', 'nonna', 'frasacce', 'torre']],
+  ['Come quelli in scatola', ['paese', ['Guerra di polpette', 'Ruoli segreti: con le carte o coi dadi', ['polpette', 'poldadi']], 'ultima', 'nonna', 'frasacce', 'torre']],
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa', 'quanti', 'firma', 'botta']],
   ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'proibita', 'cappello', 'sinono', 'impiccato', 'dizionario', 'lettere', 'testa', 'indizio', 'valigia', 'fortuna', 'biglietti', 'microfono']],
   ['Mimo, disegni e risate', [['Chi sono?', 'Con le domande, sulla fronte o mimando', ['indovina', 'chisono']], ['Disegni', 'Disegnate col dito, gli altri indovinano', ['disegno', 'catena']], 'canzoni', 'sasso', 'riflessi', 'delfino']],
@@ -156,7 +156,7 @@ T.home = () => {
       <div class="row f-quanti" id="f-quanti" hidden><span>Quanti siete?</span>${T.stepper('fn', F.n || (p.length >= 2 ? Math.min(30, p.length) : 4), 2, 30)}</div>
       <div class="trovati" id="trovati" hidden><p id="trovati-t" role="status"></p><button class="btn alt" id="f-via">Togli i filtri</button></div></div>
     <section class="grp pref" id="pref"><h2 class="sec">I vostri preferiti</h2><div class="grid"></div></section>
-    ${GROUPS.map(gruppo).join('')}
+    <div class="gruppi">${GROUPS.map(gruppo).join('')}</div>
     ${installa()}<p class="foot">Le carte non si ripetono finché non le avete viste tutte.</p></main>
     ${pausa || torna ? `<div class="actions wrap ripresa"><button class="btn big" id="${pausa ? 'last' : 'torna'}">${pausa ? `Riprendi ${T.esc(pausa.nome())}` : torna.testo}</button><button class="btn alt" id="lascia" aria-label="${pausa ? 'Chiudi la partita' : 'Non mi serve più'}">×</button></div>` : ''}`, el => {
     el.querySelector('#pl').onclick = () => T.playersView();
@@ -259,46 +259,14 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Gioco nuovo: Frasacce</b>. Una frase col buco, e ognuno ci mette la risposta più scema che ha in mano. Quasi <b>800 carte</b>, anche le vostre. Fino a 16.',
-  '<b>Gioco nuovo: La torre che trema</b>. Sfila un pezzo col dito, <b>piano e dritto</b>, col telefono fermo in mano. Chi la fa cadere perde!',
-  '<b>Straccia camicia</b>: escono due carte uguali? Il più veloce che <b>batte sul mucchio</b> lo prende tutto. Se batti a vuoto, ci metti <b>2 carte</b>.',
-  '<b>Lettera dopo lettera</b>: tocchi la lettera, la vedi, poi <b>Metti</b>. Una volta messa <b>non si torna più indietro</b>: basta furbate.',
-  '<b>Nomi, cose, città</b> ha un <b>arbitro</b>: chi ha aperto la stanza. Decide se una parola vale, e se due sono la stessa scritta in modo diverso (<b>5 punti</b> a testa).',
-  '<b>Dodici giochi tradizionali nuovi</b>, tutti anche <b>ognuno col suo telefono</b>. Li trovi in <b>Carte</b>, <b>Dadi e tabelloni</b> e <b>Sfide a due</b>.',
-  '<b>Carte</b>: Scala 40, Burraco, Poker (fiches finte), Tressette, Briscola chiamata, Rubamazzo, Straccia camicia, Uomo nero.',
-  '<b>Tabelloni</b>: Non t\'arrabbiare fino a <b>8</b>, Dama cinese, Domino, Backgammon.',
-  '<b>Scopa</b> ha le <b>Regole in più</b>: asso piglia tutto, a quindici, napola, re bello.',
-  '<b>La home è in ordine</b>: i giochi stanno in dieci gruppi. <b>Tocca un gruppo</b> e si apre. I giochi simili, come gli Impostori, stanno in una casella sola.',
-  '<b>Guerra di polpette</b>: <b>Il trenino della festa</b>. Gira per casa, e a ogni fermata paghi e prendi un <b>vagone</b>. Al capolinea succede qualcosa a tutti!',
-  '<b>Se qualcosa si rompe</b>, Tavolata lo dice a chi la fa: arrivano l\'errore, il tuo nome e a cosa giochi. <b>Mai</b> carte, ruoli o quello che scrivi. Si spegne nelle impostazioni.',
-  '<b>Guerra di polpette</b>: <b>Giocattoli a pile</b>. Ventotto carte che si caricano e si scaricano, e undici invitati nuovi.',
-  '<b>Guerra di polpette</b>: la partita non si blocca più se gli ultimi rimasti se ne vanno o devono saltare il turno.',
-  '<b>Gioco nuovo: Mezzo paese è mio</b>. Compri botteghe, costruisci case e incassi gli affitti. Da 2 a 16, in tanti <b>a squadre</b>.',
-  '<b>Suoni e pedine</b>: mancavano sul telefono di chi apre la stanza. Adesso ci sono, e nel <b>Gioco dell\'oca</b> la pedina cammina.',
-  '<b>Guerra di polpette</b>: tre espansioni nuove. <b>Luci spente</b> (fantasmi e vespe), <b>La bancarella</b> (caramelle e oggetti) e <b>Che spettacolo!</b> (regole pazze). E 24 invitati in più.',
-  '<b>Telefono senza fili disegnato</b>: alla fine le catene si guardano <b>tutti insieme</b>, una alla volta, su ogni telefono.',
-  '<b>Gioco nuovo: Guerra di polpette</b>. Ruoli segreti, distanze, duelli: chi rovina la festa? Da 3 a 16, meglio <b>ognuno col suo telefono</b>.',
-  '<b>Lettera dopo lettera</b>: se non sai come continuare, adesso c\'è scritto cosa puoi fare. <b>Bluffa</b> o <b>sfida</b>!',
-  '<b>Ultima!</b> ha <b>dodici mazzi</b>: Senza pietà, Due facce, Sparacarte, Festa, Tre mucchi… E dodici espansioni. O <b>A sorpresa</b>: ne esce uno a caso.',
-  '<b>Ruota delle lettere</b>: finite le lettere cambia la categoria, così non si ripetono le stesse parole.',
-  '<b>Nomi, cose, città</b> controlla le parole: una lettera sola non vale più, e quelle che non conosce le decidete voi con <b>Sì</b> o <b>No</b>.',
-  '<b>Chi l\'ha scritto?</b> rifatto: le risposte escono tutte insieme, dai un nome a ognuna e alla fine si scopre tutto. La tua non te la chiede più.',
-  '<b>Non svegliare la nonna</b>: dieci espansioni, più di 50 carte nuove. Il cane, le due zie, la ciabatta… O <b>A sorpresa</b>: ne esce una a caso.',
-  '<b>Tavolo nuovo</b> per <b>Non svegliare la nonna</b> e <b>Ultima!</b>: carte grandi col disegno. Quelle che <b>brillano</b> si possono giocare.',
-  '<b>Tocca una carta</b> e leggi cosa fa. Il mazzo si tocca per pescare.',
-  '<b>Nomi chiari</b>: Salta, Attacca, Ruba, Annulla. Nelle regole («?») ci sono tutte le carte disegnate.',
-  '<b>Espansioni</b>: carte in più nostre per Ultima! e per la nonna. Si accendono nelle impostazioni del gioco.',
-  '<b>Quattro giochi nuovi</b>: Vero o falso, Un indizio a testa, Riflessi, La valigia. Tutti fino a 16.',
-  '<b>Ognuno col suo telefono è più veloce</b>: si entra e si comincia subito, e se la rete cade riprova da solo.',
-  '<b>La difficoltà si regola da sola</b> su quanti siete: indizi, impostori, vite, giri e tempi. Nelle impostazioni è <b>Auto</b>.',
-  '<b>Impostore</b>: prima si svela chi è, poi la parola. Così l\'ultima possibilità vale davvero.',
-  '<b>Cinque giochi per tavolate grandi</b>: Quanti di voi, Stessa testa, Da 1 a 100, Il numero solitario, Sasso carta forbici coi tifosi.',
-  '<b>Fino a 16</b>: Falsario, Scarabocchi, Nomi cose città, Mercante in fiera, Sette e mezzo, Cucù e altri dieci.',
-  '<b>Il falsario</b> e gli altri disegni: matite e tasti sempre in vista, niente più tagliato sotto.',
-  '<b>Segnapunti</b>: in tanti, i punti di tutti in una schermata sola.'
+  '<b>Dal PC</b> adesso è tutto più grande: tabelloni a tutto schermo, tastiera, e si gioca nella stessa stanza di chi è al telefono.',
+  '<b>La torre che trema</b>: i pezzi si tirano, si spingono o si spostano di lato, anche al centro. Pende davvero, e più è bucata più ogni movimento costa.',
+  '<b>Ultima! e gli altri giochi con le regole in più</b>: tocchi una partita pronta e via. O scegli tu, con le carte disegnate.',
+  '<b>Nomi, cose, città</b>: scegli le categorie, anche vostre. La stessa lettera non torna, e le parole già usate non valgono.',
+  '<b>Gioco nuovo: Polpette ai dadi</b>. Ruoli segreti, cinque dadi e tre tiri. È dentro «Guerra di polpette».'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
-const NUOVI = ['paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette'];
+const NUOVI = ['paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi'];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');
   if (vista === T.versione) return;

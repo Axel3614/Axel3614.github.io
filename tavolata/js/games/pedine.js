@@ -63,7 +63,7 @@ na.mossa = (st, j, x) => {
 };
 // il disegno: i bracci a raggiera; con 4 è la croce di sempre
 const croce = st => {
-  const K = bracci(st.nomi.length), L = giro(st), d0 = 1 / Math.tan(Math.PI / K), R = d0 + 4.62;
+  const K = bracci(st.nomi.length), L = giro(st), d0 = 1 / Math.tan(Math.PI / K), R = d0 + (K === 4 ? 4.62 : 5.08);   // da 5 bracci le case sporgono di più
   const pos = (a, dist, off) => { const t = 2 * Math.PI * a / K - Math.PI / 2, c = Math.cos(t), s = Math.sin(t); return [n2(c * dist - s * off), n2(s * dist + c * off)]; };
   const pista = c => { const a = Math.floor(c / 10), q = c % 10; return q < 5 ? pos(a, d0 + 4 - q, 1) : q < 9 ? pos(a + 1, d0 + q - 4, -1) : pos(a + 1, d0 + 4, 0); };
   const arrivo = (a, i) => pos(a, d0 + 3 - i, 0), casa = (a, i) => { const [x, y] = pos(a + .5, K === 4 ? d0 + 3.9 : d0 + 4.1, 0), g = K > 6 ? .44 : .52; return [n2(x + (i % 2 ? g : -g)), n2(y + (i > 1 ? g : -g))]; };

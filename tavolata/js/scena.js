@@ -306,23 +306,44 @@ T.scena.gioco = g => {
   T.add(g);
 };
 // un foglio di interruttori dietro a un tasto solo (espansioni, regole in più), spenti di partenza. l: [[chiave, nome, cosa fa]…]
-T.extra = (id, l, titolo, senza) => {
-  const ora = () => T.get(id, {}), testo = () => l.filter(([k]) => ora()[k]).map(x => x[1]).join(', ') || senza;
+// m, tutto facoltativo: pronti [[disegno, nome, com'è, [cosa accende], mazzo]] (le partite già fatte, si tocca e via), liv {k: 1 facile, 2 medio, 3 da
+// esperti; 0 = solo nelle pronte}, img(k) il disegno, piu(k) cosa cambia, quando è acceso, e mazzo { base, ora(), metti(k), voci: [[k, nome, com'è]] }
+// (l'utente, 2026-12-24: «un puttanaio da capire quale abilitare… un menu più esplicativo, con qualche grafica»)
+const LIVELLI = ['', '<b>Facili</b> si spiegano in una frase', '<b>Un po\' di più</b> qualche carta da imparare', '<b>Per esperti</b> se ci avete già giocato'];
+T.extra = (id, l, titolo, senza, m = {}) => {
+  const ora = () => T.get(id, {}), accese = () => l.filter(([k]) => ora()[k]).map(x => x[0]), mz = m.mazzo, base = mz && mz.base;
+  const uguale = ([, , , su, c = base]) => su.length === accese().length && su.every(k => ora()[k]) && (!mz || mz.ora() === c), pronta = () => (m.pronti || []).find(uguale);
+  const testo = () => { const p = pronta(); return p ? `${p[1]}: ${p[2]}` : [mz && mz.ora() !== base && (mz.voci.find(x => x[0] === mz.ora()) || [])[1], ...l.filter(([k]) => ora()[k]).map(x => x[1])].filter(Boolean).join(', ') || senza; };
+  const voce = ([k, n, d], uno) => `<button class="mn-v" ${uno ? `role="radio" data-m="${k}"` : `role="switch" id="e-${k}"`}>${m.img ? `<span class="mn-i">${m.img(k, uno)}</span>` : ''}<span><b>${n}</b>${d}</span><i></i></button>${m.piu ? `<div class="mn-piu" hidden></div>` : ''}`;
+  const aLivelli = (v, uno) => m.liv ? [1, 2, 3].map(q => { const x = v.filter(([k]) => m.liv[k] === q); return x.length ? `<p class="mn-l">${LIVELLI[q]}</p>${x.map(y => voce(y, uno)).join('')}` : ''; }).join('') : v.map(y => voce(y, uno)).join('');
+  const foglio = () => T.sheet(`<h3>${titolo}</h3>${m.pronti ? `<div class="mn-pronti">${m.pronti.map(([e, n, d], i) => `<button data-p="${i}"><i>${e}</i><span><b>${n}</b>${d}</span></button>`).join('')}</div><details class="mn-voi"${pronta() ? '' : ' open'}><summary>Scelgo io le regole</summary>` : ''}
+    ${mz ? `<h4>Il mazzo <small>uno solo</small></h4>${aLivelli(mz.voci, true)}<h4>Regole in più <small>quante volete</small></h4>` : ''}${aLivelli(l)}${m.pronti ? '</details>' : ''}<button class="btn" data-close>Fatto</button>`, titolo, s => {
+    const segna = () => {
+      const p = pronta(); s.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', m.pronti[b.dataset.p] === p));
+      s.querySelectorAll('.mn-v').forEach(b => {
+        const k = b.dataset.m || b.id.slice(2), su = b.dataset.m ? mz.ora() === k : !!ora()[k], g = b.nextElementSibling; b.setAttribute('aria-checked', su);
+        if (m.piu && g && g.className === 'mn-piu') { const h = su ? m.piu(k, !!b.dataset.m) : ''; g.innerHTML = h || ''; g.hidden = !h; }
+      });
+      app.querySelector('#esp-t').textContent = testo();
+    };
+    s.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const [, , , su, c] = m.pronti[b.dataset.p]; T.set(id, Object.fromEntries(su.map(k => [k, true]))); if (mz) mz.metti(c || base); T.tone(660, .06); segna(); T.closeSheet(); });
+    s.querySelectorAll('.mn-v').forEach(b => b.onclick = () => {
+      const k = b.dataset.m || b.id.slice(2), su = b.getAttribute('aria-checked') !== 'true';
+      if (b.dataset.m) mz.metti(k); else { const o = { ...ora(), [k]: su }; l.forEach(([x]) => { if (m.liv && !m.liv[x]) delete o[x]; }); T.set(id, o); }   // quelle solo «pronte» (A sorpresa) si spengono appena scegli tu
+      T.tone(su ? 660 : 440, .06); segna();
+    });
+    segna();
+  });
   return {
     riga: () => `<div class="row nomi"><span>${titolo}<small id="esp-t">${testo()}</small></span><button class="btn alt" id="esp">Scegli</button></div>`,
     leggi: () => Object.fromEntries(l.map(([k]) => [k, !!ora()[k]])),
-    attacca: () => { app.querySelector('#esp').onclick = () => T.sheet(`<h3>${titolo}</h3>${l.map(([k, t, d]) => `<label class="row" for="e-${k}"><span>${t}<small>${d}</small></span>${T.sw('e-' + k, ora()[k])}</label>`).join('')}<button class="btn" data-close>Fatto</button>`, titolo, s =>
-      s.querySelectorAll('[role=switch]').forEach(w => w.onclick = () => {
-        const on = w.getAttribute('aria-checked') !== 'true';
-        w.setAttribute('aria-checked', on); T.set(id, { ...ora(), [w.id.slice(2)]: on }); T.tone(on ? 660 : 440, .06);
-        app.querySelector('#esp-t').textContent = testo();
-      })); }
+    attacca: () => { app.querySelector('#esp').onclick = foglio; }
   };
 };
 // le espansioni di un gioco, da accendere nelle impostazioni (spente: è quello della scatola)
-T.scena.espansioni = (g, l, titolo = 'Espansioni', senza = 'Nessuna: il gioco classico') => {
-  const x = T.extra(g.id + '-esp', l, titolo, senza);
-  if (titolo === 'Espansioni') g.esp = l.length;
+T.scena.espansioni = (g, l, m = {}, titolo = m.pronti ? 'Come si gioca?' : 'Espansioni', senza = 'Nessuna: il gioco classico') => {
+  const x = T.extra(g.id + '-esp', l, titolo, senza, m);
+  g.esp = l.length;
   g.start = () => { T.scena.impostazioni(g); x.attacca(); };
   return x;
 };

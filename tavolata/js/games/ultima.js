@@ -64,15 +64,18 @@ const REGOLA = { corsa: 'il ⏩ alza la velocità: quel numero di carte si gioca
 const cosaFa = (c, mz) => mz === 'jolly' && ({ jC: 'Va sempre, e non succede niente.', j2: 'Il prossimo pesca due carte e salta il turno.', j4: 'Il prossimo pesca quattro carte e salta il turno.' })[tipo(c)] || CARTE[tipo(c)][2];
 
 const mazzoScelto = () => { const x = T.get('ultima-mazzo', 'classico'); return MAZZI[x] || x === 'sorpresa' ? x : 'classico'; };
-const ESP = T.scena.espansioni(g, Object.entries(AGGIUNTE).map(([k, [n, d]]) => [k, n, d])), partenza = g.start;
-const NOMI = () => [['sorpresa', 'A sorpresa', 'A ogni partita ne esce uno a caso'], ...Object.entries(MAZZI).map(([k, [n, d]]) => [k, n, d])];
-g.start = () => {
-  partenza();
-  const app = document.getElementById('app'), scrivi = () => { app.querySelector('#mz-t').textContent = NOMI().find(x => x[0] === mazzoScelto())[1]; };
-  app.querySelector('#mz').onclick = () => T.sheet(`<h3>Con che mazzo?</h3><div class="ut-mazzi">${NOMI().map(([k, n, d]) => `<button data-m="${k}" aria-pressed="${k === mazzoScelto()}"><b>${n}</b>${d}</button>`).join('')}</div>`, 'Mazzo', s =>
-    s.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { T.set('ultima-mazzo', b.dataset.m); T.tone(660, .06); scrivi(); T.closeSheet(); }));
-};
-g.righe = c => `<div class="row nomi"><span>Mazzo<small id="mz-t">${NOMI().find(x => x[0] === mazzoScelto())[1]}</small></span><button class="btn alt" id="mz">Scegli</button></div>` + ESP.riga() + T.segAuto('Quando si vince?', 'goal', [[1, 'Una mano'], [200, '200 punti'], [500, '500 punti']], c.goal) + T.segAuto('Carte a testa', 'carte', [[5, '5'], [7, '7'], [10, '10']], c.carte);
+// le carte che un mazzo o una regola aggiungono, una per tipo: quelle del classico si conoscono già
+const nuove = (k, uno) => { const l = uno ? [...MAZZI[k][3], ...(k === 'facce' ? BUIO : [])] : AGGIUNTE[k][2] || [], v = {}; l.forEach(c => { const b = bollo(c), t = tipo(c); if (b) v['+' + (COLORI[b] ? 'due' : b)] ||= c; else if (CARTE[t] && !NOTE.includes(t)) v[t] ||= c; }); return Object.values(v); };
+const NOTE = [...new Set(MAZZI.classico[3].map(tipo))].filter(t => CARTE[t]), VOLTI = { somma: ['r+', 'b+'], sette: ['l7', 'v0'], volo: ['r5', 'r5'], finche: ['b2', 'l9'], classico: ['r7', 'b+'], spara: ['jH', 'rX'], jolly: ['jC', 'j2'], ruota: ['r3*', 'v5*'], facce: ['p5', 'jC'] };
+const ventaglio = (k, uno) => (VOLTI[k] || nuove(k, uno).slice(0, 2)).map(c => carta(c)).join('');
+const spiegate = (k, uno) => { if (k === 'classico') return ''; const l = nuove(k, uno), t = uno ? EXTRA[k] : REGOLA[k] && REGOLA[k][0].toUpperCase() + REGOLA[k].slice(1) + '.'; return (t ? `<p>${t}</p>` : '') + (l.length ? `<div class="tv-guida">${l.slice(0, 4).map(c => { const b = bollo(c), B = b && (COLORI[b] ? ['', 'Due colori', 'Vale per il primo colore. Col fulmine anche per il secondo.'] : BOLLINI[b]); return `<div>${carta(c)}<p><b>${B ? B[1] : CARTE[tipo(c)][1]}</b>${B ? B[2] : cosaFa(c, k)}</p></div>`; }).join('')}</div>${l.length > 4 ? `<p class="mn-altre">E altre ${l.length - 4}: le trovi nel <b>?</b> in alto mentre giocate.</p>` : ''}` : ''); };
+const ESP = T.scena.espansioni(g, Object.entries(AGGIUNTE).map(([k, [n, d]]) => [k, n, d]), {
+  pronti: [['🃏', 'Classico', 'come lo conoscete tutti', []], ['🏠', 'Come a casa', 'i +2 si sommano, col 7 si scambiano le carte', ['somma', 'sette']], ['😈', 'Senza pietà', 'Pesca 6 e Pesca 10. A 25 carte sei fuori', [], 'pieta'],
+    ['🎉', 'In tanti', 'carta identica? La butti anche se non tocca a te', [], 'festa'], ['🎁', 'A sorpresa', 'ogni partita un mazzo diverso', [], 'sorpresa']],
+  liv: { somma: 1, sette: 1, volo: 1, finche: 1, pazze: 2, scambi: 2, pila: 2, rimbalzi: 2, casa: 2, corsa: 3, nemici: 3, speciali: 3, classico: 1, jolly: 1, spara: 1, sfide: 1, festa: 2, ruota: 2, pieta: 2, pieta2: 3, facce: 3, fulmini: 3, mucchi: 3, torri: 3 },
+  img: ventaglio, piu: spiegate, mazzo: { base: 'classico', ora: mazzoScelto, metti: k => T.set('ultima-mazzo', k), voci: Object.entries(MAZZI).map(([k, [n, d]]) => [k, n, d]) }
+});
+g.righe = c => ESP.riga() + T.segAuto('Quando si vince?', 'goal', [[1, 'Una mano'], [200, '200 punti'], [500, '500 punti']], c.goal) + T.segAuto('Carte a testa', 'carte', [[5, '5'], [7, '7'], [10, '10']], c.carte);
 g.leggi = () => ({ goal: +(T.segv('goal') || 200), carte: +(T.segv('carte') || 7), tel: T.on('tel'), mazzo: mazzoScelto(), ...ESP.leggi() });
 
 const via = (st, k) => (st.via || []).includes(k) || st.fuori.includes(k);

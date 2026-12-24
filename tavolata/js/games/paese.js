@@ -10,7 +10,10 @@ const g = {
   icon: T.icon('<path d="M10 46L33 26l23 20v42H10z"/><path d="M52 34L70 14l20 20v54H62V44z" opacity=".6"/><path d="M27 88V66h12v22z" fill="var(--c)" style="fill:var(--c)"/><path d="M19 50h10v9H19zM38 50h10v9H38zM70 42h11v9H70zM70 60h11v9H70z" fill="var(--c)" style="fill:var(--c)"/>'),
   cosa: 'comprano, costruiscono e scambiano dal loro'
 };
-const ESP = T.scena.espansioni(g, Object.entries(ESPANSIONI).map(([k, [n, d]]) => [k, n, d]));
+const ESP = T.scena.espansioni(g, Object.entries(ESPANSIONI).map(([k, [n, d]]) => [k, n, d]), {
+  pronti: [['🛵', 'Classico', 'compri, costruisci, incassi', []], ['🏠', 'Come a casa', 'le tasse vanno al parco: chi ci arriva prende tutto', ['casa']], ['🚀', 'Veloce', 'un dado in più, e scegli dove andare', ['casa', 'turbo']], ['🏙️', 'Alla grande', 'tabellone gigante, grattacieli e aste', ['grande', 'turbo']]],
+  liv: { casa: 1, turbo: 1, borsa: 2, grande: 3 }, img: k => `<em>${{casa:'🏠',turbo:'🚀',borsa:'📈',grande:'🏙️'}[k]}</em>`
+});
 g.auto = { dura: [[0, 2], [5, 1]], sq: [[0, 1], [9, 2], [13, 3]] };
 g.righe = c => ESP.riga() + T.segAuto('Quanto dura?', 'dura', [[1, 'Poco'], [2, 'Il giusto'], [0, 'Fino all\'ultimo']], c.dura) + T.segAuto('Squadre', 'sq', [[1, 'Ognuno per sé'], [2, 'A coppie'], [3, 'In tre']], c.sq);
 g.leggi = () => ({ ...ESP.leggi(), tel: T.on('tel'), dura: +T.segv('dura'), sq: +T.segv('sq') });
