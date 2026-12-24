@@ -483,6 +483,19 @@ label.row{cursor:pointer}
 .pp-ultimo b{color:var(--lemon)}
 .pp-g p b,.ut-mazzi span b{display:inline;font:inherit;font-weight:900}
 .ut-mazzi span b{color:inherit}
+/* la bancarella: caramelle e tre oggetti */
+.pp-banco{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px}
+.pp-banco>b{display:grid;place-content:center;justify-items:center;padding:0 6px;font:400 22px/1.1 var(--f2)}
+.pp-banco>b span{font:700 24px/1 var(--f1);color:var(--lemon)}
+.pp-banco button{display:grid;justify-items:center;align-content:space-between;gap:3px;min-height:84px;padding:7px 4px;border-radius:14px;background:var(--bg2);color:var(--ink)}
+.pp-banco button i{font:400 26px/1 var(--f2)}
+.pp-banco button span{font:800 13.5px/1.05 var(--f2);text-align:center}
+.pp-banco button em{font:800 16px/1 var(--f2)}
+.pp-banco .si{box-shadow:0 0 0 3px var(--lemon)}
+.pp-lista [aria-pressed=true]{background:var(--lemon);color:var(--wine)}
+.ut-mazzi b svg{width:1.1em;height:1.1em;vertical-align:-.15em}
+#sheet .pp-mano .cg>b{letter-spacing:-.4px}
+#sheet:has(.pp-scheda) .btn[data-close]{outline:12px solid var(--bg2)}
 /* fine polpette */
 /* Ultima!: le carte colorate. Il frutto in alto dice il colore anche a chi i colori non li distingue */
 .ut{--w:56px;position:relative;flex:none;width:var(--w);height:calc(var(--w)*1.42);padding:0;border-radius:calc(var(--w)*.17);border:calc(var(--w)*.05) solid #fff8ef;background:var(--uc);display:grid;place-items:center;overflow:hidden}

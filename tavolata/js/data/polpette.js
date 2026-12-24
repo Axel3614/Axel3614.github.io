@@ -60,7 +60,23 @@ const CARTE = {
   pe: ['Pepiera', '🌶️', 'v', 'Colpisce uno <b>a portata</b>. Non conta come polpetta del turno'],
   co: ['Consegna a domicilio', '🛵', 'v', 'Pesca <b>tre</b> carte'],
   cp: ['Cappello di carta', '👒', 'v', '<b>Schivi</b>'],
-  cc: ['Cappello da cuoco', '👨‍🍳', 'v', '<b>Schivi</b>']
+  cc: ['Cappello da cuoco', '👨‍🍳', 'v', '<b>Schivi</b>'],
+  // Luci spente
+  sf: ['Strike', '🎳', 'm', 'Colpisce uno a portata <b>e uno accanto a lui</b>. Conta come polpetta del turno'],
+  mi: ['Polpettone', '🍖', 'm', 'Giocalo insieme a una <b>Polpetta</b>: se colpisce toglie <b>due vite</b>'],
+  th: ['Frisbee', '🥏', 'm', 'Colpisce uno fino a distanza <b>2</b>. Non conta come polpetta del turno'],
+  bd: ['Colletta', '💶', 'm', 'Tutti gli altri buttano <b>due carte</b>, o perdono una vita'],
+  pk: ['Carte in tavola', '🃏', 'm', 'Tutti gli altri buttano una carta. Se non c\'è <b>nessun asso</b>, ne prendi due'],
+  tr: ['Ventilatore', '🌀', 'm', 'Ognuno butta una carta e <b>ne pesca due</b>. Anche tu'],
+  ug: ['Budino', '🍮', 'm', 'Riprendi <b>una vita</b>. Vale anche in due'],
+  rf: ['Boomerang', '🪃', 'm', 'Schivi, e la polpetta <b>torna a chi l\'ha tirata</b>. Si gioca quando serve'],
+  fu: ['Me la svigno', '🏃', 'm', 'Scappi da una carta che ti colpisce, ma <b>non da una Polpetta</b>. Si gioca quando serve'],
+  sv: ['Ti salvo io', '🦸', 'm', 'Un altro perde una vita? <b>Gliela salvi</b>, e peschi due carte. Si gioca quando serve'],
+  fn: ['Fantasma', '👻', 'b', 'Mettila davanti a uno che è <b>fuori</b>: rientra in gioco, ma <b>senza vite</b>'],
+  tg: ['Cartello «Tirami»', '🪧', 'b', 'Appendilo a uno: chi lo colpisce con una Polpetta <b>pesca una carta</b>'],
+  sn: ['Vespa', '🐝', 'b', 'Mettila davanti a uno: a ogni suo turno si gira una carta, col <b>♠ perde una vita</b>'],
+  sg: ['Mestolo', '🥣', 'a', 'Arriva a <b>1</b>. Chi colpisci <b>butta anche una carta</b>', 1],
+  lm: ['Guantone', '🧤', 'a', 'Arriva a <b>1</b>, ma <b>ogni tua carta</b> vale come una Polpetta', 1]
 };
 // 'q2-14' = quadri dal 2 all'asso
 const carte = t => t.trim().split(/\s+/).reduce((l, x) => {
@@ -77,6 +93,27 @@ const MAZZO = carte(`po: p14 q2-14 f2-9 c12-14  sc: f10-14 p2-8  to: c6-11  ru: 
 const DOPPIA = carte(`po: p8 f5-6 f13  sc: q8  ss: q7 c13  to: c6 p6  om: f14  bo: f10  se: c5  fi: q6  rc: p5  bu: p14  na: q5  sp: f8  ru: c11
   tf: p10  bi: q10  st: q13  ll: p13  tt: p11  ml: c9  bt: c12  oi: f9
   vl: c10  fg: f12  ga: f11  ge: c7  cr: q9  ce: p7  fo: p9  pa: q14 p12  pl: c8  pe: f7  co: q12  cp: f7  cc: q11`);
+// 16 carte
+const BUIO = carte('sf: p2  mi: f6  th: q14  bd: q12  pk: c11  tr: f14  ug: q8  rf: f12  fu: c3  sv: c5  fn: p9-10  tg: f9  sn: c7  sg: p13  lm: q4');
+
+// la bancarella: nome, disegno, quanto costa (caramelle), quanti ce ne sono, s vale subito o r resta davanti, cosa fa
+const OGGETTI = {
+  bic: ['Succo di frutta', '🧃', 1, 3, 's', '<b>Chi vuoi</b> riprende una vita, anche tu'],
+  bot: ['Sacchetto a sorpresa', '🎁', 2, 3, 's', 'Vale come una <b>Polpetta</b>, una <b>Fetta di torta</b> o una <b>Mano lunga</b>: scegli tu'],
+  com: ['Cugino complice', '🤝', 2, 3, 's', 'Vale come un <b>Duello</b>, un <b>Buffet</b> o uno <b>Sparecchia</b>: scegli tu'],
+  rum: ['Macedonia', '🍹', 3, 2, 's', 'Si girano quattro carte: una vita per ogni <b>seme diverso</b>'],
+  uni: ['Furgone dei dolci', '🚚', 4, 1, 's', 'Pesca <b>quattro</b> carte'],
+  oro: ['Seconda serata', '🌟', 5, 1, 's', 'Finisci il turno, riprendi <b>tutte le vite</b> e ne giochi <b>un altro</b>'],
+  ric: ['Foto segnaletica', '📸', 2, 3, 'r', 'Mettila su uno: chi lo manda via pesca <b>due carte</b> e prende una caramella'],
+  cin: ['Marsupio', '👝', 2, 1, 'r', 'A fine turno puoi tenere fino a <b>otto carte</b>'],
+  fer: ['Quadrifoglio', '🍀', 2, 1, 'r', 'Quando si gira una carta per te se ne gira <b>una in più</b>, e vale la migliore'],
+  cal: ['Grembiule', '🥼', 3, 1, 'r', 'Le carte di <b>♦</b> degli altri non ti fanno niente'],
+  set: ['Barattolo', '🍭', 3, 1, 'r', 'Una caramella: <b>peschi una carta</b>. Due volte per turno'],
+  sti: ['Pantofole', '🥿', 3, 1, 'r', 'Per ogni vita che perdi <b>peschi una carta</b>'],
+  tal: ['Salvadanaio', '🪙', 3, 1, 'r', 'Per ogni vita che perdi <b>prendi una caramella</b>'],
+  zai: ['Zaino', '🎒', 3, 1, 'r', 'Due caramelle: riprendi <b>una vita</b>. Anche quando stai per uscire'],
+  pic: ['Piatto grande', '🥘', 4, 1, 'r', 'Peschi <b>una carta in più</b> all\'inizio del turno']
+};
 
 // gli invitati: nome, disegno, vite, cosa sa fare
 const TIPI = {
@@ -113,6 +150,39 @@ const TIPI2 = {
   formica: ['La Formica', '🐜', 3, 'A fine turno può tenere fino a <b>dieci carte</b>'],
   pasticciere: ['Il Pasticciere', '🧁', 4, 'Con la Fetta di torta riprende <b>due vite</b>'],
   imitatore: ['L\'Imitatore', '🎭', 3, 'A ogni turno sceglie uno e <b>fa quello che sa fare lui</b>']
+};
+// Luci spente
+const TIPI3 = {
+  fioraia: ['La Fioraia', '💐', 4, 'Una volta per turno una carta di <b>♣</b> le vale una polpetta in più'],
+  falco: ['Occhio di falco', '🦅', 4, 'Quando tira una Polpetta gira una carta: col <b>♠ non si può schivare</b>'],
+  batterista: ['Il Batterista', '🥁', 4, 'Una volta per turno tira una Polpetta <b>a tutti gli altri</b>'],
+  sportiva: ['La Sportiva', '🏐', 4, 'Può pescare meno carte: per ognuna <b>tira una polpetta</b> a uno diverso'],
+  geloso: ['Il Geloso', '😤', 4, 'Chi gli prende o gli fa buttare una carta <b>si becca una polpetta</b>'],
+  limonaia: ['La Signora dei limoni', '🍋', 4, 'Quando un altro usa una Fetta di torta può <b>buttare una carta</b> e riprendere una vita'],
+  avvocato: ['L\'Avvocato', '👨‍⚖️', 4, 'Con una <b>Schivata</b> evita anche le altre carte giocate contro di lui'],
+  spoglio: ['Il Minimalista', '🧘', 4, 'Se non ha carte 📌 davanti pesca <b>due carte in più</b>']
+};
+// La bancarella
+const TIPI4 = {
+  nottambulo: ['Il Nottambulo', '🦉', 4, 'A fine turno gira una carta: se è <b>♥ o ♦ gioca un altro turno</b>'],
+  venditore: ['Il Venditore', '🤑', 4, 'Delle carte che pesca ne butta una e <b>prende una caramella</b>'],
+  riccone: ['Il Riccone', '💎', 4, 'Due caramelle: tira <b>una polpetta in più</b>. Quante volte vuole'],
+  curioso: ['Il Curioso', '🕵️', 4, 'Due caramelle: prende <b>il primo oggetto coperto</b>'],
+  buongustaia: ['La Buongustaia', '👩‍🍳', 4, 'Ogni volta che si usa una Fetta di torta <b>pesca una carta</b>'],
+  sconti: ['La Regina degli sconti', '👸', 4, 'Una volta per turno un oggetto le costa <b>una caramella in meno</b>'],
+  furbetto: ['Il Furbetto', '🦊', 4, 'Una caramella: <b>pesca una carta</b>. Due volte per turno'],
+  piagnone: ['Il Piagnone', '😭', 4, 'Per ogni vita che perde <b>prende una caramella</b>']
+};
+// Che spettacolo!
+const TIPI5 = {
+  grosso: ['Lo Zio Grosso', '🐻', 9, 'Ha <b>nove vite</b>, ma comincia con cinque carte e non può usare la carta Schivata'],
+  mercante: ['Il Mercante', '🐪', 4, 'Una volta per turno dà una carta a uno e <b>gliene prende due</b> a caso'],
+  raccatta: ['Il Raccatta-avanzi', '🦝', 5, 'Prende le carte che gli altri <b>buttano a fine turno</b>'],
+  attore: ['L\'Attore', '🎬', 4, 'Fa <b>due personaggi insieme</b>. A ogni turno può cambiarli'],
+  collezionista: ['Il Collezionista', '🧲', 4, 'Se ha meno di sei carte <b>prende quelle che si girano</b>'],
+  pappagallo: ['Il Pappagallo', '🦜', 4, 'Butta una Polpetta e <b>ripete l\'ultima carta</b> che ha giocato'],
+  gatto: ['Il Gatto dalle sette vite', '🐱', 3, 'Se sta per uscire gira una carta: se non è <b>♠ resta con una vita</b>'],
+  invidioso: ['L\'Invidioso', '😒', 4, 'Prima di pescare, chi ha più carte di lui <b>gliene dà una</b>']
 };
 
 // gli eventi: uno per giro, vale per tutti finché non esce il prossimo. L'ultimo resta fino alla fine
@@ -152,12 +222,28 @@ const FINALI = {
   mezzanotte: ['È mezzanotte', '🕛', 'Ognuno all\'inizio del turno <b>perde una vita</b>. Fino alla fine'],
   quante: ['Quante ne hai', '🧺', 'All\'inizio del turno ti arriva <b>una polpetta per ogni carta</b> che hai in mano. Fino alla fine']
 };
-const EVENTI = { ...SERATA, ...SCENA, ...FINALI };
+// Che spettacolo!: cambia quando uno gioca Dispensa o Spesa grossa. L'ultimo resta fino alla fine
+const SHOW = {
+  gag: ['Il gioco del silenzio', '🤫', 'Chi parla <b>perde una vita</b>. Lo dice chi è di turno'],
+  orto: ['Rientrano tutti', '🧟', 'Chi era fuori <b>rientra con una vita</b> e un ruolo nuovo'],
+  valentina: ['Mano nuova', '💝', 'All\'inizio del turno <b>cambi tutte le carte</b> che hai in mano'],
+  dorotea: ['Comando io', '📣', 'Una volta per turno <b>fai giocare una carta</b> a un altro'],
+  elena: ['Cambio di parte', '🎭', 'Si gira una carta: se è <b>♥ o ♦</b> i ruoli segreti si rimescolano'],
+  rosa: ['Cambio di posto', '💺', 'Puoi <b>scambiarti di posto</b> con chi ti sta prima: lui salta un turno'],
+  susanna: ['Tre carte o niente', '🥉', 'Nel tuo turno giochi <b>almeno tre carte</b>, o perdi una vita'],
+  scoperte: ['Carte scoperte', '👀', 'Si gioca a <b>carte scoperte</b>: tocca una persona per vederle'],
+  sfida: ['Vale tutto', '🥊', 'Ogni carta vale come <b>Polpetta</b>, e le Polpette anche come <b>Schivate</b>'],
+  ultimo: ['Ognuno per sé', '🏆', 'I ruoli non contano più: vince <b>l\'ultimo che resta</b>']
+};
+const EVENTI = { ...SERATA, ...SCENA, ...FINALI, ...SHOW };
 
 const ESPANSIONI = {
   doppia: ['Doppia porzione', 'Quaranta carte e quindici invitati in più'],
   serata: ['Serata movimentata', 'A ogni giro succede qualcosa che vale per tutti. Alla fine suona mezzanotte'],
-  scena: ['Colpi di scena', 'Altri quindici eventi, più cattivi']
+  scena: ['Colpi di scena', 'Altri quindici eventi, più cattivi'],
+  buio: ['Luci spente', 'Sedici carte e otto invitati: fantasmi, vespe e fughe'],
+  negozio: ['La bancarella', 'Chi toglie una vita prende una caramella, e compra oggetti'],
+  show: ['Che spettacolo!', 'Dieci eventi pazzi e otto invitati. Alla fine ognuno per sé']
 };
-T.data.polpette = { RUOLI, QUANTI, SEMI, CARTE, MAZZO, DOPPIA, TIPI, TIPI2, SERATA, SCENA, FINALI, EVENTI, ESPANSIONI };
+T.data.polpette = { RUOLI, QUANTI, SEMI, CARTE, MAZZO, DOPPIA, BUIO, OGGETTI, TIPI, TIPI2, TIPI3, TIPI4, TIPI5, SERATA, SCENA, FINALI, SHOW, EVENTI, ESPANSIONI };
 }
