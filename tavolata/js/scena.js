@@ -308,7 +308,8 @@ T.scena.gioco = g => {
 };
 // le regole in più dietro a un tasto solo (espansioni, mazzi), spente di partenza. l: [[chiave, nome, cosa fa]…]
 // m, tutto facoltativo: pronti [[disegno, nome, com'è, [cosa accende], mazzo]] (le partite già fatte, si tocca e via), liv {k: 1 facile, 2 medio, 3 da
-// esperti; 0 = solo nelle pronte}, img(k) il disegno, e mazzo { base, ora(), metti(k), voci: [[k, nome, com'è]] }
+// esperti; 0 = solo nelle pronte}, img(k) il disegno, e mazzo { base, ora(), metti(k), voci: [[k, nome, com'è]], nome: come si chiama la prima
+// linguetta, nascondi(mazzo, k): le regole che con quel mazzo non vanno }
 // Una cosa alla volta (l'utente, 2026-12-24: «un wall of text con 8740 spunte… troppo confusionario»): prima le partite pronte; «Scelgo io» apre delle
 // caselle con disegno, nome e nome vero (T.vero). Cosa fa si legge in un posto solo, in basso, quando se ne tocca una
 const LIVELLI = ['', 'Facili', 'Un po\' di più', 'Per esperti'];
@@ -322,12 +323,12 @@ T.extra = (id, l, titolo, senza, m = {}) => {
   const voce = ([k, n], uno) => `<button class="mn-v" ${uno ? `role="radio" data-m="${k}"` : `role="switch" id="e-${k}"`}>${m.img ? `<span class="mn-i">${m.img(k, uno)}</span>` : ''}<b>${n}</b><small>${vero(k)}</small></button>`;
   const caselle = (v, uno) => (m.liv ? [1, 2, 3] : [0]).map(q => { const x = m.liv ? v.filter(([k]) => m.liv[k] === q) : v; return x.length ? `${q ? `<p class="mn-l">${LIVELLI[q]}</p>` : ''}<div class="mn-g">${x.map(y => voce(y, uno)).join('')}</div>` : ''; }).join('');
   const foglio = () => T.sheet(`<h3>${titolo}</h3>${m.pronti ? `<div class="mn-pronti">${m.pronti.map((p, i) => `<button data-p="${i}"><i>${p[0]}</i><span><b>${p[1]}</b><small>${veri(p)}</small>${p[2]}</span></button>`).join('')}</div>` : ''}${voglio ? `<details class="mn-voi"${pronta() ? '' : ' open'}><summary>Scelgo io</summary>` : ''}
-    ${m.pronti && !voglio ? '' : mz ? `<div class="mn-tab"><button data-t="0" aria-pressed="true">Il mazzo</button><button data-t="1" aria-pressed="false">Regole in più</button></div><div class="mn-pag">${caselle(mz.voci, true)}</div><div class="mn-pag" hidden>${caselle(l)}</div>` : caselle(l)}${voglio ? '</details>' : ''}
+    ${m.pronti && !voglio ? '' : mz ? `<div class="mn-tab"><button data-t="0" aria-pressed="true">${mz.nome || 'Il mazzo'}</button><button data-t="1" aria-pressed="false">Regole in più</button></div><div class="mn-pag">${caselle(mz.voci, true)}</div><div class="mn-pag" hidden>${caselle(l)}</div>` : caselle(l)}${voglio ? '</details>' : ''}
     <div class="mn-fondo"><p id="mn-dice" role="status" hidden></p><button class="btn" data-close>Fatto</button></div>`, titolo, s => {
     const dice = s.querySelector('#mn-dice'), voi = s.querySelector('.mn-voi');
     const segna = () => {
       const p = pronta(); s.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', m.pronti[b.dataset.p] === p));
-      s.querySelectorAll('.mn-v').forEach(b => { b.setAttribute('aria-checked', b.dataset.m ? mz.ora() === b.dataset.m : !!ora()[b.id.slice(2)]); b.hidden = !!mz && !b.dataset.m && mz.ora() === b.id.slice(2); });   // è già il mazzo
+      s.querySelectorAll('.mn-v').forEach(b => { b.setAttribute('aria-checked', b.dataset.m ? mz.ora() === b.dataset.m : !!ora()[b.id.slice(2)]); b.hidden = !!mz && !b.dataset.m && (mz.ora() === b.id.slice(2) || !!mz.nascondi && mz.nascondi(mz.ora(), b.id.slice(2))); });   // è già il mazzo
       app.querySelector('#esp-t').textContent = testo();
     };
     if (voi) voi.ontoggle = () => { dice.hidden = true; s.firstElementChild.scrollTop = 0; };
@@ -335,7 +336,7 @@ T.extra = (id, l, titolo, senza, m = {}) => {
     s.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const [, , , su, c] = m.pronti[b.dataset.p]; T.set(id, Object.fromEntries(su.map(k => [k, true]))); if (mz) mz.metti(c || base); T.tone(660, .06); segna(); T.closeSheet(); });
     s.querySelectorAll('.mn-v').forEach(b => b.onclick = () => {
       const k = b.dataset.m || b.id.slice(2), su = b.getAttribute('aria-checked') !== 'true', [, n, d] = (b.dataset.m ? mz.voci : l).find(x => x[0] === k);
-      const o = { ...ora() }; if (b.dataset.m) mz.metti(k); else o[k] = su;
+      if (b.dataset.m) mz.metti(k); const o = { ...ora() }; if (!b.dataset.m) o[k] = su;
       l.forEach(([x]) => { if (m.liv && !m.liv[x]) delete o[x]; }); T.set(id, o);   // quelle solo «pronte» (A sorpresa) si spengono appena scegli tu
       dice.innerHTML = `<b>${n}</b> ${d}.`; dice.hidden = false; T.tone(su ? 660 : 440, .06); segna(); 
       const giu = b.getBoundingClientRect().bottom + 10 - dice.parentNode.getBoundingClientRect().top; if (giu > 0) s.firstElementChild.scrollTop += giu;   // la riga che spiega non copre la casella toccata

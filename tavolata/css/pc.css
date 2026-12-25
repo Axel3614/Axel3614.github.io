@@ -140,6 +140,9 @@ body{font-size:18px}
 .duecol.tabella>.stage>.pa-vivo{display:contents}
 .duecol.tabella .pa-vivo>*{grid-column:2;margin-block:0 16px}
 .duecol.tabella .pa-vivo>.pa-tab{grid-column:1;grid-row:2/-1;align-self:start}
+/* i tasti subito sotto i soldi: le carte e le botteghe, che possono essere tante, stanno dopo */
+.duecol.tabella:has(.pa-tab)>.actions{order:1}
+.duecol.tabella .pa-gente~*{order:2}
 
 /* ---- schermi grandi: tutto in proporzione (chi legge la posizione del dito in pixel no: torre, disegni, «Chi comincia») */
 @media (min-width:1700px) and (min-height:850px){:root{--z:1.25}}

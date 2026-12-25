@@ -259,10 +259,10 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  'Un gioco nuovo: <b>In punta di piedi</b>. Si corre fino al letto senza svegliare la nonna, da 2 a 6. È dentro Non svegliare la nonna.',
-  'Qualcuno accende la luce? <b>Cambiano tutte le caselle</b>, e la nonna è da un\'altra parte.',
-  'In <b>Non svegliare la nonna</b> ora si sceglie il mazzo: ce ne sono <b>cinque</b>, anche quello dove chi esce può tornare.',
-  'E in <b>Ultima!</b> c\'è <b>Coi parenti</b>: li chiami con le carte che hanno la stella ⭐.'
+  'In <b>Mezzo paese è mio</b> ci sono <b>quattro modi nuovi</b> di giocare: li trovi in «Come si gioca?».',
+  '🤫 <b>Paese di imbroglioni</b>: rubi, bari e fai finta di niente. Se ti vedono, paghi.',
+  '🎡 <b>La ruota della fortuna</b>: tutte le tasse finiscono nel malloppo, e uno se lo prende.',
+  '👮 <b>Tutti dentro</b> e 🏷️ <b>Tutto in vendita</b>: in uno conviene la gattabuia, nell\'altro si compra pure il Via.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
 const NUOVI = ['punta', 'ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];

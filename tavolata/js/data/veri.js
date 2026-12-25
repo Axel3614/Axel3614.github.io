@@ -12,7 +12,7 @@ T.data.veri = {
   cuscini: ['Samurai Sword', { notte: 'Rising Sun' }],
   pirati: ['Black Flag!'],
   duello: ['BANG! The Duel', { zii: 'Renegades' }],
-  paese: ['Monopoly', { turbo: 'Speed Die', borsa: 'Stock Exchange', grande: 'Monopoly Mega' }],
+  paese: ['Monopoly', { turbo: 'Speed Die', borsa: 'Stock Exchange', grande: 'Monopoly Mega', imbrogli: 'Cheaters Edition', jackpot: 'Free Parking Jackpot', galera: 'Go to Jail', tutto: 'Buy Everything' }],
   frasacce: ['Coco Rido'], torre: ['Jenga'], spia: ['Spyfall'], lupi: ['Lupus in Tabula'], falsario: ['A Fake Artist'], catena: ['TeleSketch'], indizio: ['Just One'], testa: ['Effetto Mandria'],
   primadopo: ['Timeline'], cappello: ['Time\'s Up!'], proibita: ['Taboo'], disegno: ['Pictionary'], bugiardi: ['Perudo'], cinquedadi: ['Yahtzee'], quattro: ['Forza 4'], ribalta: ['Othello'], dizionario: ['Balderdash'], botta: ['Quiplash']
 };
