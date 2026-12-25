@@ -6,6 +6,7 @@ T.data.sistemati = {
   psicologo: ['0.25.0', 'Il doppio delle carte'], bugiardi: ['0.37.0', 'Il tavolo nuovo: si capisce a chi tocca'], paese: ['0.60.0', 'Quattro modi nuovi, e vale chi accusa prima davvero'],
   polpette: ['0.50.0', 'Sette espansioni, e la partita adesso finisce sempre'], ultima: ['0.60.0', 'Vale chi tocca prima davvero, non chi ha la rete più veloce'], nonna: ['0.58.0', 'Quattro mazzi a scelta e regole riviste'],
   eroi: ['0.63.0', 'Sei espansioni: Natale coi regali, cinque classi nuove, le bandiere e altri mostri'],
+  cuscini: ['0.64.0', 'Ora è Ladri di polpette: stesse regole, tutto in cucina'], pirati: ['0.64.0', 'Ora è Pirati nel sugo: stesse regole, tutto in pentola'], duello: ['0.64.0', 'Ora è Duello di polpette: stesse regole, carte e invitati della Guerra'],
   torre: ['0.49.0', 'I pezzi si muovono più liberi'], propenso: ['0.24.0', 'Il doppio delle carte, anche ognuno col suo telefono'], nonho: ['0.24.0', 'Il doppio delle carte'], obbligo: ['0.24.0', 'Il doppio delle carte'],
   questa: ['0.24.0', 'Il doppio delle carte, anche ognuno col suo telefono'], firma: ['0.38.0', 'Rifatto: tutte le risposte insieme, da abbinare ai nomi'], botta: ['0.28.0', 'Quasi il doppio delle carte'],
   ruota: ['0.38.2', 'Finite le lettere cambia la categoria'], nomicose: ['0.49.0', 'Categorie a scelta, e chi apre la stanza fa da arbitro'], bomba: ['0.26.0', 'Anche ognuno col suo telefono'],

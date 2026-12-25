@@ -2253,7 +2253,7 @@ button.ca-muc[disabled]{opacity:1}
 .fr-altre small{font:800 16px var(--f2);color:var(--mut)}
 
 /* Polpette ai dadi: i dadi grandi, il nido delle vespe (0.49.0) */
-/* Battaglia di cuscini: la gente come in Guerra di polpette, i conti alla fine */
+/* Ladri di polpette: la gente come in Guerra di polpette, i conti alla fine */
 .cu-gente i{grid-column:auto;text-align:right;letter-spacing:0;font-size:16px}
 .cu-gente em{grid-column:1/-1}
 .cu-gente button{align-content:start}
@@ -2387,7 +2387,7 @@ button.ca-muc[disabled]{opacity:1}
 .sc-q{margin:12px 0 0;text-align:left}
 #nc-scegli{width:100%;margin-top:12px}
 .nc label>small{grid-column:2;font:700 15px/1.2 var(--f2);color:var(--lemon)}
-/* Nonne contro nipoti: ognuno ha due personaggi, chiaro quello davanti */
+/* Duello di polpette: ognuno ha due personaggi, chiaro quello davanti */
 .du-campo{display:grid;gap:5px}
 .du-sq{display:grid;grid-template-columns:50px repeat(2,minmax(0,1fr));gap:5px;padding:5px;border-radius:16px;background:var(--bg2)}
 .du-sq.y{box-shadow:inset 0 0 0 3px var(--lemon)}
@@ -2413,10 +2413,10 @@ button.ca-muc[disabled]{opacity:1}
 .cg.du .pp-r{font-size:14px}
 @media (prefers-reduced-motion:reduce){.du-p.colpito{animation:none}}
 
-/* Pirati in piscina: la vasca col cocomero, i gonfiabili fra cui scegliere */
-.pr-vasca{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;padding:6px;border-radius:16px;background:#1c5f86}
-.pr-vasca i{display:grid;place-items:center;height:clamp(30px,8.4vw,44px);border-radius:6px;background:#3d9ed0}
-.pr-vasca .ce{background:#7cc9ee}
+/* Pirati nel sugo: la pentola col polpettone, le barche fra cui scegliere */
+.pr-vasca{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;padding:6px;border-radius:16px;background:#7c1f10}
+.pr-vasca i{display:grid;place-items:center;height:clamp(30px,8.4vw,44px);border-radius:6px;background:#cf4526}
+.pr-vasca .ce{background:#f08b5c}
 .pr-vasca .gi{background:var(--lemon)}
 .pr-vasca .bl{background:var(--blu)}
 .pr-vasca b{font:400 clamp(20px,6.6vw,27px)/1 var(--f2);margin:0 -6px;animation:pop .35s var(--ease)}
@@ -2744,5 +2744,33 @@ button.ca-muc[disabled]{opacity:1}
 .er-due .btn{min-height:48px;padding:6px 4px;font-size:17px}
 .tv-guida .er-p{width:62px}
 .tv-guida:has(.er,.er-p) p b:not(:first-child){display:inline;font:800 1em/1.3 var(--f2)}
+/* Gatti miei: i pezzi degli Eroi, più i posti vuoti sul divano, la vetrina e la catena degli Sciò! */
+.cg.av .er-e{font-size:clamp(28px,9.4vw,42px)}
+.cg.av .er-e:has(+.er-o){font-size:clamp(32px,11.6vw,48px);transform:translateX(-22%)}
+.cg.av .er-o{width:28px;height:28px;font-size:18px}
+.er-mia .av-p span{font-size:29px}
+.av-p i{right:-4px;top:auto;bottom:-4px}
+.av-p.cosa{border-radius:99px}
+.av-p:is(.dorme,.zebra) i{filter:grayscale(1);opacity:.55}
+.av-vuoto{min-height:54px;border-radius:13px;border:3px dashed #ffffff3d}
+.av-c{display:flex;flex-wrap:wrap;gap:4px}
+.av-c u{display:grid;place-items:center;width:28px;height:28px;border-radius:99px;background:var(--mint);font-size:17px;line-height:1;text-decoration:none}
+.av-c .guaio{background:var(--coral)}
+.av-cl i{flex:1 1 0;font-size:17px}
+.av-cl.zebra i.si{opacity:.55}
+.av-muso{display:block;width:1em;height:1em;overflow:visible}
+.av-str{display:none}
+.zebra .av-str{display:block}
+.av-vet{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-bottom:10px;padding:8px 10px;border-radius:15px;background:var(--bg2);color:inherit;font:700 16px/1 var(--f2)}
+.av-vet b{padding:6px 9px;border-radius:10px;background:var(--lemon);color:var(--wine);font:800 18px/1 var(--f2)}
+.av-vet i{font:400 24px/1 var(--f2);filter:grayscale(1);opacity:.28}
+.av-vet i.si{filter:none;opacity:1}
+.av-da{display:grid;grid-template-columns:38px 1fr;align-items:center;gap:12px}
+#sheet .av-da>b{display:grid;place-items:center;height:38px;border-radius:11px;background:var(--bg3);font:800 20px/1 var(--f2)}
+#sheet .av-da.si>b{background:var(--lemon);color:var(--wine)}
+.av-pila{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-bottom:9px}
+.av-pila p{display:flex;align-items:center;gap:7px;margin:0;padding:6px 12px;border-radius:99px;background:var(--bg3);font-size:18px}
+.av-pila span{font-size:23px;line-height:1}
+.av-pila~.er-come{margin-bottom:12px;text-align:center}
 @media (max-width:350px){.er-e{font-size:23px}.er-dadi .die{width:42px;height:42px}}
 @media (prefers-reduced-motion:reduce){.er-dadi.gira .die{animation:none}}

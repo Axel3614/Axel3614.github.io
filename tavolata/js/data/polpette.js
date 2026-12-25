@@ -14,6 +14,8 @@ const SEMI = { c: ['♥', 'cuori'], q: ['♦', 'quadri'], f: ['♣', 'fiori'], p
 
 const palla = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#a8622f" stroke="#2a0f12" stroke-width="6"/><circle cx="${x - r * .35}" cy="${y - r * .3}" r="${r * .16}" fill="#7a3f1b"/><circle cx="${x + r * .3}" cy="${y + r * .1}" r="${r * .19}" fill="#7a3f1b"/><circle cx="${x - r * .2}" cy="${y + r * .45}" r="${r * .14}" fill="#7a3f1b"/><path d="M${x + r * .1} ${y - r * .6}q${r * .4} ${r * .05} ${r * .5} ${r * .42}" stroke="#e0a26b" stroke-width="5" stroke-linecap="round" fill="none"/>`;
 const svg = x => `<svg viewBox="0 0 100 100" aria-hidden="true">${x}</svg>`;
+// la fionda, uguale in tutta la famiglia (l'emoji più vicina è un arco)
+T.data.fionda = svg('<g stroke="#2a0f12" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M50 92V58Q28 52 26 22M50 58Q72 52 74 22" stroke-width="21"/><path d="M50 92V58Q28 52 26 22M50 58Q72 52 74 22" stroke="#c98544" stroke-width="10"/><path d="M25 24Q50 58 75 24" stroke="#e8321e" stroke-width="6"/><circle cx="50" cy="37" r="12" fill="#a8622f" stroke-width="5"/></g>');
 // \u00AD nei nomi: dove vanno a capo se non ci stanno
 // tipo: m si gioca e si butta, b resta davanti, a arma (resta davanti: quanto lontano arriva), v si prepara: vale dal turno dopo
 const CARTE = {
@@ -36,7 +38,7 @@ const CARTE = {
   oc: ['Occhiali', '👓', 'b', 'Tu vedi gli altri <b>più vicini di 1</b>'],
   ca: ['Cannuccia', '🥤', 'a', 'Arriva a <b>1</b>, ma tiri <b>quante polpette vuoi</b>', 1],
   cu: ['Cucchiaio', '🥄', 'a', 'Le tue polpette arrivano a distanza <b>2</b>', 2],
-  fi: ['Fionda', '🏹', 'a', 'Le tue polpette arrivano a distanza <b>3</b>', 3],
+  fi: ['Fionda', T.data.fionda, 'a', 'Le tue polpette arrivano a distanza <b>3</b>', 3],
   rc: ['Racchetta', '🏓', 'a', 'Le tue polpette arrivano a distanza <b>4</b>', 4],
   ct: ['Catapulta', '🚀', 'a', 'Le tue polpette arrivano a distanza <b>5</b>', 5],
   // Doppia porzione

@@ -747,7 +747,7 @@ const ospite = (s, gioco, tardi) => {
     if (!v || !v.t) return leggi(s + '/t').then(t => { if (!t) fuori('La stanza è chiusa'); }, () => {});
     gente = perOra(v.gente);
     if (v.gente && !v.gente[io]) return fuori('Non sei più nella stanza: per tornare inquadra di nuovo il QR');
-    if (v.gioco && v.gioco !== gioco) { gioco = v.gioco; if (qui) return aspetta(); }
+    if (v.gioco && v.gioco !== gioco) { if (gioco) T.closeSheet(); gioco = v.gioco; if (qui) return aspetta(); }   // un foglio del gioco di prima coprirebbe quello nuovo
     const l = document.querySelector('#dentro-l'); if (l) l.innerHTML = chi();
   }, ['gente', 't']);
   fermo = () => { stopA(); stopU(); stopS(); };
