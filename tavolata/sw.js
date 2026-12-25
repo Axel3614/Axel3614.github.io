@@ -1,7 +1,7 @@
 // Tavolata funziona anche senza rete: al primo avvio salva tutti i file,
 // poi li prende dalla copia e intanto controlla se ce n'è una nuova.
 // Cambia VERSIONE a ogni pubblicazione (lo fa scripts/versione.mjs).
-const VERSIONE = 'tavolata-0.62.0';
+const VERSIONE = 'tavolata-0.63.0';
 const FILE = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'css/pc.css', 'js/pc.js',
   'js/core.js', 'js/diario.js', 'js/qr.js', 'js/rete.js', 'js/scena.js', 'js/compleanno.js', 'js/data/compleanno.js', 'js/main.js', 'js/giro.js', 'js/vostre.js',

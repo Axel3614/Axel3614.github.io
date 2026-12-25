@@ -189,7 +189,10 @@ body{font-size:18px}
 .duecol.tabella .er-tana .er-m span{font-size:56px}
 .duecol.tabella .er-tana .er-m b{font-size:31px}
 .duecol.tabella .er-tana .er-m i{font-size:20px}
+.duecol.tabella .er-mia{align-content:start}
 .duecol.tabella .er-mia .er-p{min-height:80px;border-radius:16px}
+.duecol.tabella .er-m s{padding:5px 8px;font-size:20px}
+.duecol .er-capi:has(:nth-child(7)){grid-template-columns:1fr 1fr}
 .duecol.tabella .er-mia .er-p span{font-size:37px}
 .duecol.tabella .er-mia .er-p b{font-size:18px}
 .duecol.tabella .er-mia .er-p i{width:32px;height:32px;font-size:20px}

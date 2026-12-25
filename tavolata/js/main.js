@@ -264,9 +264,9 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '🦊 Gioco nuovo: <b>Eroi della domenica</b>. Fai la squadra e vai a caccia di mostri.',
-  '🎲 Ogni eroe ha un potere: tiri i dadi e speri. Gli altri possono <b>sfidarti</b> o darti una <b>spinta</b>, anche verso il basso.',
-  '🏆 Vince chi batte <b>tre mostri</b>, o chi ha tutte e sei le classi in squadra.'
+  '🎄 <b>Eroi della domenica</b>, a Natale: si aprono regali belli e brutti. Vince chi ne ha <b>tre belli</b>.',
+  '🚒 Cinque classi nuove: <b>pompieri</b>, giardinieri, tifosi, fantasmi e astrologi. E venti mostri in più.',
+  '🚩 <b>La guerra delle bandiere</b>: con tre eroi della stessa classe prendi la sua. Si accende tutto in «Come si gioca?».'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
 const NUOVI = ['eroi', 'asta', 'maresciallo', 'affari', 'punta', 'ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];
