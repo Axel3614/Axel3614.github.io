@@ -173,3 +173,23 @@ body{font-size:18px}
 .home .gi-riga .sec{font-size:20px}
 .home .gi-riga small,.home .gi-riga::after{display:none}
 .gi-l{grid-template-columns:1fr 1fr}
+
+/* Eroi della domenica: le squadre grandi a sinistra, i mostri e la mano a destra */
+.duecol.tabella .er-g .er-cl i{max-width:none;height:46px;border-radius:12px;font-size:26px}
+.duecol.tabella .er-g .er-tr{font-size:32px}
+.duecol.tabella>.stage:has(>.er-tana)>.er-tana{grid-column:1;grid-row:2;gap:14px}
+.duecol.tabella>.stage:has(>.er-tana)>.er-mia{grid-column:1;grid-row:3;grid-template-columns:repeat(auto-fill,82px);gap:10px}
+.duecol.tabella>.stage:has(>.er-tana)>.er-tav{grid-row:4/-1}
+.duecol.tabella>.stage:has(>.er-tana)>:is(.tv-turno,.af-log){align-self:start}
+.duecol.tabella .er-mano{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px 7px}
+.duecol.tabella .er-mano .cg.er>b{padding-inline:0;font-size:12px;letter-spacing:-.5px}
+.duecol.tabella .er-tav:has(>:nth-child(5)) .er-g{padding-block:8px 10px;gap:8px 18px}
+.duecol.tabella .er-tav:has(>:nth-child(5)) .er-cl i{height:36px}
+.duecol.tabella .er-tana .er-m{min-height:92px;gap:0 16px;border-radius:20px}
+.duecol.tabella .er-tana .er-m span{font-size:56px}
+.duecol.tabella .er-tana .er-m b{font-size:31px}
+.duecol.tabella .er-tana .er-m i{font-size:20px}
+.duecol.tabella .er-mia .er-p{min-height:80px;border-radius:16px}
+.duecol.tabella .er-mia .er-p span{font-size:37px}
+.duecol.tabella .er-mia .er-p b{font-size:18px}
+.duecol.tabella .er-mia .er-p i{width:32px;height:32px;font-size:20px}

@@ -2632,3 +2632,98 @@ button.ca-muc[disabled]{opacity:1}
 .mr-guida p{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:12px}
 .mr-guida i{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#fff8ef;font:400 25px/1 var(--f2)}
 @media (prefers-reduced-motion:reduce){.mr-pol i,.mr-esito,.mr-l s,.as-off li,.mr-dadi .gira,.mr-pol .gira{animation:none}}
+
+/* ---- Eroi della domenica (0.62.0): i mostri in fila, la propria squadra, la mano; ogni tiro ha la sua schermata */
+.er-classi{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.er-classi span{padding:5px 10px;border-radius:99px;background:var(--c);color:var(--wine);font:800 16px/1.1 var(--f2)}
+.cg.er{aspect-ratio:5/6.7}
+.cg.er i{position:relative;padding:17px 3px 5px}
+.cg.er>b{min-height:35px;font-size:clamp(12.5px,3.5vw,15px);letter-spacing:-.3px}
+.er-e{font-size:clamp(25px,8.4vw,38px);line-height:1}
+.er-r{position:absolute;left:3px;top:3px;min-width:26px;padding:3px 5px;border-radius:7px;background:var(--wine);color:#fff;font:800 15px/1 var(--f2)}
+.er-k{position:absolute;right:3px;top:3px;font-size:17px;line-height:1}
+.er-o{position:absolute;right:2px;bottom:2px;display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:#fff8ef;box-shadow:0 0 0 2px var(--wine);font-size:17px;line-height:1}
+.er-v{display:grid;gap:3px;justify-items:center}
+.cg.er .er-v u{position:static;padding:3px 9px;border-radius:9px;background:var(--wine);color:#fff;font:800 clamp(16px,4.7vw,20px)/1.1 var(--f2)}
+.cg.er i:has(.er-v){padding:3px}
+.er-mano{margin-bottom:12px}
+.er-mano.tante .cg.er>b{padding-inline:0;font-size:11.5px;letter-spacing:-.6px}
+.er-mano .cg[data-n]:not([data-n=""])::before{content:attr(data-n);position:absolute;left:50%;top:44%;z-index:1;transform:translate(-50%,-50%);padding:6px 11px;border-radius:99px;background:var(--lemon);color:var(--wine);font:900 21px/1 var(--f2);white-space:nowrap}
+/* i mostri */
+.er-tana{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.er-m{position:relative;display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:0 8px;min-height:58px;padding:3px 4px;border-radius:16px;border:3px solid #0000;background:#4a2f6b;color:#fff;transition:transform .14s var(--ease)}
+.er-m span{grid-row:span 2;font-size:33px;line-height:1.1}
+.er-m b{font:700 22px/1 var(--f1)}
+.er-m i{font:800 15px/1.1 var(--f2);white-space:nowrap}
+.er-m.ok{background:#6d3fa8}
+/* la propria squadra: il capo, i premi, gli eroi */
+.er-mia{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;margin-bottom:10px}
+.er-p{position:relative;display:grid;align-content:center;justify-items:center;gap:1px;min-height:54px;padding:3px 0;border-radius:13px;border:3px solid #0000;background:var(--c);color:var(--wine);transition:transform .14s var(--ease)}
+.er-p span{font-size:25px;line-height:1.1}
+.er-p b{font:800 15px/1 var(--f2)}
+.er-p i{position:absolute;right:-5px;top:-5px;display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#fff8ef;box-shadow:0 0 0 2px var(--wine);font:400 15px/1 var(--f2)}
+.er-p:is(.capo,.trofeo) b{font-size:13px;letter-spacing:-.4px;white-space:nowrap}
+.er-p.capo{border-color:var(--lemon)}
+.er-p.trofeo{background:#6d3fa8;color:#fff}
+.er-p.usato{filter:brightness(.6) saturate(.7)}
+.er-p.si,.er-m.si{box-shadow:0 0 0 3px var(--lemon),0 0 14px 2px #ffd23f99}
+.er-p[aria-pressed=true],.er-m[aria-pressed=true]{transform:translateY(-5px);filter:none;box-shadow:0 0 0 4px #fff,0 8px 14px #000a;z-index:1}
+#sheet .er-p b{color:inherit}
+/* gli altri: nome, mostri battuti, carte, le classi che hanno già */
+.er-tr{font-size:19px;line-height:1}
+.er-cl{display:flex;gap:4px;width:100%}
+.er-cl i{display:grid;place-items:center;flex:1;max-width:46px;height:26px;border-radius:8px;background:#fff2;font:400 15px/1 var(--f2);filter:grayscale(1);opacity:.6}
+.er-cl i.si{background:var(--c);filter:none;opacity:1}
+/* quanto tempo resta, solo per chi può fare qualcosa */
+.er-tempo{height:8px;border-radius:9px;background:var(--bg3);overflow:hidden}
+.er-tempo i{display:block;height:100%;border-radius:inherit;background:var(--lemon);transform-origin:left;animation:er-tempo linear forwards}
+@keyframes er-tempo{to{transform:scaleX(0)}}
+/* scegliere il capo, o una persona */
+.er-capi,.er-persone{display:grid;gap:8px;margin-bottom:12px}
+.er-capi button{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:16px;background:var(--bg2);border-left:8px solid var(--c);text-align:left}
+.er-capi button:disabled{opacity:1}
+.er-capi i{font:400 34px/1 var(--f2);text-align:center}
+.er-capi b{display:block;font:700 19px/1.15 var(--f1);color:var(--c)}
+.er-capi small{display:block;font:600 16px/1.25 var(--f2)}
+.er-capi small b{display:inline;font:800 16px/1.25 var(--f2);color:inherit}
+.er-persone button{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 14px;border-radius:16px;background:var(--bg3);text-align:left}
+.er-persone b{flex:1;font:700 21px/1.1 var(--f1)}
+:is(.er-capi,.er-persone) [aria-pressed=true]{box-shadow:0 0 0 4px var(--lemon)}
+.er-dom{margin:0 0 10px;font:700 21px/1.2 var(--f1);text-align:center;text-wrap:balance}
+/* la carta appena giocata */
+.er-gioco{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:14px;margin-bottom:12px;padding:10px;border-radius:20px;background:radial-gradient(ellipse at 50% 35%,#2f7a53,#1c4d35)}
+.er-gioco p{margin:0;font:600 17px/1.3 var(--f2)}
+.er-gioco p>b:first-child{display:block;margin-bottom:4px;font:700 21px/1.1 var(--f1);color:var(--lemon)}
+/* il tiro */
+.er-tiro{margin-bottom:10px;padding:12px;border-radius:22px;background:radial-gradient(ellipse at 50% 35%,#2f7a53,#1c4d35);text-align:center}
+.er-per{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;font:700 21px/1.1 var(--f1)}
+.er-per span{font-size:29px;line-height:1}
+.er-per em{padding:4px 10px;border-radius:99px;background:var(--wine);color:#fff;font:800 20px/1 var(--f2);white-space:nowrap}
+.er-cosa{margin:6px 0 0;font:600 16px/1.25 var(--f2)}
+.er-lati{display:grid;gap:8px;margin:10px 0 8px}
+.er-lati.due{grid-template-columns:1fr 1fr}
+.er-lati.due .er-lato{padding:8px 4px;border-radius:16px;background:#0003}
+.er-lato{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px}
+.er-lato>b{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 19px/1.1 var(--f1)}
+.er-lato>em{min-width:54px;padding:5px 9px;border-radius:14px;background:var(--lemon);color:var(--wine);font:700 34px/1 var(--f1)}
+.er-dadi{display:flex;gap:7px}
+.er-dadi .die{width:50px;height:50px;fill:#fff8ef;color:var(--wine)}
+.er-dadi .die circle{fill:var(--wine)}
+.er-dadi.gira .die{animation:scuoti .11s linear 6 alternate}
+.er-piu{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.er-piu i{padding:4px 7px;border-radius:9px;background:#0004;font:800 17px/1 var(--f2);white-space:nowrap}
+.er-come{margin:0;padding:7px 10px;border-radius:12px;background:var(--red);color:#fff;font:700 20px/1.1 var(--f1)}
+.er-come.si{background:var(--mint);color:var(--wine)}
+.er-sp{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:center;gap:6px}
+.er-sp>b{overflow:hidden;text-overflow:ellipsis;font:700 17px/1.1 var(--f1)}
+.er-sp .btn{min-height:54px;padding:4px 2px;font-size:22px}
+.er-sp .su{background:var(--mint)}
+.er-sp .giu{background:var(--coral)}
+.er-chi{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:7px}
+.er-chi .btn{min-height:48px;padding:6px 4px;font-size:17px;overflow:hidden;text-overflow:ellipsis}
+.er-due{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.er-due .btn{min-height:48px;padding:6px 4px;font-size:17px}
+.tv-guida .er-p{width:62px}
+.tv-guida:has(.er,.er-p) p b:not(:first-child){display:inline;font:800 1em/1.3 var(--f2)}
+@media (max-width:350px){.er-e{font-size:23px}.er-dadi .die{width:42px;height:42px}}
+@media (prefers-reduced-motion:reduce){.er-dadi.gira .die{animation:none}}
