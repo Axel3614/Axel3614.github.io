@@ -419,7 +419,7 @@ label.row{cursor:pointer}
 .pp-g strong{display:block;color:var(--lemon);font:700 20px/1.15 var(--f1)}
 .tv-guida p{margin:0;font:600 17px/1.3 var(--f2)}
 .tv-guida p b{display:block;color:var(--lemon);font:700 16px/1.2 var(--f1)}
-#sheet .tv-mano{margin:6px 0}
+#sheet .tv-mano{margin:6px 0;gap:9px 5px;padding:4px 0}
 /* Guerra di polpette */
 .pp-e{font-size:clamp(30px,10vw,44px);line-height:1}
 .pp-s,.pp-p{position:absolute;top:3px;left:3px;padding:2px 4px;border-radius:7px;background:#fff8ef;color:var(--wine);font:800 14px/1 var(--f2);text-decoration:none}
@@ -2372,3 +2372,65 @@ button.ca-muc[disabled]{opacity:1}
 .pr-mossa{display:flex;align-items:center;justify-content:center;gap:9px;font-size:17px}
 .pr-mossa i{font-size:26px}
 @media (prefers-reduced-motion:reduce){.pr-vasca b{animation:none}}
+
+/* In punta di piedi: il corridoio a serpente, tre file da sette, con la luce spenta o accesa */
+.pu-gente{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.pu-gente li{gap:3px;min-width:0;padding:2px 3px 2px 4px}
+.pu-gente.due{grid-template-columns:1fr 1fr}
+.pu-gente:not(.due) li{font-size:15px}
+.pu-gente:not(.due) i{width:20px;height:20px;font-size:12px}
+.pu-gente:not(.due) b.tv-q{min-width:18px;height:24px;margin-left:1px;padding:0 3px}
+.pu-gente span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-align:left}
+.pu-gente i{flex:none}
+.pu-gente i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--c);font-style:normal;font-size:15px}
+.pu-mappa{display:grid;gap:5px}
+.pu-tab{--h:41px;--muro:#1c2350;--cas:#33407f;--testo:#fff3e6;position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto repeat(3,var(--h));gap:4px;padding:5px;border-radius:16px;background:var(--muro);color:var(--testo)}
+.pu-tab[hidden]{display:none}
+.pu-tab.acceso{--muro:#d99a2b;--cas:#ffe9ad;--testo:var(--wine)}
+.pu-via{position:absolute;left:5px;right:5px;bottom:5px;width:calc(100% - 10px);height:calc(var(--h)*3 + 8px);opacity:.55}
+.pu-in{grid-column:1/-1;display:flex;align-items:center;gap:6px;min-height:32px;padding-left:4px}
+.pu-in small,.pu-letto small{font:800 15px/1 var(--f2)}
+.pu-c,.pu-letto{position:relative;display:grid;place-items:center;min-width:0;border-radius:11px;background:var(--cas);border:2px solid transparent}
+.pu-c>b{font:700 21px/1 var(--f1)}
+.pu-c.nonna{background:var(--coral)}
+.pu-c.nonna svg{display:block;width:33px;height:33px}
+.pu-c.torna{border-color:var(--mint)}
+.pu-letto{grid-row:4;grid-column:5/8;grid-auto-flow:column;justify-content:center;gap:5px;background:var(--mint);color:var(--wine)}
+.pu-letto>b{font-size:25px;line-height:1}
+.pu-tab .arrivi{border-color:var(--lemon);box-shadow:0 0 0 3px var(--lemon)}
+.pu-qui{display:flex;gap:3px;z-index:1}
+.pu-c .pu-qui,.pu-letto .pu-qui{position:absolute;inset:0;place-content:center;align-items:center}
+.pu-p{display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:var(--c);border:3px solid #fff8ef;box-shadow:0 2px 0 #0006;font-style:normal;font-size:17px;line-height:1}
+.pu-in .pu-p{width:26px;height:26px;border-width:2px;font-size:14px}
+.pu-p.ora{border-color:var(--lemon);box-shadow:0 0 0 3px var(--wine),0 0 0 5px var(--lemon)}
+.pu-gira{position:relative;margin-left:auto;min-height:32px;padding:2px 11px;border-radius:11px;background:var(--bg2);color:var(--ink);font:700 15px/1.1 var(--f2);white-space:nowrap}
+.pu-gira::after{content:'';position:absolute;inset:-7px -4px}
+.pu-tab.altra .pu-gira{background:var(--lemon);color:var(--wine)}
+/* i passi: i prossimi tre (il primo è quello che si gira) e l'ultimo uscito */
+.pu-passi{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 12px;align-items:center;padding:6px 10px;border-radius:16px;background:var(--bg2)}
+.pu-passi small{display:block;margin-bottom:3px;font:800 15px/1 var(--f2);color:var(--mut);text-align:center}
+.pu-passi button{padding:0;background:none;color:inherit}
+.pu-passi button span:not(.pu-d){display:flex;align-items:center;gap:3px}
+.pu-passi>div{display:grid;justify-items:center}
+.pu-passi .tv-log{font-size:16px;text-align:left}
+.pu-passi .barra{display:block;margin-top:6px;background:linear-gradient(90deg,var(--lemon) calc(var(--p,1)*100%),var(--bg3) 0)}
+.pu-gatti{display:inline-flex;align-items:center;gap:2px;margin-left:3px;padding:0 5px;border-radius:8px;background:var(--coral);color:var(--wine);font-style:normal}
+.pu-gatti svg{width:17px;height:17px}
+.pu-d{position:relative;display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--mint);border:3px solid #fff8ef;color:var(--wine);font:700 20px/1 var(--f1)}
+.pu-d.coperto{background:var(--bg3);color:var(--mut)}
+.pu-d.niente{background:none;border:3px dashed var(--bg3)}
+.pu-d.gatto{background:var(--coral)}
+.pu-d.sorpasso{background:var(--sky)}
+.pu-d.oppure,.pu-d.prima{background:var(--lemon)}
+.pu-d svg{display:block;width:76%;height:76%}
+.pu-l{position:absolute;bottom:-7px;right:-7px;font-style:normal;font-size:16px;line-height:1}
+.pu-d.prima .pu-l{right:auto;left:-7px;top:-7px;bottom:auto}
+.pu-passi.tira button span .pu-d:first-child{width:46px;height:46px;font-size:26px;box-shadow:0 0 0 3px var(--lemon)}
+.pu-due{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pu-due button{display:grid;justify-items:center;gap:9px;padding:14px 8px;border-radius:18px;background:var(--bg3);color:var(--ink);font:800 17px/1.1 var(--f2)}
+.pu-due .pu-d,.pu-guida .pu-d{width:58px;height:58px;font-size:32px}
+.pu-due .pu-l,.pu-guida .pu-l{font-size:22px}
+.pu-guida{display:grid;gap:12px}
+.pu-guida>div{display:grid;grid-template-columns:66px minmax(0,1fr);gap:12px;align-items:center}
+.pu-guida p{margin:0;font:600 17px/1.3 var(--f2)}
+.pu-mano .cg{aspect-ratio:1/1.08}

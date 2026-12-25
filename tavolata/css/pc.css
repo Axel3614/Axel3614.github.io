@@ -125,6 +125,17 @@ body{font-size:18px}
 .duecol.tabella .bg-tav{width:min(100%,calc((100dvh/var(--z) - 124px)*1.15))}
 .duecol.tabella .pd-stella{width:min(100%,calc((100dvh/var(--z) - 124px)*.8))}
 .duecol.tabella .oca{grid-template-rows:repeat(8,clamp(30px,calc((100dvh/var(--z) - 150px)/8),100px))}
+.duecol.tabella .pu-tab{--h:clamp(70px,calc((100dvh/var(--z) - 222px)/3),170px);gap:9px;padding:12px;border-radius:24px}
+.duecol.tabella .pu-via{left:12px;right:12px;bottom:12px;width:calc(100% - 24px);height:calc(var(--h)*3 + 18px)}
+.duecol.tabella .pu-in{min-height:52px;gap:12px}
+.duecol.tabella :is(.pu-in,.pu-letto) small{font-size:24px}
+.duecol.tabella .pu-in .pu-p{width:46px;height:46px;font-size:26px}
+.duecol.tabella .pu-mano{grid-template-columns:repeat(4,minmax(0,1fr))}
+.duecol.tabella .pu-gira{min-height:46px;padding:4px 18px;font-size:20px}
+.duecol.tabella .pu-c>b{font-size:40px}
+.duecol.tabella .pu-c.nonna svg{width:min(80%,96px);height:auto}
+.duecol.tabella .pu-c .pu-p,.duecol.tabella .pu-letto .pu-p{width:68px;height:68px;border-width:5px;font-size:38px}
+.duecol.tabella .pu-letto>b{font-size:58px}
 .duecol.tabella .to-svg{height:calc(100dvh - 124px);max-height:none}
 .duecol.tabella>.stage>.pa-vivo{display:contents}
 .duecol.tabella .pa-vivo>*{grid-column:2;margin-block:0 16px}

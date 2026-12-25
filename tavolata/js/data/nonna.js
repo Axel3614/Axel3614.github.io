@@ -45,12 +45,12 @@ const CARTE = {
   piacere: ['Favore', 'Scegli uno: deve darti una carta. La decide lui.', 'ruba'],
   tasca: ['Ruba', 'Rubi una carta a caso a chi vuoi.', 'ruba'],
   mia: ['La tua è mia', 'Scegli uno: la prossima carta che pesca va a te.', 'ruba'],
-  scopri: ['Mostrane due', 'Uno ti mostra due sue carte: ne prendi una.', 'ruba'],
+  scopri: ['Mostrane due', 'Uno sceglie due sue carte e te le mostra: ne prendi una.', 'ruba'],
   scegli: ['Scegli il male', 'Uno decide: butta due carte, o si fa rubare una carta a caso.', 'ruba'],
   tesoro: ['Tutto in fondo', 'Una carta a caso di ogni altro finisce in fondo al mazzo.', 'ruba'],
   pulizie: ['Rimettete', 'Ognuno rimette una carta nel mazzo, poi si mescola.', 'mazzo'],
   ognuno: ['Una a testa', 'Ognuno mette una sua carta in cima al mazzo.', 'mazzo'],
-  insieme: ['Pesca o butta', 'A giro, ognuno sceglie: pesca una carta o ne butta una.', 'mazzo'],
+  insieme: ['Pesca o butta', 'Ognuno sceglie: pesca una carta o ne butta una. Tu per ultimo, e hai finito.', 'mazzo'],
   merenda: ['Merenda', 'Tutti danno una carta a uno che è fuori. Anche quando non tocca a te.', 'ruba'],
   restituite: ['Ridate tutto', 'Chi è fuori rimette una carta nel mazzo.', 'mazzo'],
   buio: ['Luce spenta', 'Scegli uno: non vede più le sue carte finché non pesca.', 'blocca'],
@@ -60,7 +60,7 @@ const CARTE = {
   vetrina: ['In vetrina', 'Scegli uno: una sua carta a caso resta scoperta per tutti.', 'blocca'],
   cane: ['Il cane', 'Chi ha l\'altro cane deve usare la camomilla, o è fuori.', 'blocca'],
   cestino: ['Cestino', 'Sei carte di scorta: chi ti ruba prende da lì, non dalle tue.', 'salva'],
-  copione: ['Copia', 'Fa la stessa cosa dell\'ultima carta giocata.', 'ruba'],
+  copione: ['Copia', 'Fa la stessa cosa dell\'ultima carta giocata. O fa coppia con un dolce.', 'ruba'],
   litigio: ['Lite tra zie', 'Tu e un altro: uno prende la zia buona, l\'altro la zia cattiva.', 'blocca'],
   moneta: ['Testa o croce', 'Tu o un altro, a sorte, pesca una carta in più.', 'blocca'],
   corno: ['Cornetto', 'Per tre turni vedi sempre la prossima carta.', 'guarda'],
@@ -78,6 +78,17 @@ const CARTE = {
 };
 // quante di ogni tipo, come nella scatola
 const BASE = { piedi: 4, spinta: 4, piacere: 4, mescola: 4, sbircia: 5, silenzio: 5, biscotto: 4, torta: 4, gelato: 4, ciambella: 4, caramella: 4 };
+// I mazzi: la scatola classica e le quattro che si giocano anche da sole (hanno il nome dell'espansione), da 2 a 5 persone. Le quantità sono quelle
+// contate sui fogli delle regole (docs/espansioni.md), tranne Malocchio e fortuna, che non le dice: lì sono nostre. Nonne e camomille le mette il gioco
+const MAZZI = {
+  classico: ['Peschi, e speri', BASE],
+  ritorno: ['Chi è fuori tiene le carte, e la minestra lo fa rientrare', { spinta: 2, tifo: 3, silenzio: 5, piedi: 3, basta: 2, sbircia: 4, mescolaora: 2, merenda: 2, copione: 3, restituite: 1, piacere: 3, scava: 4, occhio: 2, biscotto: 4, torta: 4, gelato: 4, ciambella: 4 }],
+  zie: ['Una zia vale qualsiasi carta, l\'altra ti manda fuori', { litigio: 3, spinta: 2, indica: 2, piacere: 4, sopra: 2, svela: 3, mescola: 2, silenzio: 5, biscotto: 4, torta: 4, gelato: 4, ciambella: 4, misto: 4 }],
+  ciabatta: ['Il più cattivo: si ruba e si attacca di continuo', { sistemaora: 4, insieme: 2, scopri: 4, scegli: 4, silenzio: 6, trappola: 4, mescola: 3, spinta: 4, contro: 4, biscotto: 5, torta: 5, gelato: 5, ciambella: 5 }],
+  fortuna: ['Carte che durano tre turni. A ogni partita se ne aggiunge una', { piedi: 4, spinta: 4, piacere: 4, mescola: 3, sbircia: 2, silenzio: 5, occhiata: 4, biscotto: 4, torta: 4, gelato: 4, ciambella: 4 }]
+};
+// Chi esce torna in 2: solo le carte con la zampa. In 3 solo le altre
+const ZAMPA = { spinta: 2, silenzio: 2, piedi: 1, basta: 1, sbircia: 2, mescolaora: 1, copione: 1, piacere: 1, scava: 2, occhio: 1, biscotto: 2, torta: 2, gelato: 2, ciambella: 2 };
 // chiave: nome, cosa cambia, le carte in più
 const ESPANSIONI = {
   nonno: ['Arriva il nonno', 'Una nonna diventa il nonno: la seconda volta non c\'è camomilla che tenga. Aggiunge una persona', { sistema: 4, fondo: 4, misto: 4, giro: 4, indica: 3 }],
@@ -87,7 +98,7 @@ const ESPANSIONI = {
   zie: ['Le due zie', 'Una zia vale qualsiasi carta, l\'altra ti manda fuori', { litigio: 3, sopra: 2, svela: 3, misto: 4, indica: 2 }],
   bassi: ['Colpi bassi', 'Turni in più, carte sepolte, nonne spostate', { basta: 2, sistema: 3, contro: 4, tesoro: 1, lascia: 1 }],
   notte: ['Di notte', 'Si guarda sotto, si blocca e si pesca a occhi chiusi', { guardafondo: 2, dove: 1, sorte: 1, fondo: 2, mescola: 1, quattro: 4 }],
-  ciabatta: ['La ciabatta', 'Chi ce l\'ha la passa a un altro e gli ruba una carta', { trappola: 2, insieme: 2, scopri: 3, scegli: 3, contro: 3, sistemaora: 2 }],
+  ciabatta: ['La ciabatta', 'Chi ce l\'ha la passa a un altro e gli ruba una carta', { trappola: 4, insieme: 2, scopri: 4, scegli: 4, contro: 4, sistemaora: 4 }],
   fortuna: ['Malocchio e fortuna', 'Carte che durano tre turni. A ogni partita se ne aggiunge una', { occhiata: 3 }],
   rare: ['Carte rare', 'Finte, monete, dispetti e un radar', { indica3: 2, dispetto: 2, rovescia: 1, radar: 1, finta: 1, tasca: 4, moneta: 2, mano: 2 }]
 };
@@ -177,5 +188,5 @@ Object.assign(D, {
   sbircia5: bollo('sbircia', 5), sistema5: bollo('sistema', 5), occhiata: bollo('sbircia', 1), guardafondo: bollo('sbircia', '↓'), indica3: bollo('indica', 3), contro: bollo('giro', 2), finta: bollo('mescola', '?'),
   sistemaora: lampo('sistema'), mescolaora: lampo('mescola')
 });
-T.data.nonna = { TIPI, CARTE, BASE, ESPANSIONI, BUSTE, DISEGNI: Object.fromEntries(Object.entries(D).map(([k, d]) => [k, svg(d)])) };
+T.data.nonna = { TIPI, CARTE, BASE, MAZZI, ZAMPA, ESPANSIONI, BUSTE, DISEGNI: Object.fromEntries(Object.entries(D).map(([k, d]) => [k, svg(d)])) };
 }

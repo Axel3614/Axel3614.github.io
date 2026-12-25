@@ -4,6 +4,7 @@
 {
 T.data.veri = {
   nonna: ['Exploding Kittens', { nonno: 'Imploding Kittens', armadio: 'Streaking Kittens', cane: 'Barking Kittens', ritorno: 'Zombie Kittens', zie: 'Good vs. Evil', bassi: 'Aggro', notte: 'Creepy', ciabatta: 'Rage Mode', fortuna: 'Curse You!', rare: 'carte omaggio' }],
+  punta: ['Exploding Kittens: The Board Game'],
   ultima: ['UNO', { pieta: 'UNO No Mercy', pieta2: 'No Mercy + espansione', facce: 'UNO Flip', jolly: 'UNO All Wild', spara: 'UNO Attack', fulmini: 'UNO Flex', festa: 'UNO Party', sfide: 'UNO Dare', ruota: 'UNO Spin', mucchi: 'UNO Triple Play', torri: 'UNO Power Grab', pieta3: 'No Mercy Attack', coppie: 'UNO Teams', bugie: 'Liar\'s UNO', nomi: 'UNO Remix', parenti: 'UNO Elite', scelti: 'Elite, modo Draft', nemici: 'UNO Frenemies', rimbalzi: 'UNO Reverse', pila: 'UNO Stack', scambi: 'UNO Swap', corsa: 'UNO Speed', casa: 'UNO House Rules' }],
   zero: ['UNO Zero'], ultimedue: ['DOS'], torneo: ['UNO Championship Series'],
   polpette: ['BANG!', { doppia: 'Dodge City', serata: 'High Noon', scena: 'A Fistful of Cards', buio: 'Valley of Shadows', negozio: 'Gold Rush', ombre: 'Gold Rush', show: 'Wild West Show', pile: 'Armed & Dangerous', treno: 'Great Train Robbery', leggende: 'Legends' }],
