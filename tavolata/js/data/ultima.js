@@ -135,7 +135,11 @@ const CARTE = {
   jé: ['+4', 'Quattro a', 'Va sempre: scegli il colore, e ne pesca quattro chi ha il nome sulla carta. Se hai il colore di prima è un bluff!'],
   jì: ['✏️', 'Una tacca in più', 'Aggiungi una tacca a un Più a tacche. Poi questa si butta.'],
   jò: ['✏️', 'Un nome sul +2', 'Aggiungi un secondo nome a un «Due a». Poi questa si butta.'],
-  jù: ['✏️', 'Un nome sul +4', 'Aggiungi un secondo nome a un «Quattro a». Poi questa si butta.']
+  jù: ['✏️', 'Un nome sul +4', 'Aggiungi un secondo nome a un «Quattro a». Poi questa si butta.'],
+  // Coi parenti
+  q: ['📞', 'Richiama', 'Un parente che hai già chiamato torna nel tuo mazzetto.'],
+  'j=': ['⭐', 'Jolly parente', 'Va sempre: scegli il colore, e puoi chiamare un parente di quel colore.'],
+  jè: ['📞', 'Richiama 3', 'Va sempre. Fino a tre parenti che hai già chiamato tornano nel tuo mazzetto.']
 };
 // i bollini sulle carte coi numeri
 const BOLLINI = {
@@ -144,6 +148,7 @@ const BOLLINI = {
   '^': ['⏩', 'Più veloci', 'Da adesso si gioca una carta in più per turno.'],
   '»': ['🔁', 'Una a testa', 'Tu e chi gioca con te vi passate una carta a testa.'],
   '?': ['🤥', 'Coperta', 'La giochi coperta e dici cos\'è: puoi mentire. Chi non ci crede ti scopre.'],
+  '=': ['⭐', 'Stella', 'Puoi chiamare uno dei tuoi parenti in tavola, se è dello stesso colore.'],
   '°': ['📜', 'Inventa una regola', 'Inventi una regola per questo numero: da adesso vale per tutti.'],
   1: ['🔴', 'Torre rossa', 'Prendi la torre rossa: contro i Pesca 1.'],
   2: ['🔵', 'Torre blu', 'Prendi la torre blu: contro i Pesca 2.'],
@@ -176,6 +181,7 @@ const MAZZI = {
   torri: ['Quattro torri', 'Le torri ti proteggono, e si rubano. Chi le ha tutte resta con una carta', 6, [...tutti('56789' + '12345' + 'uu++SSGO'), ...bollo('1234', (k, i) => i + 1), ...bollo('6789', (k, i) => i + 1), ...jolly({ Z: 4, 4: 4 })]],
   coppie: ['A coppie', 'Giocate in due contro due: si vince solo quando avete finito le carte tutti e due', 8, [...tutti('1234566778899+' + '+SSGG'), ...bollo('12345', '»'), ...jolly({ C: 4, A: 8, g: 4 })], [4, 6, 8]],
   bugie: ['Bugie', 'Metà delle carte si gioca coperta: dici cos\'è, e puoi mentire', 6, [...tutti('0123456789'), ...bollo('0123456789++SSGG', '?'), ...jolly({ '4?': 2, '%': 6 })]],
+  parenti: ['Coi parenti', 'Ognuno ha otto parenti pronti a dargli una mano: li chiami con le carte che hanno la stella', 7, [...tutti('0123345566789qqq'), ...bollo('124789', '='), ...jolly({ '=': 18, è: 6 })]],
   nomi: ['Coi nomi', 'A ogni mano scrivete i vostri nomi su carte nuove, e il mazzo diventa vostro', 6, [...tutti('123456789SGG'), ...bollo('M', '#1'), ...jolly({ C: 4 })], [3, 4, 5, 6]]
 };
 // le aggiunte: nome, in una riga, le carte (o niente, se è solo una regola)
@@ -190,6 +196,7 @@ const AGGIUNTE = {
   pila: ['Pila', 'Carte fatte per rispondere a chi ti fa pescare', [...tutti('PQ'), ...jolly({ 3: 4, N: 4 })]],
   scambi: ['Scambi', 'Le carte cambiano mano di continuo', [...tutti('sn'), ...jolly({ F: 4, o: 4 })]],
   sorprese: ['Regole a sorpresa', 'A ogni mano valgono due regole diverse, pescate a caso tra dodici'],
+  scelti: ['Parenti a scelta', 'Solo col mazzo «Coi parenti»: prima di giocare ve li scegliete, uno alla volta'],
   corsa: ['Di corsa', 'Si giocano due, tre, quattro carte per turno', [...['l1', 'l2', 'l3', 'r3', 'r4', 'r5', 'b5', 'b6', 'b7', 'v7', 'v8', 'v9'].map(c => c + '^'), ...jolly({ v: 4 })]],
   casa: ['Regole di casa', 'Inventate una regola per un numero: chi la sbaglia pesca', [...bollo('12345', '°'), ...jolly({ I: 4 })]],
   speciali: ['Jolly speciali', 'Venti jolly tutti diversi', jolly({ 0: 1, 1: 1, j: 1, 5: 1, 7: 1, 9: 1, b: 1, c: 1, x: 1, f: 1, h: 1, k: 1, q: 1, r: 1, z: 1, u: 1, w: 1, y: 1, E: 1, o: 1 })]
@@ -206,6 +213,43 @@ const RUOTA = {
   guerra: ['⚔️', 'Guerra', 'Chi ha il numero più alto butta quella carta'],
   urlo: ['📣', 'Il primo che urla', 'Il primo che urla «Ultima!» butta una carta']
 };
+// Coi parenti: il segno di quello che sanno fare, e com'è detto (al prossimo; ! a chi vuoi; * a tutti gli altri)
+const POTERI = {
+  '+': ['+', 'Il prossimo pesca', 'Chi vuoi tu pesca', 'Tutti gli altri pescano'],
+  S: ['✋', 'Il prossimo salta il turno', 'Chi vuoi tu salta il turno', 'Saltano tutti gli altri'],
+  G: ['⇄', 'Si gira al contrario'],
+  A: ['💪', 'Giochi ancora tu'],
+  o: ['👀', '', 'Guardi le carte di chi vuoi'],
+  s: ['🔁', '', 'Prendi una carta a caso a chi vuoi, e gliene dai una'],
+  M: ['🤝', '', 'Scambi tutte le carte con chi vuoi'],
+  C: ['🧹', 'Butti tutte le tue carte del suo colore'],
+  b: ['🗑️', 'Il prossimo butta una carta', 'Chi vuoi tu butta una carta', 'Tutti gli altri buttano una carta'],
+  c: ['♻️', 'Riprendi in mano una carta già giocata'],
+  B: ['🚪', 'Il prossimo manda via un suo parente', 'Chi vuoi tu manda via un suo parente', 'Tutti gli altri mandano via un parente'],
+  r: ['📞', 'Richiami un parente che era andato via'],
+  X: ['🔒', 'Blocchi un parente di un altro, finché non tocca di nuovo a te'],
+  '?': ['🔮', '', 'Guardi il prossimo parente di chi vuoi, e puoi mandarlo in fondo']
+};
+// i parenti (nella scatola sono 56 più 4 speciali; quali poteri ha ognuno è nostro): nome, disegno, colori, poteri uno dopo l'altro
+const PARENTI = [
+  ['Nonna Pina', '👵', 'r', ['+3*']], ['Zio Franco', '👨', 'r', ['+2!', '+2!']], ['Zia Carmela', '👩', 'r', ['+2', 'S']], ['Cugino Nando', '👦', 'r', ['+3']],
+  ['La suocera', '👵', 'r', ['S*']], ['Il cognato', '🧔', 'r', ['s!']], ['Nonno Gino', '👴', 'r', ['G', '+1']], ['Zia Rosetta', '👩', 'r', ['o!', '+1!']],
+  ['Il nipotino', '👶', 'r', ['A']], ['Debora', '👧', 'r', ['C']], ['Il prozio', '👴', 'r', ['B*']], ['Zio Totò', '👨', 'r', ['X', 'S']],
+  ['La nuora', '👱', 'r', ['r', 'A']], ['Il gatto', '🐱', 'r', ['?!', '+2']],
+  ['Zia Assunta', '👩', 'l', ['+1*', 'A']], ['Zio Peppe', '👨', 'l', ['+2!', 'S!']], ['Zia Ines', '👵', 'l', ['b', 'A']], ['Cugino Ciro', '👦', 'l', ['G', 'S']],
+  ['Il suocero', '👴', 'l', ['M!']], ['La cognata', '👩', 'l', ['+2', '+1!']], ['Nonno Ugo', '👴', 'l', ['c', 'A']], ['Zia Mimma', '👱', 'l', ['S!', 'o!']],
+  ['Il cuginetto', '👶', 'l', ['+3!']], ['Sabrina', '👧', 'l', ['s!', 'A']], ['La prozia', '👵', 'l', ['C']], ['Zio Carlo', '👨', 'l', ['B!', '+2']],
+  ['Il genero', '🧔', 'l', ['X', 'A']], ['Il cane', '🐶', 'l', ['r', '+2']],
+  ['Nonna Teresa', '👵', 'v', ['S*']], ['Zio Mario', '🧔', 'v', ['+2', 'G']], ['Zia Pinuccia', '👩', 'v', ['+2*']], ['Cugino Salvo', '👦', 'v', ['S', 'S']],
+  ['La madrina', '👸', 'v', ['M!']], ['Il padrino', '🎩', 'v', ['+3!', 'o!']], ['Nonno Berto', '👴', 'v', ['r', '+1!']], ['Zia Lella', '👱', 'v', ['?!', 'S']],
+  ['La nipotina', '👶', 'v', ['b*', 'A']], ['Martina', '👧', 'v', ['s!', '+1!']], ['Il bisnonno', '👴', 'v', ['C']], ['Zio Renato', '👨', 'v', ['B', 'S']],
+  ['La sposa', '👰', 'v', ['X', '+2']], ['Il pappagallo', '🐦', 'v', ['o!', 'A']],
+  ['Nonna Ada', '👵', 'b', ['+2', 'A']], ['Zio Sandro', '👨', 'b', ['+3']], ['Zia Franca', '👩', 'b', ['S!', '+1']], ['Cugino Luca', '👦', 'b', ['G', '+2!']],
+  ['Lo sposo', '🎩', 'b', ['M!']], ['La bisnonna', '👵', 'b', ['+1*', 'G']], ['Nonno Elio', '👴', 'b', ['C']], ['Zia Nunzia', '👱', 'b', ['+1!', '+1!', '+1!']],
+  ['Il gemello', '👦', 'b', ['A', '?!']], ['La gemella', '👧', 'b', ['s!', 'S!']], ['Fabio', '🧔', 'b', ['c', '+2']], ['Zio Aldo', '👨', 'b', ['B!', 'B!']],
+  ['La babysitter', '👩', 'b', ['X', 'o!']], ['Il pesce rosso', '🐟', 'b', ['r', 'S']],
+  ['Zio d\'America', '🤠', 'vb', ['+3!', 'A']], ['La zia ricca', '👑', 'rl', ['+2*', 'S']], ['La vicina', '☕', 'rlvb', ['o!', 's!', 'A']], ['Cugino DJ', '🎧', 'rlvb', ['+2!', 'S*']]
+];
 const TORRI = [['🔴', 'rossa', 'Pesca 1'], ['🔵', 'blu', 'Pesca 2'], ['🟢', 'verde', 'Pesca 4'], ['🟡', 'gialla', 'Stop']];
 // le dodici regole a sorpresa (le usa anche il torneo, torneo.js): numero o segno della carta (n: tutti i numeri) → nome, cosa fa,
 // disegno, e com'è detto quando si tocca la carta
@@ -223,7 +267,7 @@ const SORPRESE = {
   j4: ['Quattro da dividere', 'Col Pesca 4 dai due carte a testa a due persone, o quattro a una. Non salta nessuno', '🎯', 'le dividi tra due persone o le dai tutte a una, e non salta nessuno'],
   n: ['Tutti i gemelli', 'Giochi un numero? Butti insieme tutte le tue carte con quel numero', '👯', 'puoi buttare insieme tutte quelle con lo stesso numero']
 };
-T.data.ultima = { COLORI, CARTE, BOLLINI, MAZZI, BUIO, DASCRIVERE, AGGIUNTE, RUOTA, TORRI, SORPRESE };
+T.data.ultima = { COLORI, CARTE, BOLLINI, MAZZI, BUIO, DASCRIVERE, AGGIUNTE, RUOTA, TORRI, SORPRESE, POTERI, PARENTI };
 // Sfide: brevi, da fare seduti a tavola
 T.data.sfidine = T.righe(`
 Imita una gallina per cinque secondi

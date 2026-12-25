@@ -90,6 +90,11 @@ body{font-size:18px}
 .qz-presa .tv-spiega,.ud-banco .tv-log{font-size:21px}
 .ud-banco{grid-template-columns:92px minmax(0,1fr)}
 .ud-banco .tv-mazzo{width:88px}
+.ut-p i{width:42px;height:42px;font-size:30px;line-height:42px}
+.ut-p em{font-size:23px;gap:0 12px}
+.ut-p em small{font-size:17px}
+.ut-p b{font-size:19px;padding:5px 2px 6px}
+.ut-parenti~.ut-mano.poche .ut{--w:84px}
 .ud-fila .ut{--w:98px}
 .ud-fila.tante .ut{--w:84px}
 .ud-fila.tantissime .ut{--w:72px}

@@ -690,6 +690,27 @@ label.row{cursor:pointer}
 .ud-piu{display:flex;gap:4px}
 .ud-piu .ut{--w:42px}
 .ut-sq0{--sq:var(--coral)}.ut-sq1{--sq:var(--sky)}.ut-sq2{--sq:var(--mint)}.ut-sq3{--sq:var(--lilac)}
+/* Coi parenti: i tre in tavola, e l'elenco da cui si sceglie */
+.ut-parenti{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ut-parenti>span{border-radius:12px;border:2px dashed #ffffff40}
+.ut-p{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 3px;padding:4px 0 0;border-radius:12px;border:2px solid #fff8ef;background:var(--uc);overflow:hidden;color:var(--wine)}
+.ut-p i{width:29px;height:29px;margin:0 0 3px 4px;border-radius:99px;background:#fff8ef;font:400 21px/29px var(--f2);font-style:normal;text-align:center}
+.ut-p em{display:flex;flex-wrap:wrap;justify-content:center;gap:0 5px;padding-right:4px;font:700 17px/1.2 var(--f1);color:#fff;-webkit-text-stroke:3px var(--wine);paint-order:stroke fill}
+.ut-p b{grid-column:1/-1;align-self:end;padding:3px 2px 4px;background:#fff8ef;font:700 15px/1.05 var(--f1);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ut-p em small{font:700 14px/1.4 var(--f2);-webkit-text-stroke:0;padding:0 5px;border-radius:99px;background:var(--wine);color:#fff}
+.tv-gente .ut-fam{padding:0;background:none}
+.ut-fam button{padding:5px 11px;border-radius:99px;background:var(--viola);color:#fff;font:700 16px/1.2 var(--f1)}
+.ut-p.ferma{filter:brightness(.6) saturate(.6)}
+.ut-scelti{display:grid;gap:8px}
+.ut-scelti button{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 14px 8px 0;border-radius:16px;background:linear-gradient(var(--bg2),var(--bg2)) no-repeat 58px 0,var(--uc);overflow:hidden;font:700 16px/1.25 var(--f2);text-align:left}
+.ut-scelti i{flex:none;width:44px;height:44px;margin:0 7px;border-radius:99px;background:#fff8ef;font:400 30px/44px var(--f2);font-style:normal;text-align:center}
+.ut-scelti span>b:first-child{display:block;font:700 20px/1.15 var(--f1);color:var(--lemon)}
+.ut-scelti small{font:700 16px/1 var(--f2);color:inherit}
+.ut-scelti [aria-pressed=true]{outline:4px solid var(--lemon);outline-offset:-1px}
+.ut-di{margin:0;font:700 16px/1.35 var(--f2)}
+#sheet .ut-di{margin:14px 0 8px}
+.ut-di b{color:var(--lemon);font:700 19px/1.2 var(--f1)}
+.ut-parenti~.ut-mano.poche .ut{--w:min(58px,16vw)}
 .btn.ut-rosso{min-height:96px;border-radius:99px;touch-action:none}
 .ut-rosso::before{background:var(--wine)}
 .tardi{animation:tardi 0s 2s both}

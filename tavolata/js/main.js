@@ -259,10 +259,10 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Ultima!</b> adesso è una famiglia: dentro ci sono <b>tre giochi nuovi</b>.',
-  '<b>Ultime due!</b>: due mucchi in mezzo, e due carte insieme si sommano. <b>Quasi zero</b>: carte coperte, e vince chi fa <b>meno punti</b>.',
-  '<b>Il torneo</b>, da 6 a 20: giocate a tavoli tutti insieme, e i migliori vanno in finale.',
-  'In Ultima! accendi le <b>regole a sorpresa</b>: due diverse a ogni mano.'
+  'In <b>Ultima!</b> c\'è un mazzo nuovo, <b>Coi parenti</b>: Nonna Pina, Zio Franco e la suocera giocano con voi.',
+  'Ne avete <b>otto a testa</b>. Li chiami con le carte che hanno la stella ⭐, e ognuno fa una cosa diversa.',
+  'Accendi <b>Parenti a scelta</b>, e prima di giocare ve li scegliete uno alla volta.',
+  'E da ieri ci sono <b>Quasi zero</b>, <b>Ultime due!</b> e <b>Il torneo</b>: se non li avete visti, sono dentro Ultima!.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
 const NUOVI = ['ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];
