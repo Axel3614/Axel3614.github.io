@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.54.0';
+T.versione = '0.55.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -455,7 +455,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') T.closeSheet
 // il tasto indietro del telefono e del browser: aprire un gioco (o i
 // giocatori) è un passo nella cronologia, quindi indietro torna alla home
 // invece di uscire dall'app o dal sito; il ← dell'app fa lo stesso.
-T.dentro = () => { if (!(history.state && history.state.tavolata)) history.pushState({ tavolata: 'pagina' }, ''); };
+// chiuso un foglio, il browser rimetterebbe la pagina dov'era prima: ma intanto può essere un'altra schermata. Nella
+// home invece va bene: si torna al gioco che si guardava
+T.dentro = () => { if (!(history.state && history.state.tavolata)) history.pushState({ tavolata: 'pagina' }, ''); history.scrollRestoration = 'manual'; };
 // T.inCorso: il gioco è a metà partita. Allora indietro non butta via niente: la
 // partita resta viva e nascosta (T.pausa) e dalla home si riprende. Lo stesso con
 // una stanza aperta, per chi apre e per chi entra (l'utente, 2026-12-21).

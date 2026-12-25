@@ -259,9 +259,10 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Pirati in piscina</b>, gioco nuovo da 4 a 8: gavettoni, gonfiabili e ruoli segreti. È dentro <b>Guerra di polpette</b>.',
-  'Un <b>cocomero gigante</b> galleggia in mezzo: i Gialli lo vogliono da una parte, i Blu dall\'altra, e i pirati al centro.',
-  'Se ti sgonfi <b>non esci</b>: scegli un altro gonfiabile e continui.'
+  '<b>Ultima!</b> ha quattro mazzi nuovi: adesso sono <b>sedici</b>.',
+  '<b>A coppie</b>, in 4, 6 o 8: vi passate le carte e si vince in due. <b>Pietà a raffica</b>: tieni premuto il tasto rosso e spera.',
+  '<b>Bugie</b>: metti giù una carta coperta e dici cos\'è. <b>Coi nomi</b>: i vostri nomi finiscono sulle carte.',
+  '<b>Pirati in piscina</b>, gioco nuovo da 4 a 8, dentro <b>Guerra di polpette</b>: gavettoni, gonfiabili e ruoli segreti.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
 const NUOVI = ['pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];

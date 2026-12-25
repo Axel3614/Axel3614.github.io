@@ -338,7 +338,9 @@ T.rete.apri = (g, min, poi) => {
       // le squadre in una riga, come le coppie: «Anna e Carla contro Bruno e Dario»
       const e = x => x.length > 1 ? `${x.slice(0, -1).join(', ')} e ${x[x.length - 1]}` : x.join('');
       const sq = (coppie() || g.alterni && !pochi) && [0, 1].map(q => `<b>${e(f.filter((_, i) => i % 2 === q).map(nome))}</b>`).join(' contro ');
-      el.querySelector('#quanti').innerHTML = (sq || `Dentro: <b>${l.length}</b>${l.length < min ? ` · ne servono almeno ${min}` : l.length > g.max ? ` · questo gioco è fino a ${g.max}: fate due stanze` : ''}`)
+      // a coppie, ognuno con chi gli sta di fronte (g.coppie: in Ultima! dipende dal mazzo)
+      const m = l.length / 2, due = g.coppie && g.coppie(l.length) && f.slice(0, m).map((x, i) => `<b>${e([x, f[i + m]].map(nome))}</b>`).join(' contro ');
+      el.querySelector('#quanti').innerHTML = (sq || due || `Dentro: <b>${l.length}</b>${l.length < min ? ` · ne servono almeno ${min}` : l.length > g.max ? ` · questo gioco è fino a ${g.max}: fate due stanze` : ''}`)
         + (l.length > 1 ? '<br>Tocca due nomi per scambiarli di posto' : '');
       via.disabled = pochi;
     };

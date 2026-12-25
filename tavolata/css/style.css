@@ -581,6 +581,18 @@ label.row{cursor:pointer}
 .ut-colori .c-l{color:var(--wine)}
 .ut-colori svg{width:36px}
 .res li.una{box-shadow:0 0 0 3px var(--coral)}
+/* 0.55.0: il nome scritto sulla carta, la carta coperta, le coppie, il tasto rosso */
+.ut-mano:not(.poche) .ut u.nm{display:grid;font-size:calc(var(--w)*.2)}
+.ut u.nm{overflow:hidden;white-space:nowrap;color:var(--red);font-size:calc(var(--w)*.21);line-height:1.05}
+.ut:has(.nm span+span) b{margin-top:10%!important}
+.ut-pila .ut-col{flex:none;white-space:nowrap;font-size:22px}
+.ut-coperta{flex:none;width:58px;height:82px;border-radius:10px;border:3px solid #fff8ef;background:var(--viola);padding:14px 5px;align-content:center}
+.ut-coperta svg{display:block;width:100%}
+.ut-pila p b{font-size:24px}
+.tv-gente [class*=ut-sq]{border-left:7px solid var(--sq)}
+.ut-sq0{--sq:var(--coral)}.ut-sq1{--sq:var(--sky)}.ut-sq2{--sq:var(--mint)}.ut-sq3{--sq:var(--lilac)}
+.btn.ut-rosso{min-height:96px;border-radius:99px;touch-action:none}
+.ut-rosso::before{background:var(--wine)}
 .tardi{animation:tardi 0s 2s both}
 @keyframes tardi{from{visibility:hidden}to{visibility:visible}}
 /* chi comincia: i cerchi sotto le dita */

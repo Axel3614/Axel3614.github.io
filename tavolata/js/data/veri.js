@@ -4,7 +4,7 @@
 {
 T.data.veri = {
   nonna: ['Exploding Kittens', { nonno: 'Imploding Kittens', armadio: 'Streaking Kittens', cane: 'Barking Kittens', ritorno: 'Zombie Kittens', zie: 'Good vs. Evil', bassi: 'Aggro', notte: 'Creepy', ciabatta: 'Rage Mode', fortuna: 'Curse You!', rare: 'carte omaggio' }],
-  ultima: ['UNO', { pieta: 'UNO No Mercy', pieta2: 'No Mercy + espansione', facce: 'UNO Flip', jolly: 'UNO All Wild', spara: 'UNO Attack', fulmini: 'UNO Flex', festa: 'UNO Party', sfide: 'UNO Dare', ruota: 'UNO Spin', mucchi: 'UNO Triple Play', torri: 'UNO Power Grab', nemici: 'UNO Frenemies', rimbalzi: 'UNO Reverse', pila: 'UNO Stack', scambi: 'UNO Swap', corsa: 'UNO Speed', casa: 'UNO House Rules' }],
+  ultima: ['UNO', { pieta: 'UNO No Mercy', pieta2: 'No Mercy + espansione', facce: 'UNO Flip', jolly: 'UNO All Wild', spara: 'UNO Attack', fulmini: 'UNO Flex', festa: 'UNO Party', sfide: 'UNO Dare', ruota: 'UNO Spin', mucchi: 'UNO Triple Play', torri: 'UNO Power Grab', pieta3: 'No Mercy Attack', coppie: 'UNO Teams', bugie: 'Liar\'s UNO', nomi: 'UNO Remix', nemici: 'UNO Frenemies', rimbalzi: 'UNO Reverse', pila: 'UNO Stack', scambi: 'UNO Swap', corsa: 'UNO Speed', casa: 'UNO House Rules' }],
   polpette: ['BANG!', { doppia: 'Dodge City', serata: 'High Noon', scena: 'A Fistful of Cards', buio: 'Valley of Shadows', negozio: 'Gold Rush', ombre: 'Gold Rush', show: 'Wild West Show', pile: 'Armed & Dangerous', treno: 'Great Train Robbery', leggende: 'Legends' }],
   poldadi: ['BANG! The Dice Game', { truccati: 'Old Saloon', speciali: 'Old Saloon', fantasma: 'Old Saloon', sfide: 'Undead or Alive', zombi: 'Undead or Alive', eredita: 'Undead or Alive', nostri: 'The Brave Four' }],
   cuscini: ['Samurai Sword', { notte: 'Rising Sun' }],
