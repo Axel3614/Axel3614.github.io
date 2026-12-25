@@ -16,6 +16,7 @@
 //   salva(st): se il gioco si salva da solo e propone lui «Continua la partita» (Oca)
 //   effetto(el, st, j): dopo ogni stato nuovo, anche quando cambiano solo i pezzi vivi (il segno verde, i punti che girano)
 //   aggiungi(st, nome): chi arriva a partita avviata (se manca, aspetta la prossima)
+//   qui(st, j) → { tocca, fase, suono } di chi guarda, se non è uguale per tutti (più tavoli insieme, torneo.js)
 //   righe(c), leggi(), sotto, chiave: le impostazioni; cosa: cosa fanno gli altri dal loro telefono
 // Chi apre tiene lo stato: lo manda a tutti (a/g_0…, n cresce) e riceve i tocchi (a/h<posto>_…).
 // Regole del database invariate.
@@ -76,12 +77,12 @@ const rotola = st => {
   if (prima.r === st.r) l.forEach((b, k) => { if (prima.v[k] !== undefined && prima.v[k] !== v[k]) { b.innerHTML = T.odo(v[k], prima.v[k]); T.roll(b); setTimeout(() => { b.textContent = v[k]; }, 950); } });
 };
 const disegna = (g, st, j, capo, manda, sopra) => {
-  const nuovo = !ora || ora.g !== g || ora.era.r !== st.r || ora.era.n !== st.n, prima = ora;
+  const nuovo = !ora || ora.g !== g || ora.era.r !== st.r || ora.era.n !== st.n, prima = ora, qui = g.qui ? g.qui(st, j) : st;
   // le carte coperte: a chi entra arrivano da sole in st.mio, chi apre le prende dal suo stato
   const [s, a = '', mount] = g.scena(g.privato && st.mio === undefined ? { ...st, mio: g.privato(st, j) } : st, j, capo), [html, vivi] = spoglia(`${s}<hr>${a}`);
-  if (nuovo && st.suono && SUONI[st.suono]) SUONI[st.suono]();
-  if (nuovo && j !== null && !st.finita && st.tocca === j && !(prima && prima.era.r === st.r && prima.era.tocca === j)) { T.buzz([60, 40, 60]); T.tone(660, .1); }
-  ora = { g, st, j, html, vivi, era: { r: st.r, n: st.n, fase: st.fase, tocca: st.tocca } };
+  if (nuovo && qui.suono && SUONI[qui.suono]) SUONI[qui.suono]();
+  if (nuovo && j !== null && !st.finita && qui.tocca === j && !(prima && prima.era.r === st.r && prima.era.tocca === j)) { T.buzz([60, 40, 60]); T.tone(660, .1); }
+  ora = { g, st, j, html, vivi, era: { r: st.r, n: st.n, fase: qui.fase, tocca: qui.tocca } };
   if (prima && prima.html === html && prima.j === j && app.querySelector('#scena')) {
     app.querySelectorAll('[data-vivo]').forEach((x, k) => { if (prima.vivi[k] !== vivi[k]) x.innerHTML = vivi[k]; });
     app.querySelectorAll('[data-fermo]').forEach(b => { b.disabled = false; b.removeAttribute('data-fermo'); });
@@ -89,7 +90,7 @@ const disegna = (g, st, j, capo, manda, sopra) => {
     return;
   }
   // la stessa schermata che si aggiorna (un amico ha risposto): resta dove uno era sceso, se no torna su da sola
-  const y = prima && prima.g === g && prima.era.r === st.r && prima.era.fase === st.fase && prima.era.tocca === st.tocca ? scrollY : 0;
+  const y = prima && prima.g === g && prima.era.r === st.r && prima.era.fase === qui.fase && prima.era.tocca === qui.tocca ? scrollY : 0;
   T.view(T.screen(g.name, s, a + '<i hidden id="scena"></i>'), el => {
     if (y) scrollTo(0, y);
     const tocca = (x, zitto) => { if (!zitto) T.buzz(15); manda(x); };   // zitto: la torre, dove la vibrazione conta come mano che trema
@@ -221,7 +222,7 @@ const palco = (g, st, ids, stanza) => {
     viste[j] = z.n;
     let m = null;
     try { m = pulito(t); } catch (e) {}
-    if (!Array.isArray(m) || m[0] !== st.r || !['string', 'object'].includes(typeof m[2]) || !m[2]) return;
+    if (!Array.isArray(m) || m[0] !== st.r || !['string', 'object'].includes(typeof m[2]) || !m[2] || /^(salta|tempo)$/.test(m[2])) return;   // quelle due le dice solo chi apre
     if (m[1] === st.k) fai(j, m[2]); else mostra();   // un tocco vecchio: gli si rimanda com'è
   }));
   spegni = () => { vivo = false; stop(); g.arriva = null; };

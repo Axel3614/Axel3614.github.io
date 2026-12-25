@@ -189,6 +189,7 @@ const AGGIUNTE = {
   rimbalzi: ['Rimbalzi', 'Quello che ti tirano torna indietro', [...tutti('RK'), ...jolly({ P: 4, R: 4 })]],
   pila: ['Pila', 'Carte fatte per rispondere a chi ti fa pescare', [...tutti('PQ'), ...jolly({ 3: 4, N: 4 })]],
   scambi: ['Scambi', 'Le carte cambiano mano di continuo', [...tutti('sn'), ...jolly({ F: 4, o: 4 })]],
+  sorprese: ['Regole a sorpresa', 'A ogni mano valgono due regole diverse, pescate a caso tra dodici'],
   corsa: ['Di corsa', 'Si giocano due, tre, quattro carte per turno', [...['l1', 'l2', 'l3', 'r3', 'r4', 'r5', 'b5', 'b6', 'b7', 'v7', 'v8', 'v9'].map(c => c + '^'), ...jolly({ v: 4 })]],
   casa: ['Regole di casa', 'Inventate una regola per un numero: chi la sbaglia pesca', [...bollo('12345', '°'), ...jolly({ I: 4 })]],
   speciali: ['Jolly speciali', 'Venti jolly tutti diversi', jolly({ 0: 1, 1: 1, j: 1, 5: 1, 7: 1, 9: 1, b: 1, c: 1, x: 1, f: 1, h: 1, k: 1, q: 1, r: 1, z: 1, u: 1, w: 1, y: 1, E: 1, o: 1 })]
@@ -206,7 +207,23 @@ const RUOTA = {
   urlo: ['📣', 'Il primo che urla', 'Il primo che urla «Ultima!» butta una carta']
 };
 const TORRI = [['🔴', 'rossa', 'Pesca 1'], ['🔵', 'blu', 'Pesca 2'], ['🟢', 'verde', 'Pesca 4'], ['🟡', 'gialla', 'Stop']];
-T.data.ultima = { COLORI, CARTE, BOLLINI, MAZZI, BUIO, DASCRIVERE, AGGIUNTE, RUOTA, TORRI };
+// le dodici regole a sorpresa (le usa anche il torneo, torneo.js): numero o segno della carta (n: tutti i numeri) → nome, cosa fa,
+// disegno, e com'è detto quando si tocca la carta
+const SORPRESE = {
+  0: ['Giro di carte', 'Esce uno <b>0</b>: ognuno passa tutte le sue carte al vicino', '🔄', 'ognuno passa tutte le sue carte al vicino'],
+  1: ['Una per una', 'Con un <b>1</b> prendi una carta a caso a chi vuoi, e gliene dai una tua', '🤏', 'prendi una carta a caso a chi vuoi, e gliene dai una'],
+  2: ['Due pigliatutto', 'I <b>2</b> vanno sempre, e scegli il colore', '🃏', 'va sempre, e scegli il colore'],
+  4: ['Gomitate', 'Esce un <b>4</b>: chi sta di qua e di là da chi l\'ha giocato pesca una carta', '💪', 'chi ti sta accanto, di qua e di là, pesca una carta'],
+  5: ['Cinque al volo', 'Hai un <b>5</b> del colore in mezzo? Giocalo anche se non tocca a te', '⚡', 'se è del colore giusto va anche quando non tocca a te'],
+  6: ['Batti la mano', 'Esce un <b>6</b>: battete tutti, l\'ultimo pesca una carta', '✋', 'battete tutti, l\'ultimo pesca una carta'],
+  7: ['Scambio', 'Con un <b>7</b> scambi le carte con chi vuoi', '🔀', 'scambi le carte con chi vuoi'],
+  G: ['Inverti e pesca', 'Si gira, e il prossimo pesca anche una carta', '↩️', 'il prossimo pesca anche una carta'],
+  S: ['Stop doppio', 'Con uno Stop saltano in due', '✌️', 'saltano in due'],
+  '+': ['Pesca 3', 'Col Pesca 2 se ne pescano tre', '3️⃣', 'ne pesca tre'],
+  j4: ['Quattro da dividere', 'Col Pesca 4 dai due carte a testa a due persone, o quattro a una. Non salta nessuno', '🎯', 'le dividi tra due persone o le dai tutte a una, e non salta nessuno'],
+  n: ['Tutti i gemelli', 'Giochi un numero? Butti insieme tutte le tue carte con quel numero', '👯', 'puoi buttare insieme tutte quelle con lo stesso numero']
+};
+T.data.ultima = { COLORI, CARTE, BOLLINI, MAZZI, BUIO, DASCRIVERE, AGGIUNTE, RUOTA, TORRI, SORPRESE };
 // Sfide: brevi, da fare seduti a tavola
 T.data.sfidine = T.righe(`
 Imita una gallina per cinque secondi

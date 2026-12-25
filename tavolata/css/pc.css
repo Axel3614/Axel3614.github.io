@@ -75,6 +75,26 @@ body{font-size:18px}
 .pa-gente span{font-size:17px}
 .pa-gente b{font-size:20px}
 .otto-mano .oc{--w:76px}
+.qz-gr .ut{--w:min(78px,calc(660px/var(--n) - 14px))}
+.tn-tavoli .tn-fila i{display:inline}
+.duecol .qz-tasti{grid-template-columns:1fr;gap:14px}
+.qz-altri{gap:12px}
+.qz-altri figcaption{font-size:20px}
+.qz-altri i{width:34px;height:36px;font-size:22px}
+.qz-altri.tanti figure{padding:7px 9px 9px}
+.qz-altri.tanti figcaption{font-size:18px}
+.qz-altri.tanti div{gap:4px}
+.qz-altri.tanti div span{flex-basis:30px}
+.qz-altri.tanti i{height:25px;font-size:18px}
+.qz-altri.tanti~.qz-mie .ut{--w:min(56px,calc(660px/var(--n) - 14px))}
+.qz-presa .tv-spiega,.ud-banco .tv-log{font-size:21px}
+.ud-banco{grid-template-columns:92px minmax(0,1fr)}
+.ud-banco .tv-mazzo{width:88px}
+.ud-fila .ut{--w:98px}
+.ud-fila.tante .ut{--w:84px}
+.ud-fila.tantissime .ut{--w:72px}
+.ud-chi .tv-gente{gap:12px}
+.ud-chi~.ut-mano.poche .ut{--w:84px}
 #app:not(.duecol)>.stage:has(+.actions),#casa>.stage:has(+.actions){flex:none;margin-top:auto}
 #app:not(.duecol)>.stage+.actions,#casa>.stage+.actions{margin-bottom:auto;padding-bottom:32px}
 
