@@ -6,7 +6,7 @@ T.icon = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${d}</svg>`;
 // 2026-12-24: «anziché sovraffollare la home li raggrupperei in un solo gioco dove poi scegli la versione»)
 const GROUPS = [
   ['Bluff e indagini', [['Impostori', 'Uno di voi bluffa: trovatelo', ['impostore', 'falsario', 'spia', 'propimp']], 'lupi', 'occhiolino', 'psicologo', 'bugia', 'bugiardi']],
-  ['Come quelli in scatola', ['paese', ['Guerra di polpette', '(BANG!) Carte, dadi, cuscini o un duello', ['polpette', 'poldadi', 'cuscini', 'duello']], 'ultima', 'nonna', 'frasacce', 'torre']],
+  ['Come quelli in scatola', ['paese', ['Guerra di polpette', '(BANG!) Carte, dadi, cuscini, pirati o un duello', ['polpette', 'poldadi', 'cuscini', 'pirati', 'duello']], 'ultima', 'nonna', 'frasacce', 'torre']],
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa', 'quanti', 'firma', 'botta']],
   ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'proibita', 'cappello', 'sinono', 'impiccato', 'dizionario', 'lettere', 'testa', 'indizio', 'valigia', 'fortuna', 'biglietti', 'microfono']],
   ['Mimo, disegni e risate', [['Chi sono?', 'Con le domande, sulla fronte o mimando', ['indovina', 'chisono']], ['Disegni', 'Disegnate col dito, gli altri indovinano', ['disegno', 'catena']], 'canzoni', 'sasso', 'riflessi', 'delfino']],
@@ -259,15 +259,12 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '<b>Non svegliare la nonna</b> arriva a <b>12 persone</b>: le espansioni aggiungono giocatori, come nella scatola.',
-  'Quando chiudi una partita a metà, il tasto <b>Chiudila</b> adesso si vede.',
-  'Accanto al nome c\'è <b>il gioco vero</b>: Ultima! (UNO), Non svegliare la nonna (Exploding Kittens). Anche nelle espansioni.',
-  '<b>Le espansioni</b> si scelgono da caselle col disegno: ne tocchi una e ti dice cosa fa.',
-  'I giochi in scatola tornano al loro <b>numero di persone</b> vero. Siete in tanti? Ultima! con <b>Festa</b> va fino a 16.',
-  '<b>Nonne contro nipoti</b>, gioco nuovo in 2 o in 3: ciabatte contro gavettoni.'
+  '<b>Pirati in piscina</b>, gioco nuovo da 4 a 8: gavettoni, gonfiabili e ruoli segreti. È dentro <b>Guerra di polpette</b>.',
+  'Un <b>cocomero gigante</b> galleggia in mezzo: i Gialli lo vogliono da una parte, i Blu dall\'altra, e i pirati al centro.',
+  'Se ti sgonfi <b>non esci</b>: scegli un altro gonfiabile e continui.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
-const NUOVI = ['duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];
+const NUOVI = ['pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');
   if (vista === T.versione) return;

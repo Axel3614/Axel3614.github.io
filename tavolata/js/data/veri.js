@@ -8,6 +8,7 @@ T.data.veri = {
   polpette: ['BANG!', { doppia: 'Dodge City', serata: 'High Noon', scena: 'A Fistful of Cards', buio: 'Valley of Shadows', negozio: 'Gold Rush', ombre: 'Gold Rush', show: 'Wild West Show', pile: 'Armed & Dangerous', treno: 'Great Train Robbery', leggende: 'Legends' }],
   poldadi: ['BANG! The Dice Game', { truccati: 'Old Saloon', speciali: 'Old Saloon', fantasma: 'Old Saloon', sfide: 'Undead or Alive', zombi: 'Undead or Alive', eredita: 'Undead or Alive', nostri: 'The Brave Four' }],
   cuscini: ['Samurai Sword', { notte: 'Rising Sun' }],
+  pirati: ['Black Flag!'],
   duello: ['BANG! The Duel', { zii: 'Renegades' }],
   paese: ['Monopoly', { turbo: 'Speed Die', borsa: 'Stock Exchange', grande: 'Monopoly Mega' }],
   frasacce: ['Coco Rido'], torre: ['Jenga'], spia: ['Spyfall'], lupi: ['Lupus in Tabula'], falsario: ['A Fake Artist'], catena: ['TeleSketch'], indizio: ['Just One'], testa: ['Effetto Mandria'],
