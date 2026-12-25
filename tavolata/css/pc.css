@@ -151,6 +151,12 @@ body{font-size:18px}
 .duecol.tabella .af-g .af-q s{width:13px;height:21px;border-radius:3px}
 .duecol.tabella .af-mano{grid-template-columns:repeat(4,minmax(0,1fr))}
 .duecol.tabella .af-mano .cg.af>b{font-size:15px;letter-spacing:-.3px}
+.duecol.tabella .mr-tab{gap:14px;margin:0}
+.duecol.tabella .mr-l{min-height:clamp(64px,calc((100dvh/var(--z) - 190px)/5),130px);padding:8px 20px 8px 14px;border-radius:20px}
+.duecol.tabella .mr-l span{gap:7px}
+.duecol.tabella .mr-l s,.duecol.tabella .mr-l:has(s:nth-child(4)) s{width:56px;height:60px;border-radius:14px;font-size:32px}
+.duecol.tabella .mr-l s.su{font-size:38px}
+.duecol.tabella .mr-l b{font-size:27px}
 /* i tasti subito sotto i soldi: le carte e le botteghe, che possono essere tante, stanno dopo */
 .duecol.tabella:has(.pa-tab)>.actions{order:1}
 .duecol.tabella .pa-gente~*{order:2}

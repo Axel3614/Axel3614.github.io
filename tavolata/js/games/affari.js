@@ -364,7 +364,7 @@ const { turno, spiega, dentro } = T.tavolo, nomeH = (st, k) => T.esc(st.nomi[k])
 const strisce = l => l.map((c, i) => `var(--${COL[c].c}) ${100 * i / l.length}% ${100 * (i + 1) / l.length}%`).join(',');
 const faccia = (id, o = {}) => {
   const d = carta(id), sotto = d.jolly ? `<span class="af-tutta" style="background:linear-gradient(120deg,${strisce(d.cols)})"></span>` : d.t === 'affitto' ? `<span class="af-barra" style="background:linear-gradient(90deg,${strisce(d.cols)})"></span>` : d.t === 'luogo' ? `<span class="af-pip">${'<s></s>'.repeat(dim(d.cols[0]))}</span>` : '';
-  return T.tavolo.carta(d.n, `${sotto}<span class="af-e">${d.t === 'soldi' ? '💶' : d.i}</span>${d.volte > 1 ? '<span class="af-x2">×2</span>' : ''}${d.t !== 'soldi' && d.v ? `<span class="af-v">${d.v}</span>` : ''}`, d.c || 'sand', { c: id, ...o, classe: `af ${d.t === 'soldi' ? 'af-soldi' : ''}` });
+  return T.tavolo.carta(d.n, `${sotto}<span class="af-e">${d.t === 'soldi' ? '💶' : d.i}</span>${d.volte > 1 ? '<span class="af-x2">×2</span>' : ''}${d.t !== 'soldi' && d.v && !(T.cur && T.cur.id === 'asta') ? `<span class="af-v">${d.v}</span>` : ''}`, d.c || 'sand', { c: id, ...o, classe: `af ${d.t === 'soldi' ? 'af-soldi' : ''}` });
 };
 // un quartiere in piccolo: il disegno, un quadratino per bottega, cosa c'è sopra
 const pezzo = (q, grande) => { const d = COL[q.c]; return `<i class="af-q${intero(q) ? ' ok' : ''}${grande ? ' grande' : ''}" style="--c:var(--${d.c})" role="img" aria-label="${d.n}: ${q.l.length} su ${dim(q.c)}">${d.i}<em>${d.n}</em><span>${d.aff.map((_, i) => `<s${i < q.l.length ? '' : ' class="no"'}></s>`).join('')}</span>${q.casa ? '🏠' : ''}${q.pal ? '🏢' : ''}${q.ver ? '⛺' : ''}</i>`; };
@@ -511,6 +511,7 @@ g.scena = (st, j, capo) => {
       segna();
     }];
 };
-T.affari = { passi, puo, carta, cod, intero, finiti, affitto, pagabili, proponi, somma, solito, daDividere, avanti, pronto, inizio, MAZZI, COL };   // per le prove
+// per asta.js (le stesse carte e gli stessi quartieri), e per le prove
+T.affari = { carta, cod, COL, TUTTI, dim, somma, intero, finiti, metti, sistema, dove, passi, faccia, pezzo, percorso, ventaglio, puo, affitto, pagabili, proponi, solito, daDividere, avanti, pronto, inizio, MAZZI };
 T.scena.gioco(g);
 }

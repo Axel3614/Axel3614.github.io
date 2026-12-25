@@ -6,7 +6,7 @@ T.pc = () => largo.matches;
 
 // ---- due colonne: chi ha un tabellone sempre (lui grande a sinistra), gli altri quando non ci stanno in altezza; poi ci restano, se no a ogni
 // mossa ballerebbe tutto
-const TAB = '.tris,.quattro,.ribalta,.mulino,.mare:not(.piccolo),.dama,.qd,.oca,.pu-tab,.pa-tab,.pd-tav,.bg-tav,.to-svg,.af-tav';
+const TAB = '.tris,.quattro,.ribalta,.mulino,.mare:not(.piccolo),.dama,.qd,.oca,.pu-tab,.pa-tab,.pd-tav,.bg-tav,.to-svg,.af-tav,.mr-tab';
 const semplice = s => !s || s.querySelector('.set,.entrano,#nomi');
 const adatta = () => {
   const s = app.querySelector(':scope>.stage'), a = app.querySelector(':scope>.actions'); app.classList.remove('duecol', 'tabella');
