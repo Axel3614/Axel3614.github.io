@@ -6,7 +6,7 @@ T.icon = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${d}</svg>`;
 // 2026-12-24: «anziché sovraffollare la home li raggrupperei in un solo gioco dove poi scegli la versione»)
 const GROUPS = [
   ['Bluff e indagini', [['Impostori', 'Uno di voi bluffa: trovatelo', ['impostore', 'falsario', 'spia', 'propimp']], 'lupi', 'occhiolino', 'psicologo', 'bugia', 'bugiardi']],
-  ['Come quelli in scatola', ['paese', ['Guerra di polpette', '(BANG!) Carte, dadi, cuscini, pirati o un duello', ['polpette', 'poldadi', 'cuscini', 'pirati', 'duello']], ['Ultima!', '(UNO) Il classico, due mucchi, chi fa meno punti o il torneo', ['ultima', 'ultimedue', 'zero', 'torneo']], ['Non svegliare la nonna', '(Exploding Kittens) Col mazzo di carte, o in corsa sul tabellone', ['nonna', 'punta']], 'frasacce', 'torre']],
+  ['Come quelli in scatola', [['Mezzo paese è mio', '(Monopoly) Il tabellone, oppure le carte', ['paese', 'affari']], ['Guerra di polpette', '(BANG!) Carte, dadi, cuscini, pirati o un duello', ['polpette', 'poldadi', 'cuscini', 'pirati', 'duello']], ['Ultima!', '(UNO) Il classico, due mucchi, chi fa meno punti o il torneo', ['ultima', 'ultimedue', 'zero', 'torneo']], ['Non svegliare la nonna', '(Exploding Kittens) Col mazzo di carte, o in corsa sul tabellone', ['nonna', 'punta']], 'frasacce', 'torre']],
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa', 'quanti', 'firma', 'botta']],
   ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'proibita', 'cappello', 'sinono', 'impiccato', 'dizionario', 'lettere', 'testa', 'indizio', 'valigia', 'fortuna', 'biglietti', 'microfono']],
   ['Mimo, disegni e risate', [['Chi sono?', 'Con le domande, sulla fronte o mimando', ['indovina', 'chisono']], ['Disegni', 'Disegnate col dito, gli altri indovinano', ['disegno', 'catena']], 'canzoni', 'sasso', 'riflessi', 'delfino']],
@@ -82,28 +82,33 @@ const filtra = el => {
 };
 // «Scegli tu!»: un gioco a caso tra quelli che si vedono, adatto a quanti siete (coi filtri spenti
 // contano i nomi dei giocatori). Gli ultimi 8 usciti no, così non torna sempre lo stesso
-const scegliTu = () => {
-  const n = F.n || T.players().length, usciti = T.get('scelti', []);
-  const vanno = T.games.filter(g => !g.tool && passa(g, true) && (n < 2 || (g.min || 1) <= n && n <= (g.max || 99))), nuovi = vanno.filter(g => !usciti.includes(g.id));
-  if (!vanno.length) return T.avviso('Nessun gioco così: togliete un filtro');
+// (da «Da provare», js/giro.js, si pesca tra quelli della pagina: ids)
+const scegliTu = T.scegliTu = ids => {
+  const fra = Array.isArray(ids) && ids, n = !fra && F.n || T.players().length, usciti = T.get('scelti', []);
+  const vanno = T.games.filter(g => !g.tool && (fra ? fra.includes(g.id) : passa(g, true)) && (n < 2 || (g.min || 1) <= n && n <= (g.max || 99))), nuovi = vanno.filter(g => !usciti.includes(g.id));
+  if (!vanno.length) return T.avviso(fra ? `In ${n} non se ne gioca nessuno di questi` : 'Nessun gioco così: togliete un filtro');
   const l = nuovi.length ? nuovi : vanno, g = l[T.rnd(l.length)];
   T.set('scelti', [g.id, ...usciti.filter(x => x !== g.id)].slice(0, 8));
   T.tone(660, .08);
   T.sheet(`<div class="scelto" style="--c:var(--${g.color})">${g.icon}<h3>${g.name}</h3><p>${g.meta}</p></div><div class="actions" style="padding:0"><button class="btn" id="si">Giochiamo!</button><button class="btn alt" id="altro">Un altro</button></div>`, 'Il gioco scelto', s => {
     // con una partita in pausa T.open chiede prima, in questo stesso foglio
     s.querySelector('#si').onclick = () => T.pausa ? T.open(g) : T.dalFoglio(() => T.open(g));
-    s.querySelector('#altro').onclick = scegliTu;
+    s.querySelector('#altro').onclick = () => scegliTu(ids);
     s.querySelector('#si').focus({ preventScroll: true });
   });
 };
+// i preferiti sono un gruppo come gli altri, il primo: chiuso è una riga (l'utente, 2026-12-25: «mettere una categoria anche per i preferiti»)
+const PREF = 'Preferiti';
 const disegnaPref = el => {
-  el.querySelector('#pref .grid').innerHTML = pref().map(gioco).filter(Boolean).map(card).join('');
+  const l = pref().map(gioco).filter(Boolean);
+  el.querySelector('#pref').innerHTML = `<summary style="--c:var(--lemon)"><i class="ic">${STELLA}</i><span><h2 class="sec">${PREF}</h2><small>${l.map(g => g.name).join(', ')}</small></span><em>${l.length}</em></summary><div class="grid">${l.map(card).join('')}</div>`;
 };
 // la stella: la carta resta dov'è (la pagina non salta), il gioco va o esce dai preferiti in cima
 const stella = (el, b) => {
   const id = b.dataset.fav, l = pref(), on = !l.includes(id), y = b.getBoundingClientRect().top, inPref = !!b.closest('#pref');
   T.set('preferiti', on ? [...l, id] : l.filter(x => x !== id));
   el.querySelector('main').classList.add('fermo');
+  if (inPref && !on && !pref().length && T.pc()) return T.home();   // l'ultimo tolto: sul PC a destra resterebbe vuoto
   disegnaPref(el); filtra(el);
   el.querySelectorAll(`[data-fav="${id}"]`).forEach(s => s.setAttribute('aria-pressed', on));
   if (!inPref) window.scrollBy(0, b.getBoundingClientRect().top - y);
@@ -155,8 +160,7 @@ T.home = () => {
       <div class="fl-row"><button class="fl" id="f-n" aria-pressed="false">Quanti siete?</button><button class="fl" id="f-sq" aria-pressed="false">A squadre</button><button class="fl" id="f-tel" aria-pressed="false">Più telefoni</button><button class="fl caso" id="f-caso">Scegli tu!</button></div>
       <div class="row f-quanti" id="f-quanti" hidden><span>Quanti siete?</span>${T.stepper('fn', F.n || (p.length >= 2 ? Math.min(30, p.length) : 4), 2, 30)}</div>
       <div class="trovati" id="trovati" hidden><p id="trovati-t" role="status"></p><button class="btn alt" id="f-via">Togli i filtri</button></div></div>
-    <section class="grp pref" id="pref"><h2 class="sec">I vostri preferiti</h2><div class="grid"></div></section>
-    <div class="gruppi">${GROUPS.map(gruppo).join('')}</div>
+    <div class="gruppi"><details class="grp" id="pref" data-grp="${PREF}"${T.get('aperto') === PREF ? ' open' : ''}></details>${T.giro.riga()}${GROUPS.map(gruppo).join('')}</div>
     ${installa()}<p class="foot">Le carte non si ripetono finché non le avete viste tutte.</p></main>
     ${pausa || torna ? `<div class="actions wrap ripresa"><button class="btn big" id="${pausa ? 'last' : 'torna'}">${pausa ? `Riprendi ${T.esc(pausa.nome())}` : torna.testo}</button><button class="btn alt" id="lascia" aria-label="${pausa ? 'Chiudi la partita' : 'Non mi serve più'}">×</button></div>` : ''}`, el => {
     el.querySelector('#pl').onclick = () => T.playersView();
@@ -191,6 +195,7 @@ T.home = () => {
     fsq.onclick = () => { F.sq = !F.sq; aggiorna(); };
     el.querySelector('#f-tel').onclick = () => { F.tel = !F.tel; aggiorna(); };
     el.querySelector('#f-caso').onclick = scegliTu;
+    el.querySelector('#giro').onclick = T.giro.apri;
     el.querySelector('#f-via').onclick = () => { F.q = q.value = ''; F.n = 0; F.sq = false; F.tel = false; aggiorna(); };
     el.querySelector('main').addEventListener('click', e => {
       const s = e.target.closest('[data-fav]');
@@ -259,13 +264,14 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  'In <b>Mezzo paese è mio</b> ci sono <b>quattro modi nuovi</b> di giocare: li trovi in «Come si gioca?».',
-  '🤫 <b>Paese di imbroglioni</b>: rubi, bari e fai finta di niente. Se ti vedono, paghi.',
-  '🎡 <b>La ruota della fortuna</b>: tutte le tasse finiscono nel malloppo, e uno se lo prende.',
-  '👮 <b>Tutti dentro</b> e 🏷️ <b>Tutto in vendita</b>: in uno conviene la gattabuia, nell\'altro si compra pure il Via.'
+  '⏱️ <b>Vince chi tocca prima davvero</b>, non chi ha la rete più veloce: Straccia camicia, Ultima!, Dubito, Microfono.',
+  '🕵️ <b>Impostore</b> e <b>Il falsario</b>: l\'indizio è di nuovo <b>uno solo</b>.',
+  '👕 <b>Straccia camicia</b>: c\'è il <b>saltacavallo</b>, due carte uguali con una in mezzo.',
+  '⭐ I <b>preferiti</b> si aprono e si chiudono. E c\'è <b>Da provare</b>: cosa non avete mai giocato e cosa è cambiato.',
+  '🏘️ Gioco nuovo: <b>Affari di paese</b>, le carte di Mezzo paese è mio. Vince chi fa tre quartieri.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
-const NUOVI = ['punta', 'ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];
+const NUOVI = ['affari', 'punta', 'ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');
   if (vista === T.versione) return;

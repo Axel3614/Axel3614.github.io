@@ -719,7 +719,7 @@ const g3 = {
   rules: '<ol><li>Tutti vedono la <b>parola segreta</b>, tranne il <b>falsario</b>: lui ha solo un <b>indizio</b> vago.</li><li>A turno, ognuno disegna sullo stesso foglio: puoi staccare il dito, ma l\'inchiostro è <b>poco</b>. Poi tocca al prossimo.</li><li>Finiti i giri, al tre tutti indicano il <b>falsario</b>. Pareggio? Si rivota solo tra loro, e loro non votano: se è ancora pari, la scampa.</li><li>Se lo scoprite ha un\'ultima possibilità: se indovina la parola, vince lui.</li></ol><p><b>Ognuno col suo telefono</b>: ognuno disegna sul suo quando tocca a lui, poi si vota dal telefono.</p>'
 };
 
-// in 3 i segni sono pochi e il falsario ha visto poco: tre segni e due indizi. In 16 un segno a testa riempie il foglio
+// in 3 i segni sono pochi e il falsario ha visto poco: tre segni. In 16 un segno a testa riempie il foglio
 g3.auto = { giri: [[0, 3], [4, 2], [11, 1]] };
 g3.start = () => {
   T.inCorso = null;
@@ -752,7 +752,7 @@ const falsario = (cfg, gente, tel, x) => {
   cfg = T.auto(g3, cfg, n);
   if (!x) {
     const parola = T.parole(facili()).next()[1];
-    x = { parola, fals: T.rnd(n), i: 0, ind: T.indizio(parola, n <= 4 ? 2 : 1) };
+    x = { parola, fals: T.rnd(n), i: 0, ind: T.indizio(parola) };
   }
   const { parola, fals } = x, indizio = x.ind || '';
   let i = x.i;

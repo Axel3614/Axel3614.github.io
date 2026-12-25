@@ -6,7 +6,7 @@ T.pc = () => largo.matches;
 
 // ---- due colonne: chi ha un tabellone sempre (lui grande a sinistra), gli altri quando non ci stanno in altezza; poi ci restano, se no a ogni
 // mossa ballerebbe tutto
-const TAB = '.tris,.quattro,.ribalta,.mulino,.mare:not(.piccolo),.dama,.qd,.oca,.pu-tab,.pa-tab,.pd-tav,.bg-tav,.to-svg';
+const TAB = '.tris,.quattro,.ribalta,.mulino,.mare:not(.piccolo),.dama,.qd,.oca,.pu-tab,.pa-tab,.pd-tav,.bg-tav,.to-svg,.af-tav';
 const semplice = s => !s || s.querySelector('.set,.entrano,#nomi');
 const adatta = () => {
   const s = app.querySelector(':scope>.stage'), a = app.querySelector(':scope>.actions'); app.classList.remove('duecol', 'tabella');
@@ -25,7 +25,7 @@ let chiede = null;   // Chrome e Edge: «installa come app»
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); chiede = e; if (T.pc() && app.hidden) casaPc(); });
 const casaPc = () => {
   const casa = document.getElementById('casa'), h = casa.querySelector('.hero .wrap'); if (!h) return;
-  if (!casa.querySelector('.grp[open]:not(.pref)')) { const d = casa.querySelector('details.grp'); if (d) { d.open = true; T.set('aperto', d.dataset.grp); } }
+  if (!casa.querySelector('.grp[open]:not([hidden])')) { const d = casa.querySelector('.grp:not([hidden])'); if (d) { d.open = true; T.set('aperto', d.dataset.grp); } }
   h.querySelector('p').textContent = `${T.games.filter(g => !g.tool).length} giochi per stare insieme: tutti allo stesso tavolo, o ognuno da casa sua, dal PC o dal telefono.`;
   if (!h.querySelector('.pc-tel')) h.insertAdjacentHTML('beforeend', `<div class="pc-tel"><p><b>Sul telefono?</b>Inquadra qui</p><div class="qr">${T.qr(T.sito)}</div></div>`);
   if (chiede && !h.querySelector('#installa')) {

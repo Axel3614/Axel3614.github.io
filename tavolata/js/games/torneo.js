@@ -121,5 +121,11 @@ g.scena = (st, j, capo) => {
   return [`${st.cfg.tel ? '' : prove}${k(mezzo)}`, k(basso), mount && ((el, manda, nuovo) => mount(el, (x, zitto) => manda(typeof x === 'string' ? `${t.k}|${x}` : ['t', t.k, x], zitto), nuovo))];
 };
 const alto = el => { el.querySelector('.stage').classList.add('alto'); };
+// chi tocca prima, al suo tavolo: gli altri tavoli non c'entrano
+g.chiaveGara = (st, j) => { const i = st.fase === 'gioco' ? suo(st, j) : -1; return i < 0 ? st.k : `${i} ${st.tavoli[i].k}`; };
+g.gara = (st, j, x, ms) => {
+  const i = st.fase === 'gioco' ? suo(st, j) : -1, t = st.tavoli[i]; if (!t || !t.st || t.st.finita) return [];
+  return U.gara({ ...t.st, segreto: st.segreto.t[i] }, t.p.indexOf(j), Array.isArray(x) ? x[2] : String(x).replace(/^\d+\|/, ''), ms).map(k => t.p[k]);
+};
 T.scena.gioco(g);
 }

@@ -29,10 +29,10 @@ body{font-size:18px}
 .filtri{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px 18px}
 .filtri .f-quanti,.filtri .trovati{grid-column:1/-1}
 .gruppi{position:relative;margin-top:20px}
-.home:not(.filtrata) .grp:not(.pref){width:332px}
-.home:not(.filtrata) .grp[open]:not(.pref){padding:0;margin-bottom:0}
-.home:not(.filtrata) .grp:not(.pref)>.grid{position:absolute;left:360px;right:0;top:0}
-.home .grp:not(.pref){margin-block:0 8px}
+.home:not(.filtrata) .grp{width:332px}
+.home:not(.filtrata) .grp[open]{padding:0;margin-bottom:0}
+.home:not(.filtrata) .grp>.grid{position:absolute;left:360px;right:0;top:0}
+.home .grp{margin-block:0 8px}
 .grp>summary{grid-template-columns:46px minmax(0,1fr) auto auto;min-height:62px;padding:8px 14px 8px 8px;border-radius:18px}
 .grp .ic{width:46px;height:46px}
 .grp>summary .sec{font-size:20px}
@@ -140,6 +140,17 @@ body{font-size:18px}
 .duecol.tabella>.stage>.pa-vivo{display:contents}
 .duecol.tabella .pa-vivo>*{grid-column:2;margin-block:0 16px}
 .duecol.tabella .pa-vivo>.pa-tab{grid-column:1;grid-row:2/-1;align-self:start}
+.duecol.tabella .af-tav{gap:12px}
+.duecol.tabella .af-g{gap:12px 18px;padding:14px 18px 16px 22px;border-radius:20px;font-size:24px}
+.duecol.tabella .af-g>b{font-size:27px}
+.duecol.tabella .af-g .tv-q{min-width:38px;font-size:24px}
+.duecol.tabella .af-g .af-qq{gap:10px}
+.duecol.tabella .af-g .af-qq u{font-size:20px}
+.duecol.tabella .af-g .af-q{gap:8px;padding:7px 13px;border-radius:12px;font-size:23px}
+.duecol.tabella .af-g .af-q em{display:block;font-size:19px}
+.duecol.tabella .af-g .af-q s{width:13px;height:21px;border-radius:3px}
+.duecol.tabella .af-mano{grid-template-columns:repeat(4,minmax(0,1fr))}
+.duecol.tabella .af-mano .cg.af>b{font-size:15px;letter-spacing:-.3px}
 /* i tasti subito sotto i soldi: le carte e le botteghe, che possono essere tante, stanno dopo */
 .duecol.tabella:has(.pa-tab)>.actions{order:1}
 .duecol.tabella .pa-gente~*{order:2}
@@ -151,3 +162,8 @@ body{font-size:18px}
 #app.duecol{max-width:calc(1320px*var(--z))}
 #app.duecol.tabella{grid-template-columns:minmax(0,1fr) calc(400px*var(--z))}
 #app.duecol:not(.tabella){grid-template-columns:minmax(0,1fr) calc(380px*var(--z))}
+.home .gi-riga{width:332px;min-height:62px;margin-block:0 8px;grid-template-columns:46px minmax(0,1fr) auto;padding:8px 14px 8px 8px;border-radius:18px}
+.home .gi-riga .ic{width:46px;height:46px}
+.home .gi-riga .sec{font-size:20px}
+.home .gi-riga small,.home .gi-riga::after{display:none}
+.gi-l{grid-template-columns:1fr 1fr}

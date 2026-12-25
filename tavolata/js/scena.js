@@ -16,6 +16,8 @@
 //   salva(st): se il gioco si salva da solo e propone lui «Continua la partita» (Oca)
 //   effetto(el, st, j): dopo ogni stato nuovo, anche quando cambiano solo i pezzi vivi (il segno verde, i punti che girano)
 //   aggiungi(st, nome): chi arriva a partita avviata (se manca, aspetta la prossima)
+//   gara(st, j, x, ms) → chi altro potrebbe aver toccato prima di j (i posti; vuoto: vale subito). Vedi «chi tocca prima» (0.60.0)
+//   chiaveGara(st, j): da quando conta il timer di j, se non è st.k (più tavoli insieme, torneo.js)
 //   qui(st, j) → { tocca, fase, suono } di chi guarda, se non è uguale per tutti (più tavoli insieme, torneo.js)
 //   righe(c), leggi(), sotto, chiave: le impostazioni; cosa: cosa fanno gli altri dal loro telefono
 // Chi apre tiene lo stato: lo manda a tutti (a/g_0…, n cresce) e riceve i tocchi (a/h<posto>_…).
@@ -76,6 +78,29 @@ const rotola = st => {
   visti = { r: st.r, v };
   if (prima.r === st.r) l.forEach((b, k) => { if (prima.v[k] !== undefined && prima.v[k] !== v[k]) { b.innerHTML = T.odo(v[k], prima.v[k]); T.roll(b); setTimeout(() => { b.textContent = v[k]; }, 950); } });
 };
+// ---- chi tocca prima (0.60.0; l'utente, 2026-12-25: «non viene premiato quello che ha la connessione più veloce»). Ogni telefono ha il
+// suo timer: parte quando la situazione nuova (chiaveGara) appare LÌ, e il tocco porta con sé i suoi millesimi. Se qualcun altro poteva
+// toccare prima (g.gara), chi apre non decide subito: chiede (st.gara: il tempo da battere, chi manca, che gara è). Ogni telefono risponde
+// da solo 'niente' appena ci ha messo di più; poi i tocchi si fanno in ordine di tempo
+const ASPETTA = 1500;   // un telefono che dorme non ferma il gioco: poi non lo si aspetta più, finché non si rifà vivo
+const chiaveGara = (g, st, j) => g.chiaveGara ? g.chiaveGara(st, j) : st.k;
+let visto = { q: null, t: 0 }, giu = 0;
+document.addEventListener('pointerdown', () => { giu = performance.now(); }, true);   // conta quando il dito tocca, non quando si alza
+const vedi = (g, st, j) => { const q = `${st.r}|${chiaveGara(g, st, j)}`; if (visto.q !== q) visto = { q, t: performance.now() }; };
+const passati = () => { const t = performance.now(); return Math.round((giu > visto.t && t - giu < 800 ? giu : t) - visto.t); };
+let risposta = null;
+const rispondi = (st, j, di) => {
+  clearTimeout(risposta);
+  if (st.gara && st.gara[1].includes(j)) risposta = setTimeout(di, Math.max(0, st.gara[0] - (performance.now() - visto.t)) + 1);
+};
+// quanto ci hanno messo, se hanno toccato in due o più: si vede che ha vinto davvero il più veloce
+let corsa = null;
+const tempi = st => {
+  if (!Array.isArray(st.corsa) || corsa === st.corsa[0]) return;
+  corsa = st.corsa[0]; T.avviso(`⏱️ ${st.corsa.slice(1).map(([k, ms], i) => `${i ? '' : '<b>'}${T.esc(st.nomi[k])} ${(ms / 1000).toFixed(2).replace('.', ',')}${i ? '' : '</b>'}`).join(' · ')}`);
+};
+// chi ha due carte e non dice «Ultima!»: lo si può beccare finché il prossimo non gioca (Ultima!, Ultime due!, Quasi zero)
+T.scena.zitti = (st, j, x, ms, amico) => st.zitto === null || ms < 1400 ? [] : st.nomi.flatMap((_, k) => k !== j && (x !== 'beccato' || k === st.zitto || k === amico) ? [k] : []);
 const disegna = (g, st, j, capo, manda, sopra) => {
   const nuovo = !ora || ora.g !== g || ora.era.r !== st.r || ora.era.n !== st.n, prima = ora, qui = g.qui ? g.qui(st, j) : st;
   // le carte coperte: a chi entra arrivano da sole in st.mio, chi apre le prende dal suo stato
@@ -83,6 +108,7 @@ const disegna = (g, st, j, capo, manda, sopra) => {
   if (nuovo && qui.suono && SUONI[qui.suono]) SUONI[qui.suono]();
   if (nuovo && j !== null && !st.finita && qui.tocca === j && !(prima && prima.era.r === st.r && prima.era.tocca === j)) { T.buzz([60, 40, 60]); T.tone(660, .1); }
   ora = { g, st, j, html, vivi, era: { r: st.r, n: st.n, fase: qui.fase, tocca: qui.tocca } };
+  vedi(g, st, j); tempi(st);
   if (prima && prima.html === html && prima.j === j && app.querySelector('#scena')) {
     app.querySelectorAll('[data-vivo]').forEach((x, k) => { if (prima.vivi[k] !== vivi[k]) x.innerHTML = vivi[k]; });
     app.querySelectorAll('[data-fermo]').forEach(b => { b.disabled = false; b.removeAttribute('data-fermo'); });
@@ -129,7 +155,7 @@ T.scena.solo = (g, st) => {
   st.r = st.r || Date.now(); st.k = st.k || 0;
   const mostra = () => {
     st.n = (st.n || 0) + 1;
-    T.inCorso = !st.finita && !st.primo && !g.salva;   // primo: ancora niente da perdere; salva: la riprende il gioco
+    T.inCorso = !st.finita && st.primo !== true && !g.salva;   // primo true: ancora niente da perdere (un numero è un'altra cosa: chi ha cominciato la mano); salva: la riprende il gioco
     if (g.salva) g.salva(st);
     else if (!T.inCorso) T.rete.scorda();
     else T.set('tel-partita', { g: g.id, t: Date.now(), solo: 1, d: { st } });
@@ -150,8 +176,8 @@ const palco = (g, st, ids, stanza) => {
   T.scena.spegni();
   scarto = 0;
   const mio = ids.indexOf(T.get('io')), viste = {}, mandati = {};   // mandati: le ultime carte coperte arrivate a ogni posto
-  let vivo = true, invio = false, sporco = false, avvisato = false;
-  st.r = st.r || Date.now(); st.k = st.k || 0;
+  let vivo = true, invio = false, sporco = false, avvisato = false, gara = null, muti = [];
+  st.r = st.r || Date.now(); st.k = st.k || 0; delete st.gara;
   // uno alla volta e sempre l'ultimo: due invii insieme possono arrivare in disordine
   const spedisci = async () => {
     if (invio) { sporco = true; return; }
@@ -181,13 +207,13 @@ const palco = (g, st, ids, stanza) => {
     if (el.querySelector('.actions [data-x]:not(.alt):not(:disabled)')) return;   // può andare avanti anche chi apre
     const m = chiManca().filter(j => j !== mio);
     if (!m.length || m.length < chiManca().length) return;
-    return T.rete.salta(el, ids[m[0]], st.tocca !== undefined ? `Salta ${st.nomi[st.tocca]}` : 'Avanti lo stesso', () => fai(-1, 'salta'));
+    return T.rete.salta(el, ids[m[0]], st.tocca !== undefined ? `Salta ${st.nomi[st.tocca]}` : 'Avanti lo stesso', () => gara || fai(-1, 'salta'));
   };
   const mostra = () => {
     st.n = (st.n || 0) + 1; st.adesso = Date.now();
     if (st.finita) T.rete.scorda(); else T.rete.ricorda(g, { st, ids, stanza });
     spedisci();
-    disegna(g, st, mio, true, manda, salta);
+    disegna(g, st, mio, true, manda, salta); rispondi(st, mio, () => prova(mio, 'niente', 0));
   };
   const fai = (j, x) => {
     st.via = ids.flatMap((id, k) => T.rete.via(id) ? [k] : []);
@@ -195,13 +221,40 @@ const palco = (g, st, ids, stanza) => {
     const c = g.mossa(st, j, x, j === mio);
     if (c && c !== 'resta') st.k++;
     if (c || j !== mio) mostra();   // un tocco che non vale: chi l'ha fatto rivede com'è
+    return c;
+  };
+  // un tocco vero, coi suoi millesimi (vedi «chi tocca prima»)
+  const decidi = () => {
+    if (!gara || !vivo) return;
+    clearTimeout(gara.t); muti.push(...gara.manca);
+    const { l } = gara; gara = null; delete st.gara; l.sort((a, b) => a.ms - b.ms);
+    if (l.length > 1) st.corsa = [st.n, ...l.map(c => [c.j, Math.min(c.ms, 99e3)])];
+    // il primo che vale cambia il giro: gli altri sono arrivati dopo
+    if (!l.map(c => chiaveGara(g, st, c.j) === c.q && (fai(c.j, c.x) || c.j !== mio)).some(Boolean)) mostra();
+  };
+  const prova = (j, x, ms) => {
+    const q = chiaveGara(g, st, j), c = { j, x, ms, q };
+    muti = muti.filter(k => k !== j);
+    if (gara) {
+      if (!gara.chi.includes(j)) return q === gara.q ? undefined : fai(j, x);   // un altro tavolo va avanti
+      if (!gara.manca.includes(j)) return;
+      gara.manca = gara.manca.filter(k => k !== j);
+      if (x !== 'niente') { gara.l.push(c); if (ms < st.gara[0]) { st.gara = [ms, gara.manca]; if (gara.manca.length) mostra(); } }
+      return gara.manca.length ? undefined : decidi();
+    }
+    if (x === 'niente') return;
+    delete st.corsa;
+    const altri = g.gara ? g.gara(st, j, x, ms).filter(k => k !== j && !muti.includes(k) && !T.rete.via(ids[k])) : [];
+    if (!altri.length) return fai(j, x);
+    gara = { q, l: [c], chi: [j, ...altri], manca: altri, t: setTimeout(decidi, ASPETTA) };
+    st.suono = st.viste = null; st.gara = [ms, altri]; mostra();
   };
   const manda = (x, j = mio) => {
     // le stesse persone: si ricomincia qui (e il gioco può tenere le squadre); se no si rifà la fila
     if (x === 'ancora') return ids.some(id => T.rete.via(id)) || T.rete.arrivi(ids, g.max).length ? T.rete.ancora() : palco(g, g.inizia(st.cfg, st.nomi, st), ids, stanza);
     if (x === 'set') return g.start();
-    if (j === -1 && !(st.fine || st.segreto && st.segreto.fine)) return;
-    fai(j, x);
+    if (j === -1) return !gara && (st.fine || st.segreto && st.segreto.fine) ? fai(j, x) : undefined;
+    prova(j, x, passati());
   };
   const invita = (id, j) => T.rete.tavolo(g, [id], () => ({ r: st.r, j }));
   const arriva = (id, nome) => {
@@ -223,9 +276,9 @@ const palco = (g, st, ids, stanza) => {
     let m = null;
     try { m = pulito(t); } catch (e) {}
     if (!Array.isArray(m) || m[0] !== st.r || !['string', 'object'].includes(typeof m[2]) || !m[2] || /^(salta|tempo)$/.test(m[2])) return;   // quelle due le dice solo chi apre
-    if (m[1] === st.k) fai(j, m[2]); else mostra();   // un tocco vecchio: gli si rimanda com'è
+    if (m[1] === st.k || g.sempre && g.sempre.test(m[2])) prova(j, m[2], Number.isFinite(m[3]) ? Math.max(0, m[3]) : 1e9); else mostra();   // un tocco vecchio: gli si rimanda com'è
   }));
-  spegni = () => { vivo = false; stop(); g.arriva = null; };
+  spegni = () => { vivo = false; stop(); g.arriva = null; clearTimeout(risposta); if (gara) clearTimeout(gara.t); };
   g.arriva = arriva;
   mostra();
   T.rete.arrivi(ids, g.max).forEach(([id, nome]) => arriva(id, nome));   // chi è entrato mentre si ricaricava la pagina
@@ -234,7 +287,7 @@ const palco = (g, st, ids, stanza) => {
 // ---- chi entra: disegna quello che arriva e manda i suoi tocchi
 const platea = (g, d, stanza) => {
   T.scena.spegni();
-  let st = null, minimo = Infinity, attesa = null;
+  let st = null, minimo = Infinity, attesa = null, volo = false;   // volo: un mio tocco è partito e non so ancora com'è andata
   const j = +d.j;
   const manda = (x, chi) => {
     if (chi === -1) return;
@@ -243,8 +296,10 @@ const platea = (g, d, stanza) => {
     const sveglia = perche => { app.querySelectorAll('[data-fermo]').forEach(b => { b.disabled = false; b.removeAttribute('data-fermo'); }); if (perche) T.avviso(perche); };
     clearTimeout(attesa);
     attesa = setTimeout(() => sveglia(app.querySelector('[data-fermo]') && 'Aspetto il telefono di chi ha aperto la stanza'), 6000);
-    T.rete.pezzo(stanza, 'h' + j, Date.now(), JSON.stringify([d.r, st.k, x])).catch(() => sveglia('Niente internet: riprova'));
+    volo = true; clearTimeout(risposta);
+    T.rete.pezzo(stanza, 'h' + j, Date.now(), JSON.stringify([d.r, st.k, x, passati()])).catch(() => { volo = false; sveglia('Niente internet: riprova'); });
   };
+  const niente = () => { T.rete.pezzo(stanza, 'h' + j, Date.now(), JSON.stringify([d.r, st.k, 'niente', 0])).catch(() => {}); };
   T.view(T.screen(g.name, '<div class="who"><p class="lead">Si comincia…</p></div>'));
   let vg = {}, vm = {};
   const arriva = () => {
@@ -257,16 +312,19 @@ const platea = (g, d, stanza) => {
       if (!m) return;   // le sue carte non sono ancora arrivate: ci pensa l'altro ascolto
       try { x.mio = pulito(m); } catch (e) { return; }
     }
+    const stesso = st && chiaveGara(g, x, j) === chiaveGara(g, st, j), fermi = stesso && x.gara;   // si aspetta chi è stato più veloce: la schermata è quella di prima
     st = x;
+    if (!x.gara || !stesso) volo = false;
+    if (fermi) return volo || rispondi(st, j, niente);
     // i telefoni hanno l'ora giusta quasi sempre: lo scarto conta solo oltre 5 secondi
     minimo = Math.min(minimo, Date.now() - x.adesso);
     scarto = Math.abs(minimo) < 5000 ? 0 : minimo;
     clearTimeout(attesa);
     if (Array.isArray(x.viste)) x.viste.forEach(w => Array.isArray(w) && T.segna(String(w[0]), w[1]));
-    disegna(g, st, j, false, manda);
+    disegna(g, st, j, false, manda); if (!volo) rispondi(st, j, niente);
   };
   const stop = T.rete.pezzi(stanza, 'g', v => { vg = v; arriva(); }), stopM = g.privato && T.rete.pezzi(stanza, `m${j}_`, v => { vm = v; arriva(); });
-  spegni = () => { clearTimeout(attesa); stop(); if (stopM) stopM(); };
+  spegni = () => { clearTimeout(attesa); clearTimeout(risposta); stop(); if (stopM) stopM(); };
 };
 
 // le squadre (st.m: i posti di ognuna): a caso, poi chi apre tocca due nomi e si scambiano (l'utente, 2026-12-21)

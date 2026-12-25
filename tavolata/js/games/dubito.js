@@ -63,6 +63,9 @@ g.mossa = (st, j, x, capo) => {
   return true;
 };
 
+// si dubita finché il prossimo non gioca: tra un dubbio e una giocata, o tra due dubbi, vale chi ha toccato prima (scena.js)
+g.gara = (st, j) => st.ultima && st.fase !== 'dubbio' ? st.nomi.flatMap((_, k) => k !== j && k !== st.ultima.j ? [k] : []) : [];
+
 const alto = el => { el.querySelector('.stage').classList.add('alto'); };
 g.scena = (st, j, capo) => {
   if (st.fase === 'fine') return [`<div class="who"><p class="lead">Ha finito le carte</p><p class="n">${T.esc(st.nomi[st.vince])}</p></div>${st.esito ? `<p class="frase">${T.esc(st.nomi[st.esito.chi])} ha dubitato, ma era vero!</p>` : ''}

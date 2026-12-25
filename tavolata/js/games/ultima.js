@@ -802,6 +802,15 @@ const mossa = (st, j, x, capo) => {
 g.mossa = (st, ...x) => mossa(sano(st), ...x);
 g.prova = { chiamabili, CASO, chiede, va, potente, suMucchio, scriveCaso, DICE, giusto: (st, d) => (st.fase === 'paga' ? risponde : normale)(st, d) };   // per le prove (prove/ultima-caso.js)
 
+// chi altro poteva toccare prima di j (scena.js, «chi tocca prima»): chi non ci crede (Bugie), chi becca e chi dice «Ultima!», chi gioca al volo
+g.gara = (st, j, x, ms) => {
+  const altri = f => st.nomi.flatMap((_, k) => k !== j && !st.fuori.includes(k) && f(k) ? [k] : []);
+  if (st.fase === 'dubbio') return altri(k => k !== st.bugia.k);
+  const z = T.scena.zitti(st, j, x, ms, compagno(st, st.zitto));
+  if (z.length || !Array.isArray(x) && x !== 'pesca' && x !== 'prendo') return z;
+  return altri(k => k === st.tocca || st.segreto.mani[k].some(c => va(st, k, c)));
+};
+
 // ---- le schermate: il tavolo comune (tavolo.js)
 const alto = el => { el.querySelector('.stage').classList.add('alto'); };
 const { turno, gente: persone, tappeto, spiega, tocchi } = T.tavolo;

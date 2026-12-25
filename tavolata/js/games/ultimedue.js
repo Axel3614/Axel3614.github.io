@@ -256,5 +256,6 @@ g.scena = (st, j, capo) => {
     if (ok) ok.onclick = () => su.length ? posare ? invia(['p', scelte()[0]]) : gioca(dove()[0]) : base && invia(base[0]);
   }];
 };
+g.gara = T.scena.zitti;
 T.scena.gioco(g);
 }

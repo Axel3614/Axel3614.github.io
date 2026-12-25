@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.59.0';
+T.versione = '0.60.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -425,7 +425,7 @@ const sheet = document.getElementById('sheet');
 let chiudo = false;
 T.sheet = (html, label, mount) => {
   sheet.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${T.esc(label)}">${html}</div>`;
-  if (sheet.hidden) history.pushState({ tavolata: 'foglio' }, '');
+  if (sheet.hidden) history.pushState({ tavolata: 'foglio', sopra: !!(history.state && history.state.tavolata) }, '');
   sheet.hidden = false;
   const d = sheet.firstElementChild;
   if (!d.querySelector('button')) d.insertAdjacentHTML('beforeend', '<button class="btn" data-close>Chiudi</button>');   // da un foglio solo da leggere si esce sempre con un tasto
@@ -441,9 +441,11 @@ T.closeSheet = () => {
 };
 // da un foglio (impostazioni) a una pagina: il passo del foglio diventa quello
 // della pagina, così indietro torna alla home
+// se sotto c'era già una pagina, nella cronologia ora ce ne sono due uguali: doppie, e indietro ne salta una (popstate)
+let doppie = 0;
 T.dalFoglio = fn => {
   sheet.hidden = true;
-  if (history.state && history.state.tavolata === 'foglio') history.replaceState({ tavolata: 'pagina' }, '');
+  if (history.state && history.state.tavolata === 'foglio') { if (history.state.sopra) doppie++; history.replaceState({ tavolata: 'pagina' }, ''); }
   fn();
 };
 T.rules = g => T.sheet(`<h3>${T.esc(g.name)}</h3>${g.rules}<button class="btn" data-close>Ho capito</button>`, 'Regole');
@@ -507,13 +509,13 @@ T.libero = (tasto, fn) => {
   });
 };
 window.addEventListener('popstate', () => {
-  chiudo = false;
+  const chiuso = chiudo; chiudo = false;
   const dove = history.state && history.state.tavolata;
   // si chiude un foglio: se resta la pagina sotto (o siamo nella home), basta così
   if (!sheet.hidden) { sheet.hidden = true; if (dove || !T.cur) return; }
   // dai nomi aperti da un gioco: di nuovo al gioco
   if (T.ritorno && dove === 'pagina') { const f = T.ritorno; T.ritorno = null; f(); return; }
-  if (dove) return;
+  if (dove) { if (doppie && !chiuso) { doppie--; history.back(); } return; }
   esci();
 });
 // ricaricata a metà partita: si riparte dalla home

@@ -733,5 +733,7 @@ Object.defineProperty(g, 'rules', { get: () => {
 // clic, scenaTira, aspetta, avvisa, pedina, baratto { i, nome, quanti, sposta }, regole, soloSue
 T.paese = { g, MODI, modo, FA, RISP, PIGRO, SCENE, COSA, POI, ESEGUI, cosa, tav, attoDi, casellaDi, inVendita, suoi, liv, vivo, vivi, tutto, delGruppo, quantiNe, conCase, prossimo, cE, affitto, prezzo, costo, spende, valore, vendi,
   muovi, finoA, prende, presto, sospendi, assegna, libere, inGattabuia, fuoriDiQui, cassa, mazzo, carte, carta, dico, io, con, chiama, nomeB, soldi, nome, mia, frasi, dadi, spiega, pillola, atto, cartine, posto, foglio, rifai, invia: x => invia(x) };
+// il Paese di imbroglioni: tra due accuse, o tra un'accusa e il tiro che la fa scadere, vale chi ha toccato prima (scena.js)
+g.gara = (st, j, x) => st.accuse && (x === 'tira' || Array.isArray(x) && x[0] === 'u' && x[1] === 'j') ? st.nomi.flatMap((_, k) => { const p = mia(st, k); return k !== j && p >= 0 && vivo(st, p) && st.accuse[p] !== st.tn ? [k] : []; }) : [];
 T.scena.gioco(g);
 }

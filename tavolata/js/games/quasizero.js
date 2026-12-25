@@ -234,5 +234,6 @@ g.scena = (st, j, capo) => {
     segna();
   }];
 };
+g.gara = T.scena.zitti;
 T.scena.gioco(g);
 }

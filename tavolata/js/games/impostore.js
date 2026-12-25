@@ -9,8 +9,7 @@ const g = {
   rules: '<ol><li>Il telefono passa a tutti: ognuno vede la stessa parola segreta, tranne l’impostore.</li><li>A giro, ognuno dice <b>una parola</b> collegata a quella segreta, senza renderla troppo facile.</li><li>Fino a 6 persone fate <b>due giri</b>, in di più ne basta <b>uno</b>. Poi al tre tutti indicano chi pensano sia l’impostore. Pareggio? Si rivota solo tra loro, e loro non votano.</li><li>Se lo scoprite, l’impostore ha un’ultima possibilità: se indovina la parola, vince lui. Da 10 persone in su no: ha già sentito troppo.</li></ol><p><b>Indizi:</b> l’impostore vede una o due parole collegate a quella segreta (per Pizza, per esempio, «Napoli»). In pochi gli servono, in tanti no.</p><p><b>Undercover:</b> l’impostore riceve una parola simile e non sa di essere l’impostore.</p><p><b>Ognuno col suo telefono</b>: la parola arriva sul proprio telefono, e alla fine si vota dal telefono. Il risultato e l’impostore compaiono su tutti.</p>'
 };
 
-// in 3 l'impostore sente due parole e basta: due indizi e due giri. In 16 ne sente una dozzina: niente indizi, un giro solo
-g.auto = { ind: [[0, 2], [5, 1], [10, 0]] };
+// l'indizio è uno solo, vago, in quanti si è (l'utente, 2026-12-25: «dava un indizio, era giusto, era abbastanza generale»)
 const giri = n => n <= 6 ? 2 : 1, minuti = [[0, 2], [7, 3], [12, 4]];
 
 g.start = () => {
@@ -23,7 +22,7 @@ g.start = () => {
     ${T.quanti('n', c.n, 3, 30)}
     <div class="row"><span>Impostori</span>${T.stepper('k', Math.min(c.k, maxK(c.n)), 1, maxK(c.n))}</div>
     ${T.catRiga()}
-    ${T.segAuto("Indizi all'impostore", 'ind', [[0, 'Nessuno'], [1, 'Uno'], [2, 'Due']], c.ind)}
+    <label class="row" for="ind"><span>Un indizio all'impostore<small>Una parola vaga, collegata a quella segreta</small></span>${T.sw('ind', +c.ind !== 0)}</label>
     <label class="row" for="under"><span>Modalità Undercover<small>L'impostore riceve una parola simile e non sa di esserlo</small></span>${T.sw('under', c.under)}</label>
   </div>`, `<button class="btn big" id="go">Inizia</button>`), el => {
     el.querySelector('#n').addEventListener('change', () => {
@@ -33,7 +32,7 @@ g.start = () => {
     T.rete.tasto(el, '#go', 'Inizia');   // con l'interruttore acceso il tasto dice «Apri la stanza»
     el.querySelector('#go').onclick = () => {
       // k 0: quello consigliato, per quanti siete davvero (nella stanza si sa solo dopo)
-      const cfg = { n: T.num('n'), k: T.num('k') === auto(T.num('n')) ? 0 : T.num('k'), ind: +T.segv('ind'), under: T.on('under'), tel: T.on('tel') };
+      const cfg = { n: T.num('n'), k: T.num('k') === auto(T.num('n')) ? 0 : T.num('k'), ind: +T.on('ind'), under: T.on('under'), tel: T.on('tel') };
       T.set('imp', cfg);
       if (cfg.tel) T.rete.apri(g, 3, (nomi, ids) => play(cfg, nomi, ids)); else play(cfg);
     };
@@ -45,15 +44,14 @@ g.start = () => {
 const play = (cfg, nomi, ids, x) => {
   T.inCorso = true;   // indietro la mette in pausa: si riprende dalla home
   const names = nomi || T.names(cfg.n), n = names.length;
-  cfg = T.auto(g, cfg, n);
   if (!x) {
     const [cat, word] = T.parole().next(), alt = T.simile(word, cat);
     if (cfg.under) T.vista(alt);   // chi è impostore la vede: non torna
-    x = { word, alt, i: 0, ind: cfg.under ? '' : T.indizio(word, cfg.ind), imps: T.shuffle(all(n)).slice(0, Math.min(cfg.k || auto(n), maxK(n))) };
+    x = { word, alt, i: 0, ind: cfg.under ? '' : cfg.ind ? T.indizio(word) : '', imps: T.shuffle(all(n)).slice(0, Math.min(cfg.k || auto(n), maxK(n))) };
   }
   const { word, alt } = x, imps = new Set(x.imps);
   // gli indizi sono parole collegate, uguali per tutti gli impostori (le vostre parole non ce l'hanno)
-  const indizio = x.ind || '', due = cfg.ind > 1;
+  const indizio = x.ind || '';
   let i = x.i;
   const tieni = () => { x.i = i; T.rete.ricorda(g, { cfg, nomi: names, ids, x }, !ids); };
   tieni();
@@ -67,7 +65,7 @@ const play = (cfg, nomi, ids, x) => {
   const see = () => {
     const bad = imps.has(i);
     const hint = !cfg.ind ? '<p>Nessun indizio: ascolta e bluffa.</p>'
-      : indizio ? `<p class="indizio">${due ? 'I tuoi indizi' : 'Il tuo indizio'}<b>${T.esc(indizio)}</b></p>`
+      : indizio ? `<p class="indizio">Il tuo indizio<b>${T.esc(indizio)}</b></p>`
       : '<p>Questa parola non ha indizi: ascolta e bluffa.</p>';
     const body = bad && !cfg.under
       ? `<div class="reveal" style="--c:var(--sky)"><p>Sei</p><p class="w">l'impostore</p>${hint}</div>`
@@ -116,7 +114,7 @@ const play = (cfg, nomi, ids, x) => {
   // in pochi l'impostore scoperto ha un'ultima possibilità: prima i nomi, poi la parola
   const tanti = imps.size > 1, erano = tanti ? 'Gli impostori erano' : "L'impostore era", loro = [...imps].map(k => names[k]).join(', ');
   const nomiLoro = `<div class="reveal bad"><p>${erano}</p><p class="w">${T.esc(loro)}</p></div>`;
-  const [cosa, quale] = cfg.under ? ['Gli impostori avevano', alt] : indizio ? [due ? 'Gli indizi erano' : "L'indizio era", indizio] : [];
+  const [cosa, quale] = cfg.under ? ['Gli impostori avevano', alt] : indizio ? ["L'indizio era", indizio] : [];
   const ultima = !cfg.under && n < 10;
   const reveal = () => {
     T.inCorso = null; T.rete.scorda();
@@ -144,7 +142,7 @@ const play = (cfg, nomi, ids, x) => {
 
   // il segreto di ognuno sul suo telefono, come in see()
   const segreto = j => imps.has(j) && !cfg.under
-    ? { lead: 'Sei', w: "l'impostore", p: !cfg.ind ? 'Nessun indizio: ascolta e bluffa.' : indizio ? `${due ? 'I tuoi indizi' : 'Il tuo indizio'}: ${indizio}` : 'Questa parola non ha indizi: ascolta e bluffa.' }
+    ? { lead: 'Sei', w: "l'impostore", p: !cfg.ind ? 'Nessun indizio: ascolta e bluffa.' : indizio ? `Il tuo indizio: ${indizio}` : 'Questa parola non ha indizi: ascolta e bluffa.' }
     : { lead: 'La parola segreta è', w: imps.has(j) ? alt : word };
   if (i >= n) ready(); else if (ids) T.rete.segreti(g, ids, names.map((_, j) => segreto(j)), ready); else pass();
 };

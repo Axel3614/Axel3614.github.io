@@ -100,6 +100,8 @@ mic.mossa = (st, j, x) => {
   if (st.no.length >= st.nomi.length) { parolaMic(st); }
   return true;
 };
+// «Ce l'ho!» è di chi lo tocca prima, non di chi ha la rete più veloce (scena.js, «chi tocca prima»)
+mic.gara = (st, j) => st.fase === 'cerca' ? st.nomi.flatMap((_, k) => k !== j && !st.no.includes(k) ? [k] : []) : [];
 mic.mancano = st => st.fase === 'canta' ? [st.canta] : [];
 mic.scena = (st, j, capo) => {
   if (st.finita) return [`<div class="who"><p class="lead">Vince il microfono</p><p class="n">${T.esc(st.nomi[st.vince])}</p></div>${T.punteggi(st, st.punti, st.vince)}`,
