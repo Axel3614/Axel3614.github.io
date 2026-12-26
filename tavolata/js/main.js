@@ -6,7 +6,7 @@ T.icon = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${d}</svg>`;
 // 2026-12-24: «anziché sovraffollare la home li raggrupperei in un solo gioco dove poi scegli la versione»)
 const GROUPS = [
   ['Bluff e indagini', [['Impostori', 'Uno di voi bluffa: trovatelo', ['impostore', 'falsario', 'spia', 'propimp']], 'lupi', 'occhiolino', 'psicologo', 'bugia', 'bugiardi']],
-  ['Come quelli in scatola', [['Mezzo paese è mio', '(Monopoly) Il tabellone, le carte, le aste o i dadi', ['paese', 'affari', 'asta', 'maresciallo']], ['Canaglie dello spazio', '(BANG!) Carte, dadi, ladri, pirati o un duello', ['polpette', 'poldadi', 'cuscini', 'pirati', 'duello']], ['Ultima!', '(UNO) Il classico, due mucchi, chi fa meno punti o il torneo', ['ultima', 'ultimedue', 'zero', 'torneo']], ['Non svegliare la nonna', '(Exploding Kittens) Col mazzo di carte, o in corsa sul tabellone', ['nonna', 'punta']], 'eroi', 'asini', 'isola', 'frasacce', 'torre']],
+  ['Come quelli in scatola', [['Mezzo paese è mio', '(Monopoly) Il tabellone, le carte, le aste o i dadi', ['paese', 'affari', 'asta', 'maresciallo']], ['Canaglie dello spazio', '(BANG!) Carte, dadi, ladri, pirati o un duello', ['polpette', 'poldadi', 'cuscini', 'pirati', 'duello']], ['Ultima!', '(UNO) Il classico, due mucchi, chi fa meno punti o il torneo', ['ultima', 'ultimedue', 'zero', 'torneo']], ['Non svegliare la nonna', '(Exploding Kittens) Col mazzo di carte, o in corsa sul tabellone', ['nonna', 'punta']], 'eroi', 'asini', 'isola', 'museo', 'frasacce', 'torre']],
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa', 'quanti', 'firma', 'botta']],
   ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'proibita', 'cappello', 'sinono', 'impiccato', 'dizionario', 'lettere', 'testa', 'indizio', 'valigia', 'fortuna', 'biglietti', 'microfono']],
   ['Mimo, disegni e risate', [['Chi sono?', 'Con le domande, sulla fronte o mimando', ['indovina', 'chisono']], ['Disegni', 'Disegnate col dito, gli altri indovinano', ['disegno', 'catena']], 'canzoni', 'sasso', 'riflessi', 'delfino']],
@@ -265,13 +265,13 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '🖼️ <b>Colpo al museo</b>: gioco nuovo! Due bande di ladri, un indizio solo e tante parole da indovinare. Da 2 a 16.',
+  '🏝️ <b>L\'isola dei guai</b>: gioco nuovo! Naufraghi, carte coperte e un guaio a ogni giro. Da 2 a 6.',
   '📷 <b>Inquadra il QR</b>: per entrare in una stanza basta un tasto in «Entra con un codice», senza uscire da Tavolata.',
-  '🎪 <b>Ultima!</b> Nessuno ti avvisa più: devi <b>ricordartelo tu</b>. Il tasto c\'è sempre, e chi lo tocca per niente pesca una carta.',
-  '🎱 <b>Tombola</b>: i numeri li segnate voi, e chi fa <b>ambo</b> lo grida col tasto.',
-  '💡 Le carte giuste non brillano più da sole. Vi serve una mano? Toccate <b>?</b> e accendete «<b>Aiutami</b>».'
+  '🎪 <b>Ultima!</b> e <b>Tombola</b> non vi avvisano più: dovete accorgervene voi. Vi serve una mano? Toccate <b>?</b> e accendete «<b>Aiutami</b>».'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
-const NUOVI = ['isola', 'asini', 'eroi', 'asta', 'maresciallo', 'affari', 'punta', 'ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];
+const NUOVI = ['museo', 'isola', 'asini', 'eroi', 'asta', 'maresciallo', 'affari', 'punta', 'ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');
   if (vista === T.versione) return;

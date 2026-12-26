@@ -1,5 +1,5 @@
 {
-// L'isola dei guai (0.76.0): naufraghi che si fanno una zattera, e un guaio a ogni giro. La meccanica è quella della scatola dei dinosauri sfortunati, con
+// L'isola dei guai (0.77.0): naufraghi che si fanno una zattera, e un guaio a ogni giro. La meccanica è quella della scatola dei dinosauri sfortunati, con
 // l'espansione per 5 e 6 (docs/espansioni.md, punto 7); ambientazione, nomi, testi e disegni nostri.
 // Motore come in Ladri di gemme: st.coda sono le cose da fare in fila; FA[f] ne fa una e torna true se aspetta qualcuno (st.ora, chi: i posti che
 // devono rispondere; ins: tutti insieme), RISP[f] legge la risposta, PIGRO[f] risponde per chi non c'è. Una carta è «tipo.copia».
@@ -18,7 +18,7 @@ const ESP = T.scena.espansioni(g, Object.entries(ESPANSIONI).map(([k, [n, d]]) =
   img: k => `<em>${T.fig('isola', k === 'fortuna' ? 'arcobaleno' : 'acciacco')}</em>`
 });
 g.auto = { meta: [[0, 50]] };
-g.righe = c => ESP.riga() + T.segAuto('Quanto è lontana la salvezza?', 'meta', [[30, '30: veloce'], [50, '50: come la scatola']], c.meta);
+g.righe = c => ESP.riga() + T.segAuto('Quanto è lontana la salvezza?', 'meta', [[30, '30: veloce'], [50, '50: lunga']], c.meta);
 g.leggi = () => ({ meta: +(T.segv('meta') ?? -1), tel: T.on('tel'), ...ESP.leggi() });
 
 // ---- chi c'è e quanto fa
@@ -65,7 +65,7 @@ const EFF = {
   binocolo: (st, q) => { st.segreto.due = [una(st), una(st)].filter(Boolean); if (st.segreto.due.length) st.coda.unshift({ f: 'binocolo', chi: [q] }); },
   arco: (st, q) => { const l = vivi(st).filter(x => x !== q); if (l.length) st.coda.unshift({ f: 'bersaglio', id: 'arco', chi: [q], l }); },
   cannone: (st, q) => { const m = st.segreto.mani[q]; if (m.length) dillo(st, `${lui(st, q)} spara il *Cannone* e butta tutta la mano`); butta(st, q, m.slice()); },
-  machete: st => dillo(st, '*Machete*: gli altri effetti non valgono'), stella: st => dillo(st, '*Stella marina*: +2 e −2 valgono doppio'), altalena: st => dillo(st, '*Altalena*: il più alto e il più basso si scambiano')
+  machete: st => dillo(st, '*Machete*: gli altri effetti non valgono'), stella: st => st.fatte.filter(c => tipo(c) === 'stella').length < 2 && dillo(st, '*Stella marina*: +2 e −2 valgono doppio'), altalena: st => dillo(st, '*Altalena*: il più alto e il più basso si scambiano')
 };
 const domanda = (st, t) => chiedi(st, t);
 const FA = {
@@ -97,7 +97,7 @@ const FA = {
     if (alto === basso && l.length > 1) { st.esito.pari = true; if (f) { st.esito.via = true; dillo(st, '*Tutti pari*: non succede niente'); } else inFondo(st, '*Tutti pari*: niente punti, e il guaio se ne va'); return; }
     const primi = l.filter(q => v[q] === alto), resto = l.filter(q => v[q] < alto), secondo = Math.max(...resto.map(q => v[q])), secondi = st.nomi.length > 4 && primi.length === 1 && secondo > basso ? resto.filter(q => v[q] === secondo) : [];   // in 5 e 6 avanzano i due più alti
     (f === 'arcobaleno' ? l : [...primi, ...secondi]).forEach(q => avanza(q, v[q] * (f === 'nave' && v[q] === alto ? 2 : 1)));
-    dillo(st, `${T.elenco(Object.keys(st.esito.su).map(q => `${lui(st, q)} di ${st.esito.su[q]}`))}: ${Object.keys(st.esito.su).length > 1 ? 'avanzano' : 'avanza'}`);
+    dillo(st, T.elenco(Object.keys(st.esito.su).map((q, i) => `${lui(st, q)} ${i ? '' : 'avanza '}di ${st.esito.su[q]}`)));
     const ultimi = l.filter(q => v[q] === basso);
     if (f) { st.esito.via = true; if (f === 'forziere') ultimi.forEach(q => { st.extra[q] = 2; dillo(st, `${lui(st, q)} pescherà due carte in più`); }); if (f === 'delfino') st.coda.unshift({ f: 'delfino', chi: ultimi.filter(q => st.guai[q].length) }); }
     else st.coda.unshift(ultimi.length > 1 ? { f: 'spareggio', ins: 1, tra: ultimi } : { f: 'tocca', q: ultimi[0] });
@@ -144,7 +144,7 @@ const RISP = {
   rubare: (st, t, q, x) => { const m = st.segreto.mani[t.su], c = carta(m, x); if (!c) return; leva(m, c); st.segreto.mani[q].push(c); dillo(st, `${lui(st, q)} prende una carta ${alui(st, t.su)}`); return true; },
   coppia: (st, t, q, x) => { if (x === 'no') return true; const [che, a, b] = Array.isArray(x) ? x : []; if (che !== 'd' || a === b || !t.l.includes(a) || !t.l.includes(b)) return; const y = st.giocate[a]; st.giocate[a] = st.giocate[b]; st.giocate[b] = y; dillo(st, `${lui(st, q)} scambia le carte di ${lui(st, a)} e ${lui(st, b)}`); return true; },
   falo: (st, t, q, x) => { const l = Array.isArray(x) && x[0] === 'l' && Array.isArray(x[1]) ? [...new Set(x[1])] : null; if (!l || l.length > 3 || l.some(c => !st.segreto.mani[q].includes(c))) return; butta(st, q, l); if (l.length) dillo(st, `${lui(st, q)} brucia ${l.length > 1 ? `${l.length} carte` : 'una carta'}`); return true; },
-  binocolo: (st, t, q, x) => { const S = st.segreto, c = carta(S.due, x); if (!c) return; leva(S.due, c); S.mani[q].push(c); S.mazzo.unshift(...S.due); S.due = []; dillo(st, `${lui(st, q)} pesca col *Cannocchiale*`); return true; },
+  binocolo: (st, t, q, x) => { const S = st.segreto, c = carta(S.due, x); if (!c) return; leva(S.due, c); S.mani[q].push(c); S.scarti.push(...S.due); S.due = []; dillo(st, `${lui(st, q)} pesca col *Cannocchiale*`); return true; },
   subito: (st, t, q, x) => { if (x === 'no') return true; if (!istante(st, t, q, x)) return; t.chi = vivi(st).filter(y => subito(st, y).length); return 'resta'; },   // cambia il conto: possono rispondere di nuovo tutti
   istante: (st, t, q, x) => x === 'no' || istante(st, t, q, x),
   scampo: (st, t, q, x) => {
@@ -210,27 +210,28 @@ const colore = c => numero(c) ? effetto(c) ? 'lemon' : 'sky' : 'coral', meno = x
 const cartaH = (c, o = {}) => { const s = numero(c) ? val(c) : { vento: '+2', buccia: '−2' }[tipo(c)]; return T.tavolo.carta(CARTE[tipo(c)][0], `${s === undefined ? '' : `<s class="is-v">${s}</s>`}${T.fig('isola', tipo(c))}`, colore(c), { c, classe: 'is', ...o }); };
 const cosaFa = c => { const t = CARTE[tipo(c)][2]; return t ? `${t}.` : `Vale <b>${val(c)}</b>, e basta.`; };
 const griglia = h => `<div class="tv-mano is-mano">${h}</div>`;
-const mano = (m, si = () => false) => m.length ? griglia(m.map(c => cartaH(c, { tasto: true, si: si(c) })).join('')) : '<p class="nota">Non hai carte in mano</p>';
+const mano = (m, si = () => false) => m.length ? griglia(m.map(c => cartaH(c, { tasto: true, si: si(c) })).join('')) : '<p class="nota">Non hai carte da giocare</p>';
 const miniG = x => `<i style="--c:var(--${TIPI[genere(x)][1]})">${T.fig('isola', tipo(x))}</i>`;
 const cartaG = (x, tasto) => T.tavolo.carta(nomeG(x), T.fig('isola', tipo(x)), TIPI[genere(x)][1], { c: x, tasto, si: tasto, classe: 'is' });
-const guaioH = st => { const x = st.guaio, t = genere(x), f = t === 'f'; return `<div class="is-guaio" style="--c:var(--${TIPI[t][1]})"><i>${T.fig('isola', tipo(x))}</i><div><small>${TIPI[t][0]}</small><b>${nomeG(x)}</b><p>${f ? FORTUNA[tipo(x)][1] : 'Se lo prende chi fa <b>di meno</b>'}</p></div></div>`; };
+const guaioH = (st, q) => { const x = st.guaio, t = genere(x), f = t === 'f', mio = q === undefined ? 0 : tratto(st, q) - (st.male[q] ? 1 : 0); return `<div class="is-guaio" style="--c:var(--${TIPI[t][1]})"><i>${T.fig('isola', tipo(x))}</i><div><small>${TIPI[t][0]}</small><b>${nomeG(x)}</b><p>${f ? FORTUNA[tipo(x)][1] : 'Se lo prende chi fa <b>di meno</b>'}</p>${mio ? `<p>Tu fai <b>${Math.abs(mio)} in ${mio > 0 ? 'più' : 'meno'}</b></p>` : ''}</div></div>`; };
 const gente = st => `<ul class="is-gente">${st.nomi.map((x, q) => { const via = st.fuori.includes(q), t = via ? 0 : tratto(st, q) - (st.male[q] ? 1 : 0); return `<li><button data-chi="${q}" class="${via ? 'x' : ''}${st.tocca === q ? ' y' : ''}" style="--p:${Math.min(100, st.punti[q] / st.cfg.meta * 100)}%"><i class="is-chi">${T.fig('isola', st.pers[q])}${t ? `<s class="${t < 0 ? 'giu' : ''}">${piu(t)}</s>` : ''}</i><span>${T.esc(x)}</span><b class="num">${st.punti[q]}</b><em>${st.guai[q].map(miniG).join('') || (via ? 'fuori' : '')}</em></button></li>`; }).join('')}</ul>`;
-const tavola = st => {
+const tavola = (st, si = []) => {
   const l = st.nomi.map((_, q) => q).filter(q => st.giocate[q]), v = st.esito ? st.esito.v : punteggi(st), n = l.map(q => v[q]), su = Math.max(...n), giu = Math.min(...n), e = st.esito;
-  return `<div class="is-tav" style="--n:${l.length > 4 ? 3 : l.length}">${l.map(q => { const s = e ? e.su[q] !== undefined ? 'su' : e.giu === q ? 'giu' : '' : su === giu ? '' : v[q] === su ? 'su' : v[q] === giu ? 'giu' : ''; return `<button class="${s}" data-conto="${q}">${cartaH(st.giocate[q])}<span>${nome(st, q)}</span><b>${meno(v[q])}</b></button>`; }).join('')}</div>`;
+  return `<div class="is-tav${l.length > 4 ? ' tanti' : ''}" style="--n:${l.length > 4 ? 3 : l.length}">${l.map(q => { const s = e ? e.su[q] !== undefined ? 'su' : e.giu === q ? 'giu' : '' : su === giu ? '' : v[q] === su ? 'su' : v[q] === giu ? 'giu' : ''; return `<button class="${s}${si.length && !si.includes(q) ? ' no' : ''}" ${si.includes(q) ? `data-q="${q}" aria-pressed="false"` : `data-conto="${q}"`}>${cartaH(st.giocate[q])}<span>${nome(st, q)}</span><b>${meno(v[q])}</b></button>`; }).join('')}</div>`;
 };
 const frase = l => l.map(x => `${T.detto(x.replace(/^[a-zà-ù]/, y => y.toUpperCase()))}${/[!?]\*?$/.test(x) ? '' : '.'}`).join(' ');
 const ultimo = (st, n = 2) => { const l = st.diario[st.diario.length - 1] || []; return l.length ? `<button class="pp-ultimo" data-storia>${frase(l.slice(-n))}</button>` : ''; };
 const foglio = (titolo, dentro, fn) => T.sheet(`<h3>${titolo}</h3>${dentro}`, titolo, s => s.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { T.closeSheet(); fn(+b.dataset.k); }));
 const lista = (st, l, attr, nota) => `<div class="pp-lista">${l.map(q => `<button class="btn alt" data-${attr}="${q}"${attr === 'q' ? ' aria-pressed="false"' : ''}><span>${nome(st, q)}</span><em>${nota(q)}</em></button>`).join('')}</div>`;
 const adesso = st => { const v = punteggi(st); return q => `ha <b>${meno(v[q])}</b>`; };
-const forza = p => { const [, a, b] = NAUFRAGHI[p]; return `Fa <b>1 in più</b> contro ${TIPI[a][2]}, <b>1 in meno</b> contro ${TIPI[b][2]}.`; };
+const forza = p => { const [, a, b] = NAUFRAGHI[p]; return `Fa <b>1 in più</b> contro ${TIPI[a][2]}${b ? `, <b>1 in meno</b> contro ${TIPI[b][2]}` : ''}.`; };
 const dettagli = (st, q) => T.sheet(`<h3>${nome(st, q)}</h3><div class="pp-scheda"><i>${T.fig('isola', st.pers[q])}</i><div><small>${st.punti[q]} su ${st.cfg.meta}</small><b>${NAUFRAGHI[st.pers[q]][0]}</b><p>${forza(st.pers[q])}</p></div></div>${st.male[q] ? '<p>È <b>acciaccato</b>: fa 1 in meno finché non avanza coi suoi punti.</p>' : ''}
   ${st.guai[q].length ? `<h4>I suoi guai</h4><div class="tv-mano is-mano">${st.guai[q].map(x => cartaG(x)).join('')}</div>` : '<p>Per ora <b>nessun guaio</b>.</p>'}<button class="btn" data-close>Chiudi</button>`, st.nomi[q]);
-const conto = (st, q) => { const v = st.esito ? st.esito.v : punteggi(st); T.sheet(`<h3>${nome(st, q)}: ${meno(v[q])}</h3><div class="tv-una is-una">${cartaH(st.giocate[q])}</div><p>${cosaFa(st.giocate[q])}</p><ul class="res">${pezzi(st, q).map(([x, n], i) => `<li>${x} <b>${i ? piu(n) : n}</b></li>`).join('')}</ul>${capovolto(st) ? '<p><b>Tutto sottosopra</b>: il più alto e il più basso si scambiano i punti.</p>' : ''}<button class="btn" data-close>Chiudi</button>`, st.nomi[q]); };
-const ascolta = (el, st) => el.querySelector('.stage').addEventListener('click', e => {
+// manda: solo col telefono in mezzo al tavolo, a carte scoperte: da qui si gioca una carta
+const conto = (st, q, manda) => { const v = st.esito ? st.esito.v : punteggi(st); T.sheet(`<h3>${nome(st, q)}: ${meno(v[q])}</h3><div class="tv-una is-una">${cartaH(st.giocate[q])}</div><p>${cosaFa(st.giocate[q])}</p><ul class="res">${pezzi(st, q).map(([x, n], i) => `<li>${x} <b>${i ? piu(n) : n}</b></li>`).join('')}</ul>${capovolto(st) ? '<p><b>Tutto sottosopra</b>: il più alto e il più basso si scambiano i punti.</p>' : ''}${manda ? `<button class="btn big" data-io>${nome(st, q)} gioca una carta</button>` : ''}<button class="btn${manda ? ' alt' : ''}" data-close>Chiudi</button>`, st.nomi[q], s => { if (manda) s.querySelector('[data-io]').onclick = () => { T.closeSheet(); manda(['io', q]); }; }); };
+const ascolta = (el, st, manda) => el.querySelector('.stage').addEventListener('click', e => {
   const v = T.scena.vista(), s = v && v.st && v.st.pers ? v.st : st, c = e.target.closest('[data-chi]'), d = e.target.closest('[data-conto]');
-  if (c) dettagli(s, +c.dataset.chi); else if (d) conto(s, +d.dataset.conto);
+  if (c) dettagli(s, +c.dataset.chi); else if (d) conto(s, +d.dataset.conto, manda);
   else if (e.target.closest('[data-storia]')) T.sheet(`<h3>Cosa è successo</h3><div class="pp-storia">${s.diario.slice().reverse().map(l => `<p>${frase(l)}</p>`).join('')}</div><button class="btn" data-close>Chiudi</button>`, 'Cosa è successo');
 });
 // una carta da scegliere fra quelle che brillano. no: il tasto per non farlo; manda: come si manda (se no la carta e basta)
@@ -239,42 +240,42 @@ const unaSola = (m, si, testo, dice, no, invia) => [mano(m, si), `${spiega(testo
   tocchi(el, c => [`${cosaFa(c)}${si(c) ? '' : ` <b>${numero(c) ? 'Adesso no.' : ['salvagente', 'bottiglia'].includes(tipo(c)) ? 'Si gioca quando il guaio tocca a te.' : 'Si gioca dopo, a carte scoperte.'}</b>`}`, nomeC(c), colore(c)], (c, ok) => { s = ok ? c : null; b.disabled = !s && !no; b.textContent = s ? `${dice} «${nomeC(s)}»` : no || 'Scegli una carta'; }, usa);
   b.onclick = () => s ? usa(s) : via('no');
 }];
-const giocaSubito = (st, mio) => unaSola(mio.m, c => ['vento', 'buccia', 'sottosopra'].includes(tipo(c)), 'Tocca una carta che <b>brilla</b> per cambiare i punti di questo giro.', 'Gioca', 'No, niente', (c, via) => tipo(c) === 'sottosopra' ? via(['i', c]) : foglio(`${tipo(c) === 'vento' ? '+' : '−'}${2 * doppio(st)} a chi?`, lista(st, vivi(st), 'k', adesso(st)), q => via(['i', c, q])));
+const giocaSubito = (st, mio) => unaSola(mio.m.filter(c => ['vento', 'buccia', 'sottosopra'].includes(tipo(c))), () => true, 'Adesso si giocano solo <b>+2</b>, <b>−2</b> e <b>Sottosopra</b>.', 'Gioca', 'No, niente', (c, via) => tipo(c) === 'sottosopra' ? via(['i', c]) : foglio(`${tipo(c) === 'vento' ? '+' : '−'}${2 * doppio(st)} a chi?`, lista(st, vivi(st), 'k', adesso(st)), q => via(['i', c, q])));
 // si toccano fino a max cose: fn(quelle toccate) dice il tasto
 const piuDiUna = (sel, max, fn) => (el, manda) => {
   const b = el.querySelector('#ok'), l = [], tasti = [...el.querySelectorAll(sel)], su = () => { tasti.forEach((x, i) => x.setAttribute('aria-pressed', l.includes(i))); const [t, x] = fn(l); b.textContent = t; b.disabled = !x; };
   tasti.forEach((x, i) => x.onclick = () => { if (l.includes(i)) l.splice(l.indexOf(i), 1); else { if (l.length === max) l.shift(); l.push(i); } T.tone(520, .05); su(); });
   b.onclick = () => { b.disabled = true; b.dataset.fermo = 1; manda(fn(l)[1]); }; su();
 };
-const suQ = (el, manda) => el.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { b.disabled = true; manda(['q', +b.dataset.q]); });
-const BERSAGLI = { canna: ['Di chi vuoi vedere le carte?', 'Poi gliene prendi <b>una</b>'], liana: ['Scambi la tua carta?', 'Prendi quella di chi ti sta <b>accanto</b>, e gli dai la tua'], arco: ['Chi colpisci?', 'Fa <b>2 in meno</b>'] };
-const scoperta = (st, q) => st.giocate[q] ? `${nomeC(st.giocate[q])} <b>${val(st.giocate[q])}</b>` : '';
+const BERSAGLI = { canna: ['A chi guardi le carte?', 'Poi gliene prendi <b>una</b>', 'Guarda le carte di'], liana: ['Scambi la tua carta?', 'Tocca quella di chi ti sta <b>accanto</b>: la prendi, e gli dai la tua', 'Scambia con'], arco: ['Chi colpisci?', 'Tocca una carta: fa <b>2 in meno</b>', 'Colpisci'] };
 // [il titolo per chi risponde, cosa leggono gli altri dopo il suo nome, la schermata]
 const COMPITI = {
   scegli: ['Scegli una carta', '', (st, t, mio) => unaSola(mio.m, numero, 'Si gioca <b>coperta</b>, tutti insieme. Il numero più alto avanza.', 'Gioca')],
   spareggio: ['Spareggio!', '', (st, t, mio) => unaSola(mio.m, numero, 'Un\'altra carta numero, <b>senza effetti</b>. Chi fa di meno si prende il guaio.', 'Gioca')],
-  somma: ['Vuoi più punti?', 'può aggiungere una carta', (st, t, mio) => unaSola(mio.m, t.id === 'sasso' ? numero : effetto, `${CARTE[t.id][2]}.`, 'Butta', 'No, le tengo')],
-  bersaglio: [t => BERSAGLI[t.id][0], 'sceglie una persona', (st, t) => [`${tavola(st)}<p class="nota">${BERSAGLI[t.id][1]}</p>${lista(st, t.l, 'q', t.id === 'canna' ? q => `<b class="tv-q">${st.quante[q]}</b>` : t.id === 'liana' ? q => scoperta(st, q) : adesso(st))}`, t.no ? '<button class="btn alt" data-x="no">No, tengo la mia</button>' : '', suQ]],
+  somma: ['Vuoi più punti?', 'può aggiungere una carta', (st, t, mio) => unaSola(mio.m.filter(t.id === 'sasso' ? numero : effetto), () => true, `${CARTE[t.id][2]}.`, 'Butta', 'No, le tengo')],
+  // arco e liana si puntano sulle carte in tavola; la canna guarda le mani, e serve sapere quante carte hanno
+  bersaglio: [t => BERSAGLI[t.id][0], 'sceglie una persona', (st, t) => { const l = t.l.slice().sort((a, b) => a - b); return [`${t.id === 'canna' ? '' : tavola(st, l)}<p class="nota">${BERSAGLI[t.id][1]}</p>${t.id === 'canna' ? lista(st, l, 'q', q => `<b class="tv-q">${st.quante[q]}</b>`) : ''}`,
+    '<button class="btn big" id="ok"></button>', piuDiUna('[data-q]', 1, s => s.length ? [`${BERSAGLI[t.id][2]} ${st.nomi[l[s[0]]]}`, ['q', l[s[0]]]] : t.no ? ['No, tengo la mia', 'no'] : ['Scegli una persona', null])]; }],
   rubare: ['Quale prendi?', 'guarda le carte di un altro', (st, t, mio) => { const [a, b, f] = unaSola(mio.vede, () => true, `Sono le carte di <b>${nome(st, t.su)}</b>. Una la prendi tu.`, 'Prendi'); return [a, b, f]; }],
-  coppia: ['Scambi le carte di due?', 'può scambiare due carte', (st, t) => [`${tavola(st)}<p class="nota">Tocca <b>due persone</b></p>${lista(st, t.l, 'q', q => scoperta(st, q))}`, '<button class="btn big" id="ok" disabled>Scegline due</button><button class="btn alt" data-x="no">No, lascio stare</button>', piuDiUna('[data-q]', 2, l => l.length === 2 ? ['Scambia', ['d', t.l[l[0]], t.l[l[1]]]] : ['Scegline due', null])]],
+  coppia: ['Scambi le carte di due?', 'può scambiare due carte', (st, t) => { const l = t.l.slice().sort((a, b) => a - b); return [`${tavola(st, l)}<p class="nota">Tocca <b>due carte</b></p>`, '<button class="btn big" id="ok"></button>', piuDiUna('[data-q]', 2, s => s.length === 2 ? ['Scambia', ['d', l[s[0]], l[s[1]]]] : s.length ? ['Toccane un\'altra', null] : ['No, lascio stare', 'no'])]; }],
   falo: ['Bruci qualche carta?', 'può bruciare delle carte', (st, t, mio) => [mano(mio.m, () => true), `${spiega('Butta <b>fino a tre</b> carte che non ti piacciono: a fine giro ne peschi altre.')}<button class="btn big" id="ok"></button>`, piuDiUna('.tv-mano button', 3, l => [l.length ? `Brucia ${l.length > 1 ? `${l.length} carte` : 'una carta'}` : 'No, le tengo', ['l', l.map(i => mio.m[i])]])]],
-  binocolo: ['Quale prendi?', 'guarda le carte del mazzo', (st, t, mio) => unaSola(mio.vede, () => true, 'Una la prendi <b>tu</b>, l\'altra va sotto al mazzo.', 'Prendi')],
+  binocolo: ['Quale prendi?', 'guarda le carte del mazzo', (st, t, mio) => unaSola(mio.vede, () => true, 'Una la prendi <b>tu</b>, l\'altra si butta.', 'Prendi')],
   subito: ['Cambi i punti?', '', (st, t, mio) => { const [a, b, f] = giocaSubito(st, mio); return [tavola(st) + a, b, f]; }],
   istante: ['Cambi i punti?', 'gioca una carta', (st, t, mio) => { const [a, b, f] = giocaSubito(st, mio); return [tavola(st) + a, b, f]; }],
-  scampo: ['Il guaio tocca a te!', 'sta per prendersi il guaio', (st, t, mio) => { const [a, b, f] = unaSola(mio.m, c => ['salvagente', 'bottiglia'].includes(tipo(c)), 'Hai una carta per <b>salvarti</b>: la usi?', 'Usa', 'No, me lo prendo', (c, via) => tipo(c) === 'salvagente' ? via(['i', c]) : foglio('A chi lo mandi?', lista(st, vivi(st).filter(q => !t.chi.includes(q)), 'k', q => `${st.guai[q].length} gua${st.guai[q].length === 1 ? 'io' : 'i'}`), q => via(['i', c, q]))); return [guaioH(st) + a, b, f]; }],
+  scampo: ['Il guaio tocca a te!', 'sta per prendersi il guaio', (st, t, mio) => { const [a, b, f] = unaSola(mio.m.filter(c => ['salvagente', 'bottiglia'].includes(tipo(c))), () => true, 'Hai una carta per <b>salvarti</b>: la usi?', 'Usa', 'No, me lo prendo', (c, via) => tipo(c) === 'salvagente' ? via(['i', c]) : foglio('A chi lo mandi?', lista(st, vivi(st).filter(q => !t.chi.includes(q)), 'k', q => `${st.guai[q].length} gua${st.guai[q].length === 1 ? 'io' : 'i'}`), q => via(['i', c, q]))); return [guaioH(st) + a, b, f]; }],
   cambia: ['Ti sei preso il guaio', 'si è preso il guaio', (st, t, mio) => { const [a, b, f] = unaSola(mio.m, () => true, 'Per consolarti puoi <b>buttare una carta</b> e pescarne un\'altra.', 'Butta', 'No, le tengo'); return [guaioH(st) + a, b, f]; }],
   delfino: ['Quale guaio butti?', 'butta via un guaio', (st, t, mio, q) => { const [, b, f] = unaSola([], () => true, 'Il delfino se lo porta <b>via</b>.', 'Butta'); return [griglia(st.guai[q].map(x => cartaG(x, true)).join('')), b, (el, manda) => { const ok = el.querySelector('#ok'); let s = null; tocchi(el, x => [`${TIPI[genere(x)][0]}.`, nomeG(x), TIPI[genere(x)][1]], x => { s = x; ok.disabled = !s; ok.textContent = s ? `Butta «${nomeG(s)}»` : 'Scegli un guaio'; }); ok.onclick = () => { ok.disabled = true; ok.dataset.fermo = 1; manda(['c', s]); }; }]; }]
 };
-const titolo = t => typeof COMPITI[t.f][0] === 'function' ? COMPITI[t.f][0](t) : COMPITI[t.f][0], MANO = ['scegli', 'spareggio', 'somma', 'falo', 'rubare', 'binocolo'];
+const titolo = t => typeof COMPITI[t.f][0] === 'function' ? COMPITI[t.f][0](t) : COMPITI[t.f][0], CON_TAVOLA = ['somma'];
 g.scena = (st, j, capo) => {
   const t = st.ora, mia = t && t.chi && (st.cfg.tel ? t.chi.includes(j) : true), mio = st.mio || { m: [] }, k = st.tocca, chi = k === undefined ? '' : nome(st, k), q = j === null ? k : j;
-  const m = f => (el, manda, nuovo) => { alto(el); ascolta(el, st); if (f) f(el, manda, nuovo); };
+  const m = f => (el, manda, nuovo) => { alto(el); ascolta(el, st, st.fase === 'subito' && !st.cfg.tel && manda); if (f) f(el, manda, nuovo); };
   if (st.fase === 'fine') { const [a, b, f] = T.tavolo.vinta(st, `<p class="nota">${st.punti[st.vince[0]] >= st.cfg.meta ? 'La zattera è pronta: si torna a casa!' : 'Tutti gli altri hanno avuto troppi guai'}</p>${gente(st)}${tavola(st)}`, capo); return [a, b, (el, manda, nuovo) => { f(el, manda, nuovo); ascolta(el, st); }]; }
   const aperte = st.giocate.some(Boolean);
-  if (st.fase === 'copri') return [`${riga(false, `Tocca ${T.ad(st.nomi[k])} ${chi}`, `giro ${st.giro}`)}${guaioH(st)}${aperte ? tavola(st) : gente(st)}<div class="who corto"><p class="lead">Passa il telefono ${T.ad(st.nomi[k])}</p><p class="n">${chi}</p>${['scegli', 'istante'].includes(t.f) ? '' : `<p>${titolo(t)}</p>`}</div>`, '<button class="btn big" id="vedi" data-x="vedi">Vedi le tue carte</button>', m()];
-  if (st.fase === 'riepilogo') return [`${riga(false, `Giro ${st.giro} finito`)}${tavola(st)}${ultimo(st, 5)}${gente(st)}`, j === null || capo ? '<button class="btn big" id="ok" data-x="avanti">Prossimo giro</button>' : '<p class="tocca">Tra poco si riparte</p>', m()];
-  if (st.fase === 'subito' && !st.cfg.tel) return [`${riga(false, 'Carte scoperte!')}${guaioH(st)}${tavola(st)}${ultimo(st)}<p class="nota">Vuoi cambiare i punti con una carta? <b>Tocca il tuo nome</b></p><div class="is-nomi">${vivi(st).map(x => `<button class="btn alt" data-io="${x}">${nome(st, x)}</button>`).join('')}</div>`, '<button class="btn big" id="ok" data-x="conta">Nessuno: si conta</button>', m((el, manda) => el.querySelectorAll('[data-io]').forEach(b => b.onclick = () => manda(['io', +b.dataset.io])))];
-  if (mia) { const [mezzo, basso, mount] = COMPITI[t.f][2](st, t, mio, q); return [`${riga(true, titolo(t), j === null ? chi : `giro ${st.giro}`)}${t.f === 'scegli' ? guaioH(st) + `<div data-vivo>${gente(st)}</div>` : t.f === 'spareggio' ? guaioH(st) : MANO.includes(t.f) ? tavola(st) : ''}${mezzo}`, basso, m(mount)]; }
+  if (st.fase === 'copri') return [`${aperte ? tavola(st) : guaioH(st) + gente(st)}<div class="who corto"><p class="lead">Passa il telefono ${T.ad(st.nomi[k])}</p><p class="n">${chi}</p>${['scegli', 'istante'].includes(t.f) ? '' : `<p>${titolo(t)}</p>`}</div>`, '<button class="btn big" id="vedi" data-x="vedi">Vedi le tue carte</button>', m()];
+  if (st.fase === 'riepilogo') return [`${riga(false, `Giro ${st.giro} finito`)}${tavola(st)}${ultimo(st, st.nomi.length > 4 ? 2 : 4)}${gente(st)}`, j === null || capo ? '<button class="btn big" id="ok" data-x="avanti">Prossimo giro</button>' : '<p class="tocca">Tra poco si riparte</p>', m()];
+  if (st.fase === 'subito' && !st.cfg.tel) return [`${riga(false, 'Carte scoperte!')}${tavola(st)}<p class="nota">Vuoi cambiare i punti con una carta? <b>Tocca la tua</b></p>${ultimo(st)}`, '<button class="btn big" id="ok" data-x="conta">Nessuno: si conta</button>', m()];
+  if (mia) { const [mezzo, basso, mount] = COMPITI[t.f][2](st, t, mio, q); return [`${riga(true, titolo(t), j === null ? chi : `giro ${st.giro}`)}${t.f === 'scegli' ? guaioH(st, q) : t.f === 'spareggio' ? guaioH(st) : CON_TAVOLA.includes(t.f) ? tavola(st) : ''}${mezzo}${t.f === 'scegli' && st.cfg.tel ? `<div data-vivo>${gente(st)}</div>` : ''}`, basso, m(mount)]; }
   // chi guarda
   const fuori = st.fuori.includes(j), sotto = fuori ? '' : `${mio.ho ? `<p class="fase giorno">La tua carta</p><div class="tv-una is-una">${cartaH(mio.ho)}</div>` : mano(mio.m)}`;
   const testo = t.f === 'scegli' ? fuori ? 'Si scelgono le carte' : 'Fatto! Si aspettano gli altri' : t.f === 'spareggio' ? 'Spareggio in fondo!' : t.f === 'subito' ? 'Carte scoperte!' : k === undefined ? titolo(t) : `${chi} ${COMPITI[t.f][1]}`;
@@ -284,14 +285,14 @@ Object.defineProperty(g, 'rules', { get: () => {
   const e = ESP.leggi(), guida = l => `<div class="tv-guida pp-g">${l.map(c => `<div>${cartaH(c)}<p><strong>${nomeC(c)}</strong>${cosaFa(c)}</p></div>`).join('')}</div>`, tutte = Object.keys(CARTE);
   return `<ol><li>A ogni giro arriva <b>un guaio</b>. Ognuno sceglie una carta numero e la gioca <b>coperta</b>, poi si scoprono tutte insieme.</li>
     <li>Chi fa <b>di più</b> avanza di quanti punti ha fatto. Chi fa <b>di meno</b> si prende il guaio.</li>
-    <li>Ogni guaio che hai ti fa avanzare di <b>1 a ogni giro</b>. Ma con <b>tre uguali</b>, o <b>tre tutti diversi</b>, sei fuori. Il vulcano vale come vuole lui: sempre il peggio.</li>
+    <li>Ogni guaio che hai ti fa avanzare di <b>1 a ogni giro</b>. Ma con <b>tre uguali</b>, o <b>tre tutti diversi</b>, sei fuori. Il <b>vulcano</b> vale per il tipo che ti fa più male.</li>
     <li>Vince chi arriva a <b>50</b>, o l'ultimo rimasto.</li></ol>
-    <h4>I guai</h4><div class="tv-mano is-mano">${[['onda', 'Natura'], ['scimmie', 'Bestie'], ['cocco', 'Umore'], ['vulcano', 'Tutti e tre']].map(([x, d]) => T.tavolo.carta(d, T.fig('isola', x), TIPI[genere(x)][1], { classe: 'is' })).join('')}</div>
+    <h4>I guai</h4><div class="tv-mano is-mano" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[['onda', 'Natura'], ['scimmie', 'Bestie'], ['cocco', 'Umore'], ['vulcano', 'Tutti e tre']].map(([x, d]) => T.tavolo.carta(d, T.fig('isola', x), TIPI[genere(x)][1], { classe: 'is' })).join('')}</div>
     <h4>Carte numero con un effetto</h4><p>Si parte dal numero più basso.</p>${guida(tutte.filter(c => effetto(c)))}
     <h4>Carte senza numero</h4><p>Si giocano a carte scoperte, quante ne vuoi.</p>${guida(tutte.filter(c => !numero(c)))}
     <h4>I naufraghi</h4><div class="pp-ruoli">${Object.entries(NAUFRAGHI).map(([p, [n]]) => `<div class="pp-scheda"><i>${T.fig('isola', p)}</i><div><b>${n}</b><p>${forza(p)}</p></div></div>`).join('')}</div>
     ${e.fortuna ? `<h4>Giorni fortunati</h4><div class="tv-guida pp-g">${Object.keys(FORTUNA).map(x => `<div>${cartaG(x)}<p><strong>${FORTUNA[x][0]}</strong>${FORTUNA[x][1]}.</p></div>`).join('')}</div>` : ''}${e.acciacchi ? '<h4>Acciacchi</h4><p>Chi prende un guaio fa <b>1 in meno</b> a ogni giro, finché non avanza coi suoi punti.</p>' : ''}
     <h4>Da sapere</h4><ol><li>Pari in alto: avanzano <b>tutti e due</b>. Pari in basso: <b>spareggio</b> con un'altra carta, senza effetti. Tutti pari: non succede niente.</li><li>Chi non ha carte numero <b>cambia tutta la mano</b>. A fine giro si torna a cinque carte.</li><li><b>In due</b> non ci sono i numeri 1, 2 e 3, e si è fuori con quattro guai uguali o due per tipo.</li><li><b>In 5 e in 6</b> avanzano i due più alti.</li></ol>`;
 } });
-if (location.hostname === 'localhost') T.scena.gioco(g);   // non è ancora finito: sul sito non si vede
+T.scena.gioco(g);
 }

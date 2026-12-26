@@ -160,6 +160,18 @@ body{font-size:18px}
 /* i tasti subito sotto i soldi: le carte e le botteghe, che possono essere tante, stanno dopo */
 .duecol.tabella:has(.pa-tab)>.actions{order:1}
 .duecol.tabella .pa-gente~*{order:2}
+/* Colpo al museo: il muro intero a sinistra, cinque per cinque come nella scatola */
+.duecol.tabella .mu-w{--h:calc((100dvh/var(--z) - 130px)/5 - 12px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.duecol.tabella .mu-w:not(.mu-q)>.mu-c{max-width:none;min-height:clamp(60px,var(--h),132px);font-size:clamp(20px,1.9vw,27px);border-radius:18px;padding:6px}
+.duecol.tabella .mu-c[data-x]:hover{box-shadow:inset 0 0 0 4px var(--wine),0 0 0 3px var(--lemon)}
+.duecol.tabella .mu-c>em{width:36px;height:36px}
+.duecol.tabella .mu-c>i{font-size:17px;padding:5px 11px;right:8px}
+.duecol.tabella .mu-c>u s{width:24px;height:24px}
+.duecol.tabella .mu-c>u s::after{width:14px;height:4px;margin:10px 5px}
+.duecol.tabella .mu-q{width:min(100%,calc((100dvh/var(--z) - 130px)*1.25))}
+.duecol.tabella .mu-q.cinque{width:min(100%,calc(100dvh/var(--z) - 130px))}
+.duecol.tabella .mu-due{flex-direction:column-reverse}
+.duecol.tabella .mu-due>.btn{flex:none;width:100%}
 
 /* ---- schermi grandi: tutto in proporzione (chi legge la posizione del dito in pixel no: torre, disegni, «Chi comincia») */
 @media (min-width:1700px) and (min-height:850px){:root{--z:1.25}}
@@ -234,3 +246,6 @@ body{font-size:18px}
 .duecol.tabella .pa-borsa .fig{width:96px;height:96px}
 .duecol.tabella .pa-borsa b{font-size:22px}
 .duecol.tabella .pa-borsa small{font-size:18px}
+/* L'isola dei guai: cinque carte in mano in una fila sola, la gente a tre a tre */
+.is-mano{grid-template-columns:repeat(5,minmax(0,1fr))}
+.is-gente{grid-template-columns:repeat(3,minmax(0,1fr))}
