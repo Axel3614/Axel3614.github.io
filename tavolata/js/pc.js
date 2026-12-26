@@ -17,7 +17,10 @@ const adatta = () => {
   app.classList.toggle('duecol', !!T.cur.largo && !!a);
 };
 const { view, home } = T;
-T.view = (html, mount) => { app.classList.remove('duecol', 'tabella'); view(html, mount); adatta(); };
+// il tasto grande non resta mai sotto lo schermo (con le due colonne non è appiccicato in fondo): si scorre quel tanto che basta
+const inVista = () => { const a = T.pc() && app.classList.contains('duecol') && app.querySelector(':scope>.actions'), b = a && a.getBoundingClientRect(); if (b && a.querySelector('.btn') && b.bottom > innerHeight) scrollBy(0, Math.max(0, Math.min(b.bottom - innerHeight + 12, b.top - 12))); };
+app.addEventListener('click', () => requestAnimationFrame(inVista));
+T.view = (html, mount) => { app.classList.remove('duecol', 'tabella'); view(html, mount); adatta(); inVista(); };
 addEventListener('resize', adatta);
 
 // ---- la home: c'è sempre un gruppo aperto, e il QR per aprirla sul telefono
