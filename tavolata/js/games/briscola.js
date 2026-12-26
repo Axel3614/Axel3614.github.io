@@ -39,7 +39,7 @@ const setup = () => {
   const c = T.get('briscola:opz', {});
   T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}
     ${T.quanti('n', Math.max(2, Math.min(4, c.n || 2)), 2, 4)}${T.rete.riga(c.tel)}
-  </div><p class="nota">Tre carte a testa. <span class="un-tel">In 4 si gioca a coppie: ${T.coppie.testo()}.</span></p>`,
+  </div><p class="nota">Tre carte a testa. <span class="un-tel">In 4 si gioca a coppie: <span data-coppie>${T.coppie.testo()}</span>.</span></p>`,
   `<button class="btn big" id="go">Inizia</button>`), el => {
     T.rete.tasto(el, '#go', 'Inizia');   // con l'interruttore acceso il tasto dice «Apri la stanza»
     el.querySelector('#go').onclick = () => {

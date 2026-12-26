@@ -53,7 +53,7 @@ FA.persona = (st, t) => {
 RISP.persona = (st, t, x) => { const q = Array.isArray(x) && x[0] === 'h' ? x[1] : null, P = PERSONE[t.poi]; if (!t.l.includes(q) && !(q === -1 && P.tutti)) return; st.ora = null; P.fa(st, t.p, q); return true; };
 PIGRO.persona = (st, t) => ['h', t.l[0]];
 COSA.persona = 'sceglie qualcuno';
-SCENE.persona = (st, t) => [frasi(st, 2), `${spiega(PERSONE[t.poi].dice)}${PERSONE[t.poi].tutti ? `<button class="btn big" id="ok" data-z='["h",-1]'>${PERSONE[t.poi].tutti}</button>` : ''}<div class="pa-scelte">${t.l.map(q => `<button class="btn alt" data-z='["h",${q}]'>${PEDINE[q][0]} ${nome(st, q)}</button>`).join('')}</div>`];
+SCENE.persona = (st, t) => [frasi(st, 2), `${spiega(PERSONE[t.poi].dice)}${PERSONE[t.poi].tutti ? `<button class="btn big" id="ok" data-z='["h",-1]'>${PERSONE[t.poi].tutti}</button>` : ''}<div class="pa-scelte">${t.l.map(q => `<button class="btn alt" data-z='["h",${q}]'>${T.pedina(q)} ${nome(st, q)}</button>`).join('')}</div>`];
 
 // ---- le carte in mano: st.segreto.mano[p] = [[id, il turno in cui è arrivata]]; quante sono si vede (st.mani), quali no
 const TUTTE = { ...BONUS, ...FURBATE, ...SUPER };

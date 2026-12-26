@@ -16,6 +16,8 @@ T.fig = (gioco, id) => {
   }
   return `<img class="fig" src="${dipinte[k]}" alt="" decoding="sync">`;
 };
+// un segno: 'gioco:nome' è un disegno, il resto si scrive com'è
+T.segno = s => { const k = s.indexOf(':'); return k > 0 && T.fig(s.slice(0, k), s.slice(k + 1)) || s; };
 // i cinque giochi dello spazio hanno un mazzo di disegni solo: ognuno si chiama come la sua carta. altro: cosa mettere se non c'è
 const lettere = nome => nome.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
 T.spazio = (nome, altro = '') => T.fig('spazio', lettere(nome)) || altro;

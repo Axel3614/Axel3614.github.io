@@ -114,7 +114,7 @@ const ESPANSIONI = {
   grande: ['Paese grande', '52 caselle, 8 botteghe in più, grattacieli, depositi, aste e biglietti']
 };
 // le pedine: disegno, il nome della squadra, colore
-const PEDINE = [['🛵', 'Il Motorino', 'coral'], ['🐔', 'La Gallina', 'sky'], ['🍋', 'Il Limone', 'prato'], ['🐙', 'Il Polpo', 'viola'], ['🎸', 'La Chitarra', 'orange'], ['🌵', 'Il Cactus', 'mint'], ['👻', 'Il Fantasma', 'lilac'], ['⚽', 'Il Pallone', 'sand']];
+const PEDINE = [['motorino', 'Il Motorino', 'coral'], ['gallina', 'La Gallina', 'sky'], ['limone', 'Il Limone', 'prato'], ['polpo', 'Il Polpo', 'viola'], ['chitarra', 'La Chitarra', 'orange'], ['cactus', 'Il Cactus', 'mint'], ['fantasma', 'Il Fantasma', 'lilac'], ['pallone', 'Il Pallone', 'sand']];
 T.data = T.data || {};
 T.data.paese = { GRUPPI, BOTTEGHE, ALTRE, POSTI, GIRO, GRANDE, SORPRESE, LETTERE, SOCIETA, ESPANSIONI, PEDINE };
 }

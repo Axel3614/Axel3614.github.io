@@ -211,9 +211,11 @@ insieme({
 });
 
 // ---- Riflessi: il tempo lo misura ogni telefono per conto suo, così la rete non c'entra
-const TARDI = 2000, FIGURE = [['🍋', '🍊 🍌 🌞 🧀 ⭐'], ['🐸', '🥒 🥦 🐢 🌵 🍀'], ['🍎', '🍅 🍓 🌹 🎈 🍒'], ['⚽', '🏀 🎱 ⚾ 🌕 🥎'], ['🐱', '🐶 🐭 🦊 🐻 🐼'], ['🍕', '🍔 🌮 🥪 🧇 🥞'], ['🚗', '🚕 🚙 🚌 🚓 🚒'], ['👻', '💀 👽 🤖 🎃 🤡'], ['🎁', '📦 🧧 🧳 🎒 📮'], ['🐧', '🐦 🦆 🦉 🐔 🦅'], ['🎅', '🧙 👴 🧔 🤶 👮'], ['💙', '💜 🖤 🔷 🧿 🟦']];
+const TARDI = 2000, FIGURE = [['limone', 'stellina luna formaggio sole girasole'], ['mela', 'fungo rosa coccinella palloncino cuore'], ['quadrifoglio', 'cactus tartaruga foglia albero ortica'], ['pallone', 'arancia moneta pizzatonda bersaglio dischi'], ['gatto', 'coniglio renna gufo elefante gallina'],
+  ['pizza', 'hamburger gelato torta patatine dolcetto'], ['chitarra', 'violino contrabbasso liuto sassofono trombone'], ['fantasma', 'teschio pupazzo uovo colomba piuma'], ['forchetta', 'cucchiaio martello ascia pala scopa'], ['razzo', 'bomba petardo meteora campana stivale'], ['regalo', 'scatola valigia libro dado tamburo'], ['treno', 'motorino furgone barca carrello giostra']];
 // la figura giusta e, prima, da due a cinque che le somigliano: ognuna col suo tempo
 const serie = b => { const [g, l] = FIGURE.find(x => x[0] === b), n = 2 + T.rnd(4); return [...T.shuffle(l.split(' ')).slice(0, n).map(x => [x, 450 + T.rnd(650)]), [g, TARDI]]; };
+const segnoR = n => T.fig('varie', n);
 const misura = n => n < 0 ? 'troppo presto' : n >= TARDI ? 'troppo tardi' : String(n);
 insieme({
   id: 'riflessi', min: 3, max: 30, name: 'Riflessi', color: 'coral', meta: 'Da 3 a 30 · tocca per primo quando esce la figura giusta',
@@ -225,12 +227,14 @@ insieme({
   nuova: st => { st.d = T.deck('riflessi', FIGURE.map(x => x[0])).next(); st.l = serie(st.d); },
   vale: (st, [n]) => Number.isInteger(n) && n >= -1 && n <= TARDI ? n : undefined,
   // col telefono solo ognuno ha una fila diversa: chi viene dopo non la sa già
-  modulo: (st, [fatto], pronto) => [`<p class="say piccolo">Tocca solo quando esce <b class="giusta">${st.d}</b></p><button class="lampo" id="lampo">Pronti…</button>`, (el, manda) => {
+  modulo: (st, [fatto], pronto) => [`<p class="say piccolo">Tocca solo quando esce <b class="giusta">${segnoR(st.d)}</b></p><button class="lampo" id="lampo">Pronti…</button>`, (el, manda) => {
     const b = el.querySelector('#lampo'), l = st.aperto ? serie(st.d) : st.l;
+    // i disegni si preparano prima: se no il primo esce in ritardo e il tempo viene falsato
+    const pronti = l.map(([n]) => { const i = document.createElement('span'); i.innerHTML = segnoR(n); const m = i.firstChild; if (m && m.decode) m.decode().catch(() => {}); return i; });
     let da = 0, k = -1, t = 0;
     const fine = n => { clearTimeout(t); k = l.length; b.disabled = true; pronto([n]); if (n >= 0 && n < TARDI) { T.tone(880, .12); T.buzz(20); b.classList.add('si'); } else { T.tone(170, .3, 'sawtooth', .12); b.classList.add('no'); } setTimeout(manda, 500); };
     if (fatto !== undefined) return void fine(fatto);   // pagina ricaricata dopo il tocco: vale quello
-    const passo = () => { k++; if (k >= l.length) return fine(TARDI); b.className = 'lampo fig'; b.textContent = l[k][0]; da = performance.now(); t = setTimeout(passo, l[k][1]); };
+    const passo = () => { k++; if (k >= l.length) return fine(TARDI); b.className = 'lampo'; b.replaceChildren(pronti[k]); da = performance.now(); t = setTimeout(passo, l[k][1]); };
     t = setTimeout(passo, 1800);
     b.onpointerdown = () => { if (k < l.length) fine(k === l.length - 1 ? Math.max(0, Math.min(TARDI - 1, Math.round(performance.now() - da))) : -1); };
     return () => clearTimeout(t);
@@ -242,7 +246,7 @@ insieme({
   },
   esito: st => {
     const { l } = st.e, peso = n => n < 0 ? 1e5 : n, fila = posti(st).filter(k => l[k] !== null).sort((a, b) => peso(l[a]) - peso(l[b])), w = fila[0], ok = w !== undefined && st.p[w];
-    return `<div class="who corto"><p class="lead">${ok ? `Il dito più veloce: ${l[w]} millesimi` : 'Nessuno ce l\'ha fatta'}</p><p class="n">${ok ? T.esc(st.nomi[w]) : st.d}</p></div>
+    return `<div class="who corto"><p class="lead">${ok ? `Il dito più veloce: ${l[w]} millesimi` : 'Nessuno ce l\'ha fatta'}</p><p class="n">${ok ? T.esc(st.nomi[w]) : segnoR(st.d)}</p></div>
       <ul class="res${fila.length > 6 ? ' tanti' : ''}">${fila.map(k => `<li class="${st.p[k] ? 'y' : ''}">${T.esc(st.nomi[k])}: ${misura(l[k])}</li>`).join('')}</ul><hr class="riga">`;
   }
 });
@@ -314,8 +318,8 @@ sc.effetto = el => { if (presa !== null) segna(el); };
 T.games.find(g => g.id === 'testa').effetto = sc.effetto;
 
 // ================= Sasso, carta, forbici: a coppie, chi perde fa il tifo per chi l'ha battuto =================
-const MANI = [['✊', 'sasso'], ['✋', 'carta'], ['✌️', 'forbici']];
-const mano = k => `<i class="mano" role="img" aria-label="${MANI[k][1]}">${MANI[k][0]}</i>`;
+const MANI = ['sasso', 'carta', 'forbici'];
+const mano = k => `<i class="mano" role="img" aria-label="${MANI[k]}">${T.fig('varie', MANI[k])}</i>`;
 const ss = {
   id: 'sasso', min: 3, max: 30, name: 'Sasso, carta, forbici', color: 'lemon', meta: 'Da 3 a 30 · torneo con i tifosi',
   icon: T.icon('<circle cx="28" cy="34" r="20"/><rect x="56" y="12" width="32" height="42" rx="6" opacity=".55"/><path d="M34 92l28-34M66 92L38 58" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><circle cx="32" cy="92" r="7"/><circle cx="68" cy="92" r="7"/>'),
@@ -386,7 +390,7 @@ ss.scena = (st, j, capo) => {
   if (gara) {
     const con = mia[0] === j ? mia[1] : mia[0];
     return [`${testa}<div class="who corto"><p class="lead">Sfidi</p><p class="n">${T.esc(st.nomi[con])}</p></div>
-      <div class="mani" data-vivo>${MANI.map(([e, n], k) => `<button data-x="s ${k}" aria-pressed="${st.mio === k}" aria-label="${n}"><i>${e}</i>${n}</button>`).join('')}</div>${contano(st, ss.mancano(st), '')}`,
+      <div class="mani" data-vivo>${MANI.map((n, k) => `<button data-x="s ${k}" aria-pressed="${st.mio === k}" aria-label="${n}"><i>${T.fig('varie', n)}</i>${n}</button>`).join('')}</div>${contano(st, ss.mancano(st), '')}`,
     `<p class="tocca" data-vivo>${st.fatto[j] ? 'Scelto: puoi ancora cambiare' : 'Scegli!'}</p>`, alto];
   }
   const per = st.tifa[j];

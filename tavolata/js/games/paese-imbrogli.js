@@ -89,13 +89,13 @@ const usa = (st, p, [w, ...x], solo) => {
 // ---- le schermate
 let sentito = 0;
 const segni = (c, premio = c.si) => `<ul class="pa-esiti"><li><i>${T.paeseFig('zitto')}</i><p>${premio}</p></li><li><i>${T.paeseFig('ladenuncia')}</i><p>${c.no}</p></li></ul>`;
-const persone = (st, l, attr, sel) => `<div class="pa-scelte">${l.map(q => `<button class="btn alt" ${attr}="${q}" aria-pressed="${q === sel}">${PEDINE[q][0]} ${nome(st, q)}</button>`).join('')}</div>`;
+const persone = (st, l, attr, sel) => `<div class="pa-scelte">${l.map(q => `<button class="btn alt" ${attr}="${q}" aria-pressed="${q === sel}">${T.pedina(q)} ${nome(st, q)}</button>`).join('')}</div>`;
 const imbroglia = da => { let k = da || null, s = []; foglio('Imbroglia', (st, j) => {
   const p = mia(st, j);
   if (!k) return `<h3>Cosa combini?</h3><div class="pa-mano">${st.tavolo.map(x => tessera(IMBROGLI[x], `data-k="${x}"`, percheQui(st, p, x, j))).join('')}</div><button class="btn alt" data-close>Chiudi</button>`;
   const no = !st.tavolo.includes(k) ? 'Questo non c\'è più.' : st.ora && st.ora.f !== 'asta' && vivo(st, p) ? percheQui(st, p, k, j) : 'Adesso no.', l = no ? [] : scelte(st, p, k);
   l.forEach((x, i) => { const v = valori(x); if (v.length === 1) s[i] = v[0]; else if (!v.includes(s[i])) s[i] = undefined; });
-  return `${cartaGrande(IMBROGLI[k])}${no ? `<p class="nota">${no}</p>` : l.map(([t, tipo, v], i) => `<p class="fase giorno">${t}</p>${tipo === 'atto' ? cartine(st, v, id => `data-i="${i}" data-v="${id}" aria-pressed="${s[i] === id}"`) : tipo === 'chi' ? `<div class="pa-scelte">${v.map(q => `<button class="btn alt" data-i="${i}" data-v="${q}" aria-pressed="${s[i] === q}">${PEDINE[q][0]} ${nome(st, q)}</button>`).join('')}</div>` : `<div class="pa-scelte${v.length > 4 ? ' tante' : ''}">${v.map(([x, y]) => `<button class="btn alt" data-i="${i}" data-v="${x}" aria-pressed="${s[i] === x}">${y}</button>`).join('')}</div>`}`).join('')}${segni(IMBROGLI[k])}
+  return `${cartaGrande(IMBROGLI[k])}${no ? `<p class="nota">${no}</p>` : l.map(([t, tipo, v], i) => `<p class="fase giorno">${t}</p>${tipo === 'atto' ? cartine(st, v, id => `data-i="${i}" data-v="${id}" aria-pressed="${s[i] === id}"`) : tipo === 'chi' ? `<div class="pa-scelte">${v.map(q => `<button class="btn alt" data-i="${i}" data-v="${q}" aria-pressed="${s[i] === q}">${T.pedina(q)} ${nome(st, q)}</button>`).join('')}</div>` : `<div class="pa-scelte${v.length > 4 ? ' tante' : ''}">${v.map(([x, y]) => `<button class="btn alt" data-i="${i}" data-v="${x}" aria-pressed="${s[i] === x}">${y}</button>`).join('')}</div>`}`).join('')}${segni(IMBROGLI[k])}
     <div class="pa-giu"><button class="btn alt" ${da ? 'data-close' : 'data-lista'}>${da ? 'Chiudi' : 'Indietro'}</button>${no ? '' : `<button class="btn" data-ok ${l.every((_, i) => s[i] !== undefined) ? '' : 'disabled'}>Fallo!</button>`}</div>`;
 }, (b, st) => {
   const d = b.dataset, p = mia(st, T.scena.vista().j);

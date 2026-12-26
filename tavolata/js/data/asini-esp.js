@@ -11,7 +11,7 @@ const finimondo = chi => `Mandi via <b>tutti i tuoi asini</b> e ne cacci <b>uno 
 T.data.asini.OCA = OCA;
 T.data.asini.PIU = {
   palio: {
-    n: 'Il palio', d: 'cavalieri, stregoni e Ih‑oh! coi titoli', i: '🏰',
+    n: 'Il palio', d: 'cavalieri, stregoni e Ih‑oh! coi titoli', i: 'asini:cavaliere',
     PICCOLI: ['Paggetto', 'Giullarino', 'Scudierino', 'Trombetta'],
     SOMARI: { sguardia: ['Somaro di guardia', '💂', 3], sfabbro: ['Somaro fabbro', '⚒️', 3], soste: ['Somaro oste', '🍺', 3], snobile: ['Somaro nobile', '🧐', 3] },
     SPECIALI: {
@@ -86,7 +86,7 @@ T.data.asini.PIU = {
     }
   },
   finimondo: {
-    n: 'Coccole e finimondo', d: 'asini dolcissimi, e mosse che spazzano via tutto', i: '🌋',
+    n: 'Coccole e finimondo', d: 'asini dolcissimi, e mosse che spazzano via tutto', i: 'asini:totale',
     PICCOLI: ['Margherita', 'Stellina'], ANCHE: ['uragano', 'raffreddato', 'strega', 'cocciuto'],
     SOMARI: { gelato: ['Somaro col gelato', '🍦', 3], coniglio: ['Somaro coniglietto', '🐰', 3] },
     SPECIALI: {
@@ -127,7 +127,7 @@ T.data.asini.PIU = {
     GUAI: { zoccoli: ['Zoccoli piccoli', '👣', 2, 'A fine turno puoi tenere al massimo <b>tre carte</b>.'] }
   },
   gita: {
-    n: 'In gita', d: 'campeggio e mare: carte a due scelte, canna da pesca, retino e razzo', i: '⛺',
+    n: 'In gita', d: 'campeggio e mare: carte a due scelte, canna da pesca, retino e razzo', i: 'asini:campeggio',
     PICCOLI: ['Girino', 'Ghianda', 'Mozzo', 'Savana'],
     SOMARI: { entusiasta: ['Somaro entusiasta', '🤩', 3], campeggio: ['Somaro in campeggio', '⛺', 3], palestra: ['Somaro da palestra', '🧗', 3], marinaio: ['Somaro marinaio', '⚓', 3] },
     SPECIALI: {
@@ -172,7 +172,7 @@ T.data.asini.PIU = {
     }
   },
   natale: {
-    n: 'Natale nella stalla', d: 'regali, maglioni e un panettone che non vuole nessuno', i: '🎄',
+    n: 'Natale nella stalla', d: 'regali, maglioni e un panettone che non vuole nessuno', i: 'asini:babbo',
     PICCOLI: ['Zenzero', 'Pacchetto', 'Campanello'],
     SOMARI: { maglione: ['Somaro col maglione', '🧶', 2], karaoke: ['Somaro al karaoke', '🎤', 2], infreddolito: ['Somaro infred\u00ADdolito', '🥶', 2], abbuffato: ['Somaro abbuffato', '🍫', 2] },
     SPECIALI: {

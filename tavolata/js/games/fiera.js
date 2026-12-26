@@ -5,48 +5,48 @@ const elenco = l => l.join(', ').replace(/, ([^,]+)$/, ' e $1');
 const monete = n => `${n} ${Math.abs(n) === 1 ? 'moneta' : 'monete'}`;
 
 // ================= Mercante in fiera =================
-const FIGURE = T.righe(`🎄 L'albero
-⭐ La stella
-🎁 Il regalo
-🔔 La campana
-⛄ Il pupazzo
-🧣 La sciarpa
-🦌 La renna
-🍪 Il biscotto
-🍊 L'arancia
-🥂 Il brindisi
-👑 La corona
-🎭 La maschera
-🎩 Il cilindro
-🎻 Il violino
-🥁 Il tamburo
-🦉 Il gufo
-🐓 Il gallo
-🐘 L'elefante
-🐢 La tartaruga
-🐟 Il pesce
-🌹 La rosa
-🍄 Il fungo
-🌙 La luna
-⛵ La barca
-⚓ L'ancora
-🎈 Il palloncino
-🎡 La ruota
-🎠 La giostra
-💎 Il diamante
-🏰 Il castello
-☂️ L'ombrello
-🔑 La chiave
-🍀 Il quadrifoglio
-🐈 Il gatto
-🚂 Il treno
-🧀 Il formaggio
-🍰 La torta
-🎸 La chitarra
-🌻 Il girasole
-🐞 La coccinella`).map(x => { const k = x.indexOf(' '); return [x.slice(0, k), x.slice(k + 1)]; });
+const FIGURE = T.righe(`L'albero
+La stella
+Il regalo
+La campana
+Il pupazzo
+La sciarpa
+La renna
+Il biscotto
+L'arancia
+Il brindisi
+La corona
+La maschera
+Il cilindro
+Il violino
+Il tamburo
+Il gufo
+Il gallo
+L'elefante
+La tartaruga
+Il pesce
+La rosa
+Il fungo
+La luna
+La barca
+L'ancora
+Il palloncino
+La ruota
+La giostra
+Il diamante
+Il castello
+L'ombrello
+La chiave
+Il quadrifoglio
+Il gatto
+Il treno
+Il formaggio
+La torta
+La chitarra
+Il girasole
+La coccinella`);
 const INIZIO = 20, POSTA = 10;
-const fig = c => `<i class="fg" aria-label="${FIGURE[c][1]}">${FIGURE[c][0]}</i>`;
+const fig = c => `<i class="fg" role="img" aria-label="${FIGURE[c]}">${T.fig('varie', 'f' + c)}</i>`;
 const mf = {
   id: 'fiera', min: 2, max: 16, name: 'Mercante in fiera', color: 'coral', meta: 'Da 2 a 16 · chi ha le tre carte giuste?',
   icon: T.icon('<path d="M10 40l8-24h64l8 24zM14 46h72v44H14z" opacity=".45"/><path d="M10 40h16a8 8 0 0 1-16 0zM26 40h16a8 8 0 0 1-16 0zM42 40h16a8 8 0 0 1-16 0zM58 40h16a8 8 0 0 1-16 0zM74 40h16a8 8 0 0 1-16 0zM40 60h20v30H40z"/>'),
@@ -72,13 +72,13 @@ mf.mossa = (st, j, x, capo) => {
     delete st.vendi[c];
     if (st.fase === 'gira') {
       delete st.di[c]; st.gira--;
-      st.log = `*${FIGURE[c][1]}* di ${st.nomi[k]}: fuori!`;
+      st.log = `*${FIGURE[c]}* di ${st.nomi[k]}: fuori!`;
       if (!st.gira) st.fase = 'premi', st.vendi = {};
       return true;
     }
     const n = premio(st, st.premi.length);
     st.premi.push([c, k, n]); st.monete[k] += n; st.suono = 'si';
-    st.log = `*${FIGURE[c][1]}*: ${st.nomi[k]} vince ${monete(n)}!`;
+    st.log = `*${FIGURE[c]}*: ${st.nomi[k]} vince ${monete(n)}!`;
     if (st.premi.length === 3) { st.fase = 'fine'; st.finita = true; st.suono = 'vince'; }
     return true;
   }
@@ -92,13 +92,13 @@ mf.mossa = (st, j, x, capo) => {
   if (!c || !(c in st.vendi) || !(k < st.nomi.length) || st.di[c] === k || st.monete[k] < st.vendi[c]) return;
   const da = st.di[c], n = st.vendi[c];
   st.monete[k] -= n; st.monete[da] += n; st.di[c] = k; delete st.vendi[c];
-  st.log = `${st.nomi[k]} compra *${FIGURE[c][1]}* da ${st.nomi[da]} per ${monete(n)}`; st.suono = 'si';
+  st.log = `${st.nomi[k]} compra *${FIGURE[c]}* da ${st.nomi[da]} per ${monete(n)}`; st.suono = 'si';
   return 'resta';
 };
 mf.scena = (st, j, capo) => {
   const fine = st.fase === 'fine', top = Math.max(...st.monete), w = st.nomi.filter((_, k) => st.monete[k] === top);
   const mie = k => Object.keys(st.di).filter(c => st.di[c] === k);
-  const tasto = c => { const mia = st.fase === 'gira' && (j === null || st.di[c] === j); return `<button class="fgb${c in st.vendi ? ' vende' : ''}" data-c="${c}"${mia || c in st.vendi ? '' : ' disabled'} aria-label="${FIGURE[c][1]}">${FIGURE[c][0]}${c in st.vendi ? `<b>${st.vendi[c]}</b>` : ''}</button>`; };
+  const tasto = c => { const mia = st.fase === 'gira' && (j === null || st.di[c] === j); return `<button class="fgb${c in st.vendi ? ' vende' : ''}" data-c="${c}"${mia || c in st.vendi ? '' : ' disabled'} aria-label="${FIGURE[c]}">${fig(c)}${c in st.vendi ? `<b>${st.vendi[c]}</b>` : ''}</button>`; };
   const cima = fine ? `<div class="who corto"><p class="lead">${w.length > 1 ? 'Vincono' : 'Vince'}</p><p class="n">${elenco(w.map(T.esc))}</p><p>con ${monete(top)}</p></div>`
     : `<div class="banco">${st.ultima < 0 ? '<div class="fcarta coperta">?</div>' : `<div class="fcarta">${fig(st.ultima)}</div>`}<div data-vivo><p class="frase">${T.detto(st.log)}</p><p class="nota">${st.fase === 'gira' ? `Da girare: <b>${st.gira}</b>` : 'Restano <b>le 3 vincenti</b>'}<br>Montepremi: <b>${st.piatto}</b></p></div></div>`;
   const podio = st.premi.length ? `<ul class="res colonna">${st.premi.map(([c, k, n], i) => `<li${i === 2 ? ' class="y"' : ''}><span>${3 - i}° premio: ${fig(c)} ${T.esc(st.nomi[k])}</span><b>+${n}</b></li>`).join('')}</ul>` : '';
@@ -114,13 +114,13 @@ mf.scena = (st, j, capo) => {
       const b = e.target.closest('[data-c]'); if (!b || b.disabled) return;
       const v = T.scena.vista(), st = v && v.st, c = b.dataset.c;   // lo stato di adesso, non quello di quando si è disegnato
       if (!st || !(c in st.di)) return;
-      const mia = j === null ? !b.classList.contains('compra') : st.di[c] === j, nome = FIGURE[c][1];
-      if (mia && !(j === null && c in st.vendi)) return T.sheet(`<h3>${FIGURE[c][0]} ${nome}</h3><p class="lead">A quanto la vendi?</p><div class="prezzi">${[1, 2, 3, 5, 8, 10, 15, 20].map(p => `<button class="btn alt" data-p="${p}">${p}</button>`).join('')}</div>${c in st.vendi ? '<button class="btn" id="tieni">Non la vendo più</button>' : '<button class="btn" data-close>Lascia stare</button>'}`, nome, s => {
+      const mia = j === null ? !b.classList.contains('compra') : st.di[c] === j, nome = FIGURE[c];
+      if (mia && !(j === null && c in st.vendi)) return T.sheet(`<h3>${fig(c)} ${nome}</h3><p class="lead">A quanto la vendi?</p><div class="prezzi">${[1, 2, 3, 5, 8, 10, 15, 20].map(p => `<button class="btn alt" data-p="${p}">${p}</button>`).join('')}</div>${c in st.vendi ? '<button class="btn" id="tieni">Non la vendo più</button>' : '<button class="btn" data-close>Lascia stare</button>'}`, nome, s => {
         s.querySelectorAll('[data-p]').forEach(q => q.onclick = () => { T.closeSheet(); tocca(`vendi ${c} ${q.dataset.p}`); });
         const t = s.querySelector('#tieni'); if (t) t.onclick = () => { T.closeSheet(); tocca('ritira ' + c); };
       });
       if (j !== null) return tocca('compra ' + c);
-      T.sheet(`<h3>${FIGURE[c][0]} ${nome}</h3><p class="lead">Chi la compra per ${monete(st.vendi[c])}?</p><div class="prezzi nomi">${st.nomi.map((x, k) => k === st.di[c] ? '' : `<button class="btn alt" data-k="${k}"${st.monete[k] < st.vendi[c] ? ' disabled' : ''}>${T.esc(x)}</button>`).join('')}</div><button class="btn" id="tieni">Non la vende più</button>`, nome, s => {
+      T.sheet(`<h3>${fig(c)} ${nome}</h3><p class="lead">Chi la compra per ${monete(st.vendi[c])}?</p><div class="prezzi nomi">${st.nomi.map((x, k) => k === st.di[c] ? '' : `<button class="btn alt" data-k="${k}"${st.monete[k] < st.vendi[c] ? ' disabled' : ''}>${T.esc(x)}</button>`).join('')}</div><button class="btn" id="tieni">Non la vende più</button>`, nome, s => {
         s.querySelectorAll('[data-k]').forEach(q => q.onclick = () => { T.closeSheet(); tocca(`compra ${c} ${q.dataset.k}`); });
         s.querySelector('#tieni').onclick = () => { T.closeSheet(); tocca('ritira ' + c); };
       });

@@ -5,7 +5,7 @@
 T.data.sistemati = {
   impostore: ['0.60.0', 'L\'indizio è di nuovo uno solo, in quanti siete', 1], falsario: ['0.60.0', 'L\'indizio è di nuovo uno solo, in quanti siete', 1],
   spia: ['0.30.0', 'I luoghi arrivano sempre a tutti i telefoni', 1], propimp: ['0.20.0', 'Da 3 in su, si vota dal telefono e c\'è il ballottaggio'], lupi: ['0.30.0', '46 ruoli disegnati e il voto dal telefono'],
-  psicologo: ['0.25.0', 'Il doppio delle carte'], bugiardi: ['0.37.0', 'Il tavolo nuovo: si capisce a chi tocca', 1], paese: ['0.73.0', 'Tutto disegnato: botteghe, caselle e carte'],
+  psicologo: ['0.25.0', 'Il doppio delle carte'], bugiardi: ['0.37.0', 'Il tavolo nuovo: si capisce a chi tocca', 1], paese: ['0.75.0', 'Tutto disegnato: botteghe, caselle, carte e pedine'],
   affari: ['0.73.0', 'Le carte disegnate: toccane una e la vedi grande'], asta: ['0.73.0', 'Le carte disegnate'], maresciallo: ['0.73.0', 'Dadi e tabellone disegnati'],
   polpette: ['0.72.0', 'Ora è Canaglie dello spazio: stesse regole, tutte le carte disegnate', '0.50.0'], ultima: ['0.74.0', 'Adesso è un circo: carte disegnate, e gli artisti al posto dei parenti. Stesse regole', '0.60.0'], nonna: ['0.70.0', 'Le carte disegnate, anche nelle espansioni', '0.58.0'], punta: ['0.70.0', 'Le carte disegnate, e i pigiami da animale'],
   asini: ['0.68.0', 'Le carte disegnate, anche nelle espansioni: toccane una e la vedi grande'],
@@ -23,6 +23,8 @@ T.data.sistemati = {
   tombola: ['0.26.0', 'Le cartelle sui telefoni si segnano da sole'], oca: ['0.26.0', 'Anche ognuno col suo telefono'], occhio: ['0.28.0', 'Quasi il doppio delle domande'], primadopo: ['0.31.1', 'Più carte, e si gioca fino in 12'],
   dubito: ['0.60.0', 'Vale chi tocca prima davvero, non chi ha la rete più veloce', 1], cinquedadi: ['0.37.0', 'Il tavolo nuovo: si capisce a chi tocca', 1], poker: ['0.47.0', 'In tanti le tue carte stanno sopra', 1], scala: ['0.33.0', 'In pochi, più numeri a testa'],
   quattro: ['0.28.0', 'Si annulla l\'ultima mossa e la partita si riprende'], ribalta: ['0.28.0', 'Si annulla l\'ultima mossa e la partita si riprende'], tris: ['0.28.0', 'Si annulla l\'ultima mossa e la partita si riprende'], mulino: ['0.28.0', 'Si annulla l\'ultima mossa e la partita si riprende'],
+  fiera: ['0.75.0', 'Le quaranta figure sono disegnate'], riflessi: ['0.75.0', 'Figure nuove, disegnate'], sasso: ['0.75.0', 'Le mani sono disegnate'],
+  tressette: ['0.75.0', 'In sei le tue carte stanno in una riga sola', 1], nonarrabbiare: ['0.75.0', 'In cinque e sei i nomi si leggono interi', 1], damacinese: ['0.75.0', 'In cinque e sei i nomi si leggono interi', 1],
   ultimedue: ['0.74.0', 'Le carte del circo, disegnate', '0.60.0'], torneo: ['0.74.0', 'Le carte del circo, disegnate', '0.60.0'],
   frasacce: ['0.74.0', 'Frasi e risposte più varie'], zero: ['0.74.0', 'Le carte del circo, disegnate', '0.60.0'], camicia: ['0.60.0', 'Vince chi batte prima davvero, e c\'è il saltacavallo', 1]
 };

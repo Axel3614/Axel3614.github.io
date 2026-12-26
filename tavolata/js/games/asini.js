@@ -51,15 +51,15 @@ const g = {
       <li>Mentre uno gioca, gli altri possono dire <b>Ih‑oh!</b> e fermargli la carta. Anche un Ih‑oh! si può fermare.</li>
       <li>A fine turno, in mano al massimo <b>sette carte</b>.</li></ol>
       ${d ? `<h3>Gli asini d'oro</h3><p>Sono quattro e stanno <b>sul podio</b>. Dopo aver pescato si tira il dado:</p>${DADO.map((x, i) => `<p><b>${i + 1}</b> · ${x}</p>`).join('')}<p>Nessuno può cacciarli: si possono solo <b>rubare</b>.</p>` : ''}
-      ${su.length ? `<h3>In più in questa partita</h3>${su.map(e => `<p>${PIU[e].i} <b>${PIU[e].n}.</b> ${PIU[e].d}.</p>`).join('')}` : ''}
+      ${su.length ? `<h3>In più in questa partita</h3>${su.map(e => `<p><span class="ut-ic">${T.segno(PIU[e].i)}</span> <b>${PIU[e].n}.</b> ${PIU[e].d}.</p>`).join('')}` : ''}
       <h3>Le carte</h3><div class="tv-guida">${es.map(([c, n, t]) => `<div>${faccia(c)}<p><b>${n}</b>${t}</p></div>`).join('')}</div>`;
   },
   cosa: 'giocano e dicono Ih‑oh! dal loro'
 };
 const DADO = ['uno dal podio entra <b>nella tua stalla</b>', 'ne <b>rubi uno</b> a un altro. Se non ce l\'ha nessuno, dal podio', 'uno di un altro <b>torna sul podio</b>', 'uno dei tuoi <b>torna sul podio</b>'];
 const ESP = T.scena.espansioni(g, [['semplice', 'Senza asini d\'oro', 'niente dado e niente podio'], ...Object.entries(PIU).map(([e, x]) => [e, x.n, x.d])], {
-  pronti: [['🥇', 'Con gli asini d\'oro', 'ogni turno il dado ne muove uno', []], ['🥕', 'Senza asini d\'oro', 'niente dado e niente podio', ['semplice']], ...Object.entries(PIU).map(([e, x]) => [x.i, x.n, x.d, [e]]), ['🎉', 'Tutto insieme', 'le cinque espansioni e gli asini d\'oro', Object.keys(PIU)]],
-  liv: { semplice: 1, natale: 1, oche: 1, palio: 2, finimondo: 3, gita: 3 }, img: k => `<em>${PIU[k] ? PIU[k].i : '🥕'}</em>`
+  pronti: [['asini:oro', 'Con gli asini d\'oro', 'ogni turno il dado ne muove uno', []], ['asini:carote', 'Senza asini d\'oro', 'niente dado e niente podio', ['semplice']], ...Object.entries(PIU).map(([e, x]) => [x.i, x.n, x.d, [e]]), ['asini:fuochi', 'Tutto insieme', 'le cinque espansioni e gli asini d\'oro', Object.keys(PIU)]],
+  liv: { semplice: 1, natale: 1, oche: 1, palio: 2, finimondo: 3, gita: 3 }, img: k => `<em>${T.segno(PIU[k] ? PIU[k].i : 'asini:carote')}</em>`
 });
 g.righe = () => ESP.riga();
 g.leggi = () => ({ tel: T.on('tel'), ...ESP.leggi() });

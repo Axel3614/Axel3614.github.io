@@ -45,7 +45,7 @@ const g = {
   get rules() {
     const V = T.scena.vista(), cfg = V && V.g === g ? V.st.cfg : ESP.leggi(), { na } = cfg, F = fila({ cfg }), su = accese(cfg), q = serve({ cfg });
     return `<ol><li>${na ? 'Vince chi ha <b>tre regali belli</b>. ' + COME_REGALI : `Vince chi batte <b>tre mostri</b>, o chi finisce il turno con <b>${q > 6 ? 'sette classi diverse' : 'tutte e sei le classi'}</b> in squadra. Il capo conta.`}</li></ol>
-      <div class="er-classi">${F.map(c => `<span style="--c:var(--${CLASSI[c].c})">${CLASSI[c].i} ${CLASSI[c].n}</span>`).join('')}</div>
+      <div class="er-classi">${F.map(c => `<span style="--c:var(--${CLASSI[c].c})"><span class="ut-ic">${T.fig('eroi', 'c:' + c)}</span> ${CLASSI[c].n}</span>`).join('')}</div>
       <ol start="2"><li>A ogni turno hai <b>tre azioni</b>: pescare, giocare una carta, usare un eroe. Attaccare un mostro ne costa <b>due</b>, cambiare tutta la mano <b>tre</b>.</li>
       <li>Ogni eroe ha un <b>numero</b>: tiri due dadi, e se ci arrivi succede quello che dice. Appena giocato, si tira gratis.</li>
       <li>Gli altri possono darti fastidio: con <b>Sfida!</b> provano a buttarti una carta, con le <b>spinte</b> cambiano i dadi.</li></ol>
@@ -56,11 +56,11 @@ const g = {
   cosa: 'giocano, sfidano e danno spinte dal loro'
 };
 const COME_REGALI = 'Se ne apre uno quando <b>batti un mostro</b>, quando giochi <b>tre eroi</b> in un turno, quando fai <b>due volte doppio</b> coi dadi, o quando cominci il turno con <b>tre oggetti</b> in squadra. Con <b>tre mostri</b> battuti, uno bello lo scegli tu.';
-const ICONE = { na: '🎄', pg: '🪓', tf: '👹', as: '🧚', mo: '🐉', ba: '🚩' };
+const ICONE = { na: 'albero', pg: 'k:v', tf: 'k:t', as: 'ariete', mo: 'drago', ba: 'banc' };
 const ESP = T.scena.espansioni(g, Object.entries(PIU).map(([k, x]) => [k, x.n, x.d]), {
-  pronti: [['🦸', 'Classico', 'sei classi e quindici mostri', []], ['🪓', 'Barbari e druidi', 'due classi nuove, e i numeri bassi', ['pg']], ['👹', 'Orchi e non morti', 'due classi nuove, più cattive', ['tf']],
-    ['🚩', 'La guerra delle bandiere', 'si vince anche con tre bandiere', ['ba', 'mo']], ['🎄', 'Natale al castello', 'regali belli e brutti, fino a 4', ['na']], ['🎉', 'Tutto insieme', 'undici classi e trentacinque mostri', Object.keys(PIU).filter(k => k !== 'na')]],
-  liv: { mo: 1, as: 1, na: 2, pg: 2, tf: 2, ba: 3 }, img: k => `<em>${ICONE[k]}</em>`
+  pronti: [['eroi:k:c', 'Classico', 'sei classi e quindici mostri', []], ['eroi:k:v', 'Barbari e druidi', 'due classi nuove, e i numeri bassi', ['pg']], ['eroi:k:t', 'Orchi e non morti', 'due classi nuove, più cattive', ['tf']],
+    ['eroi:banc', 'La guerra delle bandiere', 'si vince anche con tre bandiere', ['ba', 'mo']], ['eroi:albero', 'Natale al castello', 'regali belli e brutti, fino a 4', ['na']], ['eroi:arcobaleno', 'Tutto insieme', 'undici classi e trentacinque mostri', Object.keys(PIU).filter(k => k !== 'na')]],
+  liv: { mo: 1, as: 1, na: 2, pg: 2, tf: 2, ba: 3 }, img: k => `<em>${T.fig('eroi', ICONE[k])}</em>`
 });
 g.righe = () => ESP.riga();
 g.leggi = () => ({ tel: T.on('tel'), ...ESP.leggi() });

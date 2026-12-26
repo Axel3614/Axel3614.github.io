@@ -55,7 +55,7 @@ const setup = () => {
   T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(2)}
     ${T.quanti('n', Math.max(2, Math.min(4, c.n || 2)), 2, 4)}${T.rete.riga(c.tel)}
     <label class="row" for="scopone"><span>Scopone<small>Solo in 4: dieci carte a testa e tavolo vuoto</small></span>${T.sw('scopone', c.scopone)}</label>${REGOLE.riga()}
-  </div><p class="nota">Vince chi arriva a <b>${TRAGUARDO} punti</b>. <span class="un-tel">In 4 si gioca a coppie: ${T.coppie.testo()}.</span></p>`,
+  </div><p class="nota">Vince chi arriva a <b>${TRAGUARDO} punti</b>. <span class="un-tel">In 4 si gioca a coppie: <span data-coppie>${T.coppie.testo()}</span>.</span></p>`,
   `<button class="btn big" id="go">Inizia</button>`), el => {
     REGOLE.attacca();
     T.rete.tasto(el, '#go', 'Inizia');   // con l'interruttore acceso il tasto dice «Apri la stanza»

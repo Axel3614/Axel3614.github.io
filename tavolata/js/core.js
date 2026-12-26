@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.74.0';
+T.versione = '0.75.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -159,7 +159,8 @@ T.tagVostra = '<span class="tag">scritta da voi</span>';
 // giocatori
 T.players = () => T.get('players', []);
 T.setPlayers = l => T.set('players', l);
-T.names = n => { const p = T.players(); return Array.from({ length: n }, (_, i) => p[i] || 'Giocatore ' + (i + 1)); };
+// se i nomi sono più dei posti giocano quelli toccati in T.quanti
+T.names = n => { const p = T.players(), s = p.filter(x => T.get('chi', []).includes(x)); return s.length === n ? s : Array.from({ length: n }, (_, i) => p[i] || 'Giocatore ' + (i + 1)); };
 // una partita salvata a metà: si continua o si ricomincia. Se era ognuno col suo
 // telefono (s.rete) si può finire anche su questo, per esempio se uno si scarica
 T.riprendi = (g, s, avanti, nuova) => T.view(T.screen(g.name, `<div class="who"><p class="lead">C'è una partita a metà</p><p class="n">${s.nomi.map(T.esc).join(', ')}</p><p>${s.rete ? `Gli altri rientrano col codice <b>${s.rete.stanza}</b>` : 'Riprendete da dove eravate?'}</p></div>`,
@@ -189,11 +190,16 @@ T.nomiRiga = (min = 2) => {
   return `<div class="row nomi"><span>${testo}</span><button class="btn alt${ok ? '' : ' metti'}" data-act="nomi">${ok ? 'Cambia' : p.length ? 'Aggiungi' : 'Metti i nomi'}</button></div>`;
 };
 // quanti giocatori: con abbastanza nomi sono loro (li conta la riga dei nomi),
-// se no si sceglie con − e +
+// se no si sceglie con − e +. Se sono troppi si toccano quelli che giocano (0.75.0): prima prendeva i primi della fila
 T.quanti = (id, n, min, max) => {
-  const k = T.players().length;
+  const p = T.players(), k = p.length;
+  if (k > max) {
+    let s = T.get('chi', []).filter(x => p.includes(x)).slice(0, max); if (s.length < min) s = p.slice(0, max);
+    T.set('chi', s);
+    return `<div class="blk senza-tel"><span>Chi gioca?<small>${min === max ? `Toccate ${max === 2 ? 'due' : max} nomi` : `Fino a ${max}: toccate i nomi`}</small></span><div class="chi2" style="--c:var(--lemon)" data-chi="${id}" data-min="${min}" data-max="${max}">${p.map((x, i) => `<button data-q="${i}" aria-pressed="${s.includes(x)}">${T.esc(x)}</button>`).join('')}</div><output id="${id}" hidden>${s.length}</output></div>`;
+  }
   return k >= min && k <= max ? `<output id="${id}" hidden>${k}</output>`
-    : `<div class="row"><span>${k > max ? `Quanti giocano?<small>Fino a ${max} persone</small>` : 'Quanti siete?'}</span>${T.stepper(id, k > max ? max : n, min, max)}</div>`;
+    : `<div class="row"><span>Quanti siete?</span>${T.stepper(id, n, min, max)}</div>`;
 };
 
 // suoni, vibrazione, schermo acceso (suoni e vibrazione si spengono nelle impostazioni)
@@ -364,6 +370,15 @@ T.on = id => document.getElementById(id).getAttribute('aria-checked') === 'true'
 
 const tocchi = e => {
   T.awake();
+  // chi gioca: un nome in più prende il posto di quello toccato per primo
+  const chi = e.target.closest('[data-chi] button');
+  if (chi) {
+    const d = chi.parentElement, p = T.players(), l = T.get('chi', []), k = l.indexOf(p[chi.dataset.q]);
+    if (k < 0) { l.push(p[chi.dataset.q]); if (l.length > +d.dataset.max) l.shift(); } else if (l.length > +d.dataset.min) l.splice(k, 1);
+    T.set('chi', l); const o = document.getElementById(d.dataset.chi); o.textContent = l.length; o.dispatchEvent(new Event('change', { bubbles: true }));
+    qui().querySelectorAll('[data-coppie]').forEach(x => { x.innerHTML = T.coppie.testo(); });
+    d.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', l.includes(p[b.dataset.q])));
+  }
   const s = e.target.closest('[data-s]');
   if (s) {
     const o = document.getElementById(s.dataset.s);

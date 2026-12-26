@@ -15,8 +15,8 @@ const g = {
   cosa: 'vedono le loro carte e giocano dal loro'
 };
 const ESP = T.scena.espansioni(g, Object.entries(ESPANSIONI).map(([k, [n, d]]) => [k, n, d]), {
-  pronti: [['💎', 'Classico', 'lame e ruoli segreti', []], ['🌌', 'Spazio profondo', 'altre quaranta carte', ['notte']]],
-  liv: { notte: 2 }, img: () => '<em>🌌</em>'
+  pronti: [['spazio:gemmanascosta', 'Classico', 'lame e ruoli segreti', []], ['spazio:buconero', 'Spazio profondo', 'altre quaranta carte', ['notte']]],
+  liv: { notte: 2 }, img: () => `<em>${T.spazio('buconero')}</em>`
 });
 g.righe = c => ESP.riga() + `<div class="blk"><span>Quanto dura?</span>${T.seg('bis', [[0, 'Poco'], [1, 'Il giusto'], [2, 'Tanto']], c.bis > -1 ? c.bis : 1)}</div>`;
 g.leggi = () => ({ bis: +(T.segv('bis') ?? 1), tel: T.on('tel'), ...ESP.leggi() });
@@ -420,7 +420,7 @@ const COMPITI = {
   rimbalzo: ['Rimbalza su di te!', 'deve pararsi dalla sua stessa lama', difesa((st, t) => `<b>${nome(st, t.da)}</b> ti ha rimandato indietro il colpo. Parati anche tu!`, () => 1)],
   addosso: ['Tutti addosso!', '', difesa((st, t) => `Lo ha detto <b>${nome(st, t.da)}</b>. Gioca uno <b>Scudo</b>, o perdi un'energia.`, () => 1)],
   solletico: ['Fumogeno!', '', difesa((st, t) => `Lo ha lanciato <b>${nome(st, t.da)}</b>. Butta una <b>lama</b>, o perdi un'energia.`, () => 1)],
-  fratello: ['Ci pensa il Robottino?', 'guarda il Robottino', (st, t) => [`<div class="who corto"><p class="n">🤖</p><p>Stai per perdere <b>${energie(t.n)}</b>. ${t.mie > 1 ? 'Ogni Robottino' : 'Il Robottino'} se ne prende <b>una</b>, poi si butta.</p></div>`, Array.from({ length: t.mie + 1 }, (_, i) => t.mie - i).map(i => `<button class="btn ${i === t.mie ? 'big' : 'alt'}" data-n="${i}">${i ? t.mie > 1 ? `Ne uso ${i}` : 'Sì, la perde lui' : 'No, la perdo io'}</button>`).join(''), (el, manda) => { alto(el); el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { b.disabled = true; manda(['n', +b.dataset.n]); }); }]],
+  fratello: ['Ci pensa il Robottino?', 'guarda il Robottino', (st, t) => [`<div class="who corto"><p class="s">${T.spazio('robottino')}</p><p>Stai per perdere <b>${energie(t.n)}</b>. ${t.mie > 1 ? 'Ogni Robottino' : 'Il Robottino'} se ne prende <b>una</b>, poi si butta.</p></div>`, Array.from({ length: t.mie + 1 }, (_, i) => t.mie - i).map(i => `<button class="btn ${i === t.mie ? 'big' : 'alt'}" data-n="${i}">${i ? t.mie > 1 ? `Ne uso ${i}` : 'Sì, la perde lui' : 'No, la perdo io'}</button>`).join(''), (el, manda) => { alto(el); el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { b.disabled = true; manda(['n', +b.dataset.n]); }); }]],
   appiccica: ['Sei tutto appiccicoso!', 'butta una carta', (st, t, mio) => unaSola(mio.m, () => true, 'Ti è rimasta attaccata <b>una carta</b>: buttala.', 'Butta')],
   attrice: ['Fai finta di niente?', 'può fare finta di niente', (st, t, mio) => unaSola(mio.m, c => segno(c) === 's', `<b>${nome(st, t.da)}</b> gioca «${CARTE[t.id][0]}» contro di te. Butta una <b>☄️</b> e non ti succede niente.`, 'Butta', 'Lascio fare')],
   mostra: ['Mostra una carta', '', (st, t, mio, k) => { const [a, b, f] = unaSola(mio.m, () => true, `Tutti ne mostrano una: <b>${nome(st, t.da)}</b> ne prende <b>una sola</b>.`, 'Mostra'), s = ab(st, k, 'attrice') && mio.m.find(c => segno(c) === 's'); return [a, b + (s ? '<button class="btn alt" id="finta">Butto una ☄️ e non mostro niente</button>' : ''), (el, manda) => { f(el, manda); const y = el.querySelector('#finta'); if (y) y.onclick = () => { y.disabled = true; manda(['s', s]); }; }]; }],
@@ -431,14 +431,14 @@ const COMPITI = {
     b.onclick = () => { b.disabled = true; b.dataset.fermo = 1; manda(['l', l.map(i => mio.m[i])]); };
   }]]
 };
-const SQUADRE = { c: ['🧑‍✈️🛡️', 'Vince l\'equipaggio!'], i: ['🥷', 'Vincono i Ladri!'], s: ['👽', 'Vince il Clandestino!'] };
+const SQUADRE = { c: ['comandante', 'Vince l\'equipaggio!'], i: ['ladro', 'Vincono i Ladri!'], s: ['clandestino', 'Vince il Clandestino!'] };
 g.scena = (st, j, capo) => {
   segni = !!st.cfg.notte;
   const k = st.tocca, t = st.ora, insieme = t && t.chi && st.cfg.tel, mia = insieme ? t.chi.includes(j) : T.tua(st, j), mio = st.mio || { m: [] }, io = j === null ? k : j, chi = k === undefined ? '' : nome(st, k);
   const m = f => (el, manda, nuovo) => { ascolta(el, st, j, mio); (f || alto)(el, manda, nuovo); };
   if (st.fase === 'fine') {
     const s = SQUADRE[st.chi], l = posti(st).sort((a, b) => st.conto[b].p - st.conto[a].p);
-    return [`<div class="who"><p class="lead">${st.chi === 's' && st.vince.length > 1 ? 'Vincono i Topi!' : s[1]}</p><p class="n">${T.elenco(st.vince.map(q => nome(st, q)))}</p></div><div class="cu-tot">${Object.entries(st.tot).sort((a, b) => b[1] - a[1]).map(([x, n]) => `<div class="${x === st.chi ? 'y' : ''}"><i>${SQUADRE[x][0]}</i><b>${n}</b></div>`).join('')}</div>${st.unico !== undefined ? `<p class="nota">${nome(st, st.unico)} non è a terra, tutti gli altri sì: vince la sua squadra</p>` : st.malus ? '<p class="nota">L\'ultimo colpo era contro un compagno: <b>tre punti in meno</b> a ' + SQUADRE[st.malus][0] + '</p>' : ''}
+    return [`<div class="who"><p class="lead">${st.chi === 's' && st.vince.length > 1 ? 'Vincono i Topi!' : s[1]}</p><p class="n">${T.elenco(st.vince.map(q => nome(st, q)))}</p></div><div class="cu-tot">${Object.entries(st.tot).sort((a, b) => b[1] - a[1]).map(([x, n]) => `<div class="${x === st.chi ? 'y' : ''}"><i>${T.spazio(SQUADRE[x][0])}</i><b>${n}</b></div>`).join('')}</div>${st.unico !== undefined ? `<p class="nota">${nome(st, st.unico)} non è a terra, tutti gli altri sì: vince la sua squadra</p>` : st.malus ? '<p class="nota">L\'ultimo colpo era contro un compagno: <b>tre punti in meno</b> a ' + SQUADRE[st.malus][0] + '</p>' : ''}
       <ul class="res cu-res">${l.map(q => { const c = st.conto[q]; return `<li class="${st.vince.includes(q) ? 'y' : ''}"><span>${RUOLI[st.palesi[q]][1]} ${nome(st, q)}<small>💎${c.b}${c.x > 1 ? ` × ${c.x}` : ''}${c.d ? ` + ${c.d}` : ''}</small></span><b>${c.p}</b></li>`; }).join('')}</ul>`, T.fineTasti(capo), alto];
   }
   if (st.fase === 'copri') return [`${riga(false, `Tocca ${T.ad(st.nomi[k])} ${chi}`)}${t && t.f === 'ruolo' ? '' : gente(st) + diario(st)}<div class="who corto"><p class="lead">Passa il telefono ${T.ad(st.nomi[k])}</p><p class="n">${chi}</p>${t && t.f !== 'ruolo' ? `<p>${titolo(st, t)}</p>` : ''}</div>`, `<button class="btn big" id="vedi" data-x="vedi">${t && t.f === 'ruolo' ? 'Vedi chi sei' : 'Vedi le tue carte'}</button>`, m()];

@@ -36,7 +36,7 @@ const g = {
 g.auto = { carte: [[0, 6], [6, 4], [11, 3]] };
 const VOLTO = { classico: 'camomilla', nonno: 'sistema', cane: 'cestino', ritorno: 'minestra', armadio: 'armadio', zie: 'litigio', bassi: 'contro', ciabatta: 'trappola', notte: 'guardafondo', fortuna: 'gatto', rare: 'moneta' };
 const ESP = T.scena.espansioni(g, [['sorpresa', 'A sorpresa', 'A ogni partita ne esce una a caso'], ...Object.entries(ESPANSIONI).map(([x, [n, d]]) => [x, n, d])], {
-  pronti: [['👵', 'Classico', 'peschi, e speri', []], ['🔁', 'Chi esce torna', 'nessuno resta a guardare', [], 'ritorno'], ['🐶', 'Più dispetti', 'il cane ruba le carte', ['cane', 'nonno']], ['🎁', 'A sorpresa', 'ogni partita una diversa', ['sorpresa']]],
+  pronti: [['nonna:dorme', 'Classico', 'peschi, e speri', []], ['nonna:minestra', 'Chi esce torna', 'nessuno resta a guardare', [], 'ritorno'], ['nonna:cane', 'Più dispetti', 'il cane ruba le carte', ['cane', 'nonno']], ['nonna:tesoro', 'A sorpresa', 'ogni partita una diversa', ['sorpresa']]],
   liv: { sorpresa: 0, classico: 1, nonno: 1, cane: 1, ritorno: 1, armadio: 2, zie: 2, bassi: 2, ciabatta: 2, notte: 3, fortuna: 3, rare: 3 },
   img: k => carta(VOLTO[k]), mazzo: { base: 'classico', ora: mazzoScelto, metti: k => T.set('nonna-mazzo', k), voci: Object.keys(MAZZI).map(k => [k, nomeMazzo(k), `${MAZZI[k][0]}. ${k === 'classico' ? 'Fino a 10 persone' : 'Fino a 5 persone: se siete di più si mescola col classico'}`]) }
 });

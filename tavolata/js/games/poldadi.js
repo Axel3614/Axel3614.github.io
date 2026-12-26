@@ -13,8 +13,8 @@ const g = {
   cosa: 'vedono il loro ruolo e tirano i dadi dal loro'
 };
 const ESP = T.scena.espansioni(g, Object.entries(ESPANSIONI).map(([k, [n, d]]) => [k, n, d]), {
-  pronti: [['🎲', 'Classico', 'dadi e ruoli segreti', []], ['🎁', 'Con le sorprese', 'un colpo segreto a testa', ['speciali', 'fantasma']], ['🃏', 'Dadi truccati', 'due dadi strani in più', ['truccati', 'nostri']], ['🤯', 'Tutto insieme', 'solo se la conoscete', ['truccati', 'sfide', 'speciali', 'fantasma', 'nostri']]],
-  liv: { speciali: 1, fantasma: 1, nostri: 1, eredita: 1, truccati: 2, zombi: 2, sfide: 3 }, img: k => `<em>${{speciali:'🎁',zombi:'🧟',fantasma:'👻',nostri:'🙋',eredita:'👑',truccati:'🃏',sfide:'⚔️'}[k]}</em>`
+  pronti: [['varie:dado', 'Classico', 'dadi e ruoli segreti', []], ['spazio:scatolamisteriosa', 'Con le sorprese', 'un colpo segreto a testa', ['speciali', 'fantasma']], ['spazio:trecarteoniente', 'Dadi truccati', 'due dadi strani in più', ['truccati', 'nostri']], ['spazio:buconero', 'Tutto insieme', 'solo se la conoscete', ['truccati', 'sfide', 'speciali', 'fantasma', 'nostri']]],
+  liv: { speciali: 1, fantasma: 1, nostri: 1, eredita: 1, truccati: 2, zombi: 2, sfide: 3 }, img: k => `<em>${T.spazio({ speciali: 'scatolamisteriosa', zombi: 'ilgelatinoso', fantasma: 'ologramma', nostri: 'complice', eredita: 'comandante', truccati: 'trecarteoniente', sfide: 'duello' }[k])}</em>`
 });
 g.righe = () => ESP.riga();
 g.leggi = () => ({ tel: T.on('tel'), ...ESP.leggi() });

@@ -21,7 +21,7 @@ const TAVOLO = {
   voci: [['classico', 'Classico', 'Compri, costruisci, incassi'], ...Object.entries(NOMI).map(([k, [, n, d]]) => [k, n, d])]
 };
 const ESP = T.scena.espansioni(g, Object.entries(ESPANSIONI).map(([k, [n, d]]) => [k, n, d]), {
-  pronti: [['🛵', 'Classico', 'compri, costruisci, incassi', []], ['🏠', 'Come a casa', 'le tasse vanno al parco', ['casa']], ['🚀', 'Veloce', 'un dado in più', ['casa', 'turbo']], ['🏙️', 'Alla grande', 'tabellone gigante', ['grande', 'turbo']], ...Object.entries(NOMI).map(([k, [i, n, , , d]]) => [i, n, d, [], k])],
+  pronti: [['varie:motorino', 'Classico', 'compri, costruisci, incassi', []], ['paese:parco', 'Come a casa', 'le tasse vanno al parco', ['casa']], ['paese:atuttogas', 'Veloce', 'un dado in più', ['casa', 'turbo']], ['paese:ilpalazzo', 'Alla grande', 'tabellone gigante', ['grande', 'turbo']], ...Object.entries(NOMI).map(([k, [i, n, , , d]]) => [i, n, d, [], k])],
   liv: { casa: 1, turbo: 1, borsa: 2, grande: 3 }, mazzo: TAVOLO, img: k => `<em>${T.paeseFig({ classico: 'via', casa: 'parco', turbo: 'atuttogas', grande: 'ilpalazzo', jackpot: 'ungiro', galera: 'dentro', tutto: 'compra', imbrogli: 'zitto' }[k] || k)}</em>`
 });
 g.auto = { dura: [[0, 2], [5, 1]], sq: [[0, 1], [9, 2], [13, 3]] };
@@ -514,7 +514,8 @@ const piano = matchMedia('(prefers-reduced-motion: reduce)');
 const nome = (st, p) => T.esc(chiama(st, p));
 const griglia = (k, L) => { const l = L / 4, x = k % l, n = l + 1, s = Math.floor(k / l); return [[1, 1 + x], [1 + x, n], [n, n - x], [n - x, 1]][s]; };
 const dove = (k, L) => { const [r, c] = griglia(k, L); return `grid-row:${r};grid-column:${c}`; };
-const faccia = p => `<i class="pa-f" style="--c:var(--${PEDINE[p][2]})">${PEDINE[p][0]}</i>`;
+T.pedina = p => `<span class="ut-ic pa-ped">${T.fig('varie', PEDINE[p][0])}</span>`;
+const faccia = p => `<i class="pa-f" style="--c:var(--${PEDINE[p][2]})">${T.pedina(p)}</i>`;
 const posto = (st, id) => (modo(st).posti || {})[id] || cosa(id) || POSTI[id];
 // il disegno di una casella: K davanti è l'atto di un angolo, q21 la seconda quota della società 2; f: quello che ci mette il modo
 const figura = (st, id) => { const p = posto(st, id); return T.paeseFig(p.f || id.replace(/^K/, '').replace(/^(q\d)\d$/, '$1'), p.i); };
@@ -527,7 +528,7 @@ const casella = (st, id, k, io, L) => {
 };
 const tabellone = (st, io, centro) => {
   const t = tav(st), L = t.length, qui = {};
-  return `<div class="pa-tab${L > 40 ? ' grande' : ''}" style="--n:${L / 4 + 1}">${t.map((id, k) => casella(st, id, k, io, L)).join('')}${st.pos.map((k, p) => { if (!vivo(st, p)) return ''; const n = st.pos.filter((x, q) => x === k && vivo(st, q)).length, i = qui[k] = (qui[k] ?? -1) + 1; return `<span class="pa-p${p === st.turno ? ' ora' : ''}${st.dentro[p] ? ' cella' : ''}${n > 1 ? ' tanti' : ''}" data-p="${p}" style="${dove(k, L)};--c:var(--${PEDINE[p][2]})${n > 1 ? `;--x:${i % 3 - Math.min(n - 1, 2) / 2};--y:${Math.floor(i / 3) - Math.floor((n - 1) / 3) / 2}` : ''}">${modo(st).pedina && modo(st).pedina(st, p) || PEDINE[p][0]}</span>`; }).join('')}<div class="pa-centro">${centro}${st.mosse.length && !centro.includes('pa-dadi') ? `<div class="pa-tiro">${dadi(st)}</div>` : ''}</div></div>`;
+  return `<div class="pa-tab${L > 40 ? ' grande' : ''}" style="--n:${L / 4 + 1}">${t.map((id, k) => casella(st, id, k, io, L)).join('')}${st.pos.map((k, p) => { if (!vivo(st, p)) return ''; const n = st.pos.filter((x, q) => x === k && vivo(st, q)).length, i = qui[k] = (qui[k] ?? -1) + 1; return `<span class="pa-p${p === st.turno ? ' ora' : ''}${st.dentro[p] ? ' cella' : ''}${n > 1 ? ' tanti' : ''}" data-p="${p}" style="${dove(k, L)};--c:var(--${PEDINE[p][2]})${n > 1 ? `;--x:${i % 3 - Math.min(n - 1, 2) / 2};--y:${Math.floor(i / 3) - Math.floor((n - 1) / 3) / 2}` : ''}">${modo(st).pedina && modo(st).pedina(st, p) || T.pedina(p)}</span>`; }).join('')}<div class="pa-centro">${centro}${st.mosse.length && !centro.includes('pa-dadi') ? `<div class="pa-tiro">${dadi(st)}</div>` : ''}</div></div>`;
 };
 // l'atto: quanto si paga, con la riga di adesso accesa
 const atto = (st, id) => {
@@ -578,7 +579,7 @@ const guarda = id => foglio('La bottega', (st, j) => {
 }, b => { if (b.dataset.m) { invia([b.dataset.m, id]); T.tone(660, .06); } });
 const chiE = p => foglio('Chi è', (st, j) => {
   const io = mia(st, j), l = suoi(st, p);
-  return `<h3>${PEDINE[p][0]} ${nome(st, p)}</h3>${st.m[p].length > 1 ? `<p class="nota">${T.elenco(st.m[p].map(x => T.esc(st.nomi[x])))}</p>` : ''}${vivo(st, p) ? `<p class="pa-di">In tasca <b>${soldi(st.soldi[p])}</b> · in tutto <b>${soldi(patrimonio(st, p))}</b></p>` : '<p class="pa-di">È fuori</p>'}
+  return `<h3>${T.pedina(p)} ${nome(st, p)}</h3>${st.m[p].length > 1 ? `<p class="nota">${T.elenco(st.m[p].map(x => T.esc(st.nomi[x])))}</p>` : ''}${vivo(st, p) ? `<p class="pa-di">In tasca <b>${soldi(st.soldi[p])}</b> · in tutto <b>${soldi(patrimonio(st, p))}</b></p>` : '<p class="pa-di">È fuori</p>'}
     ${st.dentro[p] ? '<p class="nota">È in gattabuia</p>' : ''}${st.esci[p].length ? '<p class="nota">Ha la carta per uscire di gattabuia</p>' : ''}${st.big[p] ? `<p class="nota">Ha <b>${st.big[p]}</b> 🎫</p>` : ''}${modo(st).chi ? modo(st).chi(st, p, io) : ''}${cartine(st, l) || '<p class="nota">Non ha ancora niente</p>'}
     ${p !== io && vivo(st, p) && vivo(st, io) && !st.finita ? '<button class="btn big" data-scambia>Proponi uno scambio</button>' : ''}<button class="btn alt" data-close>Chiudi</button>`;
 }, (b, st) => b.dataset.id ? guarda(b.dataset.id) : b.dataset.mo ? modo(st).clic(b.dataset.mo, b.dataset, st, T.scena.vista().j) : b.hasAttribute('data-scambia') && tratta(p));
@@ -598,7 +599,7 @@ const tratta = a => {
     T.tone(520, .05); rifai(st);
   });
 };
-const conChi = st => { const io = mia(st, T.scena.vista().j), l = vivi(st).filter(p => p !== io); if (l.length === 1) return tratta(l[0]); foglio('Con chi?', s => `<h3>Con chi?</h3><div class="pp-lista">${l.map(p => `<button class="btn alt" data-p="${p}"><span>${PEDINE[p][0]} ${nome(s, p)}</span><em>${suoi(s, p).length}</em></button>`).join('')}</div>`, b => b.dataset.p && tratta(+b.dataset.p)); };
+const conChi = st => { const io = mia(st, T.scena.vista().j), l = vivi(st).filter(p => p !== io); if (l.length === 1) return tratta(l[0]); foglio('Con chi?', s => `<h3>Con chi?</h3><div class="pp-lista">${l.map(p => `<button class="btn alt" data-p="${p}"><span>${T.pedina(p)} ${nome(s, p)}</span><em>${suoi(s, p).length}</em></button>`).join('')}</div>`, b => b.dataset.p && tratta(+b.dataset.p)); };
 const vedi = n => foglio('Uno scambio', (st, j) => {
   const s = st.scambi.find(x => x.id === n), io = mia(st, j);
   if (!s) return '<h3>Lo scambio non c\'è più</h3><button class="btn" data-close>Chiudi</button>';
@@ -633,8 +634,8 @@ const SCENE = {
   quota: (st, t) => [`<div class="pa-borsa">${SOCIETA.map((s, c) => { const l = quoteLibere(st, c).length, h = [0, 1, 2, 3, 4].filter(k => st.di[`q${c}${k}`] === t.p).length; return `<button data-q="${c}" ${l && st.soldi[t.p] >= s.p ? '' : 'disabled'}><i>${T.paeseFig('q' + c, s.i)}</i><b>${soldi(s.p)}</b><small>${l ? h ? `ne hai ${h}` : `${l} libere` : 'finite'}</small></button>`; }).join('')}</div>`, `${spiega('Compra <b>una quota</b>: tocca una società. Più ne hai della stessa, più rende.')}<button class="btn big" id="ok" data-x="no">Niente: una va all'asta</button>`],
   dopo: (st, t) => { let p = t.p; do { p = (p + 1) % st.m.length; } while (!vivo(st, p)); return [`${dadi(st)}${frasi(st)}`, `<button class="btn big" id="ok" data-x="fine">Fine turno: tocca ${T.detto(con(st, 'a', p)).replace(/<\/?b>/g, '')}</button>`]; },
   asta: (st, t, io, tua, j) => {
-    const c = cosa(t.id), l = inGara(st), sopra = `<div class="pa-asta" style="--c:var(--${tinta(c)})"><h4><i>${figura(st, t.id)}</i>${c.n}</h4><p>vale ${soldi(prezzo(st, t.id))}</p><b>${t.b ? soldi(t.b) : 'Chi offre?'}</b><p>${t.da >= 0 ? `${PEDINE[t.da][0]} ${nome(st, t.da)}` : 'Si parte da 10 €'}</p></div>`;
-    if (j === null) return [sopra, `${spiega(`Tocca <b>il nome</b> di chi rilancia, qui sopra. Di quanto?`)}<div class="pa-passi">${[10, 50, 100].map(n => `<button class="btn alt" data-piu="${n}" aria-pressed="${n === piu}">+${n}</button>`).join('')}</div><button class="btn big" id="ok" data-x="chiudi">${t.da >= 0 ? `Aggiudicata: ${PEDINE[t.da][0]} ${nome(st, t.da)}` : 'Nessuno la vuole'}</button>`];
+    const c = cosa(t.id), l = inGara(st), sopra = `<div class="pa-asta" style="--c:var(--${tinta(c)})"><h4><i>${figura(st, t.id)}</i>${c.n}</h4><p>vale ${soldi(prezzo(st, t.id))}</p><b>${t.b ? soldi(t.b) : 'Chi offre?'}</b><p>${t.da >= 0 ? `${T.pedina(t.da)} ${nome(st, t.da)}` : 'Si parte da 10 €'}</p></div>`;
+    if (j === null) return [sopra, `${spiega(`Tocca <b>il nome</b> di chi rilancia, qui sopra. Di quanto?`)}<div class="pa-passi">${[10, 50, 100].map(n => `<button class="btn alt" data-piu="${n}" aria-pressed="${n === piu}">+${n}</button>`).join('')}</div><button class="btn big" id="ok" data-x="chiudi">${t.da >= 0 ? `Aggiudicata: ${T.pedina(t.da)} ${nome(st, t.da)}` : 'Nessuno la vuole'}</button>`];
     if (io === t.da) return [sopra, spiega('L\'offerta più alta è <b>la tua</b>.')];
     if (!l.includes(io)) return [sopra, spiega(!vivo(st, io) ? 'Sei fuori: guarda come va.' : t.passo.includes(io) ? 'Hai passato.' : 'Non hai abbastanza soldi per rilanciare.')];
     const o = n => t.b + n, tasto = (n, k) => `<button class="btn ${k ? 'alt' : 'big'}" ${k ? '' : 'id="ok"'} data-o="${o(n)}" ${st.soldi[io] >= o(n) ? '' : 'disabled'}>${k ? soldi(o(n)) : `Offri ${soldi(o(n))}`}</button>`;
@@ -646,12 +647,12 @@ const nomeB2 = id => bassa((cosa(id) || POSTI[id]).n);
 const COSA = { tira: '', compra: 'la compra?', carta: 'legge la carta', paga: 'cerca i soldi', dove: 'sceglie dove', bus: 'sceglie quanti passi', regalo: 'sceglie il regalo', quota: 'compra una quota?', dopo: '' };
 
 g.scena = (st, j, capo) => {
-  if (st.fase === 'squadre') return T.scena.squadre.scena(st, PEDINE.map(([e, n, c]) => ({ nome: `${e} ${n.slice(3)}`, c })), capo, 'Si gioca', '<p class="nota">Ogni squadra ha una pedina e una cassa sola</p>');
+  if (st.fase === 'squadre') return T.scena.squadre.scena(st, PEDINE.map(([, n, c], q) => ({ nome: `${T.pedina(q)} ${n.slice(3)}`, c })), capo, 'Si gioca', '<p class="nota">Ogni squadra ha una pedina e una cassa sola</p>');
   const t = st.ora, io = mia(st, j), tua = !!t && (t.p === undefined || t.p === io), giri = DURATA[st.cfg.dura].giri, squadra = st.m[io].length > 1;
   if (st.finita) {
     const [v] = st.classe[0];
-    return [`<div class="who corto"><p class="lead">${st.fuori.length === st.m.length - 1 ? 'Mezzo paese è' : 'Ha più di tutti'}</p><p class="n">${PEDINE[v][0]} ${nome(st, v)}</p>${st.m[v].length > 1 ? `<p>${T.elenco(st.m[v].map(x => T.esc(st.nomi[x])))}</p>` : ''}</div>
-      <ul class="res pa-fine">${st.classe.map(([p, n], k) => `<li class="${k ? '' : 'y'}"><span>${PEDINE[p][0]} ${nome(st, p)}</span><b>${vivo(st, p) ? soldi(n) : 'al verde'}</b></li>`).join('')}</ul><div data-vivo>${tabellone(st, io, `<div class="pa-dice"><p>Tocca il tabellone per vedere di chi è</p></div>`)}</div>`, T.fineTasti(capo), monta];
+    return [`<div class="who corto"><p class="lead">${st.fuori.length === st.m.length - 1 ? 'Mezzo paese è' : 'Ha più di tutti'}</p><p class="n">${T.pedina(v)} ${nome(st, v)}</p>${st.m[v].length > 1 ? `<p>${T.elenco(st.m[v].map(x => T.esc(st.nomi[x])))}</p>` : ''}</div>
+      <ul class="res pa-fine">${st.classe.map(([p, n], k) => `<li class="${k ? '' : 'y'}"><span>${T.pedina(p)} ${nome(st, p)}</span><b>${vivo(st, p) ? soldi(n) : 'al verde'}</b></li>`).join('')}</ul><div data-vivo>${tabellone(st, io, `<div class="pa-dice"><p>Tocca il tabellone per vedere di chi è</p></div>`)}</div>`, T.fineTasti(capo), monta];
   }
   // il telefono solo: l'altro dice sì o no prima di andare avanti
   if (j === null && st.scambi.length) { const s = st.scambi[0]; return [`${T.tavolo.turno(true, `${nome(st, s.a)}, accetti?`)}${offerta(st, s, -1)}`, '<button class="btn big" id="ok" data-r="a">Accetto</button><button class="btn alt" data-r="n">No, grazie</button>', (el, manda) => { invia = manda; el.querySelector('.stage').classList.add('alto'); el.querySelector('.actions').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) manda([b.dataset.r, s.id]); }); }]; }

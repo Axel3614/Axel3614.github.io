@@ -67,8 +67,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lemon);outline-
 .row small{display:block;color:var(--mut);font-weight:700;font-size:16px}
 .blk{padding:14px 0;border-bottom:1px solid var(--line)}
 .blk>span{display:block;font-weight:700;margin-bottom:10px}
-.step{display:flex;align-items:center;gap:6px}
-.step button{width:46px;height:46px;border-radius:14px;background:var(--bg3);font:700 24px var(--f1)}
+.step{display:flex;flex:none;align-items:center;gap:6px}
+.step button{flex:none;width:46px;height:46px;border-radius:14px;background:var(--bg3);font:700 24px var(--f1)}
 .step output{min-width:2.2em;text-align:center;font:700 24px var(--f1)}
 .seg{display:flex;flex-wrap:wrap;gap:8px;position:relative}
 .seg button{position:relative;z-index:1;min-height:44px;padding:8px 14px;border-radius:14px;background:rgb(255 255 255/.07);box-shadow:inset 0 0 0 2px rgb(255 255 255/.06);font-weight:800;transition:color .25s,transform .1s}
@@ -127,6 +127,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lemon);outline-
 #sheet ol{list-style:none;counter-reset:passo;padding:0;margin:0 0 20px;display:grid;gap:14px}
 #sheet ol[start="2"]{counter-reset:passo 1}
 #sheet ol[start="3"]{counter-reset:passo 2}
+#sheet ol[start="4"]{counter-reset:passo 3}
+#sheet ol[start="5"]{counter-reset:passo 4}
 #sheet li{counter-increment:passo;position:relative;padding-left:54px;min-height:40px;font:700 19px/1.35 var(--f2)}
 #sheet li::before{content:counter(passo);position:absolute;left:0;top:-3px;width:40px;height:40px;border-radius:50%;background:var(--lemon);color:var(--wine);display:grid;place-items:center;font:700 21px var(--f1)}
 #sheet li b{color:var(--lemon)}
@@ -774,6 +776,7 @@ label.row{cursor:pointer}
 /* ---- lupi: le schermate del narratore ---- */
 .btn:disabled{opacity:.4}
 .blk small{display:block;color:var(--mut);font-weight:700;font-size:16px}
+.blk .seg+.nota{margin:10px 0 0}
 .reveal .fa{font:700 18px/1.35 var(--f2)}
 .fase{margin:0;text-align:center;font:700 20px var(--f1)}
 .fase.notte{color:var(--lilac)}
@@ -2067,7 +2070,7 @@ details.grp{margin-top:10px}
 .un-lui{display:flex;justify-content:center}
 .un-lui .oc{--w:110px;animation:gira .5s var(--ease) both}
 /* in tanti su un telefono basso: carte un po' più piccole, così si vede tutto senza scorrere */
-@media (max-height:740px){.cm-fitto~.cm-mano .oc,.cm-fitto~.cm-mano.poche .oc{--w:60px}.cm-fitto~.cm-tav{--wc:44px;gap:5px 6px;padding:7px}.cm-fitto~.ru-tav{min-height:72px}.cm-fitto~.ru-tav .oc{--w:44px}}
+@media (max-height:740px){.cm-fitto~.cm-mano:not(.sei) .oc,.cm-fitto~.cm-mano.poche .oc{--w:60px}.cm-fitto~.cm-tav{--wc:44px;gap:5px 6px;padding:7px}.cm-fitto~.ru-tav{min-height:72px}.cm-fitto~.ru-tav .oc{--w:44px}}
 /* Domino: la fila a serpente e le tessere in mano */
 .dm-fila{--u:min(24px,calc((min(100vw,640px) - 52px)/13));display:grid;gap:3px;padding:10px;border-radius:22px;background:radial-gradient(ellipse at 50% 35%,#2f7a53,#1c4d35);box-shadow:inset 0 0 26px #0006}
 .dm-fila.fitta{--u:min(20px,calc((min(100vw,640px) - 52px)/18))}
@@ -2115,6 +2118,7 @@ details.grp{margin-top:10px}
 .pd-dadi svg{display:block;width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){.pd-p.si,.pd-p.ora,.pd-p.si.ora{animation:none}}
 .pd-gente.tanti{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 3px}
+.pd-gente.tanti:has(>:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}
 .pd-gente.tanti li{min-width:0;padding:3px 6px;font-size:15px}
 .pd-gente.tanti span{flex:1;overflow:hidden;white-space:nowrap}
 .pd-gente.tanti .pd-c{width:12px;height:12px;margin-right:6px}
@@ -2649,6 +2653,7 @@ button.ca-muc[disabled]{opacity:1}
 /* ---- Eroi della domenica (0.62.0): i mostri in fila, la propria squadra, la mano; ogni tiro ha la sua schermata */
 .er-classi{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
 .er-classi span{padding:5px 10px;border-radius:99px;background:var(--c);color:var(--wine);font:800 16px/1.1 var(--f2)}
+.er-classi span span{padding:0;background:none}
 .cg.er{aspect-ratio:5/6.7}
 /* il disegno non è mai più alto del suo riquadro (cqh): se no copre il nome */
 .cg.er i{position:relative;container-type:size;padding:17px 3px 5px}
@@ -2931,3 +2936,37 @@ button.ca-muc[disabled]{opacity:1}
 .ut-artista{width:180px;height:180px;margin:0 auto 10px;border-radius:26px;background:var(--uc);overflow:hidden}
 .mn-pronti i .fig{width:52px;height:52px;margin:0 auto;object-fit:contain}
 .qz-altri i .fig{object-fit:contain;padding:2px}
+/* I disegni sparsi (T.fig('varie')): Mercante in fiera, Riflessi, Sasso carta forbici, pedine del paese, edizioni di Indovina chi sono */
+.fg{display:inline-block;width:1.6em;height:1.6em;vertical-align:-.45em}
+.fg .fig{border-radius:.35em;object-position:50% 50%}
+.fcarta:not(.coperta){width:108px;height:108px}
+.fcarta .fg{width:100%;height:100%}
+.fcarta .fig{border-radius:18px}
+.fgb{padding:0;background:none}
+.fgb .fg{width:100%;height:100%}
+.fgb .fig{border-radius:13px}
+.compra .fg{width:42px;height:42px}
+#sheet h3 .fg{width:76px;height:76px;vertical-align:middle;margin-right:6px}
+#sheet h3 .fg .fig{border-radius:16px}
+.lampo:has(span):not(.si,.no){background:#fff8ef}
+.lampo span{display:block;width:min(74%,40vh,270px);aspect-ratio:1}
+.lampo .fig,.mano .fig,.mani .fig,.giusta .fig,.ed .em .fig,.pa-f .fig,.pa-p .fig,.pa-ped .fig,.who .n .fig{height:auto;aspect-ratio:1;border-radius:0;background:none;object-fit:contain}
+.giusta .fig{display:inline-block;width:72px;padding:5px;border-radius:16px;background:#fff8ef;vertical-align:middle}
+.team h3:has(.ut-ic){white-space:nowrap}
+.team h3 .ut-ic .fig{width:1.1em;height:1.1em;margin:-.1em 0 -.1em -3px}
+.who .n>.fig{width:110px;margin:0 auto}
+.mano{display:inline-block;width:48px}
+.mani i{width:78px}
+.g .em:has(.fig){font-size:0}
+.ed .em .fig{width:58px}
+.pa-p .ut-ic,.pa-f .ut-ic{display:block;width:88%}
+.pa-p .fig,.pa-f .fig{display:block;width:100%;height:auto;margin:0}
+.mn-pronti .fig{border-radius:12px}
+.who p.s .fig{border-radius:22px;object-fit:cover}
+.cu-tot i .fig{width:54px;height:54px;border-radius:12px}
+.banchi.tanti li{padding:8px}
+.banchi.tanti .fgb{width:40px;height:40px}
+/* sette o più nomi: quattro per riga, larghi quanto basta per un nome di cinque o sei lettere */
+.res.tv-gente.tanti li{padding:2px 2px 2px 5px}
+.res.tv-gente.tanti span{letter-spacing:-.3px}
+.res.tv-gente.tanti b.tv-q{min-width:18px;margin-left:1px;padding:0 2px}

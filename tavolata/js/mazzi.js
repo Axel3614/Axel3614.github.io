@@ -128,7 +128,8 @@ T.coppie = {
   chi: (s, j = s.tocca) => `<b>${T.esc(s.nomi[j])}</b>`,
   dopo: (s, j = s.tocca) => (j + 1) % s.nomi.length,
   nomeSq: (s, q) => coppie(s) ? `${T.esc(s.nomi[q])} e ${T.esc(s.nomi[q + 2])}` : T.esc(s.nomi[q]),
-  testo: (p = T.players().map(T.esc)) => p.length === 4 ? `<b>${p[0]} e ${p[2]}</b> contro <b>${p[1]} e ${p[3]}</b>` : 'il 1° col 3°, il 2° col 4°'
+  // chi gioca con chi; se i nomi sono di più, quelli toccati (T.quanti la riscrive a ogni tocco)
+  testo: () => { const p = T.names(4).map(T.esc); return (T.players().length > 4 ? T.get('chi', []) : T.players()).length === 4 ? `<b>${p[0]} e ${p[2]}</b> contro <b>${p[1]} e ${p[3]}</b>` : 'il 1° col 3°, il 2° col 4°'; }
 };
 
 // le frasi di una partita (s.log) sono testo con dei segni: @0 chi gioca, [7d] una

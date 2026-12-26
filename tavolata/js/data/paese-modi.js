@@ -5,10 +5,10 @@ const riga = s => s.trim().split('\n').map(x => x.trim().split('|').map(y => y.t
 
 // chiave: disegno | nome | cosa fa | le regole in più che non ci stanno insieme | in due parole, per le partite pronte
 const MODI = {
-  jackpot: ['🎡', 'La ruota della fortuna', 'Tutti i soldi vanno nel malloppo. Si gira la ruota e c\'è l\'Ape d\'oro, che non paga niente', ['casa', 'borsa'], 'il malloppo e l\'Ape d\'oro'],
-  galera: ['👮', 'Tutti dentro', 'In gattabuia si prendono le furbate: carte per fregare gli altri. E c\'è la supergattabuia', ['borsa'], 'chi va dentro ci guadagna'],
-  tutto: ['🏷️', 'Tutto in vendita', 'Si comprano anche il Via, la gattabuia e le tasse. In vetrina, venti carte: alcune fanno vincere subito', ['casa', 'borsa'], 'si compra anche il Via'],
-  imbrogli: ['🤫', 'Paese di imbroglioni', 'Imbrogli di nascosto. Se nessuno se ne accorge vinci un premio, se ti beccano paghi', ['casa', 'turbo', 'borsa', 'grande'], 'chi non si fa beccare vince']
+  jackpot: ['paese:ungiro', 'La ruota della fortuna', 'Tutti i soldi vanno nel malloppo. Si gira la ruota e c\'è l\'Ape d\'oro, che non paga niente', ['casa', 'borsa'], 'il malloppo e l\'Ape d\'oro'],
+  galera: ['paese:dentro', 'Tutti dentro', 'In gattabuia si prendono le furbate: carte per fregare gli altri. E c\'è la supergattabuia', ['borsa'], 'chi va dentro ci guadagna'],
+  tutto: ['paese:compra', 'Tutto in vendita', 'Si comprano anche il Via, la gattabuia e le tasse. In vetrina, venti carte: alcune fanno vincere subito', ['casa', 'borsa'], 'si compra anche il Via'],
+  imbrogli: ['paese:zitto', 'Paese di imbroglioni', 'Imbrogli di nascosto. Se nessuno se ne accorge vinci un premio, se ti beccano paghi', ['casa', 'turbo', 'borsa', 'grande'], 'chi non si fa beccare vince']
 };
 
 // ---- gli atti delle caselle che di solito non si comprano: aff per 1, 2, 3, 4 angoli; le tasse per una o due

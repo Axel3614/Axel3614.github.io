@@ -264,9 +264,9 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '🎪 <b>Ultima!</b> va al circo: tutte le carte sono disegnate. Stesse regole.',
-  '🤹 I parenti sono diventati <b>artisti</b>: sessanta, con gli stessi poteri. Anche <b>Quasi zero, Ultime due! e Il torneo</b> hanno le carte nuove.',
-  '🏘️ <b>Mezzo paese è mio</b> e la sua famiglia: botteghe, caselle e carte disegnate.'
+  '👆 <b>Chi gioca?</b> Se siete in tanti e il gioco è per pochi, toccate i nomi di chi gioca.',
+  '🎨 <b>Mercante in fiera</b> ha le sue quaranta figure disegnate. Disegni nuovi anche in <b>Riflessi</b>, <b>Sasso, carta, forbici</b> e nelle pedine di <b>Mezzo paese è mio</b>.',
+  '🔎 In tanti i nomi si leggono interi, e le scelte prima di giocare hanno il loro disegno.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
 const NUOVI = ['asini', 'eroi', 'asta', 'maresciallo', 'affari', 'punta', 'ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];

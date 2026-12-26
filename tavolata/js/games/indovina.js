@@ -4,8 +4,8 @@
 // altri toccano Sì o No, così si contano le domande (e lui sente il suono).
 // Edizioni a tema (data/edizioni.js), più "Tutte mescolate" e i vostri
 // personaggi. Meno domande servono, più punti.
-const MISTO = { k: 'misto', nome: 'Tutte mescolate', c: 'lemon', e: '🎲' };
-const VOSTRI = { k: 'vostri', nome: 'I vostri personaggi', c: 'sand', e: '✍️' };
+const MISTO = { k: 'misto', nome: 'Tutte mescolate', c: 'lemon', e: 'dado' };
+const VOSTRI = { k: 'vostri', nome: 'I vostri personaggi', c: 'sand', e: 'foglio' };
 const MIN_VOSTRI = 3;
 const edizione = k => k === 'misto' ? MISTO : k === 'vostri' ? VOSTRI : T.data.edizioni.find(e => e.k === k);
 const mie = () => T.mie('personaggi');
@@ -35,8 +35,8 @@ const scegli = tel => {
   T.inCorso = Object.keys(punti).length ? true : null;
   const c = Object.assign({ lim: 20 }, T.get('indovina', {}));
   const eds = [MISTO, ...T.data.edizioni, ...(mie().length >= MIN_VOSTRI ? [VOSTRI] : [])];
-  const carta = (e, i) => `<button class="g ed${i ? '' : ' wide'}" style="--c:var(--${e.c});--i:${i}" data-e="${e.k}"><span class="em" aria-hidden="true">${e.e}</span><b>${T.esc(e.nome)}</b><small>${quanti(e)} ${e.q || 'personaggi'}${e === MISTO ? ', senza anime e videogiochi' : ''}</small></button>`;
-  const nuova = mie().length >= MIN_VOSTRI ? '' : `<button class="g ed nuovo" style="--i:${eds.length}" id="scrivi"><span class="em" aria-hidden="true">${VOSTRI.e}</span><b>I vostri personaggi</b><small>Scriveteli voi: la nonna, il prof…</small></button>`;
+  const carta = (e, i) => `<button class="g ed${i ? '' : ' wide'}" style="--c:var(--${e.c});--i:${i}" data-e="${e.k}"><span class="em" aria-hidden="true">${T.fig('varie', e.e)}</span><b>${T.esc(e.nome)}</b><small>${quanti(e)} ${e.q || 'personaggi'}${e === MISTO ? ', senza anime e videogiochi' : ''}</small></button>`;
+  const nuova = mie().length >= MIN_VOSTRI ? '' : `<button class="g ed nuovo" style="--i:${eds.length}" id="scrivi"><span class="em" aria-hidden="true">${T.fig('varie', VOSTRI.e)}</span><b>I vostri personaggi</b><small>Scriveteli voi: la nonna, il prof…</small></button>`;
   T.view(T.screen(g.name, `<div class="set">${tel ? '' : T.nomiRiga(2) + T.rete.riga(c.tel, 'vedono il personaggio sul loro, chi indovina no')}
     <div class="blk"><span>Domande per turno</span>${T.seg('lim', [[10, '10'], [20, '20'], [0, 'Senza limite']], c.lim)}</div>
     <p class="lead scegli">Scegli l'edizione</p>
@@ -64,7 +64,7 @@ const partita = (ed, lim, tel) => {
     const e = edizione(k) || ed, j = turno % nomi.length, aiuto = T.shuffle(domande(ed)).slice(0, 3);
     T.rete.segreti(g, tel.ids, nomi.map((_, q) => q === j
       ? { lead: 'Tocca a te indovinare', w: 'Chi sono?', p: `Fai domande sì o no. Per cominciare: ${aiuto.join(' · ')}` }
-      : { lead: `${e.e} ${e.nome} · non farlo vedere ${T.ad(chi())} ${chi()}`, w: nome, p: `${chi()} fa domande: rispondete solo sì o no.` }), () => gioca([k, nome]));
+      : { lead: `${e.nome} · non farlo vedere ${T.ad(chi())} ${chi()}`, w: nome, p: `${chi()} fa domande: rispondete solo sì o no.` }), () => gioca([k, nome]));
   };
 
   // ---- 1. a chi tocca: lui legge le domande che aiutano, poi dà il telefono
@@ -91,7 +91,7 @@ const partita = (ed, lim, tel) => {
     // chi ha aperto la stanza tocca a lui: il suo telefono non dice chi è
     const io = tel && turno % nomi.length === tel.mio;
     let n = 0, fine = false;
-    T.view(T.screen(g.name, `<div class="reveal chi" style="--c:var(--${e.c})"><p>${tag} ${e.e} ${T.esc(e.nome)}</p><p class="w">${io ? '?' : T.esc(nome)}</p>
+    T.view(T.screen(g.name, `<div class="reveal chi" style="--c:var(--${e.c})"><p>${tag} ${T.esc(e.nome)}</p><p class="w">${io ? '?' : T.esc(nome)}</p>
         <p class="fa">${io ? 'Gli altri lo vedono sul loro telefono: chiedi!' : conNomi ? `Non farlo vedere ${T.ad(chi())} ${T.esc(chi())}!` : 'Non farlo vedere a chi indovina!'}</p></div>
       <div class="conta"><button class="ib" id="meno" aria-label="Togli l'ultima domanda" disabled>−1</button>
         <p><b id="n">${T.odo(0)}</b><span id="nl">${lim ? `domande su ${lim}` : 'domande'}</span></p></div>
