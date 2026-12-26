@@ -17,7 +17,10 @@ T.fig = (gioco, id) => {
   return `<img class="fig" src="${dipinte[k]}" alt="" decoding="sync">`;
 };
 // i cinque giochi dello spazio hanno un mazzo di disegni solo: ognuno si chiama come la sua carta. altro: cosa mettere se non c'è
-T.spazio = (nome, altro = '') => T.fig('spazio', nome.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')) || altro;
+const lettere = nome => nome.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
+T.spazio = (nome, altro = '') => T.fig('spazio', lettere(nome)) || altro;
+// lo stesso per i quattro giochi del paese; botteghe, caselle e carte numerate si chiamano col loro id (m1, via, posta3)
+T.paeseFig = (nome, altro = '') => T.fig('paese', nome) || T.fig('paese', lettere(nome)) || altro;
 const T_ = T.tavolo = {
   // la riga in alto: cosa succede adesso; gialla se tocca a chi guarda
   turno: (tua, testo, nota = '') => `<p class="tv-turno${tua ? ' tua' : ''}"><b>${testo}</b>${nota ? `<span>${nota}</span>` : ''}</p>`,

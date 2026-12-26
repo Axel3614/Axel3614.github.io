@@ -88,7 +88,7 @@ const usa = (st, p, [w, ...x], solo) => {
 
 // ---- le schermate
 let sentito = 0;
-const segni = (c, premio = c.si) => `<ul class="pa-esiti"><li><i>🤫</i><p>${premio}</p></li><li><i>🚨</i><p>${c.no}</p></li></ul>`;
+const segni = (c, premio = c.si) => `<ul class="pa-esiti"><li><i>${T.paeseFig('zitto')}</i><p>${premio}</p></li><li><i>${T.paeseFig('ladenuncia')}</i><p>${c.no}</p></li></ul>`;
 const persone = (st, l, attr, sel) => `<div class="pa-scelte">${l.map(q => `<button class="btn alt" ${attr}="${q}" aria-pressed="${q === sel}">${PEDINE[q][0]} ${nome(st, q)}</button>`).join('')}</div>`;
 const imbroglia = da => { let k = da || null, s = []; foglio('Imbroglia', (st, j) => {
   const p = mia(st, j);
@@ -113,9 +113,9 @@ const tiHoVisto = () => { let q, k, chi; foglio('Ti ho visto!', (st, j) => {
 }, (b, st) => { const d = b.dataset; if (d.chi2) chi = +d.chi2; else if (d.q2) q = +d.q2; else if (d.k) k = d.k; else if ('ok' in d) { T.closeSheet(); return invia(['u', 'j', q, k, chi]); } T.tone(520, .04); rifai(st); }); };
 RISP.quale = (st, t, x) => { if (x !== 'sorpresa' && x !== 'posta') return; const S = st.segreto; if (!S[x].length) S[x] = K.mazzo(st, x); st.ora = { f: 'carta', p: t.p, q: x, c: S[x].pop() }; return true; };
 PIGRO.quale = () => 'sorpresa'; COSA.quale = 'sceglie una carta';
-SCENE.quale = st => [frasi(st, 2), `${spiega('Al parco peschi <b>la carta che vuoi</b>.')}<button class="btn big" id="ok" data-x="sorpresa">🎁 Una sorpresa</button><button class="btn alt" data-x="posta">✉️ Una lettera</button>`];
+SCENE.quale = st => [frasi(st, 2), `${spiega('Al parco peschi <b>la carta che vuoi</b>.')}<button class="btn big" id="ok" data-x="sorpresa">${T.paeseFig('sorpresa')}Una sorpresa</button><button class="btn alt" data-x="posta">${T.paeseFig('posta')}Una lettera</button>`];
 
-const fermata = { n: 'La fermata', i: '🚏', d: 'ti porta alla <b>prossima fermata</b>' };
+const fermata = { n: 'La fermata', i: '🚏', f: 'lafermata', d: 'ti porta alla <b>prossima fermata</b>' };
 MODI.imbrogli = {
   giro: GIROIMB, carte: { posta: LETTEREIMB, sorpresa: SORPRESEIMB }, posti: { t1: fermata, t2: fermata, t3: fermata, t4: fermata, parco: { n: 'Il parco', i: '🌳', d: 'peschi una carta, quella che vuoi' } },
   prezzi: PREZZIIMB, scala: [0, 5], casa: id => cosa(id).p, mai: id => id[0] === 't', fermati: true, aspetta: true, vende: true, soloSue: true,

@@ -98,8 +98,8 @@ const usaCarta = (st, p, i, id) => {
   if (!c || c[0] !== id || perche(st, p, c)) return;
   m.splice(i, 1); rimetti(st, id); conta(st, p); dico(st, `${io(st, p)} gioca *${TUTTE[id].n}*`); GIOCA[id].fa(st, p); return true;
 };
-const tessera = (c, attr, spenta, sotto = '') => `<button class="pa-t${spenta ? ' spenta' : ''}${c.s ? ' super' : ''}" ${attr}><i>${c.i}</i><b>${c.n}</b>${sotto}</button>`;
-const cartaGrande = (c, sotto = '') => `<div class="pa-carta grande"><i>${c.i}</i><h4>${c.n}</h4><p>${c.d}</p>${sotto}</div>`;
+const tessera = (c, attr, spenta, sotto = '') => `<button class="pa-t${spenta ? ' spenta' : ''}${c.s ? ' super' : ''}" ${attr}><i>${T.paeseFig(c.n, c.i)}</i><b>${c.n}</b>${sotto}</button>`;
+const cartaGrande = (c, sotto = '') => `<div class="pa-carta grande"><i>${T.paeseFig(c.n, c.i)}</i><h4>${c.n}</h4><p>${c.d}</p>${sotto}</div>`;
 const mano = (st, p, j) => { const m = (mio(st, j) || {}).mano || []; return m.length ? `<p class="fase giorno">${j === null ? `Le carte ${T.detto(con(st, 'di', p))}` : 'Le tue carte'}</p><div class="pa-mano">${m.map((c, i) => tessera(TUTTE[c[0]], `data-mo="carta" data-i="${i}" data-c="${c[0]}"`, perche(st, p, c))).join('')}</div>` : ''; };
 const guardaCarta = (i, id) => foglio('La carta', (st, j) => {
   const c = ((mio(st, j) || {}).mano || [])[i], ok = c && c[0] === id, no = ok ? perche(st, mia(st, j), c) : 'Non ce l\'hai più.';
@@ -126,7 +126,7 @@ RISP.ruota = (st, t, x) => {
   return true;
 };
 PIGRO.ruota = () => 'ok'; COSA.ruota = 'gira la ruota';
-SCENE.ruota = (st, t) => [`<div class="pa-ruota${st.q === t.q ? ' gira' : ''}" style="--v:${-45 * t.v}deg"><div class="pa-disco">${RUOTA.map(([k, i], n) => `<span style="--k:${n * 45}deg"><b>${i || `−${k.slice(1)}`}</b></span>`).join('')}</div></div>`, `<p class="pa-esce${st.q === t.q ? ' gira' : ''}">${RUOTA[t.v][2]}</p><button class="btn big" id="ok" data-x="ok">Va bene</button>`];
+SCENE.ruota = (st, t) => [`<div class="pa-ruota${st.q === t.q ? ' gira' : ''}" style="--v:${-45 * t.v}deg"><div class="pa-disco">${RUOTA.map(([k, i], n) => `<span style="--k:${n * 45}deg"><b>${i ? T.paeseFig(k === 'ape' ? 'lapedoro' : k, i) : `−${k.slice(1)}`}</b></span>`).join('')}</div></div>`, `<p class="pa-esce${st.q === t.q ? ' gira' : ''}">${RUOTA[t.v][2]}</p><button class="btn big" id="ok" data-x="ok">Va bene</button>`];
 // l'affitto: il padrone può prendere un gettone al posto dei soldi
 // shortcut: si chiede solo fino a 200 €, oltre conviene sempre l'affitto; da chiedere sempre se qualcuno ci tiene
 FA.gettone = (st, t) => { if (vivo(st, t.p) && vivo(st, t.chi)) st.ora = t; };
@@ -140,7 +140,7 @@ SCENE.gettone = (st, t) => [frasi(st, 2), `${spiega(`<b>${nome(st, t.chi)}</b> �
 
 MODI.jackpot = {
   malloppo: '💰 Nel malloppo ci sono',
-  posti: { posta: { n: 'La ruota', i: '🎡', d: 'si gira la ruota' }, sorpresa: { n: 'La ruota', i: '🎡', d: 'si gira la ruota' }, parco: { n: 'Il parco', i: '💰', d: 'chi si ferma prende il malloppo e l\'Ape d\'oro' } },
+  posti: { posta: { n: 'La ruota', i: '🎡', f: 'ungiro', d: 'si gira la ruota' }, sorpresa: { n: 'La ruota', i: '🎡', f: 'ungiro', d: 'si gira la ruota' }, parco: { n: 'Il parco', i: '💰', f: 'malloppo', d: 'chi si ferma prende il malloppo e l\'Ape d\'oro' } },
   inizia: (st, n, v) => { st.segreto.mazzetto = mischiate(BONUS); st.segreto.mano = vuoto(n); st.mani = v(0); st.gettoni = v(2); st.ape = -1; st.verde = st.retro = false; for (let p = 0; p < n; p++) pesca(st, p, 2); },
   versa: (st, p, n) => { st.monte += n; },
   gratis: (st, t) => st.ape === t.p && !t.solo,
@@ -188,13 +188,13 @@ RISP.sorte = (st, t, x) => {
   return true;
 };
 PIGRO.sorte = () => 'ok'; COSA.sorte = 'tira il dado';
-SCENE.sorte = (st, t) => [`<div class="pa-carta"><i>${t.q === 'fuga' ? '🏃' : '🏦'}</i><p>${t.q === 'fuga' ? '<b>La fuga!</b> Il maresciallo ti insegue.' : '<b>Il colpo!</b> Provi a svaligiare la banca.'}</p><span class="pa-sorte${st.dado === st.q ? ' gira' : ''} ${t.v ? 'si' : ''}">${t.v ? t.q === 'fuga' ? `😏 ×${t.v}` : soldi(t.v) : '👮'}</span></div>`,
+SCENE.sorte = (st, t) => [`<div class="pa-carta"><i>${T.paeseFig(t.q === 'fuga' ? 'lafuga' : 'larapina')}</i><p>${t.q === 'fuga' ? '<b>La fuga!</b> Il maresciallo ti insegue.' : '<b>Il colpo!</b> Provi a svaligiare la banca.'}</p><span class="pa-sorte${st.dado === st.q ? ' gira' : ''} ${t.v ? 'si' : ''}">${t.v ? t.q === 'fuga' ? `😏 ×${t.v}` : soldi(t.v) : T.paeseFig('maresciallo', '👮')}</span></div>`,
   `<p class="pa-esce${st.dado === st.q ? ' gira' : ''}">${t.v ? t.q === 'fuga' ? `Scappi! Prendi ${t.v > 1 ? '<b>due furbate</b>' : '<b>una furbata</b>'}.` : `Colpo riuscito! Prendi <b>${soldi(t.v)}</b>.` : 'Ti hanno preso: <b>in gattabuia!</b>'}</p><button class="btn big" id="ok" data-x="ok">Va bene</button>`];
 FA.libera = (st, { p }) => { if (st.dentro[p]) { fuoriDiQui(st, p); st.sup[p] = -1; } };
 const perUscire = (st, p) => st.sup[p] >= 0 ? 300 : 100;
 MODI.galera = {
   sempreDoppi: true,
-  posti: { tasse: { n: 'Il maresciallo', i: '👮', d: 'finisci in gattabuia' }, multa: { n: 'Il maresciallo', i: '👮', d: 'finisci in gattabuia' }, posta: { n: 'Il colpo', i: '🏦', d: 'un dado: soldi o gattabuia' }, sorpresa: { n: 'La fuga', i: '🏃', d: 'un dado: furbate o gattabuia' }, dentro: { n: 'La gattabuia', i: '😏', d: 'chi passa prende una furbata' } },
+  posti: { tasse: { n: 'Il maresciallo', i: '👮', f: 'vai', d: 'finisci in gattabuia' }, multa: { n: 'Il maresciallo', i: '👮', f: 'vai', d: 'finisci in gattabuia' }, posta: { n: 'Il colpo', i: '🏦', f: 'larapina', d: 'un dado: soldi o gattabuia' }, sorpresa: { n: 'La fuga', i: '🏃', f: 'lafuga', d: 'un dado: furbate o gattabuia' }, dentro: { n: 'La gattabuia', i: '😏', d: 'chi passa prende una furbata' } },
   inizia: (st, n, v) => { Object.assign(st.segreto, { mazzetto: mischiate(FURBATE), super: mischiate(SUPER), mano: vuoto(n) }); st.mani = v(0); st.sup = v(-1); st.supn = v(0); for (let p = 0; p < n; p++) pesca(st, p, 2); st.segreto.mano.forEach(m => m.forEach(c => { c[1] = 0; })); },
   arriva: (st, p, id) => {
     if (id === 'tasse' || id === 'multa') { inGattabuia(st, p); return true; }
@@ -217,7 +217,7 @@ MODI.galera = {
   pigro: (st, t) => st.dentro[t.p] ? 'resta' : '',
   scenaTira: (st, t) => {
     const p = t.p, da = st.sup[p], n = perUscire(st, p); if (!st.dentro[p]) return;
-    return [`<div class="pa-carta"><i>${da >= 0 ? '🔒' : '⛓️'}</i><p>${da >= 0 ? `<b>Supergattabuia.</b> Ti ci ha mandato ${nome(st, da)}.` : '<b>In gattabuia.</b>'} ${st.dentro[p] > 2 ? 'Questo è <b>l\'ultimo turno</b> qui.' : 'Più resti, più furbate prendi.'}</p></div>`,
+    return [`<div class="pa-carta"><i>${T.paeseFig('dentro')}</i><p>${da >= 0 ? `<b>Supergattabuia.</b> Ti ci ha mandato ${nome(st, da)}.` : '<b>In gattabuia.</b>'} ${st.dentro[p] > 2 ? 'Questo è <b>l\'ultimo turno</b> qui.' : 'Più resti, più furbate prendi.'}</p></div>`,
       `<button class="btn big" id="ok" data-x="resta">Resta: prendi una ${da >= 0 ? 'super ' : ''}furbata</button><button class="btn alt" data-x="paga" ${st.soldi[p] >= n ? '' : 'disabled'}>Paga ${soldi(n)}${da >= 0 && vivo(st, da) ? ` a ${nome(st, da)}` : ''} ed esci</button>${da >= 0 && st.supn[p] && vivo(st, da) ? pillola(`Dai le super a ${nome(st, da)} ed esci`, 'dai') : ''}`];
   },
   finito: st => !libere(st).length || !!st.fuori.length, conto, perde: (st, p) => !!st.dentro[p], privato, eredita: ereditaMano,
@@ -253,7 +253,7 @@ FA.posto = (st, { p, id }) => {
 };
 RISP.duecarte = (st, t, x) => { const k = Array.isArray(x) && x[0] === 'z' ? x[1] : null; if (k !== 0 && k !== 1) return; if (t.l[1 - k] !== undefined) st.segreto[t.q].unshift(t.l[1 - k]); st.ora = vivo(st, t.chi) ? { f: 'carta', p: t.chi, q: t.q, c: t.l[k] } : null; return true; };
 PIGRO.duecarte = () => ['z', 0]; COSA.duecarte = 'sceglie la carta';
-SCENE.duecarte = (st, t, io, tua) => [`<div class="pa-due">${tua ? t.l.map((c, k) => `<button class="pa-carta ${t.q}" data-z='["z",${k}]'><p>${K.carta(st, t.q, c)[1]}</p></button>`).join('') : `<div class="pa-carta ${t.q}"><i>${POSTI[t.q].i}</i><p>${nome(st, t.p)} guarda due carte e ne dà una a ${nome(st, t.chi)}.</p></div>`}</div>`, spiega(t.p === t.chi ? 'È tua: tocca la carta <b>che preferisci</b>.' : `È tua: tocca la carta che dai a <b>${nome(st, t.chi)}</b>.`)];
+SCENE.duecarte = (st, t, io, tua) => [`<div class="pa-due">${tua ? t.l.map((c, k) => `<button class="pa-carta ${t.q}" data-z='["z",${k}]'><i>${T.paeseFig(K.figCarta(st, t.q, c))}</i><p>${K.carta(st, t.q, c)[1]}</p></button>`).join('') : `<div class="pa-carta ${t.q}"><i>${T.paeseFig(t.q)}</i><p>${nome(st, t.p)} guarda due carte e ne dà una a ${nome(st, t.chi)}.</p></div>`}</div>`, spiega(t.p === t.chi ? 'È tua: tocca la carta <b>che preferisci</b>.' : `È tua: tocca la carta che dai a <b>${nome(st, t.chi)}</b>.`)];
 // il dado degli affari, dopo essersi mossi
 const AFFARI = ['compra', 'compra', 'compra', 'via', 'cambia', 'cambia'];
 RISP.affari = (st, t, x) => {
@@ -270,8 +270,8 @@ RISP.affari = (st, t, x) => {
 PIGRO.affari = () => 'no'; COSA.affari = 'il dado degli affari';
 const inVetrina = st => `<div class="pa-mano">${st.vetrina.map((id, i) => tessera(VETRINA[id], `data-mo="vetrina" data-i="${i}" data-c="${id}"`, false, `<small>${soldi(VETRINA[id].p)}</small>`)).join('')}</div>`;
 SCENE.affari = (st, t, io, tua) => {
-  const l = altri(st, t.p).flatMap(q => st.carte[q].map(([id], k) => `<button class="btn alt" data-z='["w",${q},${k}]'>${VETRINA[id].i} ${VETRINA[id].n} <small>${con(st, 'di', q).replace(/\*/g, '')}</small></button>`));
-  const [i, s] = { compra: ['🛍️', 'Puoi comprare <b>una carta</b>: toccala in vetrina'], via: ['❌', 'Fai buttare <b>una carta</b> a qualcuno'], cambia: ['♻️', 'Puoi cambiare <b>una carta</b> in vetrina: toccala'] }[t.v];
+  const l = altri(st, t.p).flatMap(q => st.carte[q].map(([id], k) => `<button class="btn alt" data-z='["w",${q},${k}]'>${T.paeseFig(VETRINA[id].n)}${VETRINA[id].n} <small>${con(st, 'di', q).replace(/\*/g, '')}</small></button>`));
+  const [i, s] = { compra: [T.paeseFig('compra', '🛍️'), 'Puoi comprare <b>una carta</b>: toccala in vetrina'], via: ['❌', 'Fai buttare <b>una carta</b> a qualcuno'], cambia: [T.paeseFig('facciamoacambio', '♻️'), 'Puoi cambiare <b>una carta</b> in vetrina: toccala'] }[t.v];
   return [`<div class="pa-affari"><span class="pa-sorte si${st.dado === st.q ? ' gira' : ''}">${i}</span>${t.v === 'via' ? '' : inVetrina(st)}</div>`, `${spiega(`${s}.`)}${t.v === 'via' ? `<div class="pa-scelte">${l.join('')}</div>` : ''}<button class="btn ${t.v === 'via' ? 'alt' : 'big'}" id="ok" data-x="no">Niente, grazie</button>`];
 };
 // le carte da una volta sola. solo: si gioca al posto dei dadi
@@ -291,7 +291,7 @@ const bollino = c => `<em style="--c:var(--${TIPI[c.t][1]})">${TIPI[c.t][0]}</em
 // una carta in vetrina: se tocca a me col dado giusto la compro da qui. Con tre in mano, prima se ne butta una
 const guardaVetrina = (i, id) => { let via = null; foglio('In vetrina', (st, j) => {
   const c = VETRINA[id], t = st.ora, p = mia(st, j), qui = st.vetrina[i] === id && t && t.f === 'affari' && t.p === p && t.v !== 'via', n = costo(st, p, c.p, 'carta'), piena = t && t.v === 'compra' && st.carte[p].length >= 3;
-  return `${cartaGrande(c, bollino(c))}<p class="pa-di">Costa <b>${soldi(c.p)}</b></p>${!qui ? '<p class="nota">Si compra col <b>dado degli affari</b>, dopo essersi mossi</p>' : t.v === 'cambia' ? '' : st.soldi[p] < n ? '<p class="nota">Non hai abbastanza soldi</p>' : piena ? `<p class="nota">Ne hai già <b>tre</b>: quale butti?</p><div class="pa-scelte">${st.carte[p].map(([x], k) => `<button class="btn alt" data-k="${k}" aria-pressed="${via === k}">${VETRINA[x].i} ${VETRINA[x].n}</button>`).join('')}</div>` : ''}
+  return `${cartaGrande(c, bollino(c))}<p class="pa-di">Costa <b>${soldi(c.p)}</b></p>${!qui ? '<p class="nota">Si compra col <b>dado degli affari</b>, dopo essersi mossi</p>' : t.v === 'cambia' ? '' : st.soldi[p] < n ? '<p class="nota">Non hai abbastanza soldi</p>' : piena ? `<p class="nota">Ne hai già <b>tre</b>: quale butti?</p><div class="pa-scelte">${st.carte[p].map(([x], k) => `<button class="btn alt" data-k="${k}" aria-pressed="${via === k}">${T.paeseFig(VETRINA[x].n)}${VETRINA[x].n}</button>`).join('')}</div>` : ''}
     <div class="pa-giu">${!qui ? '' : t.v === 'cambia' ? '<button class="btn big" data-ok>Toglila dalla vetrina</button>' : `<button class="btn big" data-ok ${st.soldi[p] < n || piena && via === null ? 'disabled' : ''}>Compra: ${soldi(n)}</button>`}<button class="btn alt" data-close>Chiudi</button></div>`;
 }, (b, st) => { if (b.dataset.k) { via = +b.dataset.k; K.rifai(st); } else if ('ok' in b.dataset) { T.closeSheet(); invia(via === null ? ['m', i] : ['m', i, via]); } }); };
 const guardaSua = (q, k, id) => foglio('La carta', (st, j) => {

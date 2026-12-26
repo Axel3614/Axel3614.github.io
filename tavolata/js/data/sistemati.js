@@ -4,7 +4,8 @@
 T.data.sistemati = {
   impostore: ['0.60.0', 'L\'indizio è di nuovo uno solo, in quanti siete', 1], falsario: ['0.60.0', 'L\'indizio è di nuovo uno solo, in quanti siete', 1],
   spia: ['0.30.0', 'I luoghi arrivano sempre a tutti i telefoni', 1], propimp: ['0.20.0', 'Da 3 in su, si vota dal telefono e c\'è il ballottaggio'], lupi: ['0.30.0', '46 ruoli disegnati e il voto dal telefono'],
-  psicologo: ['0.25.0', 'Il doppio delle carte'], bugiardi: ['0.37.0', 'Il tavolo nuovo: si capisce a chi tocca', 1], paese: ['0.60.0', 'Quattro modi nuovi, e vale chi accusa prima davvero'],
+  psicologo: ['0.25.0', 'Il doppio delle carte'], bugiardi: ['0.37.0', 'Il tavolo nuovo: si capisce a chi tocca', 1], paese: ['0.73.0', 'Tutto disegnato: botteghe, caselle e carte'],
+  affari: ['0.73.0', 'Le carte disegnate: toccane una e la vedi grande'], asta: ['0.73.0', 'Le carte disegnate'], maresciallo: ['0.73.0', 'Dadi e tabellone disegnati'],
   polpette: ['0.72.0', 'Ora è Canaglie dello spazio: stesse regole, tutte le carte disegnate'], ultima: ['0.60.0', 'Vale chi tocca prima davvero, non chi ha la rete più veloce', 1], nonna: ['0.70.0', 'Le carte disegnate, anche nelle espansioni'], punta: ['0.70.0', 'Le carte disegnate, e i pigiami da animale'],
   asini: ['0.68.0', 'Le carte disegnate, anche nelle espansioni: toccane una e la vedi grande'],
   eroi: ['0.71.0', 'Adesso è fantasy vero: cavalieri, nani, elfi, goblin e maghi, tutte le carte rifatte'],

@@ -220,3 +220,17 @@ body{font-size:18px}
 .duecol.tabella .er-mia .er-p span{font-size:37px}
 .duecol.tabella .er-mia .er-p b{font-size:18px}
 .duecol.tabella .er-mia .er-p i{width:32px;height:32px;font-size:20px}
+/* il paese: al centro del tabellone c'è spazio, le carte e gli atti si fanno grandi */
+.duecol.tabella .pa-centro>.pa-carta{padding:18px 22px;font-size:27px}
+.duecol.tabella .pa-centro>.pa-carta>i:has(.fig){flex-basis:300px}
+.duecol.tabella .pa-centro>.pa-atto{max-width:430px;font-size:22px}
+.duecol.tabella .pa-centro>.pa-atto h4{padding:10px;font-size:29px}
+.duecol.tabella .pa-centro>.pa-atto h4 .fig{width:76px;height:76px}
+.duecol.tabella .pa-centro>.pa-atto p{font-size:21px}
+.duecol.tabella .pa-disco{width:min(380px,100%)}
+.duecol.tabella .pa-disco b{font-size:36px}
+.duecol.tabella .pa-centro .pa-t .fig{width:120px;height:120px}
+.duecol.tabella .pa-centro .pa-t :is(b,small){font-size:21px}
+.duecol.tabella .pa-borsa .fig{width:96px;height:96px}
+.duecol.tabella .pa-borsa b{font-size:22px}
+.duecol.tabella .pa-borsa small{font-size:18px}

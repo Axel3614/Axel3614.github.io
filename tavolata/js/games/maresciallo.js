@@ -14,11 +14,11 @@ const g = {
   icon: T.icon('<path d="M14 50C14 30 30 18 50 18s36 12 36 32l-6 8H20z"/><path d="M12 62h76c2 9-6 16-14 17-16-4-32-4-48 0-8-1-16-8-14-17z"/><circle cx="50" cy="40" r="9" fill="currentColor"/>'),
   get rules() {
     return `<ol><li>Tiri <b>dieci dadi</b>. Su sette ci sono i quartieri: metti sul tabellone quelli che vuoi. <b>Poi non si tolgono più</b>.</li><li>Tiri ancora quelli rimasti, o ti <b>fermi e segni</b>.</li>
-      <li>Su tre dadi c'è il <b>maresciallo</b> 👮. Quelli che escono restano lì: <b>al terzo perdi tutto il turno</b>.</li></ol><div class="mr-pol esempio">${[1, 1, 1].map(() => '<i class="su">👮</i>').join('')}</div>
+      <li>Su tre dadi c'è il <b>maresciallo</b> 👮. Quelli che escono restano lì: <b>al terzo perdi tutto il turno</b>.</li></ol><div class="mr-pol esempio">${[1, 1, 1].map(() => `<i class="su">${disegno('P')}</i>`).join('')}</div>
       <ol start="4"><li>Vince chi arriva per primo al <b>traguardo</b>.</li></ol><h3>Quanto valgono</h3><div class="mr-tab guida">${FILA.map(c => luogo(c, [])).join('')}</div>
       <p>Se ti fermi, dei quartieri <b>non finiti ne conta uno solo</b>, il migliore: ogni suo dado vale poco.</p>
-      <h3>Le altre facce</h3><div class="mr-guida"><p><i>🃏</i>Il jolly: vale un dado di un quartiere che scegli tu. Uno per quartiere.</p><p><i>➡️</i>Passi dal Via: <b>200</b> punti.</p>
-      <p><i>🏠</i>Finito un quartiere, si tira anche il dado delle casette. Ogni casetta sono <b>1.000 punti a ogni turno</b> in cui segni. Ce ne sono quattro per tutti.</p><p><i>🏚️</i>Perdi una casetta.</p><p><i>🏨</i>L'albergo: <b>5.000</b> punti, ma solo se hai tutte e quattro le casette.</p><p><i>🗝️</i>Un maresciallo se ne va.</p></div>`;
+      <h3>Le altre facce</h3><div class="mr-guida"><p><i>${disegno('?')}</i><span>Il jolly: vale un dado di un quartiere che scegli tu. Uno per quartiere.</span></p><p><i>${disegno('V')}</i><span>Passi dal Via: <b>200</b> punti.</span></p>
+      <p><i>${T.paeseFig('casa')}</i><span>Finito un quartiere, si tira anche il dado delle casette. Ogni casetta sono <b>1.000 punti a ogni turno</b> in cui segni. Ce ne sono quattro per tutti.</span></p><p><i>${T.paeseFig('casarotta')}</i><span>Perdi una casetta.</span></p><p><i>${T.paeseFig('albergo')}</i><span>L'albergo: <b>5.000</b> punti, ma solo se hai tutte e quattro le casette.</span></p><p><i>${T.paeseFig('chiavi')}</i><span>Un maresciallo se ne va.</span></p></div>`;
   },
   cosa: 'tirano i dadi dal loro'
 };
@@ -92,15 +92,15 @@ g.mossa = (st, j, x) => {
 };
 
 // ---- come si vede
-const nomeH = (st, k) => T.esc(st.nomi[k]), disegno = f => f === '?' ? '🃏' : f === 'V' ? '➡️' : f === 'P' ? '👮' : f ? COL[f].i : '', chiama = f => f === '?' ? 'jolly' : f === 'V' ? 'il Via' : f === 'P' ? 'maresciallo' : f ? COL[f].n : 'vuoto';
+const nomeH = (st, k) => T.esc(st.nomi[k]), disegno = f => f ? T.paeseFig({ '?': 'jolly', V: 'dadovia', P: 'maresciallo' }[f] || COL[f].l[0]) : '', chiama = f => f === '?' ? 'jolly' : f === 'V' ? 'il Via' : f === 'P' ? 'maresciallo' : f ? COL[f].n : 'vuoto';
 // un quartiere sul tabellone: una casella per dado. nuovi: quelli appena scelti, ancora da confermare
 const luogo = (c, l, nuovi = []) => {
   const [n, , v] = LUOGHI[c], qui = [...l, ...nuovi.map(x => [...x, 'n'])].filter(x => x[1] === c);
-  return `<div class="mr-l${qui.length >= n ? ' ok' : ''}" style="--c:var(--${COL[c].c})" aria-label="${COL[c].n}: ${qui.length} su ${n}, vale ${punti(v)}"><span>${Array.from({ length: n }, (_, i) => `<s class="${qui[i] ? qui[i][3] ? 'su n' : 'su' : ''}">${qui[i] && qui[i][2] ? '🃏' : COL[c].i}</s>`).join('')}</span><b>${punti(v)}</b></div>`;
+  return `<div class="mr-l${qui.length >= n ? ' ok' : ''}" style="--c:var(--${COL[c].c})" aria-label="${COL[c].n}: ${qui.length} su ${n}, vale ${punti(v)}"><span>${Array.from({ length: n }, (_, i) => `<s class="${qui[i] ? qui[i][3] ? 'su n' : 'su' : ''}">${disegno(qui[i] && qui[i][2] ? '?' : c)}</s>`).join('')}</span><b>${punti(v)}</b></div>`;
 };
 const tabellone = (st, nuovi) => FILA.map(c => luogo(c, st.messi, nuovi)).join('');
 const classifica = st => `<ul class="res mr-res" data-vivo>${st.nomi.map((x, k) => `<li class="${k === st.tocca ? 'y' : ''}"><span>${T.esc(x)}</span>${st.case[k] ? `<i>${'🏠'.repeat(st.case[k])}</i>` : ''}<b>${punti(st.punti[k])}</b></li>`).join('')}</ul>`;
-const legge = st => `<div class="mr-pol">${[0, 1, 2].map(i => `<i class="${st.pol[i] ? 'su' : ''}${st.lancio && st.dadi[i] !== null && !st.pol[i] ? ' tirato' : ''}" aria-label="${st.pol[i] ? 'maresciallo' : chiama(st.dadi[i])}">${st.pol[i] ? '👮' : disegno(st.dadi[i])}</i>`).join('')}<p>${st.casa ? `<i class="casa">${{ casa: '🏠', rotta: '🏚️', hotel: '🏨', grazia: '🗝️' }[st.casa]}</i>` : ''}<span>${prese(st) ? `${prese(st)} su 3` : 'Al terzo 👮 perdi tutto'}</span></p></div>`;
+const legge = st => `<div class="mr-pol">${[0, 1, 2].map(i => `<i class="${st.pol[i] ? 'su' : ''}${st.lancio && st.dadi[i] !== null && !st.pol[i] ? ' tirato' : ''}" aria-label="${st.pol[i] ? 'maresciallo' : chiama(st.dadi[i])}">${disegno(st.pol[i] ? 'P' : st.dadi[i])}</i>`).join('')}<p>${st.casa ? `<i class="casa">${T.paeseFig({ rotta: 'casarotta', hotel: 'albergo', grazia: 'chiavi' }[st.casa] || st.casa)}</i>` : ''}<span>${prese(st) ? `${prese(st)} su 3` : 'Al terzo 👮 perdi tutto'}</span></p></div>`;
 let scelta = { n: '', l: [] };   // i dadi scelti e non ancora confermati: restano anche se lo schermo si rifà
 
 g.scena = (st, j, capo) => {

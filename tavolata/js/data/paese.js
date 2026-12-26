@@ -4,32 +4,32 @@
 const riga = s => s.trim().split('\n').map(x => x.trim().split('|').map(y => y.trim()));
 
 // i colori: nome, colore, quanto costa una casa
-const GRUPPI = { m: ['Strada', 'pa-m', 50], a: ['Colazione', 'sky', 50], r: ['Bellezza', 'pink', 100], o: ['Cena', 'orange', 100], s: ['Mercato', 'red', 150], g: ['Dolci', 'lemon', 150], v: ['Serata', 'prato', 200], b: ['Lusso', 'blu', 200] };
+const GRUPPI = { m: ['Strada', 'pa-m', 50], a: ['Merenda', 'sky', 50], r: ['Bellezza', 'pink', 100], o: ['Mestieri', 'orange', 100], s: ['Passioni', 'red', 150], g: ['Sport', 'lemon', 150], v: ['Serata', 'prato', 200], b: ['Lusso', 'blu', 200] };
 // id | nome | disegno | prezzo | affitto: da sola, 1 2 3 4 case, palazzo, grattacielo. Gli id col 4 (m3 e b3 per i gruppi da tre): solo nel Paese grande
 const BOTTEGHE = Object.fromEntries(riga(`
   m1|Il chiosco|🥤|60|2 10 30 90 160 250 750
   m2|L'edicola|📰|60|4 20 60 180 320 450 950
   m3|Il barbiere|💈|80|5 30 80 240 360 500 1000
   a1|Il bar|☕|100|6 30 90 270 400 550 1050
-  a2|La latteria|🥛|100|6 30 90 270 400 550 1050
+  a2|La pizzeria|🍕|100|6 30 90 270 400 550 1050
   a3|La gelateria|🍦|120|8 40 100 300 450 600 1100
-  a4|La creperia|🥞|100|6 30 90 270 400 550 1050
-  r1|La merceria|🧵|140|10 50 150 450 625 750 1250
+  a4|La pasticceria|🧁|100|6 30 90 270 400 550 1050
+  r1|La sartoria|🧵|140|10 50 150 450 625 750 1250
   r2|Il fioraio|💐|140|10 50 150 450 625 750 1250
   r3|La profumeria|🧴|160|12 60 180 500 700 900 1400
   r4|Il parrucchiere|💇|140|10 50 150 450 625 750 1250
-  o1|La friggitoria|🍟|180|14 70 200 550 750 950 1450
-  o2|La pizzeria|🍕|180|14 70 200 550 750 950 1450
-  o3|La trattoria|🍝|200|16 80 220 600 800 1000 1500
-  o4|La braceria|🥩|200|16 80 220 600 800 1000 1500
-  s1|L'ortolano|🥕|220|18 90 250 700 875 1050 2050
-  s2|La macelleria|🍗|220|18 90 250 700 875 1050 2050
-  s3|La pescheria|🐟|240|20 100 300 750 925 1100 2100
-  s4|La salumeria|🥓|240|20 100 300 750 925 1100 2100
-  g1|Il forno|🥖|260|22 110 330 800 975 1150 2150
-  g2|La cioccolateria|🍫|260|22 110 330 800 975 1150 2150
-  g3|La pasticceria|🧁|280|24 120 360 850 1025 1200 2200
-  g4|La confetteria|🍬|280|24 120 360 850 1025 1200 2200
+  o1|Il falegname|🪚|180|14 70 200 550 750 950 1450
+  o2|Il ciabattino|👞|180|14 70 200 550 750 950 1450
+  o3|Il meccanico|🔧|200|16 80 220 600 800 1000 1500
+  o4|La ferramenta|🔩|200|16 80 220 600 800 1000 1500
+  s1|La libreria|📚|220|18 90 250 700 875 1050 2050
+  s2|Il giocattolaio|🧸|220|18 90 250 700 875 1050 2050
+  s3|Il liutaio|🎸|240|20 100 300 750 925 1100 2100
+  s4|La fumetteria|🦸|240|20 100 300 750 925 1100 2100
+  g1|La piscina|🏊|260|22 110 330 800 975 1150 2150
+  g2|La palestra|🏋️|260|22 110 330 800 975 1150 2150
+  g3|Lo stadio|🏟️|280|24 120 360 850 1025 1200 2200
+  g4|Il maneggio|🐴|280|24 120 360 850 1025 1200 2200
   v1|Il bowling|🎳|300|26 130 390 900 1100 1275 2275
   v2|Il cinema|🎬|300|26 130 390 900 1100 1275 2275
   v3|Il teatro|🎭|320|28 150 450 1000 1200 1400 2400
@@ -63,8 +63,8 @@ const GRANDE = 'via m1 posta m2 m3 tasse t1 a4 a1 sorpresa u3 a2 a3 dentro asta 
 const SORPRESE = riga(`
   vai b2|Ti invitano a cena <b>al castello</b>. Vai subito!
   vai via|Hai dimenticato le chiavi a casa. Torna al <b>Via</b> e prendi 200 €.
-  vai s3|È arrivato il pesce fresco! Corri <b>alla pescheria</b>.
-  vai r1|Ti si è scucito il pantalone. Vai <b>alla merceria</b>.
+  vai s3|La tua chitarra è pronta! Corri <b>dal liutaio</b>.
+  vai r1|Ti si è scucito il pantalone. Vai <b>in sartoria</b>.
   mezzo|Sei in ritardo! Sali sul <b>primo mezzo</b> che trovi. Se è di qualcuno, paghi il doppio.
   mezzo|Ti si è rotto il motorino. Vai al <b>primo mezzo</b> che trovi. Se è di qualcuno, paghi il doppio.
   bolletta|È andata via la corrente. Vai alla <b>prima bolletta</b>. Se è di qualcuno, paghi 10 volte i dadi.
@@ -83,17 +83,17 @@ const LETTERE = riga(`
   + 200|La banca ha sbagliato i conti, a tuo favore. Prendi <b>200 €</b>.
   - 50|Il conto del dentista. Paghi <b>50 €</b>.
   + 50|Hai venduto il vecchio divano. Prendi <b>50 €</b>.
-  esci|<b>La nonna porta i biscotti al maresciallo.</b> Tieni questa carta: esci gratis di gattabuia.
+  esci|<b>Il maresciallo ha perso la scommessa.</b> Tieni questa carta: esci gratis di gattabuia.
   dentro|Ti hanno visto rubare le ciliegie. <b>In gattabuia!</b>
   + 100|Il salvadanaio dell'estate è pieno. Prendi <b>100 €</b>.
   + 20|Il comune ti ridà <b>20 €</b> di tasse.
   datutti 10|È il tuo compleanno! Ognuno ti regala <b>10 €</b>.
-  + 100|Lo zio d'America si ricorda di te. Prendi <b>100 €</b>.
+  + 100|Un parente lontano si ricorda di te. Prendi <b>100 €</b>.
   - 100|Il veterinario del gatto. Paghi <b>100 €</b>.
   - 50|La gita scolastica. Paghi <b>50 €</b>.
   + 25|Hai fatto le ripetizioni al vicino. Prendi <b>25 €</b>.
   case 40 115|Si rifà la strada. Paghi <b>40 €</b> per ogni casa e <b>115 €</b> per ogni palazzo.
-  + 10|Secondo posto alla gara di torte. Prendi <b>10 €</b>.
+  + 10|Secondo posto al torneo di bocce. Prendi <b>10 €</b>.
   + 100|Hai trovato un quadro in soffitta. Prendi <b>100 €</b>.
 `);
 

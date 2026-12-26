@@ -362,12 +362,13 @@ g.mossa = (st, j, x) => {
 // ---- come si vede
 const { turno, spiega, dentro } = T.tavolo, nomeH = (st, k) => T.esc(st.nomi[k]), a_ = (st, k) => `${T.ad(st.nomi[k])} ${nomeH(st, k)}`;
 const strisce = l => l.map((c, i) => `var(--${COL[c].c}) ${100 * i / l.length}% ${100 * (i + 1) / l.length}%`).join(',');
+const figura = id => { const d = carta(id); return T.paeseFig(d.jolly ? 'jolly' : d.t === 'luogo' ? cod(id) : d.t === 'affitto' ? d.volte > 1 ? 'affittodoppio' : 'affitto' : d.t === 'soldi' ? 'soldi' : d.n, d.i); };
 const faccia = (id, o = {}) => {
   const d = carta(id), sotto = d.jolly ? `<span class="af-tutta" style="background:linear-gradient(120deg,${strisce(d.cols)})"></span>` : d.t === 'affitto' ? `<span class="af-barra" style="background:linear-gradient(90deg,${strisce(d.cols)})"></span>` : d.t === 'luogo' ? `<span class="af-pip">${'<s></s>'.repeat(dim(d.cols[0]))}</span>` : '';
-  return T.tavolo.carta(d.n, `${sotto}<span class="af-e">${d.t === 'soldi' ? '💶' : d.i}</span>${d.volte > 1 ? '<span class="af-x2">×2</span>' : ''}${d.t !== 'soldi' && d.v && !(T.cur && T.cur.id === 'asta') ? `<span class="af-v">${d.v}</span>` : ''}`, d.c || 'sand', { c: id, ...o, classe: `af ${d.t === 'soldi' ? 'af-soldi' : ''}` });
+  return T.tavolo.carta(d.n, `${figura(id)}${sotto}${d.volte > 1 ? '<span class="af-x2">×2</span>' : ''}${d.t !== 'soldi' && d.v && !(T.cur && T.cur.id === 'asta') ? `<span class="af-v">${d.v}</span>` : ''}`, d.c || 'sand', { c: id, ...o, classe: `af ${d.t === 'soldi' ? 'af-soldi' : ''}` });
 };
 // un quartiere in piccolo: il disegno, un quadratino per bottega, cosa c'è sopra
-const pezzo = (q, grande) => { const d = COL[q.c]; return `<i class="af-q${intero(q) ? ' ok' : ''}${grande ? ' grande' : ''}" style="--c:var(--${d.c})" role="img" aria-label="${d.n}: ${q.l.length} su ${dim(q.c)}">${d.i}<em>${d.n}</em><span>${d.aff.map((_, i) => `<s${i < q.l.length ? '' : ' class="no"'}></s>`).join('')}</span>${q.casa ? '🏠' : ''}${q.pal ? '🏢' : ''}${q.ver ? '⛺' : ''}</i>`; };
+const pezzo = (q, grande) => { const d = COL[q.c]; return `<i class="af-q${intero(q) ? ' ok' : ''}${grande ? ' grande' : ''}" style="--c:var(--${d.c})" role="img" aria-label="${d.n}: ${q.l.length} su ${dim(q.c)}">${T.paeseFig(d.l[0], d.i)}<em>${d.n}</em><span>${d.aff.map((_, i) => `<s${i < q.l.length ? '' : ' class="no"'}></s>`).join('')}</span>${q.casa ? T.paeseFig('casa', '🏠') : ''}${q.pal ? T.paeseFig('ilpalazzo', '🏢') : ''}${q.ver ? T.paeseFig('laveranda', '⛺') : ''}</i>`; };
 const riga = (st, k, io) => `<button class="af-g${st.chi.includes(k) && st.fase !== 'fine' ? ' y' : ''}${io ? ' io' : ''}" data-tav="${k}" aria-label="Il tavolo di ${nomeH(st, k)}"><b>${nomeH(st, k)}</b>${st.deb[k].length ? `<span>${'🤝'.repeat(st.deb[k].length)}</span>` : ''}<span class="af-b">🏦 ${euro(somma(st.banca[k]))}</span><span class="num tv-q" aria-label="${st.quante[k]} carte">${st.quante[k]}</span><span class="af-qq">${st.q[k].map(q => pezzo(q)).join('') || '<u>Ancora niente</u>'}</span></button>`;
 const diario = (st, n = 2) => `<div class="af-log" data-vivo>${st.log.slice(0, n).map(x => `<p>${T.detto(x)}</p>`).join('')}</div>`;
 const tavola = (st, io) => { const n = st.nomi.length; return `<div class="af-tav" data-vivo>${st.nomi.map((_, i) => (io + i) % n).map(k => riga(st, k, k === io)).join('')}</div>`; };
@@ -380,7 +381,7 @@ const apriTavolo = (st, k) => {
 // si sceglie tra le risposte di un passo: carte, quartieri, colori o persone, divise per chi le ha
 const scegliTra = (st, titolo, l, fn) => {
   const chi = l[0].id || l[0].q ? [...new Set(l.map(o => o.chi))] : [undefined];
-  const voce = (o, i) => o.id ? faccia(o.id).replace('<div', `<button data-i="${i}"`).replace(/<\/div>$/, '</button>') : `<button class="af-voce" data-i="${i}"${o.col ? ` style="--c:var(--${COL[o.col].c})"` : ''}>${o.q ? `${pezzo(o.q, true)}<b>${COL[o.q.c].n}</b><span>affitto ${euro(rende(o.q))}</span>` : o.col ? `<b>${COL[o.col].i} ${COL[o.col].n}</b><span>${o.h}</span>` : o.chi !== undefined ? `<b>${nomeH(st, o.chi)}</b><span>🏦 ${euro(somma(st.banca[o.chi]))}</span><span class="af-qq">${st.q[o.chi].map(q => pezzo(q)).join('')}</span>` : `<b>${o.h}</b>`}</button>`;
+  const voce = (o, i) => o.id ? faccia(o.id).replace('<div', `<button data-i="${i}"`).replace(/<\/div>$/, '</button>') : `<button class="af-voce" data-i="${i}"${o.col ? ` style="--c:var(--${COL[o.col].c})"` : ''}>${o.q ? `${pezzo(o.q, true)}<b>${COL[o.q.c].n}</b><span>affitto ${euro(rende(o.q))}</span>` : o.col ? `${T.paeseFig(COL[o.col].l[0], COL[o.col].i)}<b>${COL[o.col].n}</b><span>${o.h}</span>` : o.chi !== undefined ? `<b>${nomeH(st, o.chi)}</b><span>🏦 ${euro(somma(st.banca[o.chi]))}</span><span class="af-qq">${st.q[o.chi].map(q => pezzo(q)).join('')}</span>` : `<b>${o.h}</b>`}</button>`;
   T.sheet(`<h3>${T.esc(titolo)}</h3>${chi.map(j => `${j !== undefined ? `<p class="af-di">Di <b>${nomeH(st, j)}</b></p>` : ''}<div class="${l[0].id ? 'tv-mano' : 'af-scelte'}">${l.map((o, i) => chi.length < 2 || o.chi === j ? voce(o, i) : '').join('')}</div>`).join('')}<button class="btn alt" data-close>Lascia stare</button>`, titolo,
     s => s.querySelectorAll('[data-i]').forEach(b => b.onclick = () => fn(l[b.dataset.i].v)));
 };
@@ -472,7 +473,7 @@ g.scena = (st, j, capo) => {
   }
   if (e) {
     const [t, l] = vuole(st, e);
-    return [`${turno(true, `${carta(st.att.id).i} ${carta(st.att.id).n}`)}${ferme(l)}${tavola(st, k)}`, `${spiega(t)}<button class="btn big" id="ok" data-x="si">Va bene</button>${tasto(haNo, 'Neanche per sogno!')}`, alto];
+    return [`${turno(true, `${figura(st.att.id)} ${carta(st.att.id).n}`)}${ferme(l)}${tavola(st, k)}`, `${spiega(t)}<button class="btn big" id="ok" data-x="si">Va bene</button>${tasto(haNo, 'Neanche per sogno!')}`, alto];
   }
   if (st.fase === 'regalo') {
     const c = st.regalo.id, d = carta(c);
@@ -493,7 +494,7 @@ g.scena = (st, j, capo) => {
       const segna = () => {
         carte.forEach(b => b.setAttribute('aria-pressed', su.includes(b.dataset.c)));
         const id = su.at(-1), d = id && carta(id);
-        sp.innerHTML = d && !scarta ? dentro(testo(id, st), d.n) : prima;
+        sp.innerHTML = d && !scarta ? dentro(testo(id, st), d.n, figura(id)) : prima;
         if (scarta) { ok.disabled = su.length !== via; ok.textContent = su.length === via ? 'Butta' : `Ancora ${via - su.length}`; ok.onclick = () => invia(['butta', su]); return; }
         if (debito) { ok.disabled = !d; ok.textContent = d ? 'Dai questa' : 'Tocca una carta'; ok.onclick = () => percorso(st, [{ t: 'A chi la dai?', o: () => [...new Set(st.deb[k])].map(v => ({ v, chi: v })) }], ([a]) => invia(['rendi', a, id])); return; }
         const puoi = d && restano > 0, gioca = puoi && puo(st, k, id), banca = puoi && d.t !== 'luogo', inBanca = () => invia(['banca', id]), fine = () => invia('basta');

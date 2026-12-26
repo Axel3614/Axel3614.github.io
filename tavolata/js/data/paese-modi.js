@@ -114,39 +114,39 @@ const IMBROGLI = Object.fromEntries(riga(`
 `).map(([id, i, n, d, si, no]) => [id, { i, n, d, si, no }]));
 // le carte del paese degli imbroglioni. In più: alibi (si tiene: se ti beccano non paghi), palazzo (gratis), tavolo (cambiano i cinque imbrogli)
 const SORPRESEIMB = riga(`
-  + 200|Hai venduto gelati sciolti come <b>zuppa di frutta</b>. Prendi 200 €.
+  + 200|Hai venduto ai turisti <b>i biglietti per vedere il mare</b>. Prendi 200 €.
   + 100|Dici a tutti che è il tuo compleanno. <b>Non lo è</b>. Prendi 100 €.
   + 50|Alla sagra hai fatto la fila <b>due volte</b>. Prendi 50 €.
   datutti 25|Fai pagare <b>il biglietto del parco</b>, che è gratis. Ognuno ti dà 25 €.
-  dagli 50|Ti sei giocato la carbonara e hai perso. Dai <b>50 € a ognuno</b>.
-  - 100|La nonna ha contato i soldi nel barattolo. Rendi <b>100 €</b>.
+  dagli 50|Hai scommesso sulla partita e hai perso. Dai <b>50 € a ognuno</b>.
+  - 100|Il barista ha ricontato il resto. Rendi <b>100 €</b>.
   - 50|Hai barato a briscola coi carabinieri. Paghi <b>50 €</b>.
   dentro|Ti hanno visto copiare il compito dal cane. <b>In gattabuia!</b>
   esci|<b>Il maresciallo ti deve un favore.</b> Tieni questa carta: esci gratis di gattabuia.
-  alibi|<b>«Era con me!»</b> dice la zia. Tieni questa carta: la prima volta che ti beccano non paghi.
-  palazzo|Il geometra è tuo zio. Metti <b>un palazzo gratis</b> su una tua bottega.
+  alibi|<b>«Era con me!»</b> dice il barista. Tieni questa carta: la prima volta che ti beccano non paghi.
+  palazzo|Il geometra ti deve un favore. Metti <b>un palazzo gratis</b> su una tua bottega.
   tavolo|Tutti hanno imparato i trucchi. <b>Cambiano i cinque imbrogli</b> sul tavolo.
   vai b2|Ti imbuchi a una festa <b>al castello</b>.
   vai via|Hai detto «torno subito». Vai <b>al Via</b> e prendi 200 €.
-  vai o3|Hai detto «offro io». Corri <b>alla trattoria</b>.
+  vai o3|Hai detto «ci penso io alla macchina». Corri <b>dal meccanico</b>.
   indietro 3|Hai visto uno a cui devi dei soldi. Torna <b>indietro di 3 caselle</b>.
 `);
 const LETTEREIMB = riga(`
   + 200|La banca ha sbagliato i conti e <b>tu zitto</b>. Prendi 200 €.
-  + 100|Hai vinto la gara di torte con una torta <b>comprata</b>. Prendi 100 €.
+  + 100|Hai vinto la gara di pesca con un pesce <b>comprato</b>. Prendi 100 €.
   + 50|Hai trovato un portafoglio. Il padrone ti dà <b>50 €</b> di mancia.
-  + 25|Hai rivenduto il regalo di zia. Prendi <b>25 €</b>.
+  + 25|Hai rivenduto un regalo di compleanno. Prendi <b>25 €</b>.
   datutti 50|Raccogli i soldi per un regalo <b>che non fai</b>. Ognuno ti dà 50 €.
-  dagli 25|Ti hanno scoperto a mangiare la merenda di tutti. Dai <b>25 € a ognuno</b>.
+  dagli 25|Ti hanno scoperto con le carte nella manica. Dai <b>25 € a ognuno</b>.
   - 150|Multa: la macchina sul marciapiede era <b>tua</b>. Paghi 150 €.
   - 50|Il dentista si ricorda di te. Paghi <b>50 €</b>.
   dentro|Hai suonato i campanelli di tutta la via. <b>In gattabuia!</b>
-  esci|<b>La nonna porta i biscotti al maresciallo.</b> Tieni questa carta: esci gratis di gattabuia.
+  esci|<b>Il maresciallo ha perso la scommessa.</b> Tieni questa carta: esci gratis di gattabuia.
   alibi|<b>«Io dormivo!»</b> e ti credono. Tieni questa carta: la prima volta che ti beccano non paghi.
   palazzo|Il permesso l'hai scritto tu. Metti <b>un palazzo gratis</b> su una tua bottega.
   tavolo|Il maresciallo ha letto le regole. <b>Cambiano i cinque imbrogli</b> sul tavolo.
   vai via|Ti rincorrono in tre. Scappa <b>al Via</b> e prendi 200 €.
-  vai m1|Un caffè al volo <b>al chiosco</b>.
+  vai m1|Una bibita al volo <b>al chiosco</b>.
   vai v1|Stasera si gioca <b>al bowling</b>.
 `);
 Object.assign(T.data.paese, { MODI, SPECIALI, RUOTA, BONUS, FUGA, COLPO, FURBATE, SUPER, VETRINA, TIPI, GIROIMB, PREZZIIMB, IMBROGLI, SORPRESEIMB, LETTEREIMB });

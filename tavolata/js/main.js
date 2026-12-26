@@ -264,8 +264,8 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '🚀 <b>Guerra di polpette adesso è Canaglie dello spazio</b>: stesse regole, ma con alieni, robot e astronavi. <b>Ogni carta ha il suo disegno</b>.',
-  '💎 Anche gli altri quattro: <b>Canaglie ai dadi, Ladri di gemme, Pirati dello spazio e Duello stellare</b>.'
+  '🏘️ <b>Mezzo paese è mio</b> è tutto disegnato: botteghe, caselle e carte. Stesse regole.',
+  '🎲 Anche <b>Affari di paese, Chi offre di più? e Arriva il maresciallo!</b> hanno i loro disegni.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
 const NUOVI = ['asini', 'eroi', 'asta', 'maresciallo', 'affari', 'punta', 'ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];
