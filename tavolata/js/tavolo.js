@@ -16,6 +16,8 @@ T.fig = (gioco, id) => {
   }
   return `<img class="fig" src="${dipinte[k]}" alt="" decoding="sync">`;
 };
+// i cinque giochi dello spazio hanno un mazzo di disegni solo: ognuno si chiama come la sua carta. altro: cosa mettere se non c'è
+T.spazio = (nome, altro = '') => T.fig('spazio', nome.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')) || altro;
 const T_ = T.tavolo = {
   // la riga in alto: cosa succede adesso; gialla se tocca a chi guarda
   turno: (tua, testo, nota = '') => `<p class="tv-turno${tua ? ' tua' : ''}"><b>${testo}</b>${nota ? `<span>${nota}</span>` : ''}</p>`,
@@ -70,7 +72,7 @@ const T_ = T.tavolo = {
       if (bis && scelta === b && b.classList.contains('si')) return bis(b.dataset.c);   // bis: toccata due volte
       scelta = scelta === b ? null : b; T.tone(520, .05);
       l.forEach(y => y.setAttribute('aria-pressed', y === scelta));
-      if (s) { const [t, n, c] = scelta ? fn(b.dataset.c) : []; s.innerHTML = scelta ? T_.dentro(t, n) : prima[0]; s.setAttribute('style', scelta ? `--c:var(--${c})` : prima[1] || ''); }
+      if (s) { const [t, n, c] = scelta ? fn(b.dataset.c) : []; const f = b.querySelector('.fig'); s.innerHTML = scelta ? T_.dentro(t, n, f ? f.outerHTML : '') : prima[0]; s.setAttribute('style', scelta ? `--c:var(--${c})` : prima[1] || ''); }
       dopo(scelta && scelta.dataset.c, scelta && scelta.classList.contains('si'));
     });
   }
