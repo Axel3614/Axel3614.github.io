@@ -5,7 +5,7 @@ T.data.frasacce = { base: [T.righe(`
   Alla festa mancava solo una cosa: ___.
   Il dottore è stato chiaro: niente più ___.
   In valigia non può mancare ___.
-  «Nonna, cosa c'è nel ragù?» «___.»
+  «Cameriere, cosa galleggia nella zuppa?» «___.»
   Ho aperto l'armadio e ho trovato ___.
   Cosa ha fatto scattare l'allarme antincendio? ___.
   Dieci chilometri di coda in autostrada. La causa: ___.
@@ -27,7 +27,7 @@ T.data.frasacce = { base: [T.righe(`
   Cosa c'è davvero nel kebab? ___.
   ___. Non fare domande.
   Il museo più brutto del mondo espone soltanto ___.
-  In guerra il nonno è sopravvissuto mangiando ___.
+  Sull'isola deserta sono sopravvissuto mangiando ___.
   L'oroscopo di oggi: attenzione, in arrivo ___.
   Al posto della torta gli sposi hanno servito ___.
   Il volo è in ritardo. Motivo: ___.
@@ -55,7 +55,7 @@ T.data.frasacce = { base: [T.righe(`
   Il cameriere consiglia il piatto del giorno: ___.
   Secondo uno studio, otto italiani su dieci sognano ___.
   Maledizione della mummia: chi apre la tomba troverà ___.
-  Cosa fanno i nonni quando non li vediamo? ___.
+  Cosa fanno i gatti quando siamo fuori casa? ___.
   L'ultima cena del condannato: patatine fritte e ___.
   Cosa ha rovinato il karaoke? ___.
   Il fotografo del matrimonio si è rifiutato di fotografare ___.
@@ -63,7 +63,7 @@ T.data.frasacce = { base: [T.righe(`
   Nel 2050, al posto della benzina, useremo ___.
   La mia autobiografia si intitolerà: «Io e ___».
   L'ascensore si è bloccato. Dentro c'eravamo io, il capo e ___.
-  Cosa c'è in fondo alla borsa della nonna? ___.
+  Cosa c'è nel cassetto segreto del preside? ___.
   Il nuovo profumo da uomo: limone, legno e ___.
   Il tatuaggio che rimpiango: ___, sulla schiena.
   Vietato portare in aereo liquidi, forbici e ___.
@@ -108,7 +108,7 @@ T.data.frasacce = { base: [T.righe(`
   Cosa c'è dopo la morte? ___.
   Il segreto per arrivare a cento anni: vino rosso e ___.
   Il mio talento nascosto è ___.
-  Cosa ha fatto piangere il nonno? ___.
+  Cosa ha fatto piangere l'arbitro? ___.
   Sul cancello non c'è scritto «Attenti al cane». C'è scritto: «Attenzione: ___».
   Ho speso trecento euro per ___.
   ___. E questa la chiamano arte.
@@ -132,17 +132,17 @@ T.data.frasacce = { base: [T.righe(`
   Il mio primo romanzo si chiama «___ e ___: una storia d'amore».
   Giocando a nascondino ho trovato ___ dietro ___.
   Prima c'era ___. Poi è arrivato internet, e adesso c'è ___.
-  La nonna contro i ladri: in una mano ___, nell'altra ___.
+  Il supereroe del condominio: in una mano ___, nell'altra ___.
   Il segreto del successo: dieci per cento talento, novanta per cento ___.
 `), T.righe(`
-  una nonna armata di mattarello
+  un notaio armato di mattarello
   un piccione con le idee chiare
   mio cugino che «sa fare tutto»
   un gatto obeso che giudica
   la suocera in bikini
-  il nonno in monopattino
+  il prete in monopattino
   una scorreggia in ascensore
-  le mutande della nonna
+  le mutande portafortuna
   un nudista timido
   mio zio dopo il quarto grappino
   il karaoke alle tre del mattino
@@ -154,7 +154,7 @@ T.data.frasacce = { base: [T.righe(`
   la danza della pioggia
   un clown senza lavoro
   una capra sul balcone
-  la dentiera del nonno
+  la dentiera in prestito
   un tacchino con problemi di fiducia
   la zia che chiede quando ti sposi
   una lettera dell'Agenzia delle Entrate
@@ -207,7 +207,7 @@ T.data.frasacce = { base: [T.righe(`
   il collega che respira forte
   una sauna con gli sconosciuti
   mio padre che balla
-  la nonna su internet
+  mia madre che scopre internet
   un'ascella non depilata
   il fantasma di un parrucchiere
   un corso di tango per divorziati
@@ -296,7 +296,7 @@ T.data.frasacce = { base: [T.righe(`
   la puzza di formaggio in macchina
   il gorgonzola nel cassetto
   un naso finto sopra quello vero
-  la gobba del nonno
+  la gobba del dromedario
   un parente mai visto prima
   un'eredità di soli debiti
   il testamento scritto su uno scontrino
@@ -457,7 +457,7 @@ T.data.frasacce = { base: [T.righe(`
   un bonsai con manie di grandezza
   l'orto sul balcone di tre metri
   una zucchina di sei chili
-  un nonno agricoltore molto competitivo
+  un agricoltore molto competitivo
   la guerra delle zucchine
   l'olio buono di mio cugino
   un barattolo senza etichetta
@@ -519,7 +519,7 @@ T.data.frasacce = { base: [T.righe(`
   friggere nudi
   un amore non corrisposto per il panettiere
   il panettiere
-  il fisico di mio nonno negli anni Sessanta
+  il fisico di mio padre negli anni Ottanta
   un ventilatore a manovella, con sotto lo stagista
   un materassino a forma di fenicottero
   un gommone pieno di avvocati
@@ -551,7 +551,7 @@ T.data.frasacce = { base: [T.righe(`
   il casco sopra il ciuffo
   un inseguimento in Ape car
   un'Ape car truccata
-  un sorpasso a destra di mia nonna
+  il sorpasso di un carro funebre
   una patente presa al nono tentativo
   il navigatore che si arrende
   un gps con la voce del mio ex
@@ -619,9 +619,9 @@ T.data.frasacce.web = [T.righe(`
   Su un sito di incontri ho scritto: «Cerco una storia seria, o almeno ___».
   Il pacco è arrivato. Dentro c'era ___.
   La domanda di sicurezza: «Qual era il tuo primo animale?» La mia risposta: «___».
-  Nella cronologia del nonno ho trovato ___.
+  Nella cronologia del capo ho trovato ___.
   Il tutorial si chiama: «Come farsi una casa con ___».
-  Nonna ha scoperto le faccine e adesso manda solo ___.
+  Il mio capo ha scoperto le faccine e adesso manda solo ___.
   Il principe che mi scrive ogni giorno per email in realtà vuole ___.
   Ho comprato ___ alle due di notte, e non me ne pento.
   Il gruppo della classe ha cambiato nome: adesso si chiama «___».
@@ -679,8 +679,8 @@ T.data.frasacce.web = [T.righe(`
   una storia con la canzone triste
   una frase motivazionale su un tramonto
   un balletto fatto dal preside
-  un nonno in diretta senza saperlo
-  la nonna che risponde a una pubblicità
+  un professore in diretta senza saperlo
+  il vicino che risponde a una pubblicità
   un oroscopo scritto da un robot
   un robot che mi dà ragione
   un robot da cucina con troppa personalità
@@ -744,7 +744,7 @@ T.data.frasacce.feste = [T.righe(`
 `), T.righe(`
   un pandoro senza zucchero a velo
   l'unico che preferisce il panettone
-  i canditi, tutti nel piatto della nonna
+  i canditi, tutti nello stesso piatto
   il cotechino a gennaio inoltrato
   le lenticchie, che portano soldi e altro
   un maglione con la renna che si illumina
@@ -756,7 +756,7 @@ T.data.frasacce.feste = [T.righe(`
   una scopa parcheggiata in divieto
   le mutande rosse riciclate
   il trenino sulle scale
-  una tombola truccata dalla nonna
+  una tombola truccata
   la zia che urla «Ambo!» a caso
   un «Tombola!» falso
   il settantasette, le gambe delle donne
@@ -780,7 +780,7 @@ T.data.frasacce.feste = [T.righe(`
   il cognato che spiega la politica
   una lite per l'eredità davanti alla zuppa
   una zuppiera lanciata con affetto
-  la nonna che non si siede mai
+  la padrona di casa che non si siede mai
   «Prendine ancora un po'»
   il bis obbligatorio
   il terzo secondo
@@ -821,5 +821,5 @@ T.data.frasacce.feste = [T.righe(`
   il parente che arriva alle undici del mattino
   il parente che non se ne va più
   una gara a chi ha più acciacchi
-  la glicemia del nonno
+  la glicemia di Babbo Natale
 `)];

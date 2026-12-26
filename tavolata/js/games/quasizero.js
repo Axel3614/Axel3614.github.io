@@ -6,8 +6,8 @@
 const { disegna, COLORI, CC, dorso } = T.ut;
 // segno, nome, punti, cosa fa quando finisce scoperta sugli scarti
 const SPEC = {
-  G: ['⇄', 'Inverti', 10, 'Si gioca nell\'altro verso.'],
-  S: ['✋', 'Stop', 11, 'Il prossimo salta il turno.'],
+  G: ['inverti', 'Inverti', 10, 'Si gioca nell\'altro verso.'],
+  S: ['stop', 'Stop', 11, 'Il prossimo salta il turno.'],
   '+': ['+2', 'Pesca 2', 12, 'Il prossimo si ritrova due carte coperte in più, e salta il turno.'],
   D: ['+4', 'Quattro da dare', 22, 'Dai quattro carte coperte a chi vuoi, o due a testa a due persone. Nessuno salta.']
 };
@@ -181,7 +181,7 @@ const griglia = (st, k, tasti) => `<div class="qz-gr" style="--n:${Math.max(3, s
   const i = q * 2 + r, n = st.nuova && st.nuova[0] === k && st.nuova[1] === i ? ' nuova' : '';
   return `<${tasti ? `button data-i="${i}" aria-pressed="false" aria-label="${c ? nomeCarta(c) : 'Carta coperta'}"` : 'div'} class="ut ${c ? 'c-' + c[0] : 'qz-dorso'}${n}">${c ? faccia(c) : dorso}</${tasti ? 'button' : 'div'}>`;
 }).join('')}</div>`).join('') || '<p class="nota">Non hai più carte!</p>'}</div>`;
-const mini = (st, k) => `<figure class="${k === st.tocca ? 'ora' : ''}${coperte(st, k) === 1 && st.fase !== 'conta' && st.fase !== 'fine' ? ' una' : ''}"><figcaption><span>${T.esc(st.nomi[k])}</span> <b>${somma(st.gr[k])}</b></figcaption><div>${st.gr[k].map(l => `<span>${l.map(c => `<i class="${c ? 'c-' + c[0] : 'qz-dorso'}">${c ? SPEC[c[1]] ? SPEC[c[1]][0] : c[1] : ''}</i>`).join('')}</span>`).join('') || '🎉'}</div></figure>`;
+const mini = (st, k) => `<figure class="${k === st.tocca ? 'ora' : ''}${coperte(st, k) === 1 && st.fase !== 'conta' && st.fase !== 'fine' ? ' una' : ''}"><figcaption><span>${T.esc(st.nomi[k])}</span> <b>${somma(st.gr[k])}</b></figcaption><div>${st.gr[k].map(l => `<span>${l.map(c => `<i class="${c ? 'c-' + c[0] : 'qz-dorso'}">${c ? SPEC[c[1]] ? T.fig('ultima', SPEC[c[1]][0]) || SPEC[c[1]][0] : c[1] : ''}</i>`).join('')}</span>`).join('') || T.fig('ultima', 'stella')}</div></figure>`;
 const altri = (st, io) => `<div class="qz-altri${st.nomi.length > 5 ? ' tanti' : ''}">${st.nomi.map((_, q) => q === io || via(st, q) ? '' : mini(st, q)).join('')}</div>`;
 const tabella = st => { const l = [...st.nomi.keys()].sort((a, b) => st.punti[a] - st.punti[b]); return T.tavolo.conti(l.map(q => [T.esc(st.nomi[q]), st.e.di[q], st.punti[q]])); };
 

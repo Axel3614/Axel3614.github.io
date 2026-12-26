@@ -112,7 +112,7 @@ g.scena = (st, j, capo) => {
     return [`<p class="fase giorno">${ult ? 'Chi va in finale' : `Dopo ${st.prova === 1 ? 'la prima prova' : `${st.prova} prove`}`}</p>${st.tavoli.length > 1 ? tavoli(st, t => `<ol class="tn-fila">${fila(st, t.p).map(riga).join('')}</ol>`) : `<ol class="tn-fila">${fila(st, st.tavoli[0].p).map(riga).join('')}</ol>`}<p class="nota">${ult ? `In finale ${nomi(st, ult)}` : 'Meno punti è meglio: i <b>primi due</b> vanno in finale'}</p>`,
       capo ? `<button class="btn big" id="ok" data-x="avanti">${ult ? 'Alla finale!' : 'Prossima prova'}</button>` : '<p class="tocca">Va avanti chi ha aperto la stanza</p>', alto];
   }
-  if (st.fase === 'fine') return [`<div class="who"><p class="s" aria-hidden="true">🏆</p><p class="lead">Vince il torneo</p><p class="n">${nome(st, st.vince)}</p>${st.passano.length > 1 ? `<p>In finale con ${nomi(st, st.passano.filter(q => q !== st.vince))}</p>` : ''}</div>`, T.fineTasti(capo)];
+  if (st.fase === 'fine') return [`<div class="who"><p class="s" aria-hidden="true">${T.fig('ultima', 'corona')}</p><p class="lead">Vince il torneo</p><p class="n">${nome(st, st.vince)}</p>${st.passano.length > 1 ? `<p>In finale con ${nomi(st, st.passano.filter(q => q !== st.vince))}</p>` : ''}</div>`, T.fineTasti(capo)];
   const i = suo(st, j), t = st.tavoli[i], prove = `<p class="tn-dove">${titolo(st)}${st.tavoli.length > 1 && i >= 0 ? ` · tavolo ${i + 1}` : ''}</p>`;
   // chi non è in finale guarda; chi ha finito aspetta gli altri tavoli
   if (!t) return [`${turno(false, 'Fate il tifo!')}${U.scena({ ...st.tavoli[0].st, mio: { m: [] } }, -1, false)[0]}`, '<p class="tocca">Stai guardando la finale</p>', alto];

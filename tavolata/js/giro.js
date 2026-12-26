@@ -13,8 +13,9 @@ if (!T.get('giro-stanze')) {
 }
 const giochi = () => T.games.filter(g => !g.tool), giocati = () => T.get('giocati', {});
 const numero = v => String(v || 0).split('.').reduce((a, x) => a * 1000 + +x, 0);
-const come = g => { const x = giocati()[g.id], s = T.data.sistemati[g.id]; return !x ? 'mai' : s && s[2] && numero(x.v) < numero(s[0]) ? 'riprova' : 'si'; };
-const novita = g => { const x = giocati()[g.id], s = T.data.sistemati[g.id]; return x && s && !s[2] && numero(x.v) < numero(s[0]) ? s[1] : ''; };
+const difetto = s => !s ? 0 : s[2] === 1 ? s[0] : s[2];   // la versione dell'ultimo difetto corretto
+const come = g => { const x = giocati()[g.id]; return !x ? 'mai' : numero(x.v) < numero(difetto(T.data.sistemati[g.id])) ? 'riprova' : 'si'; };
+const novita = g => { const x = giocati()[g.id], s = T.data.sistemati[g.id]; return s && come(g) === 'si' && numero(x.v) < numero(s[0]) ? s[1] : ''; };
 const segna = (id, volta) => { const l = giocati(), x = l[id] || { n: 0 }; T.set('giocati', { ...l, [id]: { n: x.n + (volta && Date.now() - (x.t || 0) > 6e5 ? 1 : 0), t: Date.now(), v: T.versione } }); };
 // si gioca davvero: non le impostazioni, non la stanza che si riempie
 // chi è entrato in una stanza: il gioco è quello scelto da chi l'ha aperta

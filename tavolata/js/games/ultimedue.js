@@ -7,10 +7,10 @@
 const { disegna, COLORI, CC, classeMano, dorso, scegliColore } = T.ut;
 const SPEC = {
   j2: ['2', 'Due', 'Vale 2, di che colore vuoi. Da sola va su un altro 2; se no si somma a un\'altra carta.'],
-  jP: ['✌️', 'Giocane due', 'Va sempre, e scegli il colore. Il prossimo deve giocare almeno due carte: se non può ne pesca due e salta.'],
+  jP: ['due', 'Giocane due', 'Va sempre, e scegli il colore. Il prossimo deve giocare almeno due carte: se non può ne pesca due e salta.'],
   '+': ['+2', 'Pesca 2', 'Il prossimo pesca due carte e salta il turno.'],
-  G: ['⇄', 'Inverti', 'Si gioca nell\'altro verso.'],
-  S: ['✋', 'Stop', 'Il prossimo salta il turno.'],
+  G: ['inverti', 'Inverti', 'Si gioca nell\'altro verso.'],
+  S: ['stop', 'Stop', 'Il prossimo salta il turno.'],
   '#': ['#', 'Un numero', 'Vale il numero che vuoi, da 1 a 10, del suo colore.']
 };
 const spec = c => SPEC[c] || SPEC[c[1]], numero = c => c === 'j2' ? 2 : c[1] === 'D' ? 10 : /\d/.test(c[1]) ? +c[1] : null;
