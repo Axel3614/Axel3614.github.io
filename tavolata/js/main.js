@@ -264,9 +264,7 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '🥕 <b>Asini volanti</b> ha cinque mazzi in più: <b>Il palio</b>, <b>Arrivano le oche</b>, <b>Coccole e finimondo</b>, <b>In gita</b> e <b>Natale nella stalla</b>. Li accendi in «Come si gioca?».',
-  '✅ <b>Da provare</b> conta anche le partite nelle stanze degli altri. E tra quelli da riprovare restano solo i giochi dove si è corretto un <b>difetto</b>.',
-  '📲 Gli aggiornamenti arrivano <b>tutti insieme</b>: mai più metà app vecchia e metà nuova.'
+  '🗣️ <b>Parole per tutti</b>: in Impostore, Falsario, Mimo e gli altri niente più categorie da appassionati. Solo cose che conoscono tutti, dai nipoti agli zii.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
 const NUOVI = ['asini', 'eroi', 'asta', 'maresciallo', 'affari', 'punta', 'ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];

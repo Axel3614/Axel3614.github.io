@@ -6,7 +6,7 @@ const LETTERE = 'ABCDEFGILMNOPRSTV', RESTANO = 10, TEMPO = 180;   // decide lo S
 const CLASSICHE = ['Nomi', 'Cose', 'Città', 'Animali', 'Mestieri', 'Frutta e verdura'];
 // tutte quelle tra cui scegliere (l'utente, 2026-12-24: «selezionare altre categorie, o toglierne alcune: sono sempre le stesse»)
 const GRUPPI = [['Di sempre', CLASSICHE],
-  ['Famosi', ['Personaggi famosi', 'Cantanti', 'Attori', 'Sportivi', 'Film e serie', 'Canzoni', 'Cartoni animati', 'Libri e fumetti', 'Videogiochi', 'Marche']],
+  ['Famosi', ['Personaggi famosi', 'Cantanti', 'Attori', 'Sportivi', 'Film e serie', 'Canzoni', 'Cartoni animati', 'Libri e fumetti', 'Marche']],
   ['Da mangiare', ['Cose da mangiare', 'Dolci', 'Bevande', 'Cose in cucina']],
   ['Il mondo', ['Paesi del mondo', 'Fiumi, laghi e monti', 'Fiori e piante', 'Mezzi di trasporto']],
   ['Cose', ['Vestiti', 'Sport e giochi', 'Strumenti musicali', 'Parti del corpo', 'Cose in valigia', 'Cose in bagno', 'Cose da spiaggia', 'Cose a scuola', 'Cose di Natale', 'Cose che volano', 'Cose rosse', 'Cose rotonde', 'Regali']],

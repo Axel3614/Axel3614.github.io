@@ -10,15 +10,13 @@ const MIN_VOSTRI = 3;
 const edizione = k => k === 'misto' ? MISTO : k === 'vostri' ? VOSTRI : T.data.edizioni.find(e => e.k === k);
 const mie = () => T.mie('personaggi');
 const domande = ed => ed.k === 'misto' ? T.data.domandeMisto : ed.k === 'vostri' ? T.data.domandeVostri : ed.domande;
-// «Tutte mescolate» è per tutti: anime e videogiochi solo se si scelgono
-const perTutti = () => T.data.edizioni.filter(e => !e.fan);
-const quanti = ed => ed.k === 'misto' ? perTutti().reduce((n, e) => n + e.chi.length, 0) + mie().length
+const quanti = ed => ed.k === 'misto' ? T.data.edizioni.reduce((n, e) => n + e.chi.length, 0) + mie().length
   : ed.k === 'vostri' ? mie().length : ed.chi.length;
 // i personaggi come [edizione, nome]: in "Tutte mescolate" ognuno porta la sua
 const mazzo = ed => {
   if (ed.k === 'vostri') return T.deck('indovina:vostri', mie().map(n => ['vostri', n]));
   if (ed.k !== 'misto') return T.deck('indovina:' + ed.k, ed.chi.map(n => [ed.k, n]));
-  const voci = perTutti().flatMap(e => e.chi.map(n => [e.k, n]));
+  const voci = T.data.edizioni.flatMap(e => e.chi.map(n => [e.k, n]));
   return T.deck('indovina:misto', voci.concat(mie().map(n => ['vostri', n])), voci.length);
 };
 // i punti restano anche se si cambia edizione; si azzerano riaprendo il gioco

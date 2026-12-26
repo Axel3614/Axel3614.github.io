@@ -1,6 +1,7 @@
 // Le parole di Impostore, Il falsario, Scarabocchi, Chi sono e Mimo: di uso
-// comune, alla portata di chiunque (anche della mamma). Le cose da appassionati
-// stanno in categorie a parte, spente all'inizio (SPENTE in core.js).
+// comune, alla portata di chiunque (anche della mamma e degli zii). Niente categorie
+// da appassionati o di un posto solo (videogiochi, anime, Sicilia: tolte nella 0.66.0):
+// quello che ormai conoscono tutti sta in mezzo alle altre.
 // - Ogni riga è un gruppo di parole che si somigliano: in Undercover l'impostore
 //   ne riceve un'altra della stessa riga.
 // - Fra parentesi i due indizi dell'impostore (ne vede uno). GENERICI: devono
@@ -26,7 +27,7 @@ const PAROLE = {
     Pane (briciole, mattina presto) | Grissini (ristorante, attesa) | Crackers (merenda, briciole)
     Cornetto (bar, mattina) | Biscotti (nonna, colazione) | Pancake (America, domenica mattina) | Ciambella (poliziotto, luna park)
     Nutella (di nascosto, cucchiaio) | Marmellata (nonna, colazione) | Miele (tosse, orso)
-    Gelato (passeggiata, estate) | Ghiacciolo (bambini, estate) | Frullato (palestra, rumore)
+    Gelato (passeggiata, estate) | Ghiacciolo (bambini, estate) | Granita (cannuccia, estate) | Frullato (palestra, rumore)
     Tiramisù (ristorante, energia) | Panna cotta (ristorante, bianco) | Budino (tremare, bambini) | Crostata (nonna, forno)
     Cioccolato (tristezza, San Valentino) | Caramella (nonna, dentista) | Gomma da masticare (scarpa, alito) | Zucchero filato (luna park, dita)
     Caffè (pausa, Napoli) | Tè (Inghilterra, influenza) | Cioccolata calda (neve, coperta) | Camomilla (nonna, nervoso)
@@ -41,7 +42,7 @@ const PAROLE = {
     Tonno (scatoletta, insalata) | Salmone (Norvegia, rosa) | Acciughe (sale, Liguria)
     Ricotta (morbida, pecora) | Pecorino (Sardegna, grattugia) | Emmental (buchi, Svizzera)
     Cereali (tazza, pubblicità) | Fette biscottate (briciole, dieta) | Yogurt (vasetto, frigo) | Merendina (ricreazione, zaino)
-    Babà (rum, spugna) | Sfogliatella (Napoli, croccante) | Maritozzo (Roma, panna)
+    Babà (rum, spugna) | Sfogliatella (Napoli, croccante) | Maritozzo (Roma, panna) | Cannolo (film, vassoio) | Cassata (Pasqua, verde)
     Strudel (Trentino, cannella) | Torta di mele (merenda, forno) | Cheesecake (formaggio, frigo)
     Pasticcini (domenica, vassoio) | Bignè (crema, pasticceria)
     Chiacchiere (Carnevale, zucchero a velo) | Frittelle (uvetta, olio)
@@ -49,7 +50,7 @@ const PAROLE = {
     Spremuta (vitamine, mattina) | Succo di frutta (cannuccia, merenda) | Limonata (picnic, bicchiere)
     Mojito (menta, Cuba) | Sangria (caraffa, vacanza) | Limoncello (Sorrento, digestivo)
     Cappuccino (schiuma, bar) | Latte (bianco, biberon)
-    Supplì (Roma, filante) | Crocchette (patate, impanate) | Olive ascolane (Marche, ripiene)
+    Supplì (Roma, filante) | Arancino (riso, traghetto) | Crocchette (patate, impanate) | Olive ascolane (Marche, ripiene)
     Paella (Valencia, riso) | Tacos (piccante, mais) | Ramen (brodo, bacchette) | Curry (spezie, giallo)
     Calzone (ripieno, mezzaluna) | Panzerotto (Puglia, fritto)
     Brodo (dado, inverno) | Pastina (stelline, malato)
@@ -236,7 +237,7 @@ const PAROLE = {
     Stati Uniti (hamburger, grattacielo) | Brasile (carnevale, pallone) | Messico (siesta, piccante) | Argentina (bistecca, papa)
     Polo Nord (Babbo Natale, orsi) | Everest (fila, bandierina) | Cascate del Niagara (matrimonio, rumore) | Grand Canyon (America, vertigini) | Amazzonia (zanzare, pappagalli) | Hawaii (fiori, vulcano)
     Torino (Mole, Piemonte) | Bologna (portici, torri) | Genova (Lanterna, pesto) | Verona (Giulietta, Arena)
-    Pompei (scavi, Vesuvio) | Capri (Faraglioni, yacht) | Amalfi (costiera, limoni)
+    Etna (neve, cenere) | Pompei (scavi, Vesuvio) | Capri (Faraglioni, yacht) | Amalfi (costiera, limoni)
     Sardegna (nuraghi, Costa Smeralda) | Puglia (trulli, orecchiette) | Toscana (cipressi, Chianti)
     Portogallo (fado, Lisbona) | Olanda (mulini, formaggio)
     Irlanda (trifoglio, verde) | Norvegia (fiordi, vichinghi) | Svezia (Stoccolma, Nobel)
@@ -266,6 +267,7 @@ const PAROLE = {
     Bowling (scarpe, compleanno) | Biliardo (bar, fumo) | Freccette (pub, precisione) | Tiro con l'arco (Robin Hood, concentrazione) | Calcio balilla (oratorio, bar)
     Scacchi (silenzio, regina) | Dama (nonno, mangiare) | Monopoli (litigi, soldi finti) | Briscola (nonni, bar) | Poker (bugia, occhiali da sole) | Tombola (nonna, fagioli)
     Nascondino (buio, infanzia) | Mosca cieca (compleanno, buio) | Palla avvelenata (scuola, vendetta) | Tiro alla fune (squadra, mani) | Ruba bandiera (campeggio, corsa)
+    Super Mario (tubi, principessa) | Pac-Man (fantasmi, sala giochi) | Tetris (incastro, Russia) | Candy Crush (nonna, metropolitana)
     Puzzle (pazienza, pioggia) | Cruciverba (ombrellone, penna) | Cubo di Rubik (colori, genio) | Yo-yo (anni Novanta, dieta) | Domino (fila, cadere)
     Altalena (parco, spinta) | Scivolo (parco, sedere) | Aquilone (vento, spiaggia) | Girotondo (asilo, cadere)
     Pallanuoto (calottina, Settebello) | Canottaggio (remi, regata) | Windsurf (tavola, vela)
@@ -462,6 +464,7 @@ const PAROLE = {
     Tre uomini e una gamba (Aldo Giovanni e Giacomo, viaggio) | Benvenuti al Sud (Bisio, trasferimento) | Il ciclone (Pieraccioni, ballerine) | Vacanze di Natale (cinepanettone, Cortina)
     Amici miei (supercazzola, scherzi) | Il marchese del Grillo (nobile romano, scherzi) | Perfetti sconosciuti (cena, cellulari) | Nuovo Cinema Paradiso (proiezionista, Oscar)
     Gli Antenati (preistoria, Fred) | Lupo Alberto (Marta, McKenzie) | Pippi Calzelunghe (trecce, forza) | Barbapapà (forme, famiglia)
+    Heidi (montagna, nonno) | Lady Oscar (Francia, uniforme) | Holly e Benji (pallone, infinito) | Lupin III (cravatta, Fiat 500) | Pokémon (carte, sfera)
     Paw Patrol (cuccioli, missioni) | Pingu (plastilina, ghiaccio)
     Iron Man (armatura, miliardario) | Capitan America (scudo, stelle) | Thor (martello, Asgard) | Wolverine (artigli, X-Men)
     Joker (risata, cerone) | Darth Vader (respiro, padre) | Voldemort (senza naso, maghi) | Capitan Uncino (tic tac, mano)
@@ -597,39 +600,7 @@ const PAROLE = {
     Fame (brontolio, frigo) | Sete (acqua, gola secca)
     Addominali (scolpiti, crunch) | Flessioni (braccia, pavimento) | Stretching (allungamento, riscaldamento)
     Calvizie (pelata, riporto) | Capelli bianchi (tinta, vecchiaia)
-    Lentiggini (puntini, simpatiche) | Nei (dermatologo, macchiette) | Fossette (sorridere, buchetti)`,
-
-  // ---- da appassionati: spente all'inizio
-  'Videogiochi': `
-    Super Mario (tubi, principessa) | Luigi (fratello, fantasmi) | Sonic (anelli, rivale) | Crash Bandicoot (casse, isola) | Kirby (rosa, fame) | Donkey Kong (barili, giungla)
-    Pac-Man (fantasmi, sala giochi) | Tetris (incastro, Russia) | Snake (Nokia, coda) | Space Invaders (alieni, sala giochi)
-    Pokémon (erba alta, squadra) | Zelda (principessa, spada) | Final Fantasy (cristalli, infinito) | Dark Souls (falò, morte) | Elden Ring (cavallo, morte) | The Witcher (mostri, carte) | Skyrim (drago, neve)
-    Minecraft (miniera, notte) | Roblox (bambini, soldi) | The Sims (vicini, soldi infiniti) | Animal Crossing (isola, debito) | Stardew Valley (campagna, pesca)
-    Fortnite (balletti, isola) | Call of Duty (guerra, cuffie) | Counter-Strike (bomba, squadra) | Valorant (agenti, mira) | Overwatch (eroi, squadra)
-    GTA (polizia, macchine) | Red Dead Redemption (cavallo, cowboy) | Assassin's Creed (tetti, cappuccio) | God of War (padre, Grecia) | The Last of Us (funghi, chitarra) | Resident Evil (villa, zombie)
-    League of Legends (rabbia, corsia) | Clash Royale (torre, carte) | Clash of Clans (villaggio, muri) | Brawl Stars (trofei, squadra) | Among Us (tradimento, spazio) | Fall Guys (cadute, costume)
-    Candy Crush (nonna, metropolitana) | Angry Birds (fionda, maiali) | Subway Surfers (treni, poliziotto)
-    FIFA (divano, litigio) | Rocket League (macchine, volare) | Mario Kart (buccia, litigio) | Wii Sports (divano, racchetta) | Street Fighter (mosse, sala giochi) | Mortal Kombat (sangue, ninja)`,
-
-  'Anime e manga': `
-    Goku (nuvola, fame) | Vegeta (orgoglio, principe) | Naruto (ramen, volpe) | Sasuke (vendetta, fulmine) | Luffy (carne, nave) | Zoro (perdersi, sonno)
-    Dragon Ball (urla, capelli) | One Piece (tesoro, attesa) | Bleach (spada, arancione) | Hunter x Hunter (esame, amicizia) | Demon Slayer (sorella, spada) | Jujutsu Kaisen (dita, maledizione) | My Hero Academia (scuola, poteri)
-    L'attacco dei giganti (muro, fame) | Death Note (mela, nome) | Tokyo Ghoul (maschera, caffè) | Fullmetal Alchemist (fratelli, braccio) | Evangelion (robot, ansia) | JoJo (pose, famiglia)
-    Pikachu (guance, topo) | Doraemon (tasca, futuro) | Yu-Gi-Oh! (carte, faraone) | Digimon (estate, bambini)
-    Sailor Moon (trasformazione, scuola) | Lady Oscar (Francia, uniforme) | Heidi (montagna, nonno) | Kiss Me Licia (cantante, ristorante) | Mila e Shiro (palestra, salto) | Holly e Benji (pallone, infinito) | Haikyuu (salto, palestra)
-    Lupin III (cravatta, Fiat 500) | Detective Conan (bambino, occhiali) | Ken il guerriero (deserto, esplosione) | Goldrake (astronave, anni Settanta)
-    Totoro (bosco, pioggia) | La città incantata (terme, treno) | Il castello errante di Howl (porta, fuoco) | Principessa Mononoke (lupo, foresta)`,
-
-  'Sicilia': `
-    Arancina (litigio, bar) | Panelle (fritto, strada) | Sfincione (Palermo, cipolla) | Pane con la milza (coraggio, strada) | Stigghiola (fumo, coraggio)
-    Caponata (nonna, estate) | Pasta alla Norma (opera, Catania) | Pesce spada (Messina, mare)
-    Cannolo (film, vassoio) | Cassata (Pasqua, verde) | Granita (colazione, estate) | Brioche col tuppo (mattina, testa) | Frutta martorana (novembre, finzione)
-    Pistacchio (moda, Bronte) | Mandorla (confetti, primavera) | Ficodindia (dita, muretto)
-    Etna (neve, cenere) | Stromboli (barca, notte) | Taormina (film, ricchi) | Mondello (domenica, cabine) | Cefalù (spiaggia, duomo) | Lampedusa (tartarughe, lontano)
-    Palermo (mercato, traffico) | Catania (pietra lavica, febbraio) | Siracusa (tragedia, papiro)
-    Valle dei Templi (gita, tramonto) | Scala dei Turchi (bianco, selfie) | Teatro Massimo (opera, scalinata)
-    Carretto siciliano (souvenir, colori) | Pupi siciliani (battaglia, fili) | Coppola (nonno, film) | Testa di moro (balcone, gelosia) | Trinacria (gambe, bandiera) | Marranzano (bocca, film)
-    Santa Rosalia (luglio, carro) | Sant'Agata (febbraio, cera)`
+    Lentiggini (puntini, simpatiche) | Nei (dermatologo, macchiette) | Fossette (sorridere, buchetti)`
 };
 // da qui le tre cose che usano i giochi: le parole per categoria, gli indizi e
 // il gruppo di ogni parola

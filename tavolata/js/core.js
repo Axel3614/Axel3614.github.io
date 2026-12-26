@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.65.2';
+T.versione = '0.66.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -64,15 +64,14 @@ T.mazzo = (id, key) => T.deck(id, T.data[key].concat(T.mie(key)), T.data[key].le
 // le categorie di parole (Impostore, Il falsario, Scarabocchi, Chi sono), con
 // le vostre se sono almeno 5. Quali usare si sceglie una volta per tutti i
 // giochi (l'utente: tutte, una, più di una, tutte tranne qualcuna). Si salvano
-// quelle spente, così una categoria nuova nasce accesa; di partenza sono spente
-// quelle da appassionati
-const VOSTRE = 'Le vostre parole', SPENTE = ['Videogiochi', 'Anime e manga', 'Sicilia'];
+// quelle spente, così una categoria nuova nasce accesa
+const VOSTRE = 'Le vostre parole';
 T.categorie = () => {
   const c = Object.assign({}, T.data.cat), mie = T.mie('impostore');
   if (mie.length >= 5) c[VOSTRE] = mie;
   return c;
 };
-const spente = () => T.get('cat-spente', SPENTE);
+const spente = () => T.get('cat-spente', []);
 const accese = cats => { const k = Object.keys(cats), on = k.filter(x => !spente().includes(x)); return on.length ? on : k; };
 // il mazzo delle parole accese: carte [categoria, parola]. spesso: le categorie
 // che escono più spesso (le vostre; nel Mimo anche le azioni). La memoria è una sola
