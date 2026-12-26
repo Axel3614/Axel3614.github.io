@@ -2786,5 +2786,30 @@ button.ca-muc[disabled]{opacity:1}
 .av-pila p{display:flex;align-items:center;gap:7px;margin:0;padding:6px 12px;border-radius:99px;background:var(--bg3);font-size:18px}
 .av-pila span{font-size:23px;line-height:1}
 .av-pila~.er-come{margin-bottom:12px;text-align:center}
+/* le carte disegnate (T.fig): l'immagine riempie la carta, il colore del tipo resta attorno. In piccolo si vede il muso */
+.fig{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.cg.er i:has(>.fig){padding:0}
+.cg i>.fig,.av-p>.fig{position:absolute;inset:0}
+.cg.av:has(.fig)>b{background:var(--c)}
+.cg.av[style*="(--red)"]:has(.fig)>b,#sheet .cg.av[style*="(--red)"]:has(.fig)>b{color:#fff}
+/* toccata una carta, il riquadro sotto si alza: la carta resta sopra (i tasti in basso stanno davanti alla pagina) */
+.av-mia button,.er-mano button{scroll-margin:14px 0 285px}
+.av-p>.fig{border-radius:10px}
+.av-p.cosa>.fig{border-radius:99px}
+.av-p.dorme>.fig{filter:grayscale(1) brightness(.75)}
+.av-p.zebra>.fig{filter:grayscale(1) brightness(1.15)}
+.av-p.zebra:has(>.fig)::after{content:"";position:absolute;inset:0;border-radius:10px;background:repeating-linear-gradient(115deg,#2a0f12 0 4px,#0000 4px 14px);opacity:.6}
+.av-cl i:has(.fig){overflow:hidden;padding:2px}
+.av-cl .fig{border-radius:6px;object-position:50% 24%}
+.av-c u:has(.fig){padding:3px}
+.av-c .fig{border-radius:99px}
+.av-vet i:has(.fig){width:34px;height:34px}
+.av-vet .fig{border-radius:9px}
+.av-pila .fig{width:42px;height:42px;border-radius:11px}
+.btn>.fig,.nota>.fig{display:inline-block;width:42px;height:42px;margin:-8px 4px -8px 0;border-radius:11px;vertical-align:middle}
+.tv-spiega:has(>.fig){grid-template-columns:104px minmax(0,1fr);column-gap:12px;padding:8px}
+.tv-spiega>.fig{grid-row:span 2;width:104px;height:104px;border-radius:12px}
+.tv-spiega:has(>.fig) b{align-self:end}
+.tv-spiega:has(>.fig) p b{align-self:auto}
 @media (max-width:350px){.er-e{font-size:23px}.er-dadi .die{width:42px;height:42px}}
 @media (prefers-reduced-motion:reduce){.er-dadi.gira .die{animation:none}}

@@ -191,6 +191,13 @@ body{font-size:18px}
 .duecol.tabella .er-mano .cg.er>b{padding-inline:0;font-size:12px;letter-spacing:-.5px}
 .duecol.tabella .er-tav:has(>:nth-child(5)) .er-g{padding-block:8px 10px;gap:8px 18px}
 .duecol.tabella .er-tav:has(>:nth-child(5)) .er-cl i{height:36px}
+/* le carte disegnate in fila: quadrate, se no dei musi restano solo gli occhi */
+.duecol.tabella .er-g .av-cl i{flex:0 1 46px}
+.duecol.tabella .er-tav:has(>:nth-child(5)) .av-cl i{flex-basis:36px}
+.duecol .tv-spiega:has(>.fig){grid-template-columns:84px minmax(0,1fr)}
+.duecol .tv-spiega>.fig{width:84px;height:84px}
+.duecol :is(.av-mia,.er-mano) button{scroll-margin:14px}
+.tv-guida .cg.av>b{letter-spacing:-.6px;font-size:12px}
 .duecol.tabella .er-tana .er-m{min-height:92px;gap:0 16px;border-radius:20px}
 .duecol.tabella .er-tana .er-m span{font-size:56px}
 .duecol.tabella .er-tana .er-m b{font-size:31px}

@@ -264,6 +264,7 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '🫏 <b>Asini volanti ha le sue carte disegnate</b>: ogni asino la sua scenetta. Tocca una carta e la vedi grande, con scritto cosa fa.',
   '🗣️ <b>Parole per tutti</b>: in Impostore, Falsario, Mimo e gli altri niente più categorie da appassionati. Solo cose che conoscono tutti, dai nipoti agli zii.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)

@@ -2,6 +2,20 @@
 // Il tavolo dei giochi di carte (0.37.0). L'utente, 2026-12-23: «è tutto troppo incomprensibile», e di guardare Board
 // Game Arena. Sempre lo stesso ordine: a chi tocca, chi c'è e con quante carte, il tappeto (mazzo e ultima carta
 // giocata), la mano. Brillano le carte che si possono giocare, ma si toccano tutte: sotto si legge cosa fanno.
+// la carta disegnata di un gioco (js/disegni/), dipinta la prima volta che serve; '' se non c'è. È un'immagine a parte: due disegni scritti nella
+// stessa pagina si scambiano i ritagli. Appena c'è, se ne fa una foto: ridipingerla a ogni mossa costa, e su un telefono lento si sente
+const dipinte = {}, foto = [];
+T.fig = (gioco, id) => {
+  const D = T.disegni && T.disegni[gioco], k = gioco + id; if (!D || !D[id]) return '';
+  if (!dipinte[k]) {
+    const i = new Image(); dipinte[k] = i.src = URL.createObjectURL(new Blob([T.matite.foglio(D[id]())], { type: 'image/svg+xml' }));
+    i.onload = () => {
+      const c = document.createElement('canvas'); c.width = c.height = 320; c.getContext('2d').drawImage(i, 0, 0, 320, 320);
+      c.toBlob(b => { if (!b) return; const p = new Image(); p.onload = () => { foto.push(p); dipinte[k] = p.src; }; p.src = URL.createObjectURL(b); });
+    };
+  }
+  return `<img class="fig" src="${dipinte[k]}" alt="" decoding="sync">`;
+};
 const T_ = T.tavolo = {
   // la riga in alto: cosa succede adesso; gialla se tocca a chi guarda
   turno: (tua, testo, nota = '') => `<p class="tv-turno${tua ? ' tua' : ''}"><b>${testo}</b>${nota ? `<span>${nota}</span>` : ''}</p>`,
@@ -47,7 +61,7 @@ const T_ = T.tavolo = {
   conti: l => `<table class="cm-conti"><tr><th></th><th>Questa</th><th>Totale</th></tr>${l.map(([x, a, b, n]) => `<tr><th>${x}${n ? `<small>${n}</small>` : ''}</th><td>${a}</td><td><b>${b}</b></td></tr>`).join('')}</table>`,
   // il riquadro sopra ai tasti: cosa fa la carta toccata, o cosa si fa adesso
   spiega: (testo, nome = '', colore = '') => `<div class="tv-spiega" aria-live="polite"${colore ? ` style="--c:var(--${colore})"` : ''}>${T_.dentro(testo, nome)}</div>`,
-  dentro: (testo, nome = '') => `${nome ? `<b>${nome}</b>` : ''}<p>${testo}</p>`,
+  dentro: (testo, nome = '', figura = '') => `${figura}${nome ? `<b>${nome}</b>` : ''}<p>${testo}</p>`,
   // le carte si toccano: si alza quella scelta e fn dice cosa scrivere [testo, nome, colore]. dopo(carta, si può giocare)
   tocchi: (el, fn, dopo = () => {}, bis) => {
     const l = [...el.querySelectorAll('.tv-mano button')], s = el.querySelector('.tv-spiega'), prima = s && [s.innerHTML, s.getAttribute('style')];
