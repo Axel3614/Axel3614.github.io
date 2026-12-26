@@ -1,24 +1,25 @@
-// L'ultima volta che un gioco è cambiato sul serio, e cosa: chi l'ha giocato con una versione più vecchia lo trova in «Da riprovare»
-// (js/giro.js). Da aggiornare a ogni correzione o novità di un gioco che c'era già; i giochi appena nati non ci vanno.
+// L'ultima volta che un gioco è cambiato sul serio, e cosa. In fondo 1 se era un difetto: chi l'ha giocato con una versione più vecchia lo trova in
+// «Da riprovare» (js/giro.js). Senza l'1 è una novità: resta tra i provati, con scritto cosa c'è di nuovo.
+// Da aggiornare a ogni correzione o novità di un gioco che c'era già; i giochi appena nati non ci vanno.
 T.data.sistemati = {
-  impostore: ['0.60.0', 'L\'indizio è di nuovo uno solo, in quanti siete'], falsario: ['0.60.0', 'L\'indizio è di nuovo uno solo, in quanti siete'],
-  spia: ['0.30.0', 'I luoghi arrivano sempre a tutti i telefoni'], propimp: ['0.20.0', 'Da 3 in su, si vota dal telefono e c\'è il ballottaggio'], lupi: ['0.30.0', '46 ruoli disegnati e il voto dal telefono'],
-  psicologo: ['0.25.0', 'Il doppio delle carte'], bugiardi: ['0.37.0', 'Il tavolo nuovo: si capisce a chi tocca'], paese: ['0.60.0', 'Quattro modi nuovi, e vale chi accusa prima davvero'],
-  polpette: ['0.50.0', 'Sette espansioni, e la partita adesso finisce sempre'], ultima: ['0.60.0', 'Vale chi tocca prima davvero, non chi ha la rete più veloce'], nonna: ['0.58.0', 'Quattro mazzi a scelta e regole riviste'],
+  impostore: ['0.60.0', 'L\'indizio è di nuovo uno solo, in quanti siete', 1], falsario: ['0.60.0', 'L\'indizio è di nuovo uno solo, in quanti siete', 1],
+  spia: ['0.30.0', 'I luoghi arrivano sempre a tutti i telefoni', 1], propimp: ['0.20.0', 'Da 3 in su, si vota dal telefono e c\'è il ballottaggio'], lupi: ['0.30.0', '46 ruoli disegnati e il voto dal telefono'],
+  psicologo: ['0.25.0', 'Il doppio delle carte'], bugiardi: ['0.37.0', 'Il tavolo nuovo: si capisce a chi tocca', 1], paese: ['0.60.0', 'Quattro modi nuovi, e vale chi accusa prima davvero'],
+  polpette: ['0.50.0', 'Sette espansioni, e la partita adesso finisce sempre', 1], ultima: ['0.60.0', 'Vale chi tocca prima davvero, non chi ha la rete più veloce', 1], nonna: ['0.58.0', 'Quattro mazzi a scelta e regole riviste', 1],
   asini: ['0.65.0', 'Cinque espansioni: il palio, le oche, il finimondo, la gita e Natale'],
   eroi: ['0.63.0', 'Sei espansioni: Natale coi regali, cinque classi nuove, le bandiere e altri mostri'],
   cuscini: ['0.64.0', 'Ora è Ladri di polpette: stesse regole, tutto in cucina'], pirati: ['0.64.0', 'Ora è Pirati nel sugo: stesse regole, tutto in pentola'], duello: ['0.64.0', 'Ora è Duello di polpette: stesse regole, carte e invitati della Guerra'],
-  torre: ['0.49.0', 'I pezzi si muovono più liberi'], propenso: ['0.24.0', 'Il doppio delle carte, anche ognuno col suo telefono'], nonho: ['0.24.0', 'Il doppio delle carte'], obbligo: ['0.24.0', 'Il doppio delle carte'],
-  questa: ['0.24.0', 'Il doppio delle carte, anche ognuno col suo telefono'], firma: ['0.38.0', 'Rifatto: tutte le risposte insieme, da abbinare ai nomi'], botta: ['0.28.0', 'Quasi il doppio delle carte'],
-  ruota: ['0.38.2', 'Finite le lettere cambia la categoria'], nomicose: ['0.49.0', 'Categorie a scelta, e chi apre la stanza fa da arbitro'], bomba: ['0.26.0', 'Anche ognuno col suo telefono'],
-  proibita: ['0.23.0', '660 parole, 3 «Passo» gratis e i punti che non si perdono più'], dizionario: ['0.31.1', 'Più parole, e si gioca fino in 12'], lettere: ['0.47.0', 'La lettera si conferma, e si può bluffare'],
-  testa: ['0.47.0', 'Le parole scritte in due modi contano come una'], fortuna: ['0.25.0', 'Il doppio delle frasi'], microfono: ['0.60.0', 'Vale chi tocca prima davvero, non chi ha la rete più veloce; e il doppio delle carte'], indovina: ['0.28.0', '17 edizioni e 1030 personaggi'],
+  torre: ['0.49.0', 'I pezzi si muovono più liberi', 1], propenso: ['0.24.0', 'Il doppio delle carte, anche ognuno col suo telefono'], nonho: ['0.24.0', 'Il doppio delle carte'], obbligo: ['0.24.0', 'Il doppio delle carte'],
+  questa: ['0.24.0', 'Il doppio delle carte, anche ognuno col suo telefono'], firma: ['0.38.0', 'Rifatto: tutte le risposte insieme, da abbinare ai nomi', 1], botta: ['0.28.0', 'Quasi il doppio delle carte'],
+  ruota: ['0.38.2', 'Finite le lettere cambia la categoria', 1], nomicose: ['0.49.0', 'Categorie a scelta, e chi apre la stanza fa da arbitro', 1], bomba: ['0.26.0', 'Anche ognuno col suo telefono'],
+  proibita: ['0.23.0', '660 parole, 3 «Passo» gratis e i punti che non si perdono più', 1], dizionario: ['0.31.1', 'Più parole, e si gioca fino in 12'], lettere: ['0.47.0', 'La lettera si conferma, e si può bluffare', 1],
+  testa: ['0.47.0', 'Le parole scritte in due modi contano come una', 1], fortuna: ['0.25.0', 'Il doppio delle frasi'], microfono: ['0.60.0', 'Vale chi tocca prima davvero, non chi ha la rete più veloce; e il doppio delle carte', 1], indovina: ['0.28.0', '17 edizioni e 1030 personaggi'],
   chisono: ['0.26.0', 'Tante parole nuove, e si corregge un tocco sbagliato'], disegno: ['0.33.2', 'Gomma, tre matite, e si gioca fino in 16'], catena: ['0.40.1', 'Alla fine le catene si guardano tutti insieme'],
   canzoni: ['0.26.0', 'Si corregge un tocco sbagliato'], delfino: ['0.25.0', 'Il doppio delle prove'], quiz: ['0.25.0', '565 domande, e le squadre le fate voi'], altobasso: ['0.26.0', 'Anche ognuno col suo telefono'],
-  otto: ['0.37.0', 'Il tavolo nuovo: si capisce a chi tocca'], briscola: ['0.28.1', 'Le figure si capiscono, e le coppie le fate voi'], scopa: ['0.46.0', 'Le regole in più: asso piglia tutto, a quindici, napola'],
+  otto: ['0.37.0', 'Il tavolo nuovo: si capisce a chi tocca', 1], briscola: ['0.28.1', 'Le figure si capiscono, e le coppie le fate voi', 1], scopa: ['0.46.0', 'Le regole in più: asso piglia tutto, a quindici, napola'],
   tombola: ['0.26.0', 'Le cartelle sui telefoni si segnano da sole'], oca: ['0.26.0', 'Anche ognuno col suo telefono'], occhio: ['0.28.0', 'Quasi il doppio delle domande'], primadopo: ['0.31.1', 'Più carte, e si gioca fino in 12'],
-  dubito: ['0.60.0', 'Vale chi tocca prima davvero, non chi ha la rete più veloce'], cinquedadi: ['0.37.0', 'Il tavolo nuovo: si capisce a chi tocca'], poker: ['0.47.0', 'In tanti le tue carte stanno sopra'], scala: ['0.33.0', 'In pochi, più numeri a testa'],
+  dubito: ['0.60.0', 'Vale chi tocca prima davvero, non chi ha la rete più veloce', 1], cinquedadi: ['0.37.0', 'Il tavolo nuovo: si capisce a chi tocca', 1], poker: ['0.47.0', 'In tanti le tue carte stanno sopra', 1], scala: ['0.33.0', 'In pochi, più numeri a testa'],
   quattro: ['0.28.0', 'Si annulla l\'ultima mossa e la partita si riprende'], ribalta: ['0.28.0', 'Si annulla l\'ultima mossa e la partita si riprende'], tris: ['0.28.0', 'Si annulla l\'ultima mossa e la partita si riprende'], mulino: ['0.28.0', 'Si annulla l\'ultima mossa e la partita si riprende'],
-  ultimedue: ['0.60.0', 'Vale chi tocca prima davvero, non chi ha la rete più veloce'], torneo: ['0.60.0', 'Vale chi tocca prima davvero, non chi ha la rete più veloce'],
-  zero: ['0.60.0', 'La partita si riprende anche col tasto indietro, e vale chi tocca prima davvero'], camicia: ['0.60.0', 'Vince chi batte prima davvero, e c\'è il saltacavallo']
+  ultimedue: ['0.60.0', 'Vale chi tocca prima davvero, non chi ha la rete più veloce', 1], torneo: ['0.60.0', 'Vale chi tocca prima davvero, non chi ha la rete più veloce', 1],
+  zero: ['0.60.0', 'La partita si riprende anche col tasto indietro, e vale chi tocca prima davvero', 1], camicia: ['0.60.0', 'Vince chi batte prima davvero, e c\'è il saltacavallo', 1]
 };

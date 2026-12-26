@@ -694,7 +694,7 @@ const ospite = (s, gioco, tardi) => {
     if (urnaSt && urnaSt.r > visto) return votoOspite();
     if (dopo) return dopo();
     qui = true;
-    T.view(T.screen(nome(), `<div class="who"><p class="lead">Sei nella stanza</p><p class="n codice">${s}</p><p>${ultimo ? 'Fatto! Ora si gioca tutti insieme' : tardi ? 'Stanno già giocando: entri dal prossimo giro' : 'Aspetta che si cominci'}</p></div><p class="nota" id="dentro-l">${chi()}</p>`,
+    T.view(T.screen(nome(), `<div class="who${ultimo ? '' : ' ferma'}"><p class="lead">Sei nella stanza</p><p class="n codice">${s}</p><p>${ultimo ? 'Fatto! Ora si gioca tutti insieme' : tardi ? 'Stanno già giocando: entri dal prossimo giro' : 'Aspetta che si cominci'}</p></div><p class="nota" id="dentro-l">${chi()}</p>`,
       ultimo ? '<button class="btn alt" id="rivedi">Rivedi il tuo segreto</button>' : '<button class="btn alt" id="esci">Esci dalla stanza</button>', false), el => {
       const b = el.querySelector('#rivedi'), e = el.querySelector('#esci');
       if (e) e.onclick = esciOspite;

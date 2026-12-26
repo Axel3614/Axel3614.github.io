@@ -1,28 +1,37 @@
 {
 // Il giro dei giochi (0.60.0; l'utente, 2026-12-25: «uno storico di tutti i giochi che io abbia mai giocato… per capire come provarli tutti»).
 // Ogni telefono segna da solo a cosa ha giocato, quando e con quale versione, e resta lì: giocati = { gioco: { n volte, t ultima, v versione } }.
-// Se dopo quella versione il gioco è cambiato (js/data/sistemati.js) torna tra quelli da riprovare.
+// Se dopo quella versione è stato corretto un difetto (js/data/sistemati.js, terzo posto) torna tra quelli da riprovare; se è arrivato solo
+// qualcosa in più resta tra i provati, con scritto cosa.
 const SECONDI = 45;   // meno di così è una sbirciata, non una partita
 // la prima volta: i giochi aperti prima d'ora si sanno solo dalle regole già viste (senza data né versione)
 if (!T.get('giocati')) T.set('giocati', Object.fromEntries(T.keys('visto:').map(k => [k.slice(6), { n: 0 }])));
+// chi entrava nella stanza di un altro fino alla 0.65 non era contato: dove si può, si vede dalle parole che gli sono rimaste
+if (!T.get('giro-stanze')) {
+  T.set('giro-stanze', 1); const l = T.get('giocati');
+  ['spia', 'proibita', 'propenso', 'questa'].forEach(id => { if (!l[id] && T.get('deck:' + id, []).length) l[id] = { n: 0 }; }); T.set('giocati', l);
+}
 const giochi = () => T.games.filter(g => !g.tool), giocati = () => T.get('giocati', {});
 const numero = v => String(v || 0).split('.').reduce((a, x) => a * 1000 + +x, 0);
-const come = g => { const x = giocati()[g.id], s = T.data.sistemati[g.id]; return !x ? 'mai' : s && numero(x.v) < numero(s[0]) ? 'riprova' : 'si'; };
+const come = g => { const x = giocati()[g.id], s = T.data.sistemati[g.id]; return !x ? 'mai' : s && s[2] && numero(x.v) < numero(s[0]) ? 'riprova' : 'si'; };
+const novita = g => { const x = giocati()[g.id], s = T.data.sistemati[g.id]; return x && s && !s[2] && numero(x.v) < numero(s[0]) ? s[1] : ''; };
 const segna = (id, volta) => { const l = giocati(), x = l[id] || { n: 0 }; T.set('giocati', { ...l, [id]: { n: x.n + (volta && Date.now() - (x.t || 0) > 6e5 ? 1 : 0), t: Date.now(), v: T.versione } }); };
 // si gioca davvero: non le impostazioni, non la stanza che si riempie
-const gioca = () => { const g = T.cur, a = document.getElementById('app'); return !!g && !g.tool && !a.hidden && !a.querySelector('#go,.set,.entrano'); };
+// chi è entrato in una stanza: il gioco è quello scelto da chi l'ha aperta
+const mio = () => { const v = T.rete.viva(); return v && !v.capo ? T.games.find(g => g.name === v.nome()) || null : T.cur; };
+const gioca = () => { const g = mio(), a = document.getElementById('app'); return !!g && !g.tool && !a.hidden && !a.querySelector('#go,.set,.entrano,.ferma'); };
 let qui = { g: null, s: 0 };
 setInterval(() => {
-  if (T.cur !== qui.g) qui = { g: T.cur, s: 0 };
-  if (gioca() && document.visibilityState === 'visible' && ++qui.s === SECONDI) segna(T.cur.id, true);
+  const g = mio(); if (g !== qui.g) qui = { g, s: 0 };
+  if (gioca() && document.visibilityState === 'visible' && ++qui.s === SECONDI) segna(g.id, true);
 }, 1000);
 
 const quando = t => new Date(t).toLocaleDateString('it', { day: 'numeric', month: 'long' });
 const ICONA = T.icon('<path d="M14 24h44v12H14zM14 46h30v12H14zM14 68h24v12H14z"/><path d="m50 68 13 13 25-31" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>');
 const TAV = { riprova: 'Da riprovare', mai: 'Mai provati', si: 'Provati' };
-const VUOTO = { riprova: 'Niente da riprovare. Qui arrivano i giochi che vengono <b>sistemati</b> dopo che li avete giocati.', mai: 'Li avete provati <b>tutti</b>!', si: 'Ancora nessuno: i giochi si segnano <b>da soli</b> quando ci giocate.' };
+const VUOTO = { riprova: 'Niente da riprovare. Qui arrivano i giochi dove si corregge un <b>difetto</b> dopo che li avete giocati.', mai: 'Li avete provati <b>tutti</b>!', si: 'Ancora nessuno: i giochi si segnano <b>da soli</b> quando ci giocate.' };
 const dividi = () => { const l = { riprova: [], mai: [], si: [] }; giochi().forEach(g => l[come(g)].push(g)); return l; };
-const sotto = (g, k) => { const x = giocati()[g.id]; return k === 'riprova' ? T.data.sistemati[g.id][1] : k === 'mai' ? g.meta : !x.t ? 'Aperto in passato' : `${x.n > 1 ? `${x.n} volte, l'ultima` : 'Giocato'} il ${quando(x.t)}`; };
+const sotto = (g, k) => { const x = giocati()[g.id]; return k === 'riprova' ? T.data.sistemati[g.id][1] : k === 'mai' ? g.meta : novita(g) ? `Novità: ${novita(g)}` : !x.t ? 'Aperto in passato' : `${x.n > 1 ? `${x.n} volte, l'ultima` : 'Giocato'} il ${quando(x.t)}`; };
 const pagina = (k, y = 0) => {
   const d = dividi(), tutti = giochi().length, fatti = tutti - d.mai.length, x = giocati(), n = T.players().length, va = g => n < 2 || (g.min || 1) <= n && n <= (g.max || 99);
   k = k || (d.riprova.length ? 'riprova' : 'mai');
