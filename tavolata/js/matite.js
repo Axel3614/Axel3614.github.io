@@ -16,8 +16,8 @@ const S = (d, c, o = {}) => pieno(d, c, o) + L(d, K, o.w || 4);
 const corpo = (d, c, o) => ({ k: `<path d="${d}" fill="${K}" stroke="${K}" stroke-width="${2 * O}"/>`, f: pieno(d, c, o) });
 const curva = p => p.length === 2 ? `M${p[0]}L${p[1]}` : p.length === 3 ? `M${p[0]}Q${p[1]} ${p[2]}` : `M${p[0]}C${p[1]} ${p[2]} ${p[3]}`;
 // `tra` in figura e bimbo: la cosa tenuta con tutte e due le mani
-const arto = (p, w, c, { solo, zoccolo = '#6b4f58', a, h = w * .62, tondo = .1, polso } = {}) => {
-  const d = curva(p), E = p[p.length - 1], Q = p[p.length - 2], g = a === undefined ? Math.atan2(E[1] - Q[1], E[0] - Q[0]) : a * Math.PI / 180, u = [Math.cos(g), Math.sin(g)], v = [-u[1], u[0]], q = (l, t) => `${(E[0] + u[0] * l + v[0] * t).toFixed(1)} ${(E[1] + u[1] * l + v[1] * t).toFixed(1)}`, H = h * (1 + tondo), z = `M${q(-1, w * .5)}L${q(-1, -w * .5)}L${q(h * (.86 - tondo * .5), -w * .66)}Q${q(H, -w * .66)} ${q(H, -w * .28)}L${q(H, w * .28)}Q${q(H, w * .66)} ${q(h * (.86 - tondo * .5), w * .66)}z`, r = polso && `M${q(-w * .45, w * .62)}L${q(-w * .45, -w * .62)}L${q(1, -w * .68)}L${q(1, w * .68)}z`;
+const arto = (p, w, c, { solo, zoccolo = '#6b4f58', a, h = w * .62, tondo = .1, polso, dita } = {}) => {
+  const d = curva(p), E = p[p.length - 1], Q = p[p.length - 2], g = a === undefined ? Math.atan2(E[1] - Q[1], E[0] - Q[0]) : a * Math.PI / 180, u = [Math.cos(g), Math.sin(g)], v = [-u[1], u[0]], q = (l, t) => `${(E[0] + u[0] * l + v[0] * t).toFixed(1)} ${(E[1] + u[1] * l + v[1] * t).toFixed(1)}`, H = h * (1 + tondo), zq = `M${q(-1, w * .5)}L${q(-1, -w * .5)}L${q(h * (.86 - tondo * .5), -w * .66)}Q${q(H, -w * .66)} ${q(H, -w * .28)}L${q(H, w * .28)}Q${q(H, w * .66)} ${q(h * (.86 - tondo * .5), w * .66)}z`, z = dita ? el(...q(w * .42, 0).split(' ').map(Number), w * .62) + el(...q(w * .3, w * .56 * dita).split(' ').map(Number), w * .3) : zq, r = polso && `M${q(-w * .45, w * .62)}L${q(-w * .45, -w * .62)}L${q(1, -w * .68)}L${q(1, w * .68)}z`;
   if (solo) return { k: `<path d="${z}" fill="${K}" stroke="${K}" stroke-width="${2 * O}"/>`, f: pieno(z, zoccolo, { dx: 3, dy: 1 }) };   // solo lo zoccolo, per metterlo davanti a quello che tiene
   return { k: L(d, K, w + 2 * O) + (zoccolo ? `<path d="${z}" fill="${K}" stroke="${K}" stroke-width="${2 * O}"/>` : '') + (r ? `<path d="${r}" fill="${K}" stroke="${K}" stroke-width="${2 * O + 2}"/>` : ''),
     f: L(d, scuro(c, .26), w) + `<g transform="translate(${(-w * .13).toFixed(1)} ${(-w * .1).toFixed(1)})">${L(d, c, w * .72)}</g>` + (zoccolo ? pieno(z, zoccolo, { dx: 3, dy: 1 }) + L(`M${q(-1, w * .5)}L${q(-1, -w * .5)}`, K, 2.6) : '') + (r ? F(r, polso) + `<path d="${r}" fill="none" stroke="${polso}" stroke-width="3"/>` + L(`M${q(-w * .52, w * .66)}L${q(-w * .52, -w * .66)}`, K, 2.6) : '') }; };
@@ -127,11 +127,11 @@ const guai = [], BR = 54;
 const piega = (A, B, l, lato, y) => { const dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy) || 1, h = Math.sqrt(Math.max(9, l * l - d * d)) * .6, a = [-dy / d * h, dx / d * h], v = lato * a[0] + y * a[1] >= 0 ? 1 : -1; return [A, [(A[0] + B[0]) / 2 + a[0] * v, (A[1] + B[1]) / 2 + a[1] * v], [B[0], B[1]]]; };
 // un braccio: spalla, mano [x, y, angolo dello zoccolo], ogg = ['mela', grandezza, giri, quanto oltre la punta] sta sullo zoccolo; se è una stringa è già al suo posto
 // torna [braccio, oggetto, zoccolo]: si disegnano in quest'ordine, così il braccio passa dietro alla cosa e lo zoccolo ci sta sopra
-const presa = (sp, m, lato, w, c, { ogg, polso, l = BR, zoccolo = '#6b4f58', davanti } = {}) => {
+const presa = (sp, m, lato, w, c, { ogg, polso, l = BR, zoccolo = '#6b4f58', davanti, dita } = {}) => {
   if (Math.hypot(m[0] - sp[0], m[1] - sp[1]) > l + 4) guai.push(`mano troppo lontana: ${m.slice(0, 2)} dalla spalla ${sp}`);
   const q = piega(sp, m, l, lato, .55), g = m[2] === undefined ? Math.atan2(q[2][1] - q[1][1], q[2][0] - q[1][0]) : m[2] * Math.PI / 180, u = w * .62, A = g * 180 / Math.PI;
   const og = Array.isArray(ogg) ? (([n, k = 1, r = 0, d = 0, ...z]) => G(m[0] + Math.cos(g) * (u + d), m[1] + Math.sin(g) * (u + d), r, k, typeof n === 'string' ? T.matite.COSE[n](...z) : n(...z)))(ogg) : ogg || '';
-  const ar = arto(q, w, c, { a: A, tondo: .3, polso, zoccolo }), zo = U(arto(q, w, c, { a: A, tondo: .3, zoccolo, solo: 1 })), t = .3, pt = [0, 1].map(i => (1 - t) ** 2 * sp[i] + 2 * t * (1 - t) * q[1][i] + t * t * m[i]);
+  const ar = arto(q, w, c, { a: A, tondo: .3, polso, zoccolo, dita }), zo = U(arto(q, w, c, { a: A, tondo: .3, zoccolo, solo: 1, dita })), t = .3, pt = [0, 1].map(i => (1 - t) ** 2 * sp[i] + 2 * t * (1 - t) * q[1][i] + t * t * m[i]);
   // il braccio è un pezzo solo col corpo (ar): davanti si ridisegna solo dal gomito in giù, così sulla spalla non resta nessuna cucitura
   return [davanti ? ritaglia(el(m[0], m[1], Math.max(24, Math.hypot(pt[0] - m[0], pt[1] - m[1]))), `<g opacity=".999">${U(ar)}</g>`) : '', og, og ? zo : '', ar, zo];
 };

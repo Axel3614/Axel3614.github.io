@@ -2789,12 +2789,40 @@ button.ca-muc[disabled]{opacity:1}
 /* le carte disegnate (T.fig): l'immagine riempie la carta, il colore del tipo resta attorno. In piccolo si vede il muso */
 .fig{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .cg.er i:has(>.fig){padding:0}
-.cg i>.fig,.av-p>.fig{position:absolute;inset:0}
-.cg.av:has(.fig)>b{background:var(--c)}
-.cg.av[style*="(--red)"]:has(.fig)>b,#sheet .cg.av[style*="(--red)"]:has(.fig)>b{color:#fff}
+.cg i>.fig,.er-p>.fig,.er-m>.fig{position:absolute;inset:0}
+.cg.er:has(i>.fig)>b{background:var(--c)}
+.cg.er[style*="(--red)"]:has(i>.fig)>b,#sheet .cg.er[style*="(--red)"]:has(i>.fig)>b{color:#fff}
 /* toccata una carta, il riquadro sotto si alza: la carta resta sopra (i tasti in basso stanno davanti alla pagina) */
 .av-mia button,.er-mano button{scroll-margin:14px 0 285px}
-.av-p>.fig{border-radius:10px}
+.er-p>.fig{border-radius:10px}
+/* Eroi: il disegno riempie, numeri e scritte stanno sopra in un'etichetta */
+.er-ic .fig,.er-tr .fig{display:inline-block;width:1.4em;height:1.4em;border-radius:.35em;vertical-align:-.35em}
+.er-tr .fig{width:28px;height:28px;border-radius:8px;margin-left:3px}
+.er-k .er-ic{display:grid;gap:3px;justify-items:end}
+.er-k .fig{width:25px;height:25px;border-radius:7px;box-shadow:0 0 0 2px var(--wine)}
+.er-k:has(.fig){right:4px;top:4px;width:auto}
+.er-o:has(.fig){width:36px;height:36px;border-radius:9px;overflow:hidden}
+.er-p:not(.av-p):has(>.fig){min-height:64px}
+.er-p:not(.av-p)>.fig~b{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);padding:3px 5px;border-radius:7px;background:var(--wine);color:#fff;white-space:nowrap}
+.er-p>.fig~b:empty{display:none}
+.er-p i:has(.fig){width:28px;height:28px;overflow:hidden}
+.er-p i .fig{border-radius:8px}
+.er-m:has(>.fig){display:block;height:98px;padding:0}
+.er-m>.fig{border-radius:13px;object-position:50% 20%}
+.er-m>.fig~:is(b,i){position:absolute;border-radius:9px;background:var(--wine);color:#fff}
+.er-m>.fig~b{left:3px;top:3px;padding:4px 7px}
+.er-m>.fig~i{left:50%;bottom:3px;transform:translateX(-50%);padding:4px 8px}
+.er-m>.fig~s{left:auto;right:-5px;display:flex;align-items:center;gap:2px}
+.er-m s .fig{width:20px;height:20px;border-radius:6px}
+.er-tr small{font:800 .8em/1 var(--f2)}
+.er-m .er-ic:has(.fig){font-size:15px}
+.er-m u:has(.fig){letter-spacing:0;margin-right:0}
+.er-cl:not(.av-cl) i:has(.fig){height:32px;overflow:hidden}
+.er-cl:not(.av-cl) .fig{width:auto;height:32px;aspect-ratio:1}
+.er-capi button:has(.fig){grid-template-columns:76px minmax(0,1fr)}
+.er-capi .fig{height:76px;border-radius:12px}
+.er-per .fig{flex:none;width:66px;height:66px;border-radius:14px}
+.er-qcl .fig{width:42px;height:42px;border-radius:10px}
 .av-p.cosa>.fig{border-radius:99px}
 .av-p.dorme>.fig{filter:grayscale(1) brightness(.75)}
 .av-p.zebra>.fig{filter:grayscale(1) brightness(1.15)}

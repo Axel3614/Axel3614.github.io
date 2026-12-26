@@ -264,9 +264,9 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '🫏 <b>Asini volanti: disegnate tutte le carte</b>, anche quelle delle espansioni. Tocca una carta e la vedi grande, con scritto cosa fa.',
-  '🖥️ <b>Dal PC</b>: il tasto grande non finisce più sotto lo schermo.',
-  '🗣️ <b>Parole per tutti</b>: in Impostore, Falsario, Mimo e gli altri niente più categorie da appassionati. Solo cose che conoscono tutti, dai nipoti agli zii.'
+  '🦸 <b>Eroi della domenica: disegnate tutte le carte</b>, anche quelle delle espansioni: eroi, capi, mostri, bandiere e regali di Natale.',
+  '🖥️ <b>Eroi della domenica dal PC</b>: mostri, squadre e carte in mano si vedono tutti insieme, senza scorrere.',
+  '🫏 <b>Asini volanti</b>: anche lì tutte le carte sono disegnate. Tocca una carta e la vedi grande.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
 const NUOVI = ['asini', 'eroi', 'asta', 'maresciallo', 'affari', 'punta', 'ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];

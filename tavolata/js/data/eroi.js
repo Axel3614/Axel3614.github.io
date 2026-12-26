@@ -83,7 +83,7 @@ T.data.eroi = {
     medaglia: [2, 'Medaglia di cartone', '🏅', '<b>+2</b> quando tiri per l\'effetto di questo eroe.'],
     gettone: [2, 'Gettone del carrello', '🛒', 'Se il suo tiro <b>non riesce</b>, peschi una carta.'],
     scarpe: [2, 'Scarpe strette', '👞', '<b>−2</b> quando si tira per l\'effetto di questo eroe.', 1],
-    febbre: [1, 'Raffreddore', '🤧', 'L\'effetto di questo eroe <b>non si può usare</b>.', 1],
+    febbre: [1, 'Raffred­dore', '🤧', 'L\'effetto di questo eroe <b>non si può usare</b>.', 1],
     multa: [1, 'La multa', '🧾', 'Quando il suo tiro <b>riesce</b>, si scarta una carta.', 1]
   },
   // le spinte: copie, valori
