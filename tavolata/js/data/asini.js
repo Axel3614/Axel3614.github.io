@@ -16,7 +16,7 @@ T.data.asini = {
     guardiano: ['Asino guardiano', '🛡️', 1, 'Se cacciano un tuo asino, puoi mandare via <b>lui al posto suo</b>.', []],
     mangiatutto: ['Asino mangia\u00ADtutto', '🍽️', 1, 'Quando arriva, puoi rompere <b>una comodità</b> di un altro, o togliere <b>un tuo guaio</b>.', [['spacca', 0]]],
     elegante: ['Mulo elegante', '🎩', 1, 'Quando arriva, puoi cercare nel mazzo <b>una comodità</b>.', [['cerca', 'comodo']], { s: 1 }],
-    nero: ['Asino di mezzanotte', '🌙', 1, 'Quando arriva, puoi mandare via <b>un tuo asino</b>: al posto suo ne arriva uno <b>dagli scarti</b>.', [['nero']]],
+    nero: ['Asino di mezza\u00ADnotte', '🌙', 1, 'Quando arriva, puoi mandare via <b>un tuo asino</b>: al posto suo ne arriva uno <b>dagli scarti</b>.', [['nero']]],
     uragano: ['Asino uragano', '🌪️', 1, 'Quando arriva, <b>tutti</b> mandano via un loro asino. Anche tu.', [['tuttiVia']]],
     asinone: ['Asinone', '🍔', 1, 'Vale <b>due asini</b>. Finché ce l\'hai non puoi dire <b>Ih‑oh!</b>', []],
     ingordo: ['Ingordo volante', '🍗', 1, 'Quando arriva, <b>peschi una carta</b>. Se lo mandano via, <b>ti torna in mano</b>.', [['pesca', 1]], { r: 1 }],

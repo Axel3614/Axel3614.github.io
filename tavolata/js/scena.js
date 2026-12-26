@@ -101,6 +101,8 @@ const tempi = st => {
 };
 // chi ha due carte e non dice «Ultima!»: lo si può beccare finché il prossimo non gioca (Ultima!, Ultime due!, Quasi zero)
 T.scena.zitti = (st, j, x, ms, amico) => st.zitto === null || ms < 1400 ? [] : st.nomi.flatMap((_, k) => k !== j && (x !== 'beccato' || k === st.zitto || k === amico) ? [k] : []);
+// i tasti spenti da un tocco: tornano accesi quando la mossa è passata senza cambiare lo schermo, o non è valsa (se no la partita resta ferma lì)
+const riaccendi = () => app.querySelectorAll('[data-fermo]').forEach(b => { b.disabled = false; b.removeAttribute('data-fermo'); });
 const disegna = (g, st, j, capo, manda, sopra) => {
   const nuovo = !ora || ora.g !== g || ora.era.r !== st.r || ora.era.n !== st.n, prima = ora, qui = g.qui ? g.qui(st, j) : st;
   // le carte coperte: a chi entra arrivano da sole in st.mio, chi apre le prende dal suo stato
@@ -111,7 +113,7 @@ const disegna = (g, st, j, capo, manda, sopra) => {
   vedi(g, st, j); tempi(st);
   if (prima && prima.html === html && prima.j === j && app.querySelector('#scena')) {
     app.querySelectorAll('[data-vivo]').forEach((x, k) => { if (prima.vivi[k] !== vivi[k]) x.innerHTML = vivi[k]; });
-    app.querySelectorAll('[data-fermo]').forEach(b => { b.disabled = false; b.removeAttribute('data-fermo'); });
+    riaccendi();
     if (nuovo && g.effetto) g.effetto(app, st, j);
     return;
   }
@@ -166,7 +168,7 @@ T.scena.solo = (g, st) => {
     if (x === 'set') return g.start();
     st.suono = st.viste = null;
     const c = g.mossa(st, j, x, true);
-    if (c) { if (c !== 'resta') st.k++; mostra(); }
+    if (c) { if (c !== 'resta') st.k++; mostra(); } else riaccendi();
   };
   mostra();
 };
@@ -220,7 +222,7 @@ const palco = (g, st, ids, stanza) => {
     st.suono = st.viste = null;
     const c = g.mossa(st, j, x, j === mio);
     if (c && c !== 'resta') st.k++;
-    if (c || j !== mio) mostra();   // un tocco che non vale: chi l'ha fatto rivede com'è
+    if (c || j !== mio) mostra(); else riaccendi();   // un tocco che non vale: chi l'ha fatto rivede com'è
     return c;
   };
   // un tocco vero, coi suoi millesimi (vedi «chi tocca prima»)
@@ -293,7 +295,7 @@ const platea = (g, d, stanza) => {
     if (chi === -1) return;
     // finché chi apre non risponde i tasti stanno fermi; se dorme, si riaccendono e si dice perché
     app.querySelectorAll('[data-x]:not(:disabled)').forEach(b => { b.disabled = true; b.dataset.fermo = 1; });
-    const sveglia = perche => { app.querySelectorAll('[data-fermo]').forEach(b => { b.disabled = false; b.removeAttribute('data-fermo'); }); if (perche) T.avviso(perche); };
+    const sveglia = perche => { riaccendi(); if (perche) T.avviso(perche); };
     clearTimeout(attesa);
     attesa = setTimeout(() => sveglia(app.querySelector('[data-fermo]') && 'Aspetto il telefono di chi ha aperto la stanza'), 6000);
     volo = true; clearTimeout(risposta);

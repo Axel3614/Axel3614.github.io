@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.64.0';
+T.versione = '0.65.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -434,6 +434,7 @@ T.sheet = (html, label, mount) => {
   const c = sheet.querySelector('[data-close]');
   if (c) c.focus({ preventScroll: true });
 };
+sheet.addEventListener('click', e => { if (chiudo) e.stopImmediatePropagation(); }, true);   // si sta chiudendo: il secondo di due tocchi veloci non vale
 T.closeSheet = () => {
   if (sheet.hidden || chiudo) return;
   if (history.state && history.state.tavolata === 'foglio') { chiudo = true; history.back(); }

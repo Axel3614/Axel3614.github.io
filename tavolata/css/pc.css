@@ -131,6 +131,7 @@ body{font-size:18px}
 .duecol.tabella :is(.pu-in,.pu-letto) small{font-size:24px}
 .duecol.tabella .pu-in .pu-p{width:46px;height:46px;font-size:26px}
 .duecol.tabella .pu-mano{grid-template-columns:repeat(4,minmax(0,1fr))}
+.duecol.tabella .pu-mano .cg{aspect-ratio:1/1}
 .duecol.tabella .pu-gira{min-height:46px;padding:4px 18px;font-size:20px}
 .duecol.tabella .pu-c>b{font-size:40px}
 .duecol.tabella .pu-c.nonna svg{width:min(80%,96px);height:auto}
@@ -180,7 +181,12 @@ body{font-size:18px}
 .duecol.tabella>.stage:has(>.er-tana)>.er-tana{grid-column:1;grid-row:2;gap:14px}
 .duecol.tabella>.stage:has(>.er-tana)>.er-mia{grid-column:1;grid-row:3;grid-template-columns:repeat(auto-fill,82px);gap:10px}
 .duecol.tabella>.stage:has(>.er-tana)>.er-tav{grid-row:4/-1}
-.duecol.tabella>.stage:has(>.er-tana)>:is(.tv-turno,.af-log){align-self:start}
+/* Asini volanti: anche la propria stalla sta a sinistra, sopra quelle degli altri: a destra resta posto per le carte e i tasti */
+.duecol.tabella>.stage>.av-mia{grid-column:1;grid-row:2/4;grid-template-columns:repeat(auto-fill,68px);gap:10px}
+.duecol.tabella .av-mia :is(.er-p,.av-vuoto){min-height:68px}
+.duecol.tabella>.stage:has(>.av-mia)>.er-tav{grid-row:4/-1}
+.duecol.tabella .er-tav:has(>:nth-child(5) .av-cl){grid-template-columns:1fr 1fr}
+.duecol.tabella>.stage:has(>.er-tana,>.av-mia)>:is(.tv-turno,.af-log){align-self:start}
 .duecol.tabella .er-mano{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px 7px}
 .duecol.tabella .er-mano .cg.er>b{padding-inline:0;font-size:12px;letter-spacing:-.5px}
 .duecol.tabella .er-tav:has(>:nth-child(5)) .er-g{padding-block:8px 10px;gap:8px 18px}

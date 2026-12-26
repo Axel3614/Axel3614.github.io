@@ -2759,6 +2759,8 @@ button.ca-muc[disabled]{opacity:1}
 .av-cl i{flex:1 1 0;font-size:17px}
 .av-cl.zebra i.si{opacity:.55}
 .av-muso{display:block;width:1em;height:1em;overflow:visible}
+.av-oca{position:absolute;left:2px;top:2px;display:grid;place-items:center;width:26px;height:26px;border-radius:99px;background:#fff8ef;box-shadow:0 0 0 2px var(--wine);font-size:17px;line-height:1}
+.cg.av[data-num]:not([data-num=""])::after{content:attr(data-num);position:absolute;right:3px;top:3px;display:grid;place-items:center;width:32px;height:32px;border-radius:99px;background:var(--lemon);color:var(--wine);box-shadow:0 0 0 3px var(--wine);font:800 19px/1 var(--f2)}
 .av-str{display:none}
 .zebra .av-str{display:block}
 .av-vet{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-bottom:10px;padding:8px 10px;border-radius:15px;background:var(--bg2);color:inherit;font:700 16px/1 var(--f2)}

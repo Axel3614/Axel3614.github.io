@@ -264,9 +264,8 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '🍝 <b>Guerra di polpette</b>, un tema solo per tutta la famiglia: ora ci sono <b>Ladri di polpette</b>, <b>Pirati nel sugo</b> e <b>Duello di polpette</b>. Le regole sono le stesse.',
-  '🥕 <b>Asini volanti</b>, gioco nuovo da 2 a 8: riempi la stalla di asini e rovina quella degli altri.',
-  '📢 Uno gioca una carta e non ti va? Gridi <b>Ih‑oh!</b> e gliela fermi.'
+  '🥕 <b>Asini volanti</b> ha cinque mazzi in più: <b>Il palio</b>, <b>Arrivano le oche</b>, <b>Coccole e finimondo</b>, <b>In gita</b> e <b>Natale nella stalla</b>. Li accendi in «Come si gioca?».',
+  '👆 Due tocchi troppo veloci non bloccano più la partita, in nessun gioco.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
 const NUOVI = ['asini', 'eroi', 'asta', 'maresciallo', 'affari', 'punta', 'ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];
