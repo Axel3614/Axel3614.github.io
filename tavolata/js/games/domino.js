@@ -12,7 +12,7 @@ const due = t => t.split('-').map(Number), somma = m => m.reduce((s, t) => s + d
 const chi = (st, k) => `*${st.nomi[k]}*`, lato = (st, k) => st.coppie ? k % 2 : k;
 
 const g = {
-  id: 'domino', min: 2, max: 8, squadre: 4, name: 'Domino', color: 'sky', meta: 'Da 2 a 8 · attacca i numeri uguali, finisci per primo',
+  id: 'domino', aiuti: 'Le tessere che vanno brillano', min: 2, max: 8, squadre: 4, name: 'Domino', color: 'sky', meta: 'Da 2 a 8 · attacca i numeri uguali, finisci per primo',
   icon: T.icon('<path d="M12 28h34v44H12a7 7 0 0 1-7-7V35a7 7 0 0 1 7-7zm42 0h34a7 7 0 0 1 7 7v30a7 7 0 0 1-7 7H54z"/><g fill="var(--c)"><circle cx="17" cy="40" r="5"/><circle cx="26" cy="50" r="5"/><circle cx="35" cy="60" r="5"/><circle cx="64" cy="40" r="5"/><circle cx="84" cy="40" r="5"/><circle cx="64" cy="60" r="5"/><circle cx="84" cy="60" r="5"/><circle cx="74" cy="50" r="5"/></g>'),
   rules: '<ol><li>Attacca una tessera a un <b>capo</b> della fila: i due numeri vicini devono essere <b>uguali</b>.</li><li>Non puoi? <b>Peschi</b> finché ne trovi una buona. Se non ce ne sono più, passi.</li><li>Chi finisce le tessere vince la mano e prende i <b>punti rimasti in mano agli altri</b>.</li><li>Nessuno può più giocare? Vince chi ha <b>meno punti</b> in mano.</li></ol><p>Comincia chi ha il doppio più alto: lo mette giù l\'app.</p>',
   cosa: 'tengono le tessere sul loro'

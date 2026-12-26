@@ -7,7 +7,7 @@
 const U = T.games.find(x => x.id === 'ultima'), { regole, sorprese } = T.ut, { SORPRESE } = T.data.ultima, { turno, gente } = T.tavolo;
 const nome = (st, q) => T.esc(st.nomi[q]), nomi = (st, l) => T.elenco(l.map(q => `<b>${nome(st, q)}</b>`));
 const g = {
-  id: 'torneo', min: 6, max: 20, name: 'Il torneo', color: 'lemon', meta: 'Da 6 a 20 · due regole a sorpresa a ogni prova, poi la finale',
+  id: 'torneo', aiuti: 'Le carte che vanno brillano', min: 6, max: 20, name: 'Il torneo', color: 'lemon', meta: 'Da 6 a 20 · due regole a sorpresa a ogni prova, poi la finale',
   icon: T.icon('<path d="M28 14h44v10h16c2 20-6 32-22 35a20 20 0 0 1-10 7v10h16v12H28V76h16V66a20 20 0 0 1-10-7C18 56 10 44 12 24h16zm-6 20c0 7 3 12 8 14l-2-14zm56 0h-6l-2 14c5-2 8-7 8-14z" fill-rule="evenodd"/>'),
   get rules() {
     const v = T.scena.vista(), st = v && v.g === g && v.st;

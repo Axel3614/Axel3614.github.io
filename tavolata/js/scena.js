@@ -101,6 +101,11 @@ const tempi = st => {
 };
 // chi ha due carte e non dice «Ultima!»: lo si può beccare finché il prossimo non gioca (Ultima!, Ultime due!, Quasi zero)
 T.scena.zitti = (st, j, x, ms, amico) => st.zitto === null || ms < 1400 ? [] : st.nomi.flatMap((_, k) => k !== j && (x !== 'beccato' || k === st.zitto || k === amico) ? [k] : []);
+// «Ultima!» e «Non l'ha detto!»: i due tasti ci sono sempre, uguali per tutti, e nessuno ti avvisa (l'utente, 2026-12-26: «c'è il bottone
+// rosso che ti dice di premere, è impossibile che la gente se lo scordi»). A vuoto si paga, tranne quando si è solo arrivati un attimo dopo (st.ut)
+T.scena.voci = (j, copri, testo = 'Ultima!') => `<div class="voci">${j === null && copri ? '' : `<button class="btn alt" id="ult" data-x="ultima">${testo}</button>`}${j === null && !copri ? '' : `<button class="btn alt" id="bec" data-x="beccato">${copri ? `Non ha detto «${testo}»` : 'Non l\'ha detto!'}</button>`}</div>`;
+T.scena.scade = (st, k) => { if (st.zitto !== null && st.zitto !== k) { st.zitto = null; st.ut = Date.now(); } };   // il prossimo ha giocato: non lo si becca più
+T.scena.aVuoto = (st, fasi) => fasi.includes(st.fase) && Date.now() - (st.ut || 0) > 3000;
 // i tasti spenti da un tocco: tornano accesi quando la mossa è passata senza cambiare lo schermo, o non è valsa (se no la partita resta ferma lì)
 const riaccendi = () => app.querySelectorAll('[data-fermo]').forEach(b => { b.disabled = false; b.removeAttribute('data-fermo'); });
 const disegna = (g, st, j, capo, manda, sopra) => {

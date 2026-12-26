@@ -44,7 +44,7 @@ const T_ = T.tavolo = {
   vinta: (st, sotto = '', capo, detto = st.vince.length > 1 ? 'Vincono' : 'Vince') => [`<div class="who corto"><p class="lead">${detto}</p><p class="n">${T.elenco(st.vince.map(k => T.esc(st.nomi[k])))}</p></div>${sotto}${st.vinte.reduce((a, b) => a + b) > st.vince.length ? `<p class="nota">Partite vinte: ${st.nomi.map((x, k) => `${T.esc(x)} <b>${st.vinte[k]}</b>`).join(', ')}</p>` : ''}`, T.fineTasti(capo), el => { el.querySelector('.stage').classList.add('alto'); }],
   finita: (st, l) => { Object.assign(st, { fase: 'fine', finita: true, vince: l, suono: 'vince', tocca: undefined }); l.forEach(k => { st.vinte[k]++; }); return true; },
   // una mano di carte vere (napoletane, francesi): brillano quelle che si possono giocare. o: svg, nome, classe, puo(carta), tua
-  mano: (m, o) => `<div class="cm-mano${m.length > 10 ? ' tante' : m.length > 6 && o.apri ? ' ventaglio' : m.length < 4 ? ' poche' : m.length === 6 ? ' sei' : ''}" style="--q:${m.length}">${m.map(c => `<button class="oc ${o.classe || ''}${o.tua ? o.puo(c) ? ' si' : ' no-si' : ''}${o.extra ? o.extra(c) : ''}" data-c="${c}" aria-label="${o.nome(c)}" aria-pressed="false">${o.svg(c)}</button>`).join('')}</div>`,
+  mano: (m, o) => `<div class="cm-mano${m.length > 10 ? ' tante' : m.length > 6 && o.apri ? ' ventaglio' : m.length < 4 ? ' poche' : m.length === 6 ? ' sei' : ''}${o.tua && !T.opz.aiuti ? ' cieca' : ''}" style="--q:${m.length}">${m.map(c => `<button class="oc ${o.classe || ''}${o.tua ? o.puo(c) ? ' si' : ' no-si' : ''}${o.extra ? o.extra(c) : ''}" data-c="${c}" aria-label="${o.nome(c)}" aria-pressed="false">${o.svg(c)}</button>`).join('')}</div>`,
   // si tocca una carta che brilla e si alza; ritoccata, o col tasto grande, si gioca. testo(carta): cosa dice il tasto
   gioca: (el, tocca, testo) => {
     const l = [...el.querySelectorAll('.cm-mano .si')], ok = el.querySelector('#ok');
@@ -55,6 +55,8 @@ const T_ = T.tavolo = {
       su = b; l.forEach(y => { y.setAttribute('aria-pressed', y === b); y.classList.toggle('sel', y === b); });
       ok.disabled = false; ok.textContent = testo(b.dataset.c); T.tone(520, .05);
     });
+    // senza aiuti non si sa prima quali vanno: lo dice il tasto
+    el.querySelectorAll('.cm-mano.cieca .no-si').forEach(b => b.onclick = () => { su = null; l.forEach(y => { y.setAttribute('aria-pressed', false); y.classList.remove('sel'); }); ok.disabled = true; ok.textContent = 'Questa non va'; T.tone(170, .1); });
     ok.onclick = manda;
   },
   // la stessa cosa quando una carta si può giocare in più modi: modi(c) l'elenco, di(c, modo) cosa dice il tasto

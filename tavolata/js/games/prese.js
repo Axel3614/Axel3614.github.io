@@ -40,7 +40,7 @@ const accusi = m => [
   ...'dcsb'.split('').flatMap(s => ['A', '2', '3'].every(v => m.includes(v + s)) ? [['n' + s, 3, `napoletana di ${semi[s]}`]] : [])
 ];
 const tr = {
-  id: 'tressette', min: 2, max: 8, squadre: 4, name: 'Tressette', color: 'mint', meta: 'Da 2 a 8 · rispondi al seme, il tre è il più forte',
+  id: 'tressette', aiuti: 'Le carte che puoi giocare brillano', min: 2, max: 8, squadre: 4, name: 'Tressette', color: 'mint', meta: 'Da 2 a 8 · rispondi al seme, il tre è il più forte',
   icon: T.icon('<rect x="8" y="22" width="40" height="62" rx="7" transform="rotate(-14 28 53)" opacity=".45"/><rect x="30" y="16" width="40" height="62" rx="7" opacity=".7"/><rect x="54" y="22" width="40" height="62" rx="7" transform="rotate(14 74 53)"/>'),
   rules: '<ol><li>Uno gioca una carta. Gli altri devono rispondere con lo <b>stesso seme</b>, se ce l\'hanno.</li><li>Prende la più forte di quel seme: <b>3</b>, poi <b>2</b>, <b>asso</b>, re, cavallo, fante, 7, 6, 5, 4.</li><li>L\'<b>asso</b> vale 1 punto. Ogni <b>tre</b> carte tra 3, 2 e figure, un altro punto. L\'ultima presa ne vale 1.</li><li>In 4 si gioca a <b>coppie</b>: il 1° col 3°. In più di 4 si gioca <b>a perdere</b>: vince chi ha meno punti.</li></ol><p><b>Accusi</b>: tre assi, tre due o tre tre valgono 3 punti (quattro, 4). Anche asso, due e tre dello stesso seme. Li conta l\'app.</p><p>In coppia, quando apri la presa, puoi dire solo <b>busso</b> (gioca la tua più alta), <b>striscio</b> (ne ho altre) o <b>volo</b> (era l\'ultima).</p>',
   cosa: 'tengono le carte sul loro'

@@ -2970,3 +2970,75 @@ button.ca-muc[disabled]{opacity:1}
 .res.tv-gente.tanti li{padding:2px 2px 2px 5px}
 .res.tv-gente.tanti span{letter-spacing:-.3px}
 .res.tv-gente.tanti b.tv-q{min-width:18px;margin-left:1px;padding:0 2px}
+
+/* L'isola dei guai (0.76.0) */
+.is-guaio{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;padding:6px 12px 6px 6px;border-radius:18px;background:var(--bg2);box-shadow:inset 0 0 0 3px var(--c)}
+.is-guaio i{display:block;border-radius:13px;overflow:hidden;background:var(--c)}
+.is-guaio .fig{display:block;width:100%}
+.is-guaio small{display:block;font:800 16px/1.1 var(--f2);color:var(--c)}
+.is-guaio b{font:700 21px/1.1 var(--f1)}
+.is-guaio p{margin:2px 0 0;font:700 16.5px/1.15 var(--f2)}
+.is-guaio p b{font:inherit;color:var(--lemon)}
+.is-gente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}
+.is-gente button{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr) auto;grid-template-rows:22px 24px;column-gap:8px;align-items:center;width:100%;height:58px;padding:4px 10px 8px 5px;border:0;border-radius:14px;background:linear-gradient(var(--lemon),var(--lemon)) 0 100%/var(--p) 5px no-repeat,var(--bg2);color:var(--ink);text-align:left;overflow:hidden}
+.is-gente .y{box-shadow:inset 0 0 0 2px var(--lemon)}
+.is-gente .x{opacity:.55}
+.is-chi{position:relative;grid-row:1/3;width:42px;height:42px}
+.is-chi .fig{display:block;width:100%;border-radius:10px}
+.is-chi s{position:absolute;right:-5px;bottom:-3px;padding:2px 4px;border-radius:8px;background:var(--mint);color:var(--wine);font:800 15px/1 var(--f2);text-decoration:none}
+.is-chi s.giu{background:var(--red);color:#fff}
+.is-gente span{overflow:hidden;font:800 17px/1.2 var(--f2);white-space:nowrap}
+.is-gente b{font:700 21px/1 var(--f1)}
+.is-gente em{grid-column:2/4;display:flex;gap:3px;height:23px;font:800 16px/1.3 var(--f2)}
+.is-gente em i{width:23px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 2px var(--c)}
+.is-gente em i+i{margin-left:2px}
+.is-gente em .fig{display:block;width:100%}
+.is-mano{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 8px}
+.cg.is{aspect-ratio:5/5.7}
+.cg.is i{padding:0}
+.cg.is .fig{width:100%;height:100%;object-fit:cover}
+.is-v{position:absolute;z-index:1;left:4px;top:4px;min-width:34px;padding:3px 6px 4px;border-radius:12px;background:var(--wine);color:#fff;font:700 25px/1 var(--f1);text-decoration:none}
+.is-tav{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
+.is-tav button{display:grid;justify-items:center;align-content:start;gap:3px;min-width:0;padding:0 0 6px;border:0;border-radius:14px;background:var(--bg2);color:var(--ink);overflow:hidden}
+.is-tav .cg{border-width:2px;border-radius:14px 14px 6px 6px;aspect-ratio:1}
+.is-tav .cg>b{display:none}
+.is-tav .cg.is{grid-template-rows:1fr}
+.is-tav span{max-width:100%;padding:0 5px;overflow:hidden;font:800 16px/1.15 var(--f2);white-space:nowrap}
+.is-tav button>b{font:700 27px/1 var(--f1)}
+.is-tav .su{background:var(--lemon);color:var(--wine)}
+.is-tav .giu{background:var(--red);color:#fff}
+.is-tav:not([style*="--n:4"]) .cg{max-width:92px}
+.is-nomi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.is-nomi .btn{min-height:52px;overflow:hidden}
+.is-una .cg{width:112px}
+#sheet .is-mano{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* inquadrare il QR di una stanza (0.76.0) */
+#inquadra{display:flex;width:100%;min-height:64px;font-size:22px;margin-bottom:4px;align-items:center;justify-content:center;gap:12px;background:var(--lemon);color:var(--wine)}
+#inquadra svg{width:34px;height:34px;fill:currentColor}
+.mira{position:relative;width:min(100%,52vh);aspect-ratio:1;margin:0 auto 12px;border-radius:22px;overflow:hidden;background:#000}
+.mira video{display:block;width:100%;height:100%;object-fit:cover}
+.mira::after{content:"";position:absolute;inset:14%;border:5px solid var(--lemon);border-radius:20px;box-shadow:0 0 0 99px rgb(0 0 0/.35)}
+
+/* gli aiuti (0.76.0): spenti, le carte giuste non brillano e non si vede chi è rimasto con una carta */
+html:not(.aiuti) :is(.cieca .ut.si:not([aria-pressed=true]),.cieca .si:not(.sel),.cieca .fioca:not(.sel),.qz-mie .ut.coppia:not([aria-pressed=true]),.una){box-shadow:none}
+html:not(.aiuti) .cieca:not(.ferma) .ut.no{filter:none}
+html:not(.aiuti) .cieca .no-si,html:not(.aiuti) .otto-mano .oc[aria-disabled]{opacity:1}
+.voci{display:flex;gap:10px}
+.voci .btn{flex:1;min-width:0;padding-inline:6px;font-size:19px;line-height:1.1}
+@media (max-height:740px){
+  .voci .btn{min-height:46px;padding-block:5px;font-size:18px}
+  .actions:has(.voci){gap:7px}
+  .actions:has(.voci) .btn.big{min-height:54px;padding-block:8px;font-size:21px}
+  .actions:has(.voci) .tv-spiega:not(:has(>.fig)){min-height:54px}
+  .stage:has(~.actions .voci) .ut-mano.poche .ut{--w:min(16.2vw,58px)}
+}
+@media (max-height:680px){
+  .actions:has(.voci):has(>.btn.big){grid-template-columns:1.1fr 2fr}
+  .actions:has(.voci):has(>.btn.big)>:not(.btn.big,.voci){grid-column:1/-1}
+  .actions:has(.voci)>.btn.big{font-size:18px;padding-inline:6px}
+  .actions:has(.voci) .tv-spiega:not(:has(>.fig)){min-height:46px}
+  .actions:has(.voci):has(>.btn.big) .voci{gap:7px}
+  .actions:has(.voci):has(>.btn.big) .voci .btn{font-size:17px}
+  .stage:has(~.actions .voci) .ut-mano.poche .ut{--w:min(15vw,52px)}
+}

@@ -24,7 +24,7 @@ const ordine = k => (val(k) === '8' ? 100 : 'pcfq'.indexOf(sem(k)) * 20) + VAL.i
 const speciale = k => ['2', 'A', 'J'].includes(val(k));
 
 const g = {
-  id: 'otto', min: 2, max: 8, telefoni: true, name: 'Otto matto', color: 'sky', meta: 'Da 2 a 8 · carte coperte, l\'8 cambia seme',
+  id: 'otto', aiuti: 'Quelle che non vanno si spengono', min: 2, max: 8, telefoni: true, name: 'Otto matto', color: 'sky', meta: 'Da 2 a 8 · carte coperte, l\'8 cambia seme',
   icon: T.icon('<path fill-rule="evenodd" d="M28 6h44a11 11 0 0 1 11 11v66a11 11 0 0 1-11 11H28a11 11 0 0 1-11-11V17A11 11 0 0 1 28 6zM37 34a13 13 0 1 0 26 0a13 13 0 1 0-26 0zM44 34a6 6 0 1 0 12 0a6 6 0 1 0-12 0zM35 64a15 15 0 1 0 30 0a15 15 0 1 0-30 0zM43 64a7 7 0 1 0 14 0a7 7 0 1 0-14 0z"/>'),
   rules: '<ol><li>Sulla carta in mezzo rispondi con lo <b>stesso seme</b> o lo <b>stesso numero</b>.</li><li>L\'<b>8 è matto</b>: va su tutto e scegli tu il seme.</li><li>Nessuna va bene? <b>Pesca</b>: se la carta pescata va bene la giochi, se no passi.</li><li>Vince chi resta <b>senza carte</b>. Con le carte speciali il <b>2</b> fa pescare due (si risponde con un altro 2), l\'<b>asso</b> fa saltare il turno, il <b>fante</b> cambia giro.</li></ol><p>Con un telefono solo le tue carte si vedono quando c\'è il tuo nome.</p>'
 };
@@ -200,22 +200,23 @@ const turno = (s, j, mossa) => {
   const tel = T.rete.tel(s), mio = j === s.tocca && s.fase !== 'seme';
   const m = s.mani[j].slice().sort((a, b) => ordine(a) - ordine(b));
   const ok = mio ? m.filter(k => buona(s, k)) : [];
-  let sel = s.pescata && buona(s, s.pescata) ? s.pescata : null;
+  const boh = ok.length || !T.opz.aiuti;   // senza aiuti non si dice se qualcosa va
+  let sel = T.opz.aiuti && s.pescata && buona(s, s.pescata) ? s.pescata : null;
   const c = cima(s);
   const nota = () => {
     if (s.nota) return T.frase(s.nota, s.nomi, pezzo);
-    if (s.pesca) return ok.length ? `Rispondi con un <b>2</b> o pesca <b>${s.pesca}</b> carte` : `Niente 2: devi pescare <b>${s.pesca}</b> carte`;
-    if (s.pescata) return ok.length ? `Hai pescato ${kk(s.pescata)}: giocala o tienila` : `Hai pescato ${kk(s.pescata)}: non va bene, passa`;
-    if (!ok.length) return puoPescare(s) ? 'Nessuna carta va bene: <b>pesca</b>' : 'Nessuna carta va bene e il mazzo è finito: <b>passa</b>';
+    if (s.pesca) return boh ? `Rispondi con un <b>2</b> o pesca <b>${s.pesca}</b> carte` : `Niente 2: devi pescare <b>${s.pesca}</b> carte`;
+    if (s.pescata) return boh ? `Hai pescato ${kk(s.pescata)}: giocala o tienila` : `Hai pescato ${kk(s.pescata)}: non va bene, passa`;
+    if (!ok.length && (T.opz.aiuti || !puoPescare(s))) return puoPescare(s) ? 'Nessuna carta va bene: <b>pesca</b>' : 'Nessuna carta va bene e il mazzo è finito: <b>passa</b>';
     const seme = pezzo(s.seme);
     return val(c) === '8' ? `Serve ${seme}. L'8 va su tutto` : `Serve ${seme} o un <b>${val(c)}</b>. L'8 va su tutto`;
   };
   const azioni = () => {
     if (!mio) return T.rete.tocca(s, j);
     const vai = sel ? `<button class="btn" id="gioca">Gioca ${kk(sel)}</button>` : '<button class="btn" id="gioca" disabled>Tocca una carta</button>';
-    if (s.pesca) return ok.length ? `<div class="pair"><button class="btn alt" id="pesca">Pesca ${s.pesca}</button>${vai}</div>` : `<button class="btn big" id="pesca">Pesca ${s.pesca} carte</button>`;
-    if (s.pescata) return ok.length ? `<div class="pair"><button class="btn alt" id="passo">Tienila e passa</button>${vai}</div>` : '<button class="btn big" id="passo">Passa</button>';
-    if (ok.length) return puoPescare(s) ? `<div class="pair"><button class="btn alt" id="pesca">Pesca</button>${vai}</div>` : vai;
+    if (s.pesca) return boh ? `<div class="pair"><button class="btn alt" id="pesca">Pesca ${s.pesca}</button>${vai}</div>` : `<button class="btn big" id="pesca">Pesca ${s.pesca} carte</button>`;
+    if (s.pescata) return boh ? `<div class="pair"><button class="btn alt" id="passo">Tienila e passa</button>${vai}</div>` : '<button class="btn big" id="passo">Passa</button>';
+    if (ok.length || boh && puoPescare(s)) return puoPescare(s) ? `<div class="pair"><button class="btn alt" id="pesca">Pesca</button>${vai}</div>` : vai;
     return puoPescare(s) ? '<button class="btn big" id="pesca">Pesca una carta</button>' : '<button class="btn big" id="passo">Passa</button>';
   };
   const col = m.length > 18 ? 7 : m.length > 10 ? 6 : m.length > 8 ? 5 : 4;

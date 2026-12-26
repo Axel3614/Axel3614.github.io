@@ -19,14 +19,14 @@ const pari = (a, b) => !!a && !!b && (a[0] === b[0] || a[1] === b[1]);
 const MAZZO = CC.flatMap(k => [...'00112233445566778899GGSS++DD'].map(x => k + x));
 
 const g = {
-  id: 'zero', min: 2, max: 8, name: 'Quasi zero', color: 'blu', meta: 'Da 2 a 8 · sei carte coperte: vince chi fa meno punti',
+  id: 'zero', aiuti: 'Brilla dove fai coppia', min: 2, max: 8, name: 'Quasi zero', color: 'blu', meta: 'Da 2 a 8 · sei carte coperte: vince chi fa meno punti',
   icon: T.icon('<path d="M14 10h20a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6zM14 54h20a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V60a6 6 0 0 1 6-6z" opacity=".45"/><path d="M70 14c14 0 22 14 22 36S84 86 70 86 48 72 48 50s8-36 22-36zm0 13c-6 0-9 9-9 23s3 23 9 23 9-9 9-23-3-23-9-23z" fill-rule="evenodd"/>'),
   get rules() {
     return `<ol><li>Hai davanti <b>sei carte coperte</b>, su due righe. Non le conosci nemmeno tu: se ne vede una sola.</li>
       <li>Quando tocca a te <b>peschi dal mazzo</b> o <b>prendi l'ultima scartata</b>, e la metti al posto di una delle tue. Se quella pescata non ti piace la butti, e scopri una tua carta.</li></ol>
       <div class="qz-esempio"><div class="qz-gr" style="--n:3">${[['b6', 'l6'], ['r4', 'r9'], ['v8', 'b1']].map((l, i) => `<div class="qz-col${i < 2 ? ' via' : ''}">${l.map(c => carta(c)).join('')}</div>`).join('')}</div><div class="qz-dice"><span>Due 6: via!</span><span>Due rosse: via!</span><span>Restano: 9 punti</span></div></div>
       <ol start="3"><li>Due carte <b>una sopra l'altra</b> con lo stesso numero o lo stesso colore <b>spariscono</b>.</li>
-      <li>Ti resta <b>una sola carta coperta</b>? Tocca «<b>Ultima!</b>», o ne prendi altre due.</li>
+      <li>Ti resta <b>una sola carta coperta</b>? <b>Ricordati</b> di toccare «<b>Ultima!</b>»: se un altro se ne accorge prima, prendi due carte in più. Lo stesso se lo dici per niente, o accusi a torto.</li>
       <li>Appena uno ha <b>tutte le carte scoperte</b> la mano finisce: si gira tutto e si contano i punti. Dopo l'ultima mano vince chi ne ha <b>di meno</b>.</li></ol>
       <h3>Le carte speciali</h3><p>Fanno effetto quando restano <b>in cima agli scarti</b> alla fine del turno. Se ti restano davanti valgono tanti punti: il numero in alto.</p>
       <div class="tv-guida">${Object.entries(SPEC).map(([k, d], i) => `<div>${carta(CC[i] + k)}<p><b>${d[1]}</b>${d[3]}</p></div>`).join('')}</div>`;
@@ -125,21 +125,24 @@ const mette = (st, k, i, c) => {
   st.log = `${lui(st, k)} mette *${nomeCarta(c)}* al posto di ${coperta ? 'una coperta: era ' : ''}*${nomeCarta(era)}*`;
   return sparisce(st, k, q);
 };
+const vuoto = (st, q, cosa) => { if (!T.scena.aVuoto(st, ['turno', 'presa'])) return; cresce(st, q); st.log = `${lui(st, q)} ${cosa}: due carte in più`; st.suono = 'no'; st.ut = Date.now(); pronto(st); return 'resta'; };
 g.mossa = (st, j, x, capo) => {
   if (st.fase === 'fine' || typeof x !== 'string') return;
   const S = st.segreto, k = st.tocca;
   if (st.fase === 'conta') { if (x !== 'ok' || !capo) return; st.mano++; return mano(st, via(st, st.e.w) ? segue(st, st.e.w) : st.e.w); }
   if (x === 'beccato') {
     const q = st.zitto;
-    if (q === null || j === q) return;
-    cresce(st, q); st.log = `${lui(st, q)} non ha detto «Ultima!»: due carte in più`; st.suono = 'no'; st.zitto = null;
+    if (q === null) return vuoto(st, j === null ? k : j, 'accusa a torto');
+    if (j === q) return;
+    st.ut = Date.now(); cresce(st, q); st.log = `${lui(st, q)} non ha detto «Ultima!»: due carte in più`; st.suono = 'no'; st.zitto = null;
     return pronto(st);
   }
   const mia = T.tua(st, j);
   if (x === 'ultima') {
     const q = j === null ? k : j;
-    if (st.detto[q] || st.zitto !== q && !(mia && coperte(st, q) === 2)) return;
-    st.detto[q] = true; if (st.zitto === q) st.zitto = null; st.log = `${lui(st, q)}: *Ultima!*`; st.suono = 'tic';
+    if (st.detto[q]) return;
+    if (st.zitto !== q && coperte(st, q) > 1 && !(mia && coperte(st, q) === 2)) return vuoto(st, q, 'dice «Ultima!» ma non è vero');
+    st.detto[q] = true; st.ut = Date.now(); if (st.zitto === q) st.zitto = null; st.log = `${lui(st, q)}: *Ultima!*`; st.suono = 'tic';
     return 'resta';
   }
   if (x === 'salta') {
@@ -159,7 +162,7 @@ g.mossa = (st, j, x, capo) => {
     return passa(st, k, segue(st, k));
   }
   if (st.fase === 'turno') {
-    if (st.zitto !== null && (x === 'pesca' || cosa === 's' && buono)) st.zitto = null;   // il prossimo ha cominciato: non lo si becca più
+    if (x === 'pesca' || cosa === 's' && buono) T.scena.scade(st, null);   // il prossimo ha cominciato: non lo si becca più
     if (x === 'pesca') { const c = pesca(st); if (!c) return passa(st, k, segue(st, k)); st.inMano = c; st.fase = 'presa'; st.nuova = null; st.suono = 'tic'; st.log = `${lui(st, k)} pesca *${nomeCarta(c)}*`; return pronto(st); }
     if (cosa === 's' && buono) return mette(st, k, i, S.scarti.pop());
     return;
@@ -175,7 +178,7 @@ g.mossa = (st, j, x, capo) => {
 };
 
 const alto = el => { el.querySelector('.stage').classList.add('alto'); };
-const { turno, spiega, tappeto } = T.tavolo, ULTIMA = '<button class="btn vieta" id="ult" data-x="ultima">Ultima!</button>';
+const { turno, spiega, tappeto } = T.tavolo;
 // le carte di uno, in grande (tasti: si toccano) o in piccolo
 const griglia = (st, k, tasti) => `<div class="qz-gr" style="--n:${Math.max(3, st.gr[k].length)}">${st.gr[k].map((l, q) => `<div class="qz-col">${l.map((c, r) => {
   const i = q * 2 + r, n = st.nuova && st.nuova[0] === k && st.nuova[1] === i ? ' nuova' : '';
@@ -190,11 +193,10 @@ g.scena = (st, j, capo) => {
   if (st.fase === 'conta') return [`${turno(false, `Mano ${st.mano} di ${st.cfg.mani}`, st.e.lunga ? 'era troppo lunga: si conta' : `chiude ${T.esc(st.nomi[st.e.k])}`)}${altri(st, -1)}${tabella(st)}<p class="nota">Vince chi ha <b>meno punti</b></p>`,
     capo ? '<button class="btn big" id="ok" data-x="ok">Un\'altra mano</button>' : '<p class="tocca">Va avanti chi ha aperto la stanza</p>', alto];
   const k = st.tocca, mia = T.tua(st, j), io = j === null ? k : j, chi = T.esc(st.nomi[k]), pescata = st.fase === 'presa';
-  const zitto = j !== null && st.zitto === j, beccato = st.zitto === null || zitto ? '' : `<button class="btn alt vieta tardi" id="bec" data-x="beccato">${T.esc(st.nomi[st.zitto])} non ha detto «Ultima!»</button>`;
-  const due = zitto || mia && !st.detto[io] && coperte(st, io) === 2 && ['turno', 'presa'].includes(st.fase) ? ULTIMA : '';
+  const voci = `<div class="voci"><button class="btn alt" id="ult" data-x="ultima">Ultima!</button><button class="btn alt" id="bec" data-x="beccato">Non l'ha detto!</button></div>`;
   const sopra = `${turno(mia, mia && j !== null ? 'Tocca a te!' : `Tocca ${T.ad(st.nomi[k])} ${chi}`, `mano ${st.mano} di ${st.cfg.mani}`)}${altri(st, io)}`;
   const tavolo = tappeto({ mazzo: st.mazzo, dorso, tira: mia && st.fase === 'turno', carta: carta(st.cima, 'grande'), log: mia ? '' : st.log, sotto: mia ? `<div class="qz-presa">${pescata ? carta(st.inMano, 'nuova') : ''}<div class="tv-spiega" aria-live="polite"></div></div>` : '' });
-  const mie = `<div class="qz-mie"><p>${j === null ? `Le carte di <b>${chi}</b>` : 'Le tue carte'}<b class="num">${somma(st.gr[io])}</b><span data-vivo>${due}</span></p>${griglia(st, io, mia && ['turno', 'presa'].includes(st.fase))}</div>`;
+  const mie = `<div class="qz-mie"><p>${j === null ? `Le carte di <b>${chi}</b>` : 'Le tue carte'}<b class="num">${somma(st.gr[io])}</b></p>${griglia(st, io, mia && ['turno', 'presa'].includes(st.fase))}</div>`;
   if (st.fase === 'sopra' && mia) return [`${turno(true, 'Via la colonna!', 'quale metti sopra?')}${altri(st, io)}<div class="qz-sopra">${st.coppia.map((c, i) => `<button data-x="sopra ${i}">${carta(c, 'grande')}<span><b>Sopra ${SPEC[c[1]] ? 'il ' + SPEC[c[1]][1] : 'il ' + c[1]}</b>${SPEC[c[1]] ? SPEC[c[1]][3] : 'Non succede niente.'}</span></button>`).join('')}</div>`, '', alto];
   if (st.fase === 'dai' && mia) return [`${turno(true, 'Quattro carte da dare', 'due alla volta')}${altri(st, io)}<div class="prezzi nomi qz-dai">${st.nomi.map((x, q) => q === k || via(st, q) ? '' : `<button class="btn alt" data-q="${q}" aria-pressed="false">${T.esc(x)}<b></b></button>`).join('')}</div>`,
     `${spiega('Tocca <b>due persone</b>, o due volte la stessa.')}<button class="btn big" id="ok" disabled>Dai le carte</button>`, (el, tocca) => {
@@ -207,8 +209,8 @@ g.scena = (st, j, capo) => {
       });
       b.onclick = () => { b.disabled = true; b.dataset.fermo = 1; tocca(`dai ${l[0]} ${l[1]}`); };
     }];
-  if (!mia) return [`${sopra}${tavolo}${mie}`, `${T.toccaRiga(st)}<div class="gruppo" data-vivo>${beccato}</div>`, alto];
-  return [`${sopra}${tavolo}${mie}`, `<div class="qz-tasti"><button class="btn big" id="ok"></button><button class="btn alt" id="no"></button></div><div class="gruppo" data-vivo>${beccato}</div>`, (el, tocca) => {
+  if (!mia) return [`${sopra}${tavolo}${mie}`, `${T.toccaRiga(st)}${voci}`, alto];
+  return [`${sopra}${tavolo}${mie}`, `<div class="qz-tasti"><button class="btn big" id="ok"></button><button class="btn alt" id="no"></button></div>${voci}`, (el, tocca) => {
     alto(el);
     const ok = el.querySelector('#ok'), no = el.querySelector('#no'), s = el.querySelector('.tv-spiega'), l = [...el.querySelectorAll('.qz-mie [data-i]')], scarti = el.querySelector('.tv-scarti');
     let modo = pescata ? 'm' : '', su = null;   // m: metto quella pescata; b: la butto; s: prendo dagli scarti
@@ -223,7 +225,7 @@ g.scena = (st, j, capo) => {
       ok.disabled = !!modo && !su;
       ok.textContent = !modo ? 'Pesca dal mazzo' : su ? modo === 'b' ? 'Scopri questa' : 'Metti qui' : 'Tocca una carta';
       no.textContent = !modo ? `Prendi ${nomeCarta(st.cima)}` : modo === 'm' ? 'Non la voglio' : 'Ci ripenso';
-      s.innerHTML = `<p>${!modo ? T.detto(st.log) : modo === 'b' ? 'La butti: tocca una <b>coperta</b> da scoprire.' : su && pari(c, altra(i)) ? '<b>Fa coppia!</b> La colonna sparisce.' : su && !qui ? 'È coperta: può essere bassa, o altissima.' : su ? `Da <b>${punti(qui)}</b> a <b>${punti(c)}</b> punti.` : l.some(b => b.classList.contains('coppia')) ? 'Dove <b>brilla</b> fa coppia e sparisce.' : `Dove metti <b>${nomeCarta(c)}</b>?`}</p>`;
+      s.innerHTML = `<p>${!modo ? T.detto(st.log) : modo === 'b' ? 'La butti: tocca una <b>coperta</b> da scoprire.' : su && pari(c, altra(i)) ? '<b>Fa coppia!</b> La colonna sparisce.' : su && !qui ? 'È coperta: può essere bassa, o altissima.' : su ? `Da <b>${punti(qui)}</b> a <b>${punti(c)}</b> punti.` : T.opz.aiuti && l.some(b => b.classList.contains('coppia')) ? 'Dove <b>brilla</b> fa coppia e sparisce.' : `Dove metti <b>${nomeCarta(c)}</b>?`}</p>`;
     };
     const prendi = () => { modo = 's'; su = null; T.tone(520, .05); segna(); };
     l.forEach(b => b.onclick = () => { if (!libero(b)) return; if (su === b) return invia(`${modo} ${b.dataset.i}`); su = b; T.tone(520, .05); segna(); });

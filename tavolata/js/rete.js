@@ -652,15 +652,16 @@ T.rete.daQr = () => {
 };
 window.addEventListener('hashchange', () => T.rete.daQr());
 // subito: chi ha già un nome entra senza passare dal modulo (dal QR, o rientrando dalla home)
-T.rete.entra = (codice, subito) => T.casa(T.screen('Entra con un codice', `<div class="set">
+T.rete.entra = (codice, subito) => T.casa(T.screen('Entra con un codice', `<div class="set">${T.conFotocamera ? `<button class="btn alt" id="inquadra">${T.icon('<path d="M12 34V20a8 8 0 0 1 8-8h14M66 12h14a8 8 0 0 1 8 8v14M88 66v14a8 8 0 0 1-8 8H66M34 88H20a8 8 0 0 1-8-8V66" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><path d="M30 30h16v16H30zM54 30h16v16H54zM30 54h16v16H30zM56 56h12v12H56z"/>')} Inquadra il QR</button>` : ''}
     <label class="blk"><span>Il codice della stanza</span><input class="campo codice-in" id="cod" maxlength="4" value="${codice || (u => u && Date.now() - u.t < ORE6 ? T.esc(u.s) : '')(T.get('ultima-stanza'))}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
     <label class="blk"><span>Il tuo nome</span><input class="campo" id="mio" maxlength="30" value="${T.esc(T.get('mio-nome') || '')}"></label>
-  </div><p class="nota">Il codice è sul telefono di chi apre la partita.</p>`,
+  </div><p class="nota">QR e codice sono sul telefono di chi apre la partita.</p>`,
   `<button class="btn big" id="dentro">Entra</button>`, false), el => {
   const cod = el.querySelector('#cod');
   cod.addEventListener('click', () => cod.select());   // toccandolo si riscrive: 4 lettere ci sono già
   cod.addEventListener('input', () => { cod.value = cod.value.toUpperCase().replace(/[^A-Z]/g, ''); });
-  const dentro = el.querySelector('#dentro');
+  const dentro = el.querySelector('#dentro'), qr = el.querySelector('#inquadra');
+  if (qr) qr.onclick = () => T.inquadra(s => { cod.value = s; if (el.querySelector('#mio').value.trim()) dentro.click(); else { T.avviso('Trovata! Scrivi il tuo nome e tocca <b>Entra</b>'); el.querySelector('#mio').focus(); } });
   // un'entrata alla volta (chi ha già un nome entra da solo, e magari tocca anche il tasto), e se
   // intanto uno è tornato indietro resta fuori
   let va = false;

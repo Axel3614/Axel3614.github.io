@@ -11,7 +11,7 @@ const mazzi = n => T.shuffle(n > 1 ? [...T.nap.tutte, ...T.nap.tutte] : [...T.na
 
 // ---- Rubamazzo
 const ru = {
-  id: 'rubamazzo', min: 2, max: 8, name: 'Rubamazzo', color: 'orange', meta: 'Da 2 a 8 · carta uguale, e il mazzetto è tuo',
+  id: 'rubamazzo', aiuti: 'Brillano le carte che prendono qualcosa', min: 2, max: 8, name: 'Rubamazzo', color: 'orange', meta: 'Da 2 a 8 · carta uguale, e il mazzetto è tuo',
   icon: T.icon('<rect x="12" y="30" width="44" height="60" rx="8" opacity=".4"/><rect x="18" y="22" width="44" height="60" rx="8" opacity=".7"/><rect x="24" y="14" width="44" height="60" rx="8"/><path d="M96 40 78 24v10H56v12h22v10z" fill="var(--c)" stroke="currentColor" stroke-width="4"/>'),
   rules: '<ol><li>Hai <b>3 carte</b>. Al tuo turno ne giochi una.</li><li>Sul tavolo c\'è una carta <b>uguale</b>? Prendi tutte e due: vanno nel tuo mazzetto.</li><li>La carta in cima al mazzetto di un altro è uguale alla tua? <b>Rubi tutto il mazzetto!</b></li><li>Niente di uguale? La tua carta resta sul tavolo.</li><li>Vince chi alla fine ha <b>più carte</b>.</li></ol><p>Le carte rimaste sul tavolo vanno a chi ha preso per ultimo.</p>',
   cosa: 'tengono le carte sul loro'

@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.75.0';
+T.versione = '0.76.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -203,8 +203,11 @@ T.quanti = (id, n, min, max) => {
 };
 
 // suoni, vibrazione, schermo acceso (suoni e vibrazione si spengono nelle impostazioni)
-T.opz = { suoni: T.get('suoni', true), vibra: T.get('vibra', true) };
-T.setOpz = (k, v) => { T.opz[k] = v; T.set(k, v); };
+// aiuti (l'utente, 2026-12-26: «non così tanto guidate, sennò ti levano la difficoltà»): spenti, le carte giuste non brillano e i numeri della tombola si segnano a mano
+T.opz = { suoni: T.get('suoni', true), vibra: T.get('vibra', true), aiuti: T.get('aiuti', false) };
+const conAiuti = () => document.documentElement.classList.toggle('aiuti', T.opz.aiuti);
+T.setOpz = (k, v) => { T.opz[k] = v; T.set(k, v); conAiuti(); };
+conAiuti();
 let ac;
 const actx = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; };
 // una partita in pausa non suona e non vibra: si è nella home
@@ -463,7 +466,8 @@ T.dalFoglio = fn => {
   if (history.state && history.state.tavolata === 'foglio') { if (history.state.sopra) doppie++; history.replaceState({ tavolata: 'pagina' }, ''); }
   fn();
 };
-T.rules = g => T.sheet(`<h3>${T.esc(g.name)}</h3>${g.rules}<button class="btn" data-close>Ho capito</button>`, 'Regole');
+T.rules = g => T.sheet(`<h3>${T.esc(g.name)}</h3>${g.rules}${g.aiuti ? T.rigaAiuti(g.aiuti) : ''}<button class="btn" data-close>Ho capito</button>`, 'Regole', s => { const w = s.querySelector('#o-aiuti'); if (w) w.onclick = () => { T.setOpz('aiuti', !T.opz.aiuti); w.setAttribute('aria-checked', T.opz.aiuti); }; });
+T.rigaAiuti = cosa => `<label class="row" for="o-aiuti"><span>Aiutami<small>${cosa}, solo sul tuo telefono</small></span>${T.sw('o-aiuti', T.opz.aiuti)}</label>`;
 // la prima volta che si apre un gioco le regole compaiono da sole
 T.firstRules = g => { if (!T.get('visto:' + g.id)) { T.set('visto:' + g.id, 1); T.rules(g); } };
 sheet.addEventListener('click', e => { if (e.target === sheet || e.target.closest('[data-close]')) T.closeSheet(); });

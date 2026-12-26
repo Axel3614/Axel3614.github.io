@@ -6,7 +6,7 @@ T.icon = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${d}</svg>`;
 // 2026-12-24: «anziché sovraffollare la home li raggrupperei in un solo gioco dove poi scegli la versione»)
 const GROUPS = [
   ['Bluff e indagini', [['Impostori', 'Uno di voi bluffa: trovatelo', ['impostore', 'falsario', 'spia', 'propimp']], 'lupi', 'occhiolino', 'psicologo', 'bugia', 'bugiardi']],
-  ['Come quelli in scatola', [['Mezzo paese è mio', '(Monopoly) Il tabellone, le carte, le aste o i dadi', ['paese', 'affari', 'asta', 'maresciallo']], ['Canaglie dello spazio', '(BANG!) Carte, dadi, ladri, pirati o un duello', ['polpette', 'poldadi', 'cuscini', 'pirati', 'duello']], ['Ultima!', '(UNO) Il classico, due mucchi, chi fa meno punti o il torneo', ['ultima', 'ultimedue', 'zero', 'torneo']], ['Non svegliare la nonna', '(Exploding Kittens) Col mazzo di carte, o in corsa sul tabellone', ['nonna', 'punta']], 'eroi', 'asini', 'frasacce', 'torre']],
+  ['Come quelli in scatola', [['Mezzo paese è mio', '(Monopoly) Il tabellone, le carte, le aste o i dadi', ['paese', 'affari', 'asta', 'maresciallo']], ['Canaglie dello spazio', '(BANG!) Carte, dadi, ladri, pirati o un duello', ['polpette', 'poldadi', 'cuscini', 'pirati', 'duello']], ['Ultima!', '(UNO) Il classico, due mucchi, chi fa meno punti o il torneo', ['ultima', 'ultimedue', 'zero', 'torneo']], ['Non svegliare la nonna', '(Exploding Kittens) Col mazzo di carte, o in corsa sul tabellone', ['nonna', 'punta']], 'eroi', 'asini', 'isola', 'frasacce', 'torre']],
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa', 'quanti', 'firma', 'botta']],
   ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'proibita', 'cappello', 'sinono', 'impiccato', 'dizionario', 'lettere', 'testa', 'indizio', 'valigia', 'fortuna', 'biglietti', 'microfono']],
   ['Mimo, disegni e risate', [['Chi sono?', 'Con le domande, sulla fronte o mimando', ['indovina', 'chisono']], ['Disegni', 'Disegnate col dito, gli altri indovinano', ['disegno', 'catena']], 'canzoni', 'sasso', 'riflessi', 'delfino']],
@@ -34,7 +34,8 @@ const famiglia = ([nome, cosa, ids], i) => {
   return `<details class="fam" style="--c:var(--${l[0].color});--i:${i}"><summary class="g">${l[0].icon}${NUOVO(l)}<b>${nome}</b><small>${cosa}</small><em>${l.length} giochi</em></summary><div class="grid">${l.map(card).join('')}</div></details>`;
 };
 // un gruppo: chiuso è una riga sola, e se ne apre uno alla volta (il resto è in T.home). Resta aperto l'ultimo
-const gruppo = ([titolo, voci]) => {
+const gruppo = ([titolo, tutte]) => {
+  const voci = tutte.filter(v => Array.isArray(v) || gioco(v));   // un gioco ancora in lavorazione sul sito non c'è
   const l = voci.flatMap(v => Array.isArray(v) ? v[2].map(gioco) : gioco(v));
   return `<details class="grp" data-grp="${titolo}"${T.get('aperto') === titolo ? ' open' : ''}><summary style="--c:var(--${l[0].color})"><i class="ic">${l[0].icon}</i><span><h2 class="sec">${titolo}</h2><small>${voci.map(v => Array.isArray(v) ? v[0] : gioco(v).name).join(', ')}</small></span>${NUOVO(l)}<em>${l.length}</em></summary>
     <div class="grid">${voci.map((v, i) => Array.isArray(v) ? famiglia(v, i) : card(gioco(v), i)).join('')}</div></details>`;
@@ -264,12 +265,13 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '👆 <b>Chi gioca?</b> Se siete in tanti e il gioco è per pochi, toccate i nomi di chi gioca.',
-  '🎨 <b>Mercante in fiera</b> ha le sue quaranta figure disegnate. Disegni nuovi anche in <b>Riflessi</b>, <b>Sasso, carta, forbici</b> e nelle pedine di <b>Mezzo paese è mio</b>.',
-  '🔎 In tanti i nomi si leggono interi, e le scelte prima di giocare hanno il loro disegno.'
+  '📷 <b>Inquadra il QR</b>: per entrare in una stanza basta un tasto in «Entra con un codice», senza uscire da Tavolata.',
+  '🎪 <b>Ultima!</b> Nessuno ti avvisa più: devi <b>ricordartelo tu</b>. Il tasto c\'è sempre, e chi lo tocca per niente pesca una carta.',
+  '🎱 <b>Tombola</b>: i numeri li segnate voi, e chi fa <b>ambo</b> lo grida col tasto.',
+  '💡 Le carte giuste non brillano più da sole. Vi serve una mano? Toccate <b>?</b> e accendete «<b>Aiutami</b>».'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
-const NUOVI = ['asini', 'eroi', 'asta', 'maresciallo', 'affari', 'punta', 'ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];
+const NUOVI = ['isola', 'asini', 'eroi', 'asta', 'maresciallo', 'affari', 'punta', 'ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');
   if (vista === T.versione) return;
@@ -298,6 +300,7 @@ T.opzioni = () => {
   T.sheet(`<h3>Impostazioni</h3>
     <label class="row" for="o-suoni"><span>Suoni</span>${T.sw('o-suoni', T.opz.suoni)}</label>
     <label class="row" for="o-vibra"><span>Vibrazione</span>${T.sw('o-vibra', T.opz.vibra)}</label>
+    ${T.rigaAiuti('Le carte giuste brillano')}
     <div class="blocco"><p>Scrivete <b>carte vostre</b>: escono insieme alle altre.</p>
     <button class="btn alt" id="o-vostre">Le vostre carte (${T.quanteVostre()})</button></div>
     <div class="blocco"><p id="o-carte" role="status">${testoCarte(carte())}</p>

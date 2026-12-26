@@ -29,17 +29,17 @@ const fila = st => st.cfg.modo === 'fila';
 const vale = (st, c) => { const p = MODI[st.cfg.modo][3]; return p[c[0]] || p[c[1]] || numero(c); };
 
 const g = {
-  id: 'ultimedue', min: 2, max: 4, name: 'Ultime due!', color: 'orange', meta: 'Da 2 a 4 · due mucchi, e due carte si sommano',
+  id: 'ultimedue', aiuti: 'Le carte che vanno brillano', min: 2, max: 4, name: 'Ultime due!', color: 'orange', meta: 'Da 2 a 4 · due mucchi, e due carte si sommano',
   icon: T.icon('<rect x="6" y="16" width="38" height="56" rx="8"/><rect x="56" y="16" width="38" height="56" rx="8"/><path d="M46 78h8v7h7v8h-7v7h-8v-7h-7v-8h7z" transform="translate(0 -4)"/>'),
   get rules() {
     const v = T.scena.vista(), f = (v && v.g === g ? v.st.cfg.modo : T.get('ultimedue', {}).modo) === 'fila', una = [...new Set(MODI[f ? 'fila' : 'mucchi'][2].filter(spec).map(c => c[0] === 'j' ? c : c[1]))];
     const esempio = (sotto, l, dice, si) => `<div>${carta(sotto)}<div class="ud-piu">${l.map(c => carta(c, si ? 'si' : 'no')).join('')}</div><span>${dice}</span></div>`;
     return f ? `<ol><li>In mezzo c'è una <b>fila di carte</b>. Mettici sopra una carta con lo <b>stesso numero</b>, di qualsiasi colore, o <b>due carte</b> che sommate fanno quel numero.</li></ol>
       <div class="ud-esempi">${esempio('b7', ['r7'], 'Un 7 sul 7', 1)}${esempio('b7', ['r3', 'l4'], '3 più 4: va', 1)}${esempio('b7', ['b3'], 'Non va', 0)}</div>
-      <ol start="2"><li>Puoi giocare su <b>tutte</b> le carte della fila, una volta su ognuna.</li><li>È giusto <b>anche il colore</b>? Alla fine del turno metti in fila un'altra tua carta. Se le carte erano due, tutti gli altri ne <b>pescano una</b>.</li><li>Non puoi? <b>Pesca</b>. Se quella non va, metti in fila una carta.</li><li>Ti restano <b>due carte</b>? Tocca «<b>Ultime due!</b>», o ne peschi altre due.</li></ol><h3>Le carte speciali</h3><div class="tv-guida">${guida(una)}</div>`
+      <ol start="2"><li>Puoi giocare su <b>tutte</b> le carte della fila, una volta su ognuna.</li><li>È giusto <b>anche il colore</b>? Alla fine del turno metti in fila un'altra tua carta. Se le carte erano due, tutti gli altri ne <b>pescano una</b>.</li><li>Non puoi? <b>Pesca</b>. Se quella non va, metti in fila una carta.</li><li>Ti restano <b>due carte</b>? <b>Ricordati</b> di toccare «<b>Ultime due!</b>»: se un altro se ne accorge prima, ne peschi 2. Detto per niente, o accusa a torto? Ne peschi 1.</li></ol><h3>Le carte speciali</h3><div class="tv-guida">${guida(una)}</div>`
       : `<ol><li>In mezzo ci sono <b>due mucchi</b>. Su ognuno puoi mettere una carta con lo <b>stesso colore</b> o lo <b>stesso numero</b>.</li><li>Oppure <b>due carte dello stesso colore</b> che sommate fanno quel numero.</li></ol>
       <div class="ud-esempi">${esempio('b7', ['b1'], 'Va: è blu', 1)}${esempio('b7', ['r3', 'r4'], '3 più 4: va', 1)}${esempio('b7', ['r3', 'l4'], 'Colori diversi: no', 0)}</div>
-      <ol start="3"><li>Nello stesso turno puoi giocare su <b>tutti e due</b> i mucchi.</li><li>Non hai niente che va? <b>Pesca</b>: se è buona la giochi subito.</li><li>Ti restano <b>due carte</b>? Tocca «<b>Ultime due!</b>», o ne peschi altre due.</li></ol><h3>Le carte speciali</h3><div class="tv-guida">${guida(una)}</div>`;
+      <ol start="3"><li>Nello stesso turno puoi giocare su <b>tutti e due</b> i mucchi.</li><li>Non hai niente che va? <b>Pesca</b>: se è buona la giochi subito.</li><li>Ti restano <b>due carte</b>? <b>Ricordati</b> di toccare «<b>Ultime due!</b>»: se un altro se ne accorge prima, ne peschi 2. Detto per niente, o accusa a torto? Ne peschi 1.</li></ol><h3>Le carte speciali</h3><div class="tv-guida">${guida(una)}</div>`;
   },
   cosa: 'tengono le carte sul loro'
 };
@@ -161,21 +161,24 @@ const posa = (st, k, c) => {
   dueSole(st, k);
   return tocca(st, segue(st, k));
 };
+const vuoto = (st, q, cosa) => { if (!T.scena.aVuoto(st, ['turno', 'pescata', 'posa', 'copri'])) return; const n = prendi(st, q, 1); st.log = `${lui(st, q)} ${cosa}: pesca ${n ? quante(n) : '*niente*'}`; st.suono = 'no'; st.ut = Date.now(); pronto(st); return 'resta'; };
 g.mossa = (st, j, x, capo) => {
   if (st.fase === 'fine') return;
   const S = st.segreto, k = st.tocca;
   if (st.fase === 'conta') { if (x !== 'ok' || !capo) return; st.mano++; return mano(st, segue(st, st.e.k)); }   // chi ha vinto dà le carte: comincia quello dopo
   if (x === 'beccato') {
     const q = st.zitto;
-    if (q === null || j === q) return;
-    st.zitto = null; const n = prendi(st, q, 2); st.log = `${lui(st, q)} non ha detto «Ultime due!»: pesca ${quante(n)}`; st.suono = 'no';
+    if (q === null) return vuoto(st, j === null ? k : j, 'accusa a torto');
+    if (j === q) return;
+    st.zitto = null; st.ut = Date.now(); const n = prendi(st, q, 2); st.log = `${lui(st, q)} non ha detto «Ultime due!»: pesca ${quante(n)}`; st.suono = 'no';
     return pronto(st);
   }
   const mia = T.tua(st, j);
   if (x === 'ultima') {
     const q = j === null ? k : j;
-    if (st.detto[q] || st.zitto !== q && !(mia && S.mani[q].length < 5)) return;
-    st.detto[q] = true; if (st.zitto === q) st.zitto = null; st.log = `${lui(st, q)}: *Ultime due!*`; st.suono = 'tic';
+    if (st.detto[q]) return;
+    if (st.zitto !== q && S.mani[q].length > 2 && !(mia && S.mani[q].length < 5)) return vuoto(st, q, 'dice «Ultime due!» ma non è vero');
+    st.detto[q] = true; st.ut = Date.now(); if (st.zitto === q) st.zitto = null; st.log = `${lui(st, q)}: *Ultime due!*`; st.suono = 'tic';
     return 'resta';
   }
   if (x === 'salta') { if (st.fase === 'posa') st.bonus = 0; st.log = `${lui(st, k)} salta`; st.att = []; return st.fase === 'posa' ? tocca(st, segue(st, k)) : chiudi(st, k); }
@@ -183,7 +186,7 @@ g.mossa = (st, j, x, capo) => {
   if (x === 'vedi') { if (st.fase !== 'copri' || j !== null) return; st.zitto = null; st.fase = 'turno'; return true; }
   if (st.fase === 'copri') { if (j === null) return; st.fase = 'turno'; }
   const m = S.mani[k];
-  if (st.zitto !== null && st.zitto !== k) st.zitto = null;   // il prossimo ha giocato: non lo si becca più
+  T.scena.scade(st, k);
   if (x === 'pesca' && st.fase === 'turno' && !st.messe) {
     if (st.deve) { const n = prendi(st, k, st.pena); st.log = `${lui(st, k)} non ne gioca due: ne pesca ${n}`; st.suono = 'no'; st.deve = st.pena = 0; st.att = []; return tocca(st, segue(st, k)); }
     const c = pescaUna(st); st.log = `${lui(st, k)} pesca`;
@@ -220,16 +223,15 @@ g.scena = (st, j, capo) => {
     capo ? '<button class="btn big" id="ok" data-x="ok">Un\'altra mano</button>' : '<p class="tocca">Va avanti chi ha aperto la stanza</p>', alto];
   const k = st.tocca, mia = T.tua(st, j), io = j === null ? k : j, chi = T.esc(st.nomi[k]), m = (st.mio || {}).m || [], u = (st.mio || {}).u;
   const chiCe = `<div class="ud-chi">${gente(st, { classe: q => st.quante[q] < 3 ? 'una' : '' })}</div>`;
-  const beccato = st.zitto === null ? '' : j !== null && st.zitto === j ? '<button class="btn big vieta" id="ult" data-x="ultima">Ultime due!</button>' : `<button class="btn alt vieta tardi" id="bec" data-x="beccato">${T.esc(st.nomi[st.zitto])} non ha detto «Ultime due!»</button>`;
-  if (st.fase === 'copri' && j === null) { const [a, b] = T.tavolo.passa(st); return [`${turno(false, `Tocca ${T.ad(st.nomi[k])} ${chi}`, st.deve ? 'deve giocarne due' : '')}${chiCe}${banco(st)}${a}`, b + beccato.replace(' tardi', ''), alto]; }
+  const A = T.opz.aiuti, voci = T.scena.voci(j, false, 'Ultime due!');
+  if (st.fase === 'copri' && j === null) { const [a, b] = T.tavolo.passa(st); return [`${turno(false, `Tocca ${T.ad(st.nomi[k])} ${chi}`, st.deve ? 'deve giocarne due' : '')}${chiCe}${banco(st)}${a}`, b + T.scena.voci(null, true, 'Ultime due!'), alto]; }
   const s = { ...st, fase: st.fase === 'copri' ? 'turno' : st.fase, nuovaC: u }, l = mia && s.fase !== 'posa' ? buone(s, m) : [], posare = mia && s.fase === 'posa', usate = new Set(posare ? m : l.flatMap(x => x[1]));
   const mazzoSi = mia && s.fase === 'turno' && !st.messe;
   const riga = !mia ? turno(false, `Tocca ${T.ad(st.nomi[k])} ${chi}`, st.deve ? 'deve giocarne due' : '') : posare ? turno(true, 'Metti in fila una carta', st.bonus > 1 ? `${st.bonus} da mettere` : '') : s.fase === 'pescata' ? turno(true, 'Hai pescato', nomeCarta(u)) : turno(true, st.messe ? 'Puoi continuare' : 'Tocca a te!', st.deve > st.messe ? 'giocane due' : '');
-  const mano = `<div class="${classeMano(m)}${mia ? '' : ' ferma'}">${m.map(c => `<button class="ut c-${c[0]}${c === u ? ' nuova' : ''}${usate.has(c) ? ' si' : ' no'}" data-c="${c}" aria-label="${nomeCarta(c)}${usate.has(c) ? '' : ', non va'}" aria-pressed="false">${faccia(c)}</button>`).join('')}</div>`;
-  const testo = !mia ? 'Non tocca a te. Tocca una carta per sapere cosa fa.' : posare ? st.messe ? 'Hai fatto anche il colore: <b>liberati di una carta</b>, quella che vuoi.' : 'Non hai giocato: metti in fila la carta che vuoi.' : st.deve && !st.messe ? l.length ? 'Devi giocare <b>almeno due carte</b>: insieme, o una per mucchio.' : `Non puoi giocarne due: ne peschi <b>${st.pena}</b> e salti.` : s.fase === 'pescata' ? l.length ? 'Va! Toccala e giocala.' : fila(st) ? 'Non va: adesso metti in fila una carta.' : 'La carta che hai pescato non va.' : l.length ? 'Tocca <b>una carta</b>, o <b>due</b> che sommate fanno il numero.' : 'Non hai niente che va: <b>pesca</b>.';
-  const base = posare ? null : s.fase === 'pescata' ? ['basta', fila(st) ? l.length ? 'Non la gioco: ne metto una in fila' : 'Metti una carta in fila' : l.length ? 'Tienila e passa' : 'Passa'] : st.messe ? st.messe >= st.deve ? ['basta', 'Basta così'] : null : ['pesca', st.deve ? `Pesca ${st.pena} e salta` : 'Pesca'];
-  const due = mia && !st.detto[io] && m.length > 2 && m.length < 5 && (l.length || posare) ? '<button class="btn alt vieta" id="ult" data-x="ultima">Ultime due!</button>' : '';
-  return [`${riga}${chiCe.replace('>', ' data-vivo>')}${banco(st, mazzoSi)}${mano}`, `${spiega(testo)}${mia ? `<button class="btn big" id="ok"${base ? '' : ' disabled'}>${base ? base[1] : 'Tocca una carta'}</button>` : T.toccaRiga(st)}<div class="gruppo" data-vivo>${beccato || due}</div>`, (el, manda) => {
+  const mano = `<div class="${classeMano(m)}${mia ? '' : ' ferma'}${A ? '' : ' cieca'}">${m.map(c => `<button class="ut c-${c[0]}${c === u ? ' nuova' : ''}${usate.has(c) ? ' si' : ' no'}" data-c="${c}" aria-label="${nomeCarta(c)}${usate.has(c) ? '' : ', non va'}" aria-pressed="false">${faccia(c)}</button>`).join('')}</div>`;
+  const testo = !mia ? 'Non tocca a te. Tocca una carta per sapere cosa fa.' : posare ? st.messe ? 'Hai fatto anche il colore: <b>liberati di una carta</b>, quella che vuoi.' : 'Non hai giocato: metti in fila la carta che vuoi.' : st.deve && !st.messe ? !A ? `Devi giocare <b>almeno due carte</b>. Non puoi? Ne peschi <b>${st.pena}</b> e salti.` : l.length ? 'Devi giocare <b>almeno due carte</b>: insieme, o una per mucchio.' : `Non puoi giocarne due: ne peschi <b>${st.pena}</b> e salti.` : s.fase === 'pescata' ? !A ? 'Hai pescato questa: se va, toccala e giocala.' : l.length ? 'Va! Toccala e giocala.' : fila(st) ? 'Non va: adesso metti in fila una carta.' : 'La carta che hai pescato non va.' : !A ? 'Tocca <b>una carta</b>, o <b>due</b> che sommate fanno il numero. Se no <b>pesca</b>.' : l.length ? 'Tocca <b>una carta</b>, o <b>due</b> che sommate fanno il numero.' : 'Non hai niente che va: <b>pesca</b>.';
+  const base = posare ? null : s.fase === 'pescata' ? ['basta', fila(st) ? !A || l.length ? 'Non la gioco: ne metto una in fila' : 'Metti una carta in fila' : !A || l.length ? 'Tienila e passa' : 'Passa'] : st.messe ? st.messe >= st.deve ? ['basta', 'Basta così'] : null : ['pesca', st.deve ? `Pesca ${st.pena} e salta` : 'Pesca'];
+  return [`${riga}${chiCe.replace('>', ' data-vivo>')}${banco(st, mazzoSi)}${mano}`, `${spiega(testo)}${mia ? `<button class="btn big" id="ok"${base ? '' : ' disabled'}>${base ? base[1] : 'Tocca una carta'}</button>` : T.toccaRiga(st)}${voci}`, (el, manda) => {
     alto(el);
     const ok = el.querySelector('#ok'), sp = el.querySelector('.tv-spiega'), prima = sp.innerHTML, carte = [...el.querySelectorAll('.ut-mano button')], mucchi = [...el.querySelectorAll('.ud-fila button')];
     let su = [];
