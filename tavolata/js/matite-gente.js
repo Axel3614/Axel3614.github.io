@@ -36,6 +36,7 @@ const strati_ = cap => [].concat(cap || []).map(x => typeof x === 'string' ? { d
 const nuca = ({ capelli = ['corti', '#4a2e22'], cap, dietro = '' } = {}) => strati_(cap).map(x => x.b || '').join('') + (capelli && CAPELLI[capelli[0]](capelli[1]).b || '') + dietro;
 // la testa: occhi, guarda, bocca come negli asini; pelle, cap(elli) [nome, colore], baffi e barba [nome, colore], cappello (da CAP), naso
 const viso = ({ pelle = PELLE.rosa, occhi, guarda, sx, dx, bocca = 'riso', capelli = ['corti', '#4a2e22'], cig, baffi, barba, cap = [], guance = .55, naso = 1, ciglia, rughe, su = '', sopr = '', sotto = '' } = {}) => {
+  if (occhi && !OCCHI[occhi]) guai.push('occhi: ' + occhi); if (bocca && !BOCCA[bocca]) guai.push('bocca: ' + bocca);
   const [a, b] = OCCHI[occhi] || [{}, {}], g = guarda ? { px: guarda[0], py: guarda[1] } : {}, h = capelli && CAPELLI[capelli[0]](capelli[1]) || {}, l = strati_(cap), B = barba && BARBE[barba[0]](barba[1]), chiusi = ['chiusi', 'stretti', 'cuori', 'stelle', 'x'].includes(occhi);
   const or = (x, q) => S(el(x, 4, 8, 10), pelle, { dx: 2, dy: 2 }) + L(`M${x + 3 * q} 0q${-5 * q} 3 ${-1 * q} 8`, scuro(pelle, .35), 2.4);
   return (h.a || '') + or(-35, -1) + or(39, 1)

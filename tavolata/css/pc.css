@@ -134,9 +134,8 @@ body{font-size:18px}
 .duecol.tabella .pu-mano .cg{aspect-ratio:1/1}
 .duecol.tabella .pu-gira{min-height:46px;padding:4px 18px;font-size:20px}
 .duecol.tabella .pu-c>b{font-size:40px}
-.duecol.tabella .pu-c.nonna svg{width:min(80%,96px);height:auto}
 .duecol.tabella .pu-c .pu-p,.duecol.tabella .pu-letto .pu-p{width:68px;height:68px;border-width:5px;font-size:38px}
-.duecol.tabella .pu-letto>b{font-size:58px}
+.duecol.tabella .pu-letto>b .fig{width:84px;height:84px;border-radius:16px}
 .duecol.tabella .to-svg{height:calc(100dvh - 124px);max-height:none}
 .duecol.tabella>.stage>.pa-vivo{display:contents}
 .duecol.tabella .pa-vivo>*{grid-column:2;margin-block:0 16px}

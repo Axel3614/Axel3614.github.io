@@ -264,9 +264,9 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
-  '🦸 <b>Eroi della domenica: disegnate tutte le carte</b>, anche quelle delle espansioni: eroi, capi, mostri, bandiere e regali di Natale.',
-  '🖥️ <b>Eroi della domenica dal PC</b>: mostri, squadre e carte in mano si vedono tutti insieme, senza scorrere.',
-  '🫏 <b>Asini volanti</b>: anche lì tutte le carte sono disegnate. Tocca una carta e la vedi grande.'
+  '👵 <b>Non svegliare la nonna: disegnate tutte le carte</b>, anche quelle delle espansioni. Adesso si capisce a colpo d\'occhio cosa fanno.',
+  '👣 <b>In punta di piedi</b>: carte disegnate, e ognuno ha il suo pigiama da animale sul tabellone.',
+  '⚔️ <b>Eroi della domenica</b>: adesso è fantasy davvero. Cavalieri, nani, elfi, goblin e maghi contro draghi e giganti.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
 const NUOVI = ['asini', 'eroi', 'asta', 'maresciallo', 'affari', 'punta', 'ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];

@@ -3,11 +3,11 @@
 // Si attraversa il corridoio fino al letto. Al turno si giocano le carte che si vogliono, poi si gira un passo: dice di quanto si va avanti. La luce
 // si accende e si spegne, e cambiano tutte le caselle. Chi finisce dalla nonna senza camomilla scambia il posto con l'ultimo.
 // Carte, mazzetto dei passi e mani restano da chi apre (st.segreto). Il passo da girare è in fondo alla lista; '^' dopo un passo: è scoperto.
-const { BUIO, LUCE, LETTO, TORNA, PASSI, GATTI, PIGIAMI, CARTE, NONNA, DORME, GATTO, LAMPADA } = T.data.punta;
+const { BUIO, LUCE, LETTO, TORNA, PASSI, GATTI, PIGIAMI, CARTE, LAMPADA } = T.data.punta, fig = c => T.fig('punta', c);
 const ORDINE = Object.keys(CARTE), DOLCI = ['biscotto', 'torta', 'gelato'], TIENI = ['camomilla', 'silenzio'], ATTESA = 5000;
 const SUBITO = ['ordina', 'luce', 'mescola', 'sotto', 'gatto'];   // coi telefoni si giocano anche quando non tocca a te
 const POSTI = [['In cima', () => 0], ['Secondo', () => 1], ['Terzo', () => 2], ['In fondo', n => n], ['A caso', n => T.rnd(n + 1)]];
-const carta = (c, o) => T.tavolo.carta(CARTE[c][0], CARTE[c][4], CARTE[c][2], { c, ...o });
+const carta = (c, o) => T.tavolo.carta(CARTE[c][0], fig(c), CARTE[c][2], { c, ...o });
 const conte = (l, c) => l.filter(y => y === c).length, togli = (l, c) => { const i = l.indexOf(c); if (i >= 0) l.splice(i, 1); return i >= 0; };
 const via = (st, k) => (st.via || []).includes(k), vivi = st => st.nomi.map((_, k) => k).filter(k => !via(st, k));
 const nome = (st, k) => T.esc(st.nomi[k]), lui = (st, k) => `*${st.nomi[k]}*`, alui = (st, k) => `${T.ad(st.nomi[k])} *${st.nomi[k]}*`, quante = n => n === 1 ? 'una carta' : `${n} carte`;
@@ -206,28 +206,28 @@ g.mossa = (st, j, x) => {
 };
 
 // ---- le schermate
-const luceTasto = '<i class="pu-l">💡</i>';
-const disco = (d, sotto = '') => `<span class="pu-d ${d === null ? 'niente' : d === '' ? 'coperto' : d === 'gatto' ? 'gatto' : d === 'sorpasso' ? 'sorpasso' : d[0] === 'o' ? 'oppure' : d[0] === 'g' ? 'prima' : ''}" aria-label="${d === null ? 'vuoto' : d === '' ? 'passo coperto' : chiama(d)}">${d === null ? '' : d === '' ? '<b>?</b>' : d === 'gatto' ? GATTO : d === 'sorpasso' ? '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 66c10-44 52-52 68-14M88 26l-5 28-26-10" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>' : `${d[0] === 'g' ? luceTasto : ''}<b>${numero(d)}</b>${d[0] === 'o' ? luceTasto : ''}`}</span>${sotto}`;
-const pigiama = k => `<i class="pu-p" data-k="${k}" style="--c:var(--${PIGIAMI[k][1]})">${PIGIAMI[k][0]}</i>`;
+const luceTasto = `<i class="pu-l">${LAMPADA}</i>`;
+const disco = (d, sotto = '') => `<span class="pu-d ${d === null ? 'niente' : d === '' ? 'coperto' : d === 'gatto' ? 'gatto' : d === 'sorpasso' ? 'sorpasso' : d[0] === 'o' ? 'oppure' : d[0] === 'g' ? 'prima' : ''}" aria-label="${d === null ? 'vuoto' : d === '' ? 'passo coperto' : chiama(d)}">${d === null ? '' : d === '' ? '<b>?</b>' : d === 'gatto' ? fig('micio') : d === 'sorpasso' ? '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 66c10-44 52-52 68-14M88 26l-5 28-26-10" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>' : `${d[0] === 'g' ? luceTasto : ''}<b>${numero(d)}</b>${d[0] === 'o' ? luceTasto : ''}`}</span>${sotto}`;
+const pigiama = k => `<i class="pu-p" data-k="${k}" style="--c:var(--${PIGIAMI[k]})">${fig('p' + k)}</i>`, chi_ = q => `<i class="pu-i">${fig('p' + q)}</i>`;
 // tre file a serpente (la seconda va al contrario), poi il letto: la freccia di chi lo passa sale alla casella 10, che ci sta proprio sopra
 const dove = p => { const r = Math.floor((p - 1) / 7), c = (p - 1) % 7; return `grid-row:${r + 2};grid-column:${r === 1 ? 7 - c : c + 1}`; };
 const tabellone = (st, acceso, arrivi) => `<div class="pu-tab${acceso ? ' acceso' : ''}${acceso === st.acceso ? '' : ' altra'}" data-lato="${acceso ? 1 : 0}"${acceso === st.acceso ? '' : ' hidden'}>
   <svg class="pu-via" viewBox="0 0 70 30" preserveAspectRatio="none" aria-hidden="true"><path d="M5 5H65V15H5V25H50" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
   <div class="pu-in" data-n="0">${[1, 2, 3, 4].includes(vivi(st).filter(k => !st.pos[k]).length) ? '<small>Partenza</small>' : ''}<span class="pu-qui"></span><button class="pu-gira" aria-label="Guarda le caselle con la luce ${st.acceso ? 'spenta' : 'accesa'}">${acceso === st.acceso ? `👁 Luce ${st.acceso ? 'spenta' : 'accesa'}` : '👁 Torna'}</button></div>
-  ${(acceso ? LUCE : BUIO).map((c, i) => `<span class="pu-c${c === 'N' ? ' nonna' : ''}${arrivi === i + 1 ? ' arrivi' : ''}${i + 1 === TORNA ? ' torna' : ''}" data-n="${i + 1}" style="${dove(i + 1)}">${c === 'N' ? NONNA : `<b>${c ? '+' + c : ''}</b>`}<span class="pu-qui"></span></span>`).join('')}
-  <span class="pu-letto${arrivi === LETTO ? ' arrivi' : ''}" data-n="${LETTO}"><b>🛏️</b><small>Il letto</small><span class="pu-qui"></span></span></div>`;
+  ${(acceso ? LUCE : BUIO).map((c, i) => `<span class="pu-c${c === 'N' ? ' nonna' : ''}${arrivi === i + 1 ? ' arrivi' : ''}${i + 1 === TORNA ? ' torna' : ''}" data-n="${i + 1}" style="${dove(i + 1)}">${c === 'N' ? fig('faccia') : `<b>${c ? '+' + c : ''}</b>`}<span class="pu-qui"></span></span>`).join('')}
+  <span class="pu-letto${arrivi === LETTO ? ' arrivi' : ''}" data-n="${LETTO}"><b>${fig('letto')}</b><small>Il letto</small><span class="pu-qui"></span></span></div>`;
 const DETTO = { salvi: 'decide se usare la camomilla', oppure: 'sceglie: avanti o luce', scambio: 'sceglie con chi scambiare', butta: 'butta le carte di troppo', ordina: 'riordina i passi', dove: 'nasconde il gatto' };
 let visto = 0;   // l'ultima camminata già fatta vedere
 const fermo = matchMedia('(prefers-reduced-motion: reduce)');
 g.scena = (st, j, capo) => {
   const k = st.tocca, mio = st.mio || { m: [], u: [] };
-  if (st.fase === 'fine') return T.tavolo.vinta(st, `<div class="nn-grande">${DORME}</div><p class="nota">${T.detto(st.log)} E la nonna dorme ancora.</p>`, capo);
+  if (st.fase === 'fine') return T.tavolo.vinta(st, `<div class="nn-grande">${fig('dorme')}</div><p class="nota">${T.detto(st.log)} E la nonna dorme ancora.</p>`, capo);
   const mia = T.tua(st, j), io = j === null ? k : j, a = st.att, attesa = st.fase === 'attesa', turno = st.fase === 'turno', gioco = mia && turno, chi = k === undefined ? '' : nome(st, k);
   const arrivi = st.fase === 'oppure' ? cammina(st, k, st.ora.n) : null, primo = st.pross[0], numeri = primo && /^[1-5]$/.test(primo);
   const testa = T.tavolo.turno(mia && !attesa, attesa ? `${nome(st, a.k)}: ${CARTE[a.c][0]}${a.n > 1 ? ' ×2' : ''}` : gioco || mia && st.fase !== 'copri' ? { turno: 'Tocca a te!', salvi: 'La nonna si è svegliata!', oppure: 'Avanti, o la luce?', scambio: 'Con chi scambi il posto?', butta: `Tieni tre carte`, ordina: 'I prossimi due passi', dove: 'Dove metti il gatto?' }[st.fase] : ['turno', 'copri'].includes(st.fase) ? `Tocca ${T.ad(st.nomi[k])} ${chi}` : `${chi} ${DETTO[st.fase]}`, attesa ? a.no ? 'annullata' : a.su >= 0 ? `${T.ad(st.nomi[a.su])} ${nome(st, a.su)}` : '' : '');
-  const persone = `<ul class="res tv-gente pu-gente${[2, 4].includes(st.nomi.length) ? ' due' : ''}">${st.nomi.map((x, q) => `<li class="${via(st, q) ? 'x' : q === st.di ? 'y' : ''}"><i style="--c:var(--${PIGIAMI[q][1]})">${PIGIAMI[q][0]}</i><span>${T.esc(x)}</span> <b class="num tv-q" aria-label="${st.quante[q]} carte">${st.quante[q]}</b></li>`).join('')}</ul>`;
+  const persone = `<ul class="res tv-gente pu-gente${[2, 4].includes(st.nomi.length) ? ' due' : ''}">${st.nomi.map((x, q) => `<li class="${via(st, q) ? 'x' : q === st.di ? 'y' : ''}"><i style="--c:var(--${PIGIAMI[q]})">${fig('p' + q)}</i><span>${T.esc(x)}</span> <b class="num tv-q" aria-label="${st.quante[q]} carte">${st.quante[q]}</b></li>`).join('')}</ul>`;
   const sopra = `${testa}${persone}<div class="pu-mappa">${tabellone(st, false, arrivi)}${tabellone(st, true, arrivi)}</div>
-    <div class="pu-passi${gioco ? ' tira' : ''}"><button id="mazzo" ${gioco ? '' : 'disabled'} aria-label="Gira un passo: ne restano ${st.npassi}"><small>Prossimi${st.gatti ? ` <i class="pu-gatti" aria-label="${st.gatti === 1 ? 'c\'è un gatto' : `ci sono ${st.gatti} gatti`} tra i passi">${GATTO}${st.gatti}</i>` : ''}</small><span>${st.pross.map(d => disco(d)).join('')}</span></button><div><small>Uscito</small>${disco(st.usciti.length ? st.usciti[st.usciti.length - 1] : null)}</div>
+    <div class="pu-passi${gioco ? ' tira' : ''}"><button id="mazzo" ${gioco ? '' : 'disabled'} aria-label="Gira un passo: ne restano ${st.npassi}"><small>Prossimi${st.gatti ? ` <i class="pu-gatti" aria-label="${st.gatti === 1 ? 'c\'è un gatto' : `ci sono ${st.gatti} gatti`} tra i passi">${fig('micio')}${st.gatti}</i>` : ''}</small><span>${st.pross.map(d => disco(d)).join('')}</span></button><div><small>Uscito</small>${disco(st.usciti.length ? st.usciti[st.usciti.length - 1] : null)}</div>
     <p class="tv-log">${attesa ? `${a.no ? 'Annullata! Si può ancora ribattere' : 'Chi ha «Annulla» può fermarla'}<span class="barra" data-p aria-hidden="true"></span>` : T.detto(st.log)}</p></div>`;
   const mostra = (el, t, nuovo) => {
     el.querySelector('.stage').classList.add('alto');
@@ -247,7 +247,7 @@ g.scena = (st, j, capo) => {
   const scelte = (l, y) => `<div class="scelte">${l.map(([x, t]) => `<button data-x="${x}">${t}</button>`).join('')}</div>${y || ''}`;
   if (mia && st.fase === 'salvi') return [sopra, `${T.tavolo.spiega('Se usi la camomilla <b>resti lì</b>. Se no scambi il posto con l\'ultimo e tieni tre carte.')}<button class="btn big" id="si" data-x="si">Uso la camomilla</button><button class="btn alt" id="no" data-x="no">Mi faccio beccare</button>`, mostra];
   if (mia && st.fase === 'oppure') return [sopra, `${T.tavolo.spiega(`Avanti di ${st.ora.n}: ${cosaTrovi(st, arrivi)}. La luce: resti fermo e <b>cambiano tutte le caselle</b>.`)}<button class="btn big" id="si" data-x="vai">Avanti di ${st.ora.n}</button><button class="btn alt" id="no" data-x="luce">${st.acceso ? 'Spegni' : 'Accendi'} la luce</button>`, mostra];
-  if (mia && st.fase === 'scambio') return [sopra, scelte(st.ora.l.map(q => ['chi ' + q, `${PIGIAMI[q][0]} ${nome(st, q)}`])), mostra];
+  if (mia && st.fase === 'scambio') return [sopra, scelte(st.ora.l.map(q => ['chi ' + q, `${chi_(q)} ${nome(st, q)}`])), mostra];
   if (mia && st.fase === 'dove') return [sopra, `<p class="nota">Chi lo gira finisce dalla nonna. <b>Non farlo vedere</b></p>${scelte(POSTI.map(([n], i) => ['metti ' + i, n]))}`, mostra];
   if (mia && st.fase === 'ordina') return [sopra, `<p class="nota">Li vedi solo tu. <b>Tocca quello che deve venire prima</b></p><div class="pu-due">${(mio.v || []).map((d, i) => `<button data-x="p ${i}">${disco(d)}<span>${i ? 'Il secondo' : 'Il primo'}</span></button>`).join('')}</div>`, mostra];
   const troppe_ = mia && st.fase === 'butta', posso = attesa && j !== null && j !== a.u && mio.m.includes('silenzio'), subito = c => turno && !gioco && j !== null && SUBITO.includes(c) && puo(st, io, c);
@@ -268,7 +268,7 @@ g.scena = (st, j, capo) => {
       if (!b) return;
       if (!c || !va) { b.hidden = !gioco; b.textContent = 'Gira un passo'; b.onclick = () => manda('gira'); return; }
       b.hidden = false;
-      if (DOLCI.includes(c)) { b.textContent = 'Giocane 2: ruba una carta'; b.onclick = () => { const l = bersagli(st, io); l.length === 1 ? manda([2, c, l[0]]) : T.sheet(`<h3>A chi rubi una carta?</h3><div class="prezzi nomi">${l.map(q => `<button class="btn alt" data-k="${q}">${PIGIAMI[q][0]} ${nome(st, q)} <b class="tv-q">${st.quante[q]}</b></button>`).join('')}</div><button class="btn" data-close>Lascia stare</button>`, 'A chi rubi?', s => s.querySelectorAll('[data-k]').forEach(y => y.onclick = () => manda([2, c, +y.dataset.k]))); }; return; }
+      if (DOLCI.includes(c)) { b.textContent = 'Giocane 2: ruba una carta'; b.onclick = () => { const l = bersagli(st, io); l.length === 1 ? manda([2, c, l[0]]) : T.sheet(`<h3>A chi rubi una carta?</h3><div class="prezzi nomi">${l.map(q => `<button class="btn alt" data-k="${q}">${chi_(q)} ${nome(st, q)} <b class="tv-q">${st.quante[q]}</b></button>`).join('')}</div><button class="btn" data-close>Lascia stare</button>`, 'A chi rubi?', s => s.querySelectorAll('[data-k]').forEach(y => y.onclick = () => manda([2, c, +y.dataset.k]))); }; return; }
       b.textContent = `Gioca «${CARTE[c][0]}»`; b.onclick = () => manda(['g', c]);
     };
     T.tavolo.tocchi(el, c => [`${CARTE[c][1]}${c === 'passetto' && gioco ? ` Adesso: ${cosaTrovi(st, cammina(st, io, 1))}.` : c === 'rifallo' && gioco && /^[1-5]$/.test(st.usciti[st.usciti.length - 1] || '') ? ` Adesso è un ${st.usciti[st.usciti.length - 1]}: ${cosaTrovi(st, cammina(st, io, +st.usciti[st.usciti.length - 1]))}.` : gioco && !si(c) && !TIENI.includes(c) && !DOLCI.includes(c) ? ' <b>Adesso non va.</b>' : ''}`, CARTE[c][0], CARTE[c][2]], testo);

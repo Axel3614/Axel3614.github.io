@@ -181,7 +181,7 @@ M.OCHE.oca = ({ c = '#fff', apre, occhio: oc = 0, ala: a = 1, su = '' } = {}) =>
   + U(M.corpo('M-38 18C-36 0-20-8-4-8 4-8 6-12 4-20 0-32 0-48 18-52 34-54 42-42 38-28 34-18 26-16 27-6 34 6 38 18 32 30 22 46-34 46-38 18z', c, { dx: 6, dy: 6, k: .18 })) + (a ? S('M14 14C6 2-16 0-28 12-22 14-22 18-26 22-18 22-16 26-18 31-4 32 14 30 14 14z', c, { dx: 3, dy: 5, k: .18, w: 3.4 }) : '')
   + (oc === 'chiuso' ? L('M18-36Q23-42 28-36', K, 4) : S(el(23, -37, 6, 7), '#fff', { w: 3.2, dx: 0, dy: 0 }) + F(el(25, -36, 3, 4), K) + (oc === 'cattiva' ? L('M14-47L31-42', K, 4.6) : '')) + F(el(18, -25, 5, 3), '#ff7d92', .7) + su;
 }
-// ---- gli attrezzi del paese (Eroi della domenica)
+// ---- gli attrezzi del paese
 {
 const M = T.matite, { K, F, L, S, G, U, el, stella, scuro, chiaro } = M, C = M.COSE, W = '#b9793f', FE = '#aeb9c6', ORO = '#ffd23f', R = '#e5484d';
 const asta = (d, c = W, w = 6) => L(d, K, w + 6) + L(d, c, w) + L(d, chiaro(c, .3), w * .3), anello = (d, c, w = 5) => L(d, K, w + 6) + L(d, c, w);

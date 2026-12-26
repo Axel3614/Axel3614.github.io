@@ -6,14 +6,14 @@
 // Dalla 0.38.0 ha tutte le espansioni che esistono (docs/espansioni.md): carte, testi e disegni in data/nonna.js.
 // Il mazzo e le mani restano da chi apre (st.segreto); in fondo alla lista del mazzo c'è la prima carta da pescare.
 // Il tavolo: tavolo.js.
-const { TIPI, CARTE, MAZZI, ZAMPA, ESPANSIONI, BUSTE, DISEGNI } = T.data.nonna;
+const { TIPI, CARTE, MAZZI, ZAMPA, ESPANSIONI, BUSTE } = T.data.nonna, fig = c => T.fig('nonna', c);
 const DOLCI = ['biscotto', 'torta', 'gelato', 'ciambella', 'caramella'];   // da soli non fanno niente: servono per le combinazioni
 const TIENI = ['camomilla', 'minestra', 'armadio', 'trappola', 'silenzio', 'occhio', 'lascia'];   // non si giocano al proprio turno: si usano da sole o quando serve
 const SOLO_TEL = ['silenzio', 'occhio', 'lascia'], SUBITO = ['sistemaora', 'mescolaora', 'merenda'];   // con un telefono solo non c'è modo; coi telefoni valgono anche fuori turno
 const ORDINE = Object.keys(CARTE), ATTESA = 5000;
 const SOLE = ORDINE.filter(c => !DOLCI.includes(c) && !TIENI.includes(c) && !['misto', 'buona', 'nonna'].includes(c));
 const BRUTTE = { nonna: 'La nonna!', nonno: 'Il nonno!', nonnos: 'Il nonno!' };
-const colore = c => TIPI[CARTE[c][2]][1], carta = (c, o) => T.tavolo.carta(CARTE[c][0], DISEGNI[c], colore(c), { c, ...o });
+const colore = c => TIPI[CARTE[c][2]][1], carta = (c, o) => T.tavolo.carta(CARTE[c][0], fig(c), colore(c), { c, ...o });
 const DUE = 'Due uguali: scegli uno e gli rubi una carta a caso.', TRE = 'Tre uguali: scegli uno e gli chiedi la carta che vuoi.';
 const spiega = (c, n = 1) => DOLCI.includes(c) ? n > 2 ? TRE : n > 1 ? DUE : 'Da solo non fa niente: te ne servono due uguali.' : CARTE[c][1];
 const accese = () => { const e = T.get('nonna-esp', {}); return Object.keys(ESPANSIONI).filter(x => e[x]); };
@@ -486,7 +486,7 @@ g.mossa = (st, j, x, capo) => {
 // ---- le schermate
 const alto = el => { el.querySelector('.stage').classList.add('alto'); };
 const { turno, gente, tappeto, tocchi } = T.tavolo;
-const vista = c => BRUTTE[c] ? T.tavolo.carta(BRUTTE[c], DISEGNI[c === 'nonna' ? c : 'nonno'], 'red', { classe: 'brutta' }) : carta(c);
+const vista = c => BRUTTE[c] ? T.tavolo.carta(BRUTTE[c], fig(c === 'nonna' ? c : 'nonno'), 'red', { classe: 'brutta' }) : carta(c);
 const POSTO = i => i ? `${i + 1}ª` : 'Prossima';
 // i compiti: cosa si legge se tocca a te, e cosa leggono gli altri
 const DETTO = {
@@ -514,16 +514,16 @@ g.scena = (st, j, capo) => {
   sano(st);
   const k = st.tocca, t = st.ora || {}, chi = k === undefined ? '' : nome(st, k), mio = st.mio || { m: [], f: [] }, v = mio.v || {}, maschio = t.brutta === 'nonno', raccoglie = st.fase === 'raccogli';
   const mia = raccoglie && j !== null ? t.chi.includes(j) : T.tua(st, j), persone = gente(st, { fuori: q => !st.vivi[q] }), addosso = segni(st, mia && st.fase === 'turno' ? k : -1);
-  if (st.fase === 'fine') return [`<div class="nn-grande">${DISEGNI.dorme}</div><div class="who corto"><p class="lead">Vince</p><p class="n">${nome(st, st.vince)}</p><p>La dispensa è tutta sua, e la nonna non lo saprà mai</p></div>${st.vinte.reduce((a, b) => a + b) > 1 ? `<p class="fase giorno">Partite vinte</p>${T.punteggi(st, st.vinte, st.vince)}` : ''}`, T.fineTasti(capo)];
-  if (st.fase === 'fuori') return [`<div class="nn-grande sveglia">${DISEGNI[{ cattiva: 'litigio' }[t.che] || t.che] || DISEGNI.nonna}</div><div class="who corto falso"><p class="lead">${BECCATO[t.che] || BECCATO.nonna}</p><p class="n">${chi}</p><p>${j === k ? st.esp.includes('ritorno') ? 'Sei fuori! Ma tieni le carte: puoi rientrare' : 'Sei fuori! Adesso fai il tifo' : t.che === 'nonno' ? 'Col nonno non si salva nessuno: è fuori!' : 'Non aveva niente per salvarsi: è fuori!'}</p></div>${persone}`,
+  if (st.fase === 'fine') return [`<div class="nn-grande">${fig('dorme')}</div><div class="who corto"><p class="lead">Vince</p><p class="n">${nome(st, st.vince)}</p><p>La dispensa è tutta sua, e la nonna non lo saprà mai</p></div>${st.vinte.reduce((a, b) => a + b) > 1 ? `<p class="fase giorno">Partite vinte</p>${T.punteggi(st, st.vinte, st.vince)}` : ''}`, T.fineTasti(capo)];
+  if (st.fase === 'fuori') return [`<div class="nn-grande sveglia">${fig(t.che) || fig('nonna')}</div><div class="who corto falso"><p class="lead">${BECCATO[t.che] || BECCATO.nonna}</p><p class="n">${chi}</p><p>${j === k ? st.esp.includes('ritorno') ? 'Sei fuori! Ma tieni le carte: puoi rientrare' : 'Sei fuori! Adesso fai il tifo' : t.che === 'nonno' ? 'Col nonno non si salva nessuno: è fuori!' : 'Non aveva niente per salvarsi: è fuori!'}</p></div>${persone}`,
     mia || capo ? '<button class="btn big" id="ok" data-x="ok">Si va avanti</button>' : T.toccaRiga(st), alto];
   const posti = `<div class="scelte">${POSTI.map(([n], q) => `<button data-x="metti ${q}">${n}</button>`).join('')}</div>`;
   if (st.fase === 'nonna' && t.che !== 'rimetti') {
     const altri = j !== null && !mia ? ['occhio', 'lascia'].filter(c => mio.m.includes(c) && (c === 'occhio' || st.vivi[j]) && !(t.occhi || []).includes(j)) : [];
-    return [`<div class="nn-grande sveglia">${DISEGNI[maschio ? 'nonno' : 'nonna']}</div><div class="who corto"><p class="lead">${maschio ? 'È passato il nonno!' : t.con === 'rientro' ? 'Rientra anche la sua nonna' : 'La nonna si è svegliata!'}</p><p class="n">${chi}</p><p>${maschio ? 'Per stavolta si salva. Il nonno torna nel mazzo, scoperto' : t.con && CARTE[t.con] ? `Si salva: ${CARTE[t.con][0].toLowerCase()}! La nonna torna nel mazzo` : 'La nonna torna nel mazzo'}</p></div>
+    return [`<div class="nn-grande sveglia">${fig(maschio ? 'nonno' : 'nonna')}</div><div class="who corto"><p class="lead">${maschio ? 'È passato il nonno!' : t.con === 'rientro' ? 'Rientra anche la sua nonna' : 'La nonna si è svegliata!'}</p><p class="n">${chi}</p><p>${maschio ? 'Per stavolta si salva. Il nonno torna nel mazzo, scoperto' : t.con && CARTE[t.con] ? `Si salva: ${CARTE[t.con][0].toLowerCase()}! La nonna torna nel mazzo` : 'La nonna torna nel mazzo'}</p></div>
     ${mia ? `<p class="nota">Dove ${maschio ? 'lo' : 'la'} rimetti? <b>Non farlo vedere a nessuno</b></p>${posti}` : persone}`, mia ? '' : altri.length ? altri.map(c => `<button class="btn alt" data-x="${c}">${c === 'occhio' ? 'Occhio lungo: guardo dove la mette' : 'Faccio io: la rimetto io'}</button>`).join('') : `<p class="tocca">${chi} sceglie dove rimetterl${maschio ? 'o' : 'a'}</p>`, alto];
   }
-  if (st.fase === 'salvi') return [`<div class="nn-grande sveglia">${DISEGNI.nonna}</div><div class="who corto"><p class="lead">La nonna si è svegliata!</p><p class="n">${chi}</p><p>${mia ? 'Ti salvi con la minestra? Se esci tieni le carte, e un altro può farti rientrare' : 'Si salva, o esce apposta?'}</p></div>${persone}`,
+  if (st.fase === 'salvi') return [`<div class="nn-grande sveglia">${fig('nonna')}</div><div class="who corto"><p class="lead">La nonna si è svegliata!</p><p class="n">${chi}</p><p>${mia ? 'Ti salvi con la minestra? Se esci tieni le carte, e un altro può farti rientrare' : 'Si salva, o esce apposta?'}</p></div>${persone}`,
     mia ? '<button class="btn big" id="si" data-x="si">Mi salvo</button><button class="btn alt" id="no" data-x="no">Esco e tengo le carte</button>' : T.toccaRiga(st), alto];
   const una = c => `<div class="tv-una">${vista(c)}<p class="frase">${BRUTTE[c] ? 'Se la prendi si sveglia!' : spiega(c)}</p></div>`, tre = (l, posto, tasto) => `<div class="tv-${l.length > 3 ? 'mano' : 'tre'}">${l.map((c, i) => `<${tasto ? `button data-x="p ${i}"` : 'div'}>${posto ? `<span>${POSTO(i)}</span>` : ''}${vista(c)}</${tasto ? 'button' : 'div'}>`).join('')}</div>`;
   const bene = '<button class="btn big" id="ok" data-x="ok">Ho visto</button>';
@@ -540,10 +540,10 @@ g.scena = (st, j, capo) => {
     }];
     if (st.fase === 'bivio') { const [n, a, b] = BIVIO[t.che]; return [`${turno(true, n, 'la vedi solo tu')}${v.c ? una(v.c[0]) : ''}`, due(a, 'si', b, 'no')]; }
     if (st.fase === 'nonna') return [`${alta}${v.c ? una(v.c[0]) : ''}<p class="nota">Dove la rimetti? <b>Non farlo vedere a nessuno</b></p>${posti}`, '', alto];
-    if (st.fase === 'dove') return [`${alta}${t.che === 'sorte' ? '<p class="nota">Questo turno niente carte: <b>peschi e basta</b></p>' : ''}<div class="nn-grande">${DISEGNI.dorme}</div>${posti}`, '', alto];
+    if (st.fase === 'dove') return [`${alta}${t.che === 'sorte' ? '<p class="nota">Questo turno niente carte: <b>peschi e basta</b></p>' : ''}<div class="nn-grande">${fig('dorme')}</div>${posti}`, '', alto];
     if (st.fase === 'prendi') return [`${alta}<p class="nota">Sono di <b>${nome(st, t.su)}</b>. Tocca quella che vuoi</p>${tre(v.c || [], false, true)}`, ''];
     if (st.fase === 'rientra') return [`${alta}<div class="scelte">${fuori(st).map(q => `<button data-x="chi ${q}">${nome(st, q)}</button>`).join('')}</div>`, ''];
-    if (st.fase === 'zia1') return [`${alta}<p class="nota">Una va davanti a te, una davanti a <b>${nome(st, t.su)}</b>, coperte. Poi ${nome(st, t.su)} sceglie se <b>scambiare</b></p><div class="tv-tre nn-zie"><div><span>Vale tutto</span>${carta('buona')}</div><div><span>Sei fuori</span>${T.tavolo.carta('Zia cattiva', DISEGNI.nonna, 'red', { classe: 'brutta' })}</div></div>`, due('Tengo io la zia buona', 'tieni', `La buona va ${T.ad(st.nomi[t.su])} ${nome(st, t.su)}`, 'dai')];
+    if (st.fase === 'zia1') return [`${alta}<p class="nota">Una va davanti a te, una davanti a <b>${nome(st, t.su)}</b>, coperte. Poi ${nome(st, t.su)} sceglie se <b>scambiare</b></p><div class="tv-tre nn-zie"><div><span>Vale tutto</span>${carta('buona')}</div><div><span>Sei fuori</span>${T.tavolo.carta('Zia cattiva', fig('cattiva'), 'red', { classe: 'brutta' })}</div></div>`, due('Tengo io la zia buona', 'tieni', `La buona va ${T.ad(st.nomi[t.su])} ${nome(st, t.su)}`, 'dai')];
     if (st.fase === 'zia2') return [`${alta}<div class="who corto"><p class="lead">Davanti a te c'è una zia coperta</p><p class="n">Buona o cattiva?</p><p><b>${nome(st, t.con)}</b> lo sa. Guarda che faccia fa!</p></div>`, due('Tengo la mia', 'tengo', 'Scambio', 'scambio')];
   }
   // il tavolo
@@ -556,9 +556,9 @@ g.scena = (st, j, capo) => {
         : ['copri', 'turno'].includes(st.fase) ? turno(false, `Tocca ${T.ad(st.nomi[k])} ${chi}`, st.turni > 1 && st.di === k ? `fa ${st.turni} turni` : altro) : turno(false, `${chi} ${st.fase === 'nonna' ? 'rimette la carta' : (DETTO[st.fase] || [])[1] || ''}`);
   const rischio = Math.max(1, Math.round(st.mazzo / Math.max(1, st.nonne))), [c1, n1, k1] = st.sopra || [];
   const tavolo = tappeto({
-    mazzo: st.mazzo, dorso: st.cima ? DISEGNI.nonno : DISEGNI.dorme, tira: gioca, log: attesa ? a.vuole ? `Chiede: *${CARTE[a.vuole][0]}*` : '' : mio.sa || st.log,
+    mazzo: st.mazzo, dorso: st.cima ? fig('nonno') : fig('dorme'), tira: gioca, log: attesa ? a.vuole ? `Chiede: *${CARTE[a.vuole][0]}*` : '' : mio.sa || st.log,
     carta: c1 && CARTE[c1] ? carta(c1, { n: n1 > 1 ? n1 : 1, classe: attesa ? a.no ? 'annullata' : 'cala' : '' }) : '', chi: c1 ? nome(st, k1) : 'Scarti',
-    sotto: attesa ? '<p class="barra" data-p aria-hidden="true"></p>' : `<p class="tv-rischio">${st.cima ? '<b>La prossima carta è il nonno!</b>' : gioca && mio.cima ? `<span>Col cornetto vedi la prossima: <b>${BRUTTE[mio.cima] || CARTE[mio.cima][0]}</b></span>` : `<i>${DISEGNI.nonna}</i><span><b>${st.nonne}</b> ${st.esp.includes('armadio') ? 'in giro' : 'nel mazzo'}<br><b>1</b> ogni ${rischio}</span>`}</p>`
+    sotto: attesa ? '<p class="barra" data-p aria-hidden="true"></p>' : `<p class="tv-rischio">${st.cima ? '<b>La prossima carta è il nonno!</b>' : gioca && mio.cima ? `<span>Col cornetto vedi la prossima: <b>${BRUTTE[mio.cima] || CARTE[mio.cima][0]}</b></span>` : `<i>${fig('faccia')}</i><span><b>${st.nonne}</b> ${st.esp.includes('armadio') ? 'in giro' : 'nel mazzo'}<br><b>1</b> ogni ${rischio}</span>`}</p>`
   });
   if (st.fase === 'copri') return [`${riga}${persone}${addosso}${tavolo}<div class="who corto"><p class="lead">Passa il telefono ${T.ad(st.nomi[k])}</p><p class="n">${chi}</p>${st.poi === 'raccogli' ? `<p>${TUTTI[t.che]}</p>` : st.poi && st.poi !== 'turno' ? `<p>${st.poi === 'nonna' ? 'Deve rimettere la nonna nel mazzo' : `${(DETTO[st.poi] || ['', ''])[1]}`} <b>${daChi}</b></p>` : ''}</div>`, '<button class="btn big" id="vedi" data-x="vedi">Vedi le tue carte</button>', alto];
   const puoi = c => puo(st, io, c, mio.m), coppia = c => c !== 'nonna' && quante(c) > 1 && !gatto(io) && bersagli(st, io, 'tasca').length > 0;
@@ -566,7 +566,7 @@ g.scena = (st, j, capo) => {
   const si = c => dare ? st.fase === 'dai' || raccoglie && buona(t, c) : gioca ? tante(c) > 0 && (puoi(c) || c === 'buona') || tante(c) > 0 && coppia(c) : posso && c === 'silenzio' || subito(c);
   // prima quelle che si possono giocare, i dolci in fondo
   const tipi = [...new Set(mio.m)].sort((x, y) => si(y) - si(x) || DOLCI.includes(x) - DOLCI.includes(y)), libere = tipi.filter(c => tante(c) > 0 && !['nonna', 'buona'].includes(c));
-  const mano = mio.b ? `<div class="tv-mano nn-mano">${Array(mio.b).fill(`<div class="cg dorso"><i>${DISEGNI.buio}</i></div>`).join('')}</div>`
+  const mano = mio.b ? `<div class="tv-mano nn-mano">${Array(mio.b).fill(`<div class="cg dorso"><i>${fig('buio')}</i></div>`).join('')}</div>`
     : `<div class="tv-mano nn-mano${gioca || dare || posso || tipi.some(si) ? '' : ' ferma'}">${tipi.map(c => c === 'nonna' ? vista(c) : carta(c, { n: conte(mio.m, c), tasto: true, si: si(c), nuova: mio.u === c, tieni: chiuse(c) && !tante(c) ? 'bloccata' : TIENI.includes(c) ? 'tienila' : '' })).join('')}</div>`;
   const cosa = guarda ? 'Sei fuori: guarda chi la sveglia!' : mio.b && (gioca || dare) ? 'Sei al buio: non vedi le tue carte finché non peschi.' : raccoglie ? mia ? t.che === 'insieme' ? 'Tocca una carta per buttarla, oppure <b>pesca</b>.' : `Scegli tu quale. ${TUTTI[t.che]}.` : 'Fatto! Si aspettano gli altri.' : st.fase === 'male' && mia ? `Butta due carte, o <b>${nome(st, st.da)}</b> te ne ruba una a caso.` : st.fase === 'due' && mia ? `Scegli due carte da mostrare: <b>${nome(st, st.da)}</b> ne prende una.` : dare ? `Scegli la carta da dare ${daChi}.`
     : gioca ? tipi.some(si) ? 'Gioca le carte che <b>brillano</b>, quante ne vuoi. Poi <b>pesca</b>.' : 'Niente da giocare: <b>pesca</b>.' : posso ? 'Vuoi annullarla? Decidi in fretta!' : attesa ? a.n > 3 ? 'Butta cinque carte diverse e ne riprende una già giocata.' : a.n > 2 ? TRE : a.n > 1 ? DUE : CARTE[a.c][1] : tipi.some(si) ? 'Non tocca a te, ma quella che <b>brilla</b> la puoi giocare subito.' : 'Non tocca a te. Tocca una carta per leggere cosa fa.';

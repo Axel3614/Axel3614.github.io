@@ -1,12 +1,12 @@
 {
-// Eroi della domenica (0.62.0; le cinque espansioni 0.63.0), a scena: ognuno ha una squadra di gente del paese e va a caccia di mostri. Vince chi ne batte tre, o chi ha tutte
+// Eroi della domenica (0.62.0; le cinque espansioni 0.63.0), a scena: ognuno ha una squadra di eroi alle prime armi e va a caccia di mostri. Vince chi ne batte tre, o chi ha tutte
 // e sei le classi in squadra. La meccanica è di Here to Slay (docs/espansioni.md, punto 5): le carte in data/eroi.js, 115 come nella scatola.
 // Le cose da fare sono una fila di passi [nome, chi, eroe, …] in st.segreto.coda: OP li fa uno alla volta. Se un passo ha bisogno di qualcuno si
 // ferma: 'sfida' (qualcuno sfida la carta?), 'tiro' (qualcuno dà una spinta ai dadi?), 'scelta' (st.ora: chi sceglie, tra cosa; la risposta va a R).
 // Le espansioni (0.63.0) sono in D.PIU: st.cfg dice quali sono accese, e da lì vengono le classi in gioco (fila), il mazzo e i mostri.
 // st.qui: quello che vale solo per questo turno (azzerato in comincia); st.scudo[k]: quello che vale fino al prossimo turno di k.
 const D = T.data.eroi, PIU = D.PIU, unisci = q => Object.assign({}, D[q], ...Object.values(PIU).map(x => x[q])), CLASSI = unisci('CLASSI'), MOSTRI = unisci('MOSTRI'), { turno, spiega, dentro } = T.tavolo;
-const un = c => `${c === 'n' ? 'una' : 'un'} ${CLASSI[c].u}`;
+const un = c => `${c === 's' ? 'una' : 'un'} ${CLASSI[c].u}`;
 const segno = v => (v > 0 ? '+' : '−') + Math.abs(v);
 const voci = (o, f) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, f(v, k)]));
 const mucchio = x => ({
@@ -56,10 +56,10 @@ const g = {
   cosa: 'giocano, sfidano e danno spinte dal loro'
 };
 const COME_REGALI = 'Se ne apre uno quando <b>batti un mostro</b>, quando giochi <b>tre eroi</b> in un turno, quando fai <b>due volte doppio</b> coi dadi, o quando cominci il turno con <b>tre oggetti</b> in squadra. Con <b>tre mostri</b> battuti, uno bello lo scegli tu.';
-const ICONE = { na: '🎄', pg: '🚒', tf: '👻', as: '🔮', mo: '🦖', ba: '🚩' };
+const ICONE = { na: '🎄', pg: '🪓', tf: '👹', as: '🧚', mo: '🐉', ba: '🚩' };
 const ESP = T.scena.espansioni(g, Object.entries(PIU).map(([k, x]) => [k, x.n, x.d]), {
-  pronti: [['🦸', 'Classico', 'sei classi e quindici mostri', []], ['🚒', 'Pompieri e giardinieri', 'due classi nuove, e i numeri bassi', ['pg']], ['👻', 'Tifosi e fantasmi', 'due classi nuove, più cattive', ['tf']],
-    ['🚩', 'La guerra delle bandiere', 'si vince anche con tre bandiere', ['ba', 'mo']], ['🎄', 'Natale in paese', 'regali belli e brutti, fino a 4', ['na']], ['🎉', 'Tutto insieme', 'undici classi e trentacinque mostri', Object.keys(PIU).filter(k => k !== 'na')]],
+  pronti: [['🦸', 'Classico', 'sei classi e quindici mostri', []], ['🪓', 'Barbari e druidi', 'due classi nuove, e i numeri bassi', ['pg']], ['👹', 'Orchi e non morti', 'due classi nuove, più cattive', ['tf']],
+    ['🚩', 'La guerra delle bandiere', 'si vince anche con tre bandiere', ['ba', 'mo']], ['🎄', 'Natale al castello', 'regali belli e brutti, fino a 4', ['na']], ['🎉', 'Tutto insieme', 'undici classi e trentacinque mostri', Object.keys(PIU).filter(k => k !== 'na')]],
   liv: { mo: 1, as: 1, na: 2, pg: 2, tf: 2, ba: 3 }, img: k => `<em>${ICONE[k]}</em>`
 });
 g.righe = () => ESP.riga();
@@ -80,7 +80,7 @@ g.aggiungi = (st, x) => {
 g.privato = (st, j) => { const k = j === null ? st.tocca : j, S = st.segreto, o = st.ora; return { m: S.mani[k] || [], nuove: S.nuove[k] || [], passo: S.passati.includes(k), l: o && o.chi.includes(k) && S.l || null, fine: S.fine && st.tiro !== undefined && ['sfida', 'tiro'].includes(st.fase) && possono(st).includes(k) ? S.fine : 0 }; };
 g.mancano = st => st.fase === 'scelta' ? st.ora.chi.filter(k => !st.ora.fatti.includes(k)) : [];
 g.gara = (st, j, x) => st.fase === 'sfida' && [x, x && x[0]].includes('sfida') ? altri(st, j).filter(k => k !== st.gioco.k) : [];
-// i capi ancora da prendere: ognuno è di una classe diversa. Il Volpone in due non c'è (come nella scatola)
+// i capi ancora da prendere: ognuno è di una classe diversa. Il Gran Goblin in due non c'è (come nella scatola)
 const liberi = st => T.shuffle(fila(st).filter(c => !st.capi.includes(c) && (c !== 'f' || st.nomi.length > 2)));
 const conta = st => { const S = st.segreto; st.quante = S.mani.map(m => m.length); st.mazzo = S.mazzo.length; return st; };
 const poi = (st, ...l) => st.segreto.coda.unshift(...l);
@@ -102,10 +102,10 @@ const togli = (st, k, id) => { const m = st.segreto.mani[k], i = m.indexOf(id); 
 const scarta = (st, k, l) => { l.forEach(id => { if (togli(st, k, id)) st.scarti.push(id); }); if (l.length) altri(st, k).forEach(q => { if (ha(st, q, 'lingua')) pesca(st, q, 1); }); };
 const dai = (st, id, da, a) => { if (togli(st, da, id)) { st.segreto.mani[a].push(id); st.segreto.nuove[a].push(id); } };
 const aCaso = (st, k) => { const m = st.segreto.mani[k]; return m[T.rnd(m.length)]; };
-// un eroe va a casa, coi suoi oggetti; tiene: gli oggetti vanno in mano a lui. Il manichino ci va al posto suo
+// un eroe va a casa, coi suoi oggetti; tiene: gli oggetti vanno in mano a lui. Lo spaventapasseri ci va al posto suo
 const aCasa = (st, id, tiene) => {
   const [j, e] = trova(st, id), b = e && cose(e).find(x => cod(x) === 'bambola'); if (!e) return;
-  if (b) { st.scarti.push(b); leva(e, b); dice(st, `${nome(id)} si salva: a casa va *il manichino*`); return; }
+  if (b) { st.scarti.push(b); leva(e, b); dice(st, `${nome(id)} si salva: a casa va *lo spaventapasseri*`); return; }
   st.sq[j] = st.sq[j].filter(x => x !== e); (st.scudo[j].m ? st.segreto.mani[j] : st.scarti).push(id);
   (tiene === undefined ? st.scarti : st.segreto.mani[tiene]).push(...cose(e));
   return true;
@@ -251,7 +251,7 @@ const OP = {
   suChi: (st, k, io, id) => { const l = bersagli(st, k, id); if (l.length) return chiedi(st, { t: 'eroi', chi: [k], l, d: id, testo: `${carta(id).n}: a chi?`, verbo: 'Metti', r: 'suChi', a: [id] }); },
   classe: (st, k, io) => { const e = trova(st, io)[1]; if (e && cose(e).some(x => ['arcobaleno', 'sbagliata'].includes(cod(x)))) return chiedi(st, { t: 'classe', chi: [k], l: fila(st), testo: `${carta(io).n}: di che classe diventa?`, verbo: 'Va bene', r: 'classe', a: [io] }); },
   scambiaCapi: (st, k) => { const x = st.x; if (x === null) return; [st.capi[k], st.capi[x]] = [st.capi[x], st.capi[k]]; dice(st, `${lui(st, k)} e ${lui(st, x)} si scambiano *il capo*`); },
-  tornaClasse: (st, k, io, cl) => { posti(st).forEach(j => { const l = st.sq[j].filter(e => e.id !== io && classiDi(e).includes(cl)); st.sq[j] = st.sq[j].filter(e => !l.includes(e)); l.forEach(e => { st.segreto.mani[j].push(e.id); st.scarti.push(...cose(e)); }); }); dice(st, `Gli altri *${CLASSI[cl].n.toLowerCase()}* tornano in mano`); },
+  tornaClasse: (st, k, io, cl) => { posti(st).forEach(j => { const l = st.sq[j].filter(e => e.id !== io && classiDi(e).includes(cl)); st.sq[j] = st.sq[j].filter(e => !l.includes(e)); l.forEach(e => { st.segreto.mani[j].push(e.id); st.scarti.push(...cose(e)); }); }); dice(st, `Le altre *${CLASSI[cl].n.toLowerCase()}* tornano in mano`); },
   dai1: (st, k) => { if (st.x !== null && st.segreto.mani[k].length) return chiedi(st, { t: 'mano', chi: [k], testo: `Che carta dai ${T.ad(st.nomi[st.x])} ${st.nomi[st.x]}?`, verbo: 'Dai', r: 'dai1', a: [st.x] }); },
   seMostro: (st, k, io) => st.vinti[k].length ? OP.rompi(st, k, io) : undefined,
   rissa: (st, k, io) => { const mie = st.sq[k].flatMap(e => [e.id, ...cose(e)]), n = Math.min(mie.length, spaccabili(st, k).length); if (n) return chiedi(st, { t: 'roba', chi: [k], l: mie, min: 0, max: n, d: io, testo: 'A cosa rinunci?', verbo: 'Rinuncia', r: 'rissa' }); dice(st, 'Non c\'è niente da mandare via'); },
@@ -370,14 +370,14 @@ const come = (per, id, v) => {
 const bonus = (st, k, per, id) => {
   const l = [], e = per === 'eroe' && trova(st, id)[1], con = c => e && haCosa(e, c), c = st.capi[k], piu = (x, v) => { if (v) l.push([x, v]); }, mio = k === st.turno ? st.qui || {} : {}, t = st.tiro;
   piu('✨', st.piu[k]); if (haReg(st, k, 'carbone')) piu('🪨', -1);
-  if (c === 'v') piu('🧑‍🚒', oggettiDi(st, k).length);
-  if (ha(st, k, 'minestrone')) piu('🥘', 1);
-  if (per === 'eroe') { if (c === 'b') piu('🎼', 1); if (ha(st, k, 'drago')) piu('🐉', 1); if (con('medaglia')) piu('🏅', 2); if (con('latta')) piu('🎖️', 3); if (con('scarpe')) piu('👞', -2); if (t && t.piu && t.id === id) piu('👯', t.piu); piu('🧦', haReg(st, k, 'calzini')); if (haReg(st, k, 'maglione')) piu('🧶', -1); }
+  if (c === 'v') piu('🐂', oggettiDi(st, k).length);
+  if (ha(st, k, 'minestrone')) piu('🫕', 1);
+  if (per === 'eroe') { if (c === 'b') piu('🎼', 1); if (ha(st, k, 'drago')) piu('🐉', 1); if (con('medaglia')) piu('🗡️', 2); if (con('latta')) piu('🗣️', 3); if (con('scarpe')) piu('🪖', -2); if (t && t.piu && t.id === id) piu('👯', t.piu); piu('🧦', haReg(st, k, 'calzini')); if (haReg(st, k, 'maglione')) piu('🧶', -1); }
   if (per === 'mostro') {
-    const q = st.sq[k].length - 1; if (c === 'p') piu('📯', 1); piu('📣', mio.piuM); if (ha(st, k, 'coccodrillo')) piu('🐊', 2); if (ha(st, k, 'squalo')) piu('🦈', 1); if ((st.ban || {}).x === k) piu('🏆', 1); if (haReg(st, k, 'mistero')) piu('🎁', 1); if (haReg(st, k, 'guanti')) piu('🧤', -1); if (festa(st, k) === 'corna') piu('🦌', 1);
-    if (id === 'fenice') piu('🔥', q * 2); if (id === 'bestione') piu('🦣', q); if (altri(st, k).some(j => ha(st, j, 'scarabeo'))) piu('🐞', -1);
+    const q = st.sq[k].length - 1; if (c === 'p') piu('🧝‍♀️', 1); piu('📣', mio.piuM); if (ha(st, k, 'coccodrillo')) piu('👁️', 2); if (ha(st, k, 'squalo')) piu('🦈', 1); if ((st.ban || {}).x === k) piu('🏆', 1); if (haReg(st, k, 'mistero')) piu('🎁', 1); if (haReg(st, k, 'guanti')) piu('🧤', -1); if (festa(st, k) === 'corna') piu('🦌', 1);
+    if (id === 'fenice') piu('🔥', q * 2); if (id === 'bestione') piu('❄️', q); if (altri(st, k).some(j => ha(st, j, 'scarabeo'))) piu('🪲', -1);
   }
-  if (per === 'sfida') { if (c === 'c') piu('👨‍🍳', 2); if (ha(st, k, 'pollo')) piu('🐔', 1); if (festa(st, k) === 'lucine') piu('💡', 1); if (t && k === t.j) piu('⚔️', t.sf); if (t && k === t.k && haReg(st, k, 'renna')) piu('🦌', 2); }
+  if (per === 'sfida') { if (c === 'c') piu('🤴', 2); if (ha(st, k, 'pollo')) piu('🐓', 1); if (festa(st, k) === 'lucine') piu('💡', 1); if (t && k === t.j) piu('⚔️', t.sf); if (t && k === t.k && haReg(st, k, 'renna')) piu('🦌', 2); }
   // queste si scelgono da sole, dalla parte che serve
   [...st.scudo[k].opz || [], ...mio.opz || []].forEach(v => piu('🎯', basso(per, id) ? Math.min(0, ...v) : Math.max(0, ...v)));
   return l;
@@ -386,12 +386,12 @@ const tiraChi = (t, s) => s ? t.j : t.k, somma = l => l.reduce((a, b) => a + b, 
 const totale = (st, s = 0) => { const t = st.tiro; return somma(s ? t.d2 : t.d) + somma(bonus(st, tiraChi(t, s), t.per, t.id).map(x => x[1])) + somma(t.mod.filter(m => m[2] === s).map(m => m[1])); };
 // com'è andata, con q punti in più: per sapere se una spinta può ancora cambiare qualcosa
 const esito = (st, q = 0) => { const t = st.tiro, v = totale(st) + q; return t.per === 'sfida' ? totale(st, 1) >= v ? 'no' : 'si' : come(t.per, t.id, v); };
-// cosa può fare uno mentre si tira, con le carte che ha in mano: le spinte, il Giardiniere Capo, e le carte che chi tira può scartare per aggiungere punti
+// cosa può fare uno mentre si tira, con le carte che ha in mano: le spinte, il Grande Druido, e le carte che chi tira può scartare per aggiungere punti
 const spinte = (st, k, m) => (st.qui || {}).zitti && k !== st.turno ? [] : m.filter(id => carta(id).t === 'spinta' && (!carta(id).costo || m.length > 1)), extra = (st, k, v) => st.capi[k] === 'n' ? Math.sign(v) : 0;
 const potare = (st, k) => st.capi[k] === 'g' && !(st.qui || {}).meno;
 const butta = (st, k, m) => {
   const t = st.tiro, l = [], fatte = q => (t.usate || []).filter(x => x === q + k).length, e = t.per === 'eroe' && trova(st, t.id)[1]; if (!m.length) return l;
-  (t.d2 ? [0, 1] : [0]).filter(s => tiraChi(t, s) === k).forEach(s => { if (st.capi[k] === 's' && !fatte('s')) l.push(['s', 1, s, '🌟']); if (e && haCosa(e, 'oro') && fatte('oro') < 3) l.push(['oro', 2, s, '🥇']); });
+  (t.d2 ? [0, 1] : [0]).filter(s => tiraChi(t, s) === k).forEach(s => { if (st.capi[k] === 's' && !fatte('s')) l.push(['s', 1, s, '🧚']); if (e && haCosa(e, 'oro') && fatte('oro') < 3) l.push(['oro', 2, s, '⚔️']); });
   return l;
 };
 const sfide = (st, k, m) => [...new Map(m.filter(id => carta(id).t === 'sfida' && (!carta(id).cl || quanti(st, k, carta(id).cl))).map(id => [cod(id), id])).values()];
@@ -553,14 +553,14 @@ g.mossa = (st, j, x) => {
 // le scelte in cui si vedono carte coperte: con un telefono solo prima si passa di mano
 const coperta = o => ['mano', 'coperte', 'guarda'].includes(o.t) || o.t === 'sino' && ['gioca', 'cambia'].includes(o.r);
 // solo per dire chi sta agendo
-CARTE.volpone = { t: 'capo', n: 'Il Volpone', i: '🦊' }; CARTE.ragno = { t: 'capo', n: MOSTRI.ragno[0], i: '🕷️' };
+CARTE.volpone = { t: 'capo', n: 'Il Gran Goblin', i: '👺' }; CARTE.ragno = { t: 'capo', n: MOSTRI.ragno[0], i: '🕷️' };
 // ---- come si vede
 const numero = r => `${Math.abs(r)}${r < 0 ? '−' : '+'}`, aVoce = r => `${Math.abs(r)} o ${r < 0 ? 'meno' : 'più'}`, fig = id => T.fig('eroi', cod(id)), ico = c => fig('c:' + c) || CLASSI[c].i, icone = cl => `<span class="er-ic">${[...cl].map(ico).join('')}</span>`;
 // il disegno se c'è, se no il simbolo. titolo: accanto al disegno grande il simbolo non serve
 const quadro = (id, i) => fig(id) || `<span>${i}</span>`, mini = (id, i) => fig(id) || i, titolo = (id, i, n) => fig(id) ? n : `${i} ${n}`;
 const nomeH = (st, k) => T.esc(st.nomi[k]), num = n => n > 1 ? `${n} azioni` : '1 azione';
 const faccia = (id, o = {}) => {
-  const c = carta(id), dis = c.t === 'eroe' ? `<span class="er-r${c.r < 0 ? ' giu' : ''}">${numero(c.r)}</span>${fig(id) || `<span class="er-e">${c.i}</span>`}<span class="er-k">${icone(c.cl)}</span>` : c.t === 'spinta' ? `<span class="er-v">${c.v.map(v => `<u>${segno(v)}</u>`).join('')}</span>` : `${fig(id) || `<span class="er-e">${c.i}</span>`}${c.costume ? fig(id) ? '' : '<span class="er-k">👔</span>' : c.t === 'sfida' && (c.cl || c.reg) ? '<span class="er-k">⚔️</span>' : ''}`;
+  const c = carta(id), dis = c.t === 'eroe' ? `<span class="er-r${c.r < 0 ? ' giu' : ''}">${numero(c.r)}</span>${fig(id) || `<span class="er-e">${c.i}</span>`}<span class="er-k">${icone(c.cl)}</span>` : c.t === 'spinta' ? `<span class="er-v">${c.v.map(v => `<u>${segno(v)}</u>`).join('')}</span>` : `${fig(id) || `<span class="er-e">${c.i}</span>`}${c.costume ? fig(id) ? '' : '<span class="er-k">🎭</span>' : c.t === 'sfida' && (c.cl || c.reg) ? '<span class="er-k">⚔️</span>' : ''}`;
   return T.tavolo.carta(c.s || c.n, `${dis}${[o.con || []].flat().map(x => `<span class="er-o">${mini(x, carta(x).i)}</span>`).join('')}`, c.c, { c: id, ...o, classe: `er${c.brutto ? ' brutta' : ''}${o.piano ? ' tieni' : ''}` });
 };
 const ORDINE = ['eroe', 'oggetto', 'magia', 'spinta', 'sfida'], ordina = l => [...l].sort((a, b) => ORDINE.indexOf(carta(a).t) - ORDINE.indexOf(carta(b).t) || (carta(a).cl || '').localeCompare(carta(b).cl || '') || a.localeCompare(b));
@@ -574,13 +574,13 @@ const cosa = (id, e) => `${tessera(id, quadro(id, carta(id).i), '', carta(id).c,
 const ilCapo = (st, k, si) => { const c = st.capi[k]; return c ? `<button class="er-p capo${si ? ' si' : ''}" data-e="capo" aria-pressed="false" aria-label="${CLASSI[c].capo[0]}" style="--c:var(--${CLASSI[c].c})">${quadro('k:' + c, CLASSI[c].capo[1])}<b>Capo</b>${festa(st, k) ? `<i>${mini('h:' + festa(st, k), FESTE[festa(st, k)][1])}</i>` : ''}</button>` : ''; };
 const vestito = (st, k) => { const f = FESTE[festa(st, k)]; return f ? `<br><b>${f[0]}.</b> ${f[2]}` : ''; };
 const trofeo = m => `<button class="er-p trofeo" data-e="t:${m}" aria-pressed="false" aria-label="${MOSTRI[m][0]}">${quadro(m, MOSTRI[m][1])}<b>Vinto</b></button>`;
-const BAN = c => c === 'x' ? { n: 'Il trofeo di caccia', i: '🏆', c: 'lemon', d: '<b>+1</b> contro i mostri. Ce l\'ha <b>l\'ultimo</b> che ne ha battuto uno, e vale come una bandiera.' } : { n: `La bandiera ${c === 'n' ? 'delle' : 'dei'} ${CLASSI[c].n.toLowerCase()}`, i: CLASSI[c].i, c: CLASSI[c].c, d: `Una volta per turno, senza azioni: ${D.BANDIERE[c][0].replace(/^./, x => x.toLowerCase())}` };
+const BAN = c => c === 'x' ? { n: 'Il trofeo di caccia', i: '🏆', c: 'lemon', d: '<b>+1</b> contro i mostri. Ce l\'ha <b>l\'ultimo</b> che ne ha battuto uno, e vale come una bandiera.' } : { n: `La bandiera ${{ s: 'delle', p: 'degli', t: 'degli' }[c] || 'dei'} ${CLASSI[c].n.toLowerCase()}`, i: CLASSI[c].i, c: CLASSI[c].c, d: `Una volta per turno, senza azioni: ${D.BANDIERE[c][0].replace(/^./, x => x.toLowerCase())}` };
 Object.entries(D.BANDIERE).forEach(([c, [d]]) => { CARTE['ban' + c] = { t: 'capo', n: BAN(c).n, i: '🚩', d }; });
 const bandiera = (c, si) => `${tessera('b:' + c, quadro('b:' + c, BAN(c).i), c === 'x' ? '+1' : '🚩', BAN(c).c, BAN(c).n, ` ban${si ? ' si' : ''}`)}</button>`;
 const pacco = (x, si) => { const [, n, i, , brutto] = REGALI[cod(x)]; return `${tessera('r:' + x, quadro('r:' + cod(x), i), brutto ? '😬' : '🎁', brutto ? 'grigio' : 'mint', n, si ? ' si' : '')}</button>`; };
 // a che punto si è coi regali: quanti belli su tre, e cosa manca per aprirne un altro in questo turno
 const albero = (st, k) => `${tessera('albero', quadro('albero', '🎄'), `${regali(st, k).length}/3`, 'prato', 'I regali')}</button>`;
-const perRegalo = (st, k) => { const q = k === st.turno && st.qui || {}, r = (n, t) => `<br>${t} <b>${n}</b>`; return `Tre regali <b>belli</b> e hai vinto. Se ne apre uno se:${r('', '🦖 batti un mostro')}${r(`${q.eroi || 0}/3`, '🦸 giochi tre eroi in un turno')}${r(`${q.doppi || 0}/2`, '🎲 fai due volte doppio')}${r(`${oggettiDi(st, k).length}/3`, '🏅 cominci con tre oggetti')}`; };
+const perRegalo = (st, k) => { const q = k === st.turno && st.qui || {}, r = (n, t) => `<br>${t} <b>${n}</b>`; return `Tre regali <b>belli</b> e hai vinto. Se ne apre uno se:${r('', '🐉 batti un mostro')}${r(`${q.eroi || 0}/3`, '🦸 giochi tre eroi in un turno')}${r(`${q.doppi || 0}/2`, '🎲 fai due volte doppio')}${r(`${oggettiDi(st, k).length}/3`, '🗡️ cominci con tre oggetti')}`; };
 const mostro = (st, m, k, si) => { const [n, i, q, c, alto, , , , giu, cst] = MOSTRI[m], ok = k !== null && k !== undefined && bastano(st, k, m); return `<button class="er-m${si ? ' si' : ''}${ok ? ' ok' : ''}" data-m="${m}" aria-pressed="false" aria-label="${n}">${quadro(m, i)}<b>${alto}${giu ? '−' : '+'}</b><i>${c ? c.length > 1 ? `<u>${icone(c)}</u>+1` : `${icone(c)} + 1` : q > 1 ? `${q} eroi` : '1 eroe'}</i>${cst ? `<s>−${cst > 1 ? cst : ''}${mini('carta', '🃏')}</s>` : ''}</button>`; };
 const segni = (st, k) => { const s = classi(st, k), b = bandiereDi(st, k); return `<span class="er-cl">${fila(st).map(c => `<i class="${s.has(c) ? 'si' : ''}${b.includes(c) ? ' ban' : ''}" style="--c:var(--${CLASSI[c].c})">${ico(c)}</i>`).join('')}</span>`; };
 const tanti = (i, n) => n ? ` ${i}${n > 1 ? `<small>${n}</small>` : ''}` : '';
@@ -617,10 +617,10 @@ const ilTiro = st => {
   return `<div class="er-tiro"><p class="er-per">${quadro(t.id, m ? m[1] : c.i)}<b>${m ? m[0] : c.n}</b>${t.per === 'eroe' ? `<em>${numero(c.r)}</em>` : m ? `<em>${m[4]}${m[8] ? '−' : '+'}</em>` : ''}</p>${t.per === 'sfida' ? '' : `<p class="er-cosa">${m ? `Se si arrabbia, ${pena(t.id).replace('un tuo eroe', 'un eroe').replace('due tuoi eroi', 'due eroi').replace('scarti', 'si scartano')}` : c.d}</p>`}
     <div class="er-lati${t.d2 ? ' due' : ''}">${lato(st, 0)}${t.d2 ? lato(st, 1) : ''}</div><p class="er-come ${r === 'si' ? 'si' : 'no'}">${come}</p></div>`;
 };
-// i tasti che uno ha mentre si tira, su un tiro o su uno dei due: spinte, il −1 del Giardiniere Capo, le carte da scartare per aggiungere punti
+// i tasti che uno ha mentre si tira, su un tiro o su uno dei due: spinte, il −1 del Grande Druido, le carte da scartare per aggiungere punti
 const tastiSpinte = (st, m, s, k) => [
   ...[...new Map(spinte(st, k, m).sort((a, b) => (carta(b).costo || 0) - (carta(a).costo || 0)).flatMap(id => carta(id).v.map((v, i) => [v + extra(st, k, v), [id, i]]))).entries()].map(([v, [id, i]]) => [v, `data-sp="${id}|${i}|${s}"`, carta(id).costo ? ' 🃏' : '']),
-  ...potare(st, k) ? [[-1.5, `data-meno="${s}"`, '🧑‍🌾', -1]] : [], ...butta(st, k, m).filter(b => b[2] === s).map(([q, v, , i]) => [v + .5, `data-butta="${q}|${s}"`, i, v])
+  ...potare(st, k) ? [[-1.5, `data-meno="${s}"`, '🌳', -1]] : [], ...butta(st, k, m).filter(b => b[2] === s).map(([q, v, , i]) => [v + .5, `data-butta="${q}|${s}"`, i, v])
 ].sort((a, b) => b[0] - a[0]).map(([v, dato, segnetto, vero = v]) => `<button class="btn ${v > 0 ? 'su' : 'giu'}" ${dato}>${segno(vero)}${segnetto}</button>`);
 const spingi = (st, m, k) => (st.tiro.per === 'sfida' ? [0, 1] : [0]).map(s => { const b = tastiSpinte(st, m, s, k); return b.length ? `<div class="er-sp${b.length > 5 ? ' tante' : ''}">${st.tiro.d2 ? `<b>${nomeH(st, tiraChi(st.tiro, s))}</b>` : ''}${b.join('')}</div>` : ''; }).join('');
 // per certe spinte e certi oggetti si scarta un'altra carta: quale?
@@ -665,7 +665,7 @@ g.scena = (st, j, capo) => {
     if (o.t === 'guarda') return [`${cima}<div class="tv-mano af-mano er-mano">${ordina(l).map(id => faccia(id)).join('')}</div>`, `<button class="btn big" id="ok">${o.verbo}</button>`, (el, manda) => { alto(el); el.querySelector('#ok').onclick = () => { blocca(el); manda(['s', ['ok']]); }; }];
     const corpo = o.t === 'chi' ? `${o.d && carta(o.d).t !== 'capo' ? quale : ''}<div class="er-persone">${l.map(x => `<button data-c="${x}" aria-pressed="false"><b>${nomeH(st, x)}</b><span class="num tv-q">${st.quante[x]}</span>${segni(st, x)}</button>`).join('')}</div>` : ['eroi', 'miei', 'roba'].includes(o.t) ? perSquadra(st, l) : o.t === 'mostri' ? `<div class="er-tana">${l.map(x => mostro(st, x, k, true).replace('data-m=', 'data-c=')).join('')}</div>`
       : o.t === 'regali' ? `<div class="er-qcl uno">${l.map(x => `<button data-c="${x}" aria-pressed="false" style="--c:var(--${REGALI[cod(x)][4] ? 'grigio' : 'mint'})"><i>${mini('r:' + cod(x), REGALI[cod(x)][2])}</i><span>${REGALI[cod(x)][1]}${[-1, k].includes(diChi(st, x)) ? '' : `<small>di ${T.esc(st.nomi[diChi(st, x)])}</small>`}</span></button>`).join('')}</div>` : o.t === 'classe' ? `<div class="er-qcl">${l.map(x => `<button data-c="${x}" aria-pressed="false" style="--c:var(--${CLASSI[x].c})"><i>${ico(x)}</i>${CLASSI[x].n}</button>`).join('')}</div>` : `<div class="tv-mano af-mano er-mano${l.length > 8 ? ' tante' : ''}">${(o.ordine ? l : ordina(l)).map(id => faccia(id, { tasto: true, si: true })).join('')}</div>`;
-    return [`${cima}${spg}${diario(st, 1)}${corpo}${o.t === 'mano' ? '' : tav}`, `${o.t === 'chi' ? '' : spiega('')}<button class="btn big" id="ok" disabled></button>${o.ruba ? '<button class="btn alt" id="ru" disabled>🐈 Prendilo tu</button>' : ''}`, (el, manda) => {
+    return [`${cima}${spg}${diario(st, 1)}${corpo}${o.t === 'mano' ? '' : tav}`, `${o.t === 'chi' ? '' : spiega('')}<button class="btn big" id="ok" disabled></button>${o.ruba ? '<button class="btn alt" id="ru" disabled>🦅 Prendilo tu</button>' : ''}`, (el, manda) => {
       alto(el); const ok = el.querySelector('#ok'), ru = el.querySelector('#ru'), sp = el.querySelector('.tv-spiega'), b = [...el.querySelectorAll('.stage [data-c]')]; let su = [];
       const segna = id => {
         b.forEach(x => { const i = su.indexOf(x.dataset.c); x.setAttribute('aria-pressed', i >= 0); if (o.ordine) x.dataset.n = i < 0 ? '' : i ? i + 1 : 'Tua'; });

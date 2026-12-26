@@ -331,8 +331,8 @@ label.row{cursor:pointer}
 .tabp:has(li:nth-child(9)):not(:has(.pm)) .pt{font-size:24px;min-width:1.7em}
 /* Non svegliare la nonna: la nonna, il mazzo, le carte in mano con scritto cosa fanno */
 .nn-grande{display:grid;place-items:center}
-.nn-grande svg{width:min(44vw,24vh,180px);padding:14px;border-radius:50%;background:var(--lilac)}
-.nn-grande.sveglia svg{background:var(--red);animation:scuoti .16s 5 alternate}
+.nn-grande .fig{width:min(50vw,26vh,210px);height:auto;aspect-ratio:1;border-radius:26px}
+.nn-grande.sveglia .fig{animation:scuoti .16s 5 alternate}
 /* Il tavolo dei giochi di carte (tavolo.js): a chi tocca, chi c'è, il tappeto, la mano, cosa fa la carta toccata */
 .tv-turno{margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 16px;border-radius:16px;background:var(--bg2);font:700 21px/1.15 var(--f1)}
 .tv-turno span{flex:none;max-width:45%;font:800 16px/1.15 var(--f2);color:var(--mut);text-align:right}
@@ -2466,10 +2466,10 @@ button.ca-muc[disabled]{opacity:1}
 .pu-c,.pu-letto{position:relative;display:grid;place-items:center;min-width:0;border-radius:11px;background:var(--cas);border:2px solid transparent}
 .pu-c>b{font:700 21px/1 var(--f1)}
 .pu-c.nonna{background:var(--coral)}
-.pu-c.nonna svg{display:block;width:33px;height:33px}
+.pu-c.nonna>.fig{position:absolute;inset:0;border-radius:9px}
 .pu-c.torna{border-color:var(--mint)}
 .pu-letto{grid-row:4;grid-column:5/8;grid-auto-flow:column;justify-content:center;gap:5px;background:var(--mint);color:var(--wine)}
-.pu-letto>b{font-size:25px;line-height:1}
+.pu-letto>b .fig{width:36px;height:36px;border-radius:9px}
 .pu-tab .arrivi{border-color:var(--lemon);box-shadow:0 0 0 3px var(--lemon)}
 .pu-qui{display:flex;gap:3px;z-index:1}
 .pu-c .pu-qui,.pu-letto .pu-qui{position:absolute;inset:0;place-content:center;align-items:center}
@@ -2488,7 +2488,7 @@ button.ca-muc[disabled]{opacity:1}
 .pu-passi .tv-log{font-size:16px;text-align:left}
 .pu-passi .barra{display:block;margin-top:6px;background:linear-gradient(90deg,var(--lemon) calc(var(--p,1)*100%),var(--bg3) 0)}
 .pu-gatti{display:inline-flex;align-items:center;gap:2px;margin-left:3px;padding:0 5px;border-radius:8px;background:var(--coral);color:var(--wine);font-style:normal}
-.pu-gatti svg{width:17px;height:17px}
+.pu-gatti .fig{width:19px;height:19px;border-radius:5px}
 .pu-d{position:relative;display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--mint);border:3px solid #fff8ef;color:var(--wine);font:700 20px/1 var(--f1)}
 .pu-d.coperto{background:var(--bg3);color:var(--mut)}
 .pu-d.niente{background:none;border:3px dashed var(--bg3)}
@@ -2496,7 +2496,10 @@ button.ca-muc[disabled]{opacity:1}
 .pu-d.sorpasso{background:var(--sky)}
 .pu-d.oppure,.pu-d.prima{background:var(--lemon)}
 .pu-d svg{display:block;width:76%;height:76%}
-.pu-l{position:absolute;bottom:-7px;right:-7px;font-style:normal;font-size:16px;line-height:1}
+.pu-p .fig,.pu-gente i .fig,.pu-d>.fig{border-radius:50%}
+.pu-i .fig{display:inline-block;width:1.7em;height:1.7em;border-radius:50%;vertical-align:-.5em}
+.pu-l{position:absolute;bottom:-7px;right:-7px;font-size:18px}
+.pu-l svg{width:1em;height:1em;overflow:visible}
 .pu-d.prima .pu-l{right:auto;left:-7px;top:-7px;bottom:auto}
 .pu-passi.tira button span .pu-d:first-child{width:46px;height:46px;font-size:26px;box-shadow:0 0 0 3px var(--lemon)}
 .pu-due{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -2789,6 +2792,8 @@ button.ca-muc[disabled]{opacity:1}
 /* le carte disegnate (T.fig): l'immagine riempie la carta, il colore del tipo resta attorno. In piccolo si vede il muso */
 .fig{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .cg.er i:has(>.fig){padding:0}
+.tv-mazzo>i>.fig{position:absolute;inset:0;border-radius:9px}
+.tv-rischio .fig{height:30px;border-radius:8px}
 .cg i>.fig,.er-p>.fig,.er-m>.fig{position:absolute;inset:0}
 .cg.er:has(i>.fig)>b{background:var(--c)}
 .cg.er[style*="(--red)"]:has(i>.fig)>b,#sheet .cg.er[style*="(--red)"]:has(i>.fig)>b{color:#fff}
