@@ -265,7 +265,8 @@ T.playersView = poi => {
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
   '🥕 <b>Asini volanti</b> ha cinque mazzi in più: <b>Il palio</b>, <b>Arrivano le oche</b>, <b>Coccole e finimondo</b>, <b>In gita</b> e <b>Natale nella stalla</b>. Li accendi in «Come si gioca?».',
-  '👆 Due tocchi troppo veloci non bloccano più la partita, in nessun gioco.'
+  '👆 Due tocchi troppo veloci non bloccano più la partita, in nessun gioco.',
+  '🔤 Con tante carte in mano, il disegno non copre più il <b>nome della carta</b>.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
 const NUOVI = ['asini', 'eroi', 'asta', 'maresciallo', 'affari', 'punta', 'ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];
