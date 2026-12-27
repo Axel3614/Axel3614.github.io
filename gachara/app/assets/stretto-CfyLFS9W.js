@@ -1,0 +1,1 @@
+import{r as a}from"./avvio-app-yigjshju.js";const s="(max-width: 767px)";function c(){const[n,r]=a.useState(()=>window.matchMedia(s).matches);return a.useEffect(()=>{const t=window.matchMedia(s),e=()=>r(t.matches);return t.addEventListener("change",e),()=>t.removeEventListener("change",e)},[]),n}export{c as u};
