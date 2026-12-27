@@ -96,6 +96,8 @@ const avviaTel = g => (nomi, ids, mio, stanza) => {
 const tasti = (el, finita, tocco, puo = () => true) => {
   const rifai = {};
   el.querySelectorAll('.tav [data-i], .tav [data-c]').forEach((x, q) => {
+    // data-no: una mossa vietata, e perché. Resta su questo telefono e non conta per «Annulla»
+    if (x.dataset.no) { x.onclick = () => { if (!finita && puo()) T.vieta(x.dataset.no); }; return; }
     const h = x.onclick;
     if (!h) return;
     rifai[q] = h;
@@ -167,9 +169,9 @@ const suona = j => { T.tone(j ? 440 : 587, .07); T.buzz(15); };
 const LINEE3 = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
 const SEGNO = ['<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M25 25 75 75M75 25 25 75"/></svg>', '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="27"/></svg>'];
 const tris = {
-  id: 'tris', min: 2, max: 2, name: 'Tris fantasma', color: 'pink', meta: 'In 2 · tre segni a testa, il più vecchio sparisce',
+  id: 'tris', aiuti: 'Il segno che sta per sparire diventa trasparente', min: 2, max: 2, name: 'Tris fantasma', color: 'pink', meta: 'In 2 · tre segni a testa, il più vecchio sparisce',
   icon: T.icon('<path d="M10 36H90M10 64H90M36 10V90M64 10V90" stroke="currentColor" stroke-width="7" fill="none"/><circle cx="23" cy="23" r="9"/><circle cx="77" cy="77" r="9" opacity=".4"/>'),
-  rules: '<ol><li>A turno mettete il vostro segno: <b>tre in fila</b> (anche in diagonale) vince.</li><li>Ognuno ha solo <b>3 segni</b>: quando metti il quarto, il tuo più vecchio sparisce.</li><li>Il segno che sta per sparire diventa <b>trasparente</b>: occhio!</li><li>Non si pareggia mai: si va avanti finché qualcuno fa tris.</li></ol>'
+  rules: '<ol><li>A turno mettete il vostro segno: <b>tre in fila</b> (anche in diagonale) vince.</li><li>Ognuno ha solo <b>3 segni</b>: quando metti il quarto, il tuo più vecchio sparisce.</li><li><b>Ricordati l\'ordine</b>: qual è il prossimo a sparire non te lo dice nessuno.</li><li>Non si pareggia mai: si va avanti finché qualcuno fa tris.</li></ol>'
 };
 tris.gioca = ctx => {
   const cel = Array(9).fill(-1), storia = [[], []];
@@ -177,7 +179,7 @@ tris.gioca = ctx => {
   const fai = (riga, nuova) => {
     const finita = !!riga, fantasma = !finita && storia[cur].length === 3 ? storia[cur][0] : -1;
     ctx.vista(cur, `<div class="tris">${cel.map((v, i) => `<button data-i="${i}" class="${v < 0 ? '' : 'c' + v}${i === fantasma ? ' fantasma' : ''}${finita && riga.includes(i) ? ' vince' : ''}${i === nuova ? ' nuova' : ''}"${v >= 0 || finita ? ' disabled' : ''} aria-label="Casella ${i + 1}${v < 0 ? ', libera' : ''}">${v < 0 ? '' : SEGNO[v]}</button>`).join('')}</div>`,
-    finita ? `Tris! Vince ${ctx.nome(cur)}` : ctx.tocca(cur) + (fantasma >= 0 ? '<small>il tuo segno chiaro sta per sparire</small>' : ''), finita, el => {
+    finita ? `Tris! Vince ${ctx.nome(cur)}` : ctx.tocca(cur) + (T.opz.aiuti && fantasma >= 0 ? '<small>il tuo segno chiaro sta per sparire</small>' : ''), finita, el => {
       el.querySelectorAll('.tris button').forEach(b => b.onclick = () => {
         const i = +b.dataset.i;
         if (cel[i] >= 0 || finita) return;
@@ -245,9 +247,9 @@ quattro.gioca = ctx => {
 // ================= Reversi =================
 const RN = 8, DIREZ = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
 const ribalta = {
-  id: 'ribalta', min: 2, max: 2, name: 'Reversi', color: 'mint', meta: 'In 2 · chiudi in mezzo e ribalta le pedine',
+  id: 'ribalta', aiuti: 'I puntini mostrano dove puoi giocare', min: 2, max: 2, name: 'Reversi', color: 'mint', meta: 'In 2 · chiudi in mezzo e ribalta le pedine',
   icon: T.icon('<circle cx="30" cy="30" r="17"/><circle cx="70" cy="30" r="17" opacity=".45"/><circle cx="30" cy="70" r="17" opacity=".45"/><circle cx="70" cy="70" r="17"/>'),
-  rules: '<ol><li>Metti una pedina in modo da <b>chiudere in mezzo</b> quelle dell\'altro, in fila dritta o in diagonale.</li><li>Quelle chiuse si <b>ribaltano</b> e diventano tue. I puntini mostrano dove puoi giocare.</li><li>Se non puoi giocare, <b>passi</b>.</li><li>Quando nessuno può più muovere, vince chi ha <b>più pedine</b>.</li></ol>'
+  rules: '<ol><li>Metti una pedina in modo da <b>chiudere in mezzo</b> quelle dell\'altro, in fila dritta o in diagonale.</li><li>Quelle chiuse si <b>ribaltano</b> e diventano tue. Ne devi chiudere <b>almeno una</b>.</li><li>Se non puoi giocare, <b>passi</b>.</li><li>Quando nessuno può più muovere, vince chi ha <b>più pedine</b>.</li></ol>'
 };
 ribalta.gioca = ctx => {
   const cel = Array(RN * RN).fill(-1);
@@ -271,7 +273,7 @@ ribalta.gioca = ctx => {
     const finita = esito != null, ok = finita ? [] : possibili(cur), a = conta(0), b = conta(1);
     ctx.vista(cur, `<div class="ribalta" style="--c:var(--${COL[cur]})">${cel.map((v, i) => {
       const puoi = ok.includes(i);
-      return `<button data-i="${i}"${puoi ? ' class="puoi"' : ' disabled'} aria-label="Riga ${Math.floor(i / RN) + 1}, colonna ${i % RN + 1}${v < 0 ? (puoi ? ', puoi giocare qui' : '') : v === cur ? ', tua' : ', dell\'altro'}">${v < 0 ? '' : `<i class="c${v}${i === nuova ? ' nuova' : ''}${girate.includes(i) ? ' gira' : ''}"></i>`}</button>`;
+      return `<button data-i="${i}"${puoi ? ' class="puoi"' : v < 0 && !finita ? ' data-no="Qui non chiudi in mezzo <b>nessuna pedina</b>"' : ' disabled'} aria-label="Riga ${Math.floor(i / RN) + 1}, colonna ${i % RN + 1}${v < 0 ? (puoi && T.opz.aiuti ? ', puoi giocare qui' : '') : v === cur ? ', tua' : ', dell\'altro'}">${v < 0 ? '' : `<i class="c${v}${i === nuova ? ' nuova' : ''}${girate.includes(i) ? ' gira' : ''}"></i>`}</button>`;
     }).join('')}</div><div class="bilancia" style="--a:${a};--b:${b}" aria-label="Pedine: ${a} a ${b}"><span>${a}</span><span>${b}</span></div>`,
     !finita ? (nota ? nota + '<br>' : '') + ctx.tocca(cur) : esito >= 0 ? `Vince ${ctx.nome(esito)}, ${Math.max(a, b)} a ${Math.min(a, b)}!` : `Pareggio, ${a} a ${b}!`, finita, el => {
       el.querySelectorAll('.ribalta .puoi').forEach(btn => btn.onclick = () => {
@@ -297,9 +299,9 @@ ribalta.gioca = ctx => {
 // dove se ne mangiano di più; a pari numero: con la dama, poi più dame, poi la dama prima.
 const DN = 8, QUIETE = 80; // mosse di fila senza mangiare né muovere pedine: pareggio
 const dama = {
-  id: 'dama', min: 2, max: 2, name: 'Dama', color: 'coral', meta: 'In 2 · mangia tutte le pedine dell\'altro',
+  id: 'dama', aiuti: 'Si accendono le pedine che devono mangiare, e dove possono andare', min: 2, max: 2, name: 'Dama', color: 'coral', meta: 'In 2 · mangia tutte le pedine dell\'altro',
   icon: T.icon('<ellipse cx="50" cy="68" rx="38" ry="18" opacity=".45"/><ellipse cx="50" cy="54" rx="38" ry="18"/><path d="M34 36l-6-20 13 9 9-13 9 13 13-9-6 20z"/>'),
-  rules: '<ol><li>Le pedine vanno avanti di <b>una casella in diagonale</b>, sulle caselle scure.</li><li><b>Si mangia saltando</b> una pedina dell\'altro. Se puoi mangiare <b>devi</b> farlo, e dove ne mangi di più: le pedine giuste si accendono da sole.</li><li>In fondo la pedina diventa <b>dama</b>: va anche indietro. Una pedina non può mangiare una dama.</li><li>Vince chi le mangia tutte o blocca l\'altro.</li></ol>'
+  rules: '<ol><li>Le pedine vanno avanti di <b>una casella in diagonale</b>, sulle caselle scure.</li><li><b>Si mangia saltando</b> una pedina dell\'altro. Se puoi mangiare <b>devi</b> farlo, e dove ne mangi <b>di più</b>.</li><li>In fondo la pedina diventa <b>dama</b>: va anche indietro. Una pedina non può mangiare una dama.</li><li>Vince chi le mangia tutte o blocca l\'altro.</li></ol>'
 };
 // le mosse di j su cel ({j, d: dama} o null): [{ da, passi: [caselle], prese: [caselle] }], solo quelle permesse
 dama.mosse = (cel, j) => {
@@ -338,19 +340,20 @@ dama.gioca = ctx => {
     const finita = esito != null, tutte = finita ? [] : dama.mosse(cel, cur), mangia = tutte.some(m => m.prese.length);
     const segue = tutte.filter(m => m.da === sel && fatti.every((x, k) => m.passi[k] === x)), mete = segue.map(m => m.passi[fatti.length]);
     const qui = fatti.length ? fatti[fatti.length - 1] : sel, via = segue.length && fatti.length ? segue[0].prese.slice(0, fatti.length) : [];
+    const no = i => finita || mete.includes(i) || i === qui ? '' : fatti.length ? 'Devi <b>continuare a mangiare</b>' : cel[i] && cel[i].j === cur ? tutte.some(m => m.da === i) ? '' : mangia ? 'Devi mangiare, e dove ne prendi <b>di più</b>' : 'Questa adesso <b>non può muoversi</b>' : sel < 0 ? '' : mangia ? 'Devi <b>mangiare</b>' : 'Lì <b>non ci arriva</b>';
     ctx.vista(cur, `<div class="dama${ctx.mio === 1 ? ' gira' : ''}" style="--c:var(--${COL[cur]})">${cel.map((_, i) => {
       if (!scura(i)) return '<i></i>';
       const p = i === qui ? cel[sel] : i === sel ? null : cel[i], cls = [mete.includes(i) ? 'meta' : '', i === qui && qui >= 0 ? 'sel' : '', !fatti.length && sel < 0 && mangia && tutte.some(m => m.da === i) ? 'deve' : '', ultima.includes(i) ? 'ult' : '', via.includes(i) ? 'via' : ''].filter(Boolean).join(' ');
-      return `<button data-i="${i}" class="${cls}" aria-label="Riga ${Math.floor(i / DN) + 1}, colonna ${i % DN + 1}${p ? `, ${p.d ? 'dama' : 'pedina'} ${p.j === cur ? 'tua' : 'dell\'altro'}` : mete.includes(i) ? ', puoi andare qui' : ''}">${p ? `<b class="c${p.j}${p.d ? ' re' : ''}${i === ultima[ultima.length - 1] ? ' nuova' : ''}"></b>` : ''}</button>`;
+      return `<button data-i="${i}" data-no="${no(i)}" class="${cls}" aria-label="Riga ${Math.floor(i / DN) + 1}, colonna ${i % DN + 1}${p ? `, ${p.d ? 'dama' : 'pedina'} ${p.j === cur ? 'tua' : 'dell\'altro'}` : T.opz.aiuti && mete.includes(i) ? ', puoi andare qui' : ''}">${p ? `<b class="c${p.j}${p.d ? ' re' : ''}${i === ultima[ultima.length - 1] ? ' nuova' : ''}"></b>` : ''}</button>`;
     }).join('')}</div>`,
     finita ? (esito >= 0 ? `Vince ${ctx.nome(esito)}!${nota ? `<small>${nota}</small>` : ''}` : `<b>Pareggio!</b><small>${QUIETE} mosse senza mangiare</small>`)
-      : ctx.tocca(cur) + `<small>${fatti.length ? 'continua a mangiare' : mangia ? 'devi mangiare' : sel < 0 ? 'scegli una pedina' : 'tocca dove va'}</small>`, finita, el => {
+      : ctx.tocca(cur) + `<small>${fatti.length ? 'continua a mangiare' : mangia && T.opz.aiuti ? 'devi mangiare' : sel < 0 ? 'scegli una pedina' : 'tocca dove va'}</small>`, finita, el => {
       if (finita) return;
       el.querySelectorAll('.dama button').forEach(b => b.onclick = () => {
         const i = +b.dataset.i;
         if (mete.includes(i)) return muovi(i);
         if (fatti.length || !cel[i] || cel[i].j !== cur) return;
-        if (!tutte.some(m => m.da === i)) { T.tone(150, .12); T.buzz(30); if (mangia) T.avviso('Devi mangiare: tocca una pedina accesa'); return; }
+        if (!tutte.some(m => m.da === i)) return;
         sel = sel === i ? -1 : i; ultima = []; T.tone(660, .04); fai(null);
       });
     });
@@ -390,9 +393,9 @@ const pezzo = (t, j) => `<b class="scp c${j}"><svg viewBox="0 0 100 100" aria-hi
 const DRITTI = [[1, 0], [-1, 0], [0, 1], [0, -1]], STORTI = [[1, 1], [1, -1], [-1, 1], [-1, -1]], SALTI = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]];
 const VERSI = { c: SALTI, a: STORTI, t: DRITTI, d: [...DRITTI, ...STORTI], r: [...DRITTI, ...STORTI] };
 const scacchi = {
-  id: 'scacchi', min: 2, max: 2, name: 'Scacchi', color: 'mint', meta: 'In 2 · scacco matto al re dell\'altro',
+  id: 'scacchi', aiuti: 'I pallini mostrano dove può andare il pezzo che tocchi', min: 2, max: 2, name: 'Scacchi', color: 'mint', meta: 'In 2 · scacco matto al re dell\'altro',
   icon: T.icon('<path d="M35 76c0-18 13-22 14-34-6 5-10 9-16 9-5 0-9-4-9-9 2-10 12-17 17-23l2-11 9 8c15 2 25 16 25 34 0 11-4 18-4 26z"/><path d="M24 80h54v13H24z"/>'),
-  rules: '<ol><li>Tocca un tuo pezzo: i <b>pallini</b> dicono dove può andare. Il re non può mai finire sotto attacco.</li><li>Se il tuo re è attaccato è <b>scacco</b>: devi rimediare subito.</li><li>Se non c\'è rimedio è <b>scacco matto</b>: ha vinto l\'altro.</li><li><b>Pedone in fondo</b>: diventa il pezzo che vuoi. <b>Arrocco</b>: tocca il re e poi due caselle di lato. Chi non è sotto scacco ma non può muovere fa <b>pari</b>.</li></ol>'
+  rules: '<ol><li>Tocca un tuo pezzo, e poi <b>dove va</b>. Il re non può mai finire sotto attacco.</li><li>Se il tuo re è attaccato è <b>scacco</b>: devi rimediare subito.</li><li>Se non c\'è rimedio è <b>scacco matto</b>: ha vinto l\'altro.</li><li><b>Pedone in fondo</b>: diventa il pezzo che vuoi. <b>Arrocco</b>: tocca il re e poi due caselle di lato. Chi non è sotto scacco ma non può muovere fa <b>pari</b>.</li></ol><h4>Come si muovono</h4><ul class="come-scac">' + [['p', 'Avanti di uno, la prima volta anche di due. Mangia <b>in diagonale</b>'], ['t', '<b>Dritta</b>, quanto vuole'], ['c', 'A <b>L</b>: due caselle e una di lato. Salta sopra gli altri'], ['a', '<b>In diagonale</b>, quanto vuole'], ['d', 'Dritta <b>e</b> in diagonale, quanto vuole'], ['r', '<b>Una casella</b>, da tutte le parti']].map(([t, d]) => `<li>${pezzo(t, 0)}<p><strong>${PEZZI[t][0][0].toUpperCase() + PEZZI[t][0].slice(1)}</strong>${d}</p></li>`).join('') + '</ul>'
 };
 const passo = (i, r, c) => { const a = (i >> 3) + r, b = i % 8 + c; return a >= 0 && a < 8 && b >= 0 && b < 8 ? a * 8 + b : -1; };
 // la casella i è sotto tiro di j?
@@ -410,8 +413,8 @@ const dopo = (cel, m) => {
   if (m.tor) { n[m.tor[1]] = { ...n[m.tor[0]], m: 1 }; n[m.tor[0]] = null; }
   return n;
 };
-// le mosse permesse di j. al: la casella saltata dal pedone che ha appena fatto due passi (-1: nessuna)
-scacchi.mosse = (cel, j, al = -1) => {
+// le mosse permesse di j. al: la casella saltata dal pedone che ha appena fatto due passi (-1: nessuna); scoperto: anche quelle che lasciano il re sotto attacco
+scacchi.mosse = (cel, j, al = -1, scoperto) => {
   const l = [], av = j === 0 ? -1 : 1, fondo = j === 0 ? 0 : 7;
   const ped = m => m.a >> 3 === fondo ? [...'dtac'].forEach(pro => l.push({ ...m, pro })) : l.push(m);
   cel.forEach((p, i) => {
@@ -431,7 +434,7 @@ scacchi.mosse = (cel, j, al = -1) => {
       if (q && q.t === 't' && q.j === j && !q.m && tra.every(k => !cel[k]) && !tiro(cel, i + s, 1 - j)) l.push({ da: i, a: i + 2 * s, tor: [to, i + s] });
     }
   });
-  return l.filter(m => !scacco(dopo(cel, m), j));
+  return scoperto ? l : l.filter(m => !scacco(dopo(cel, m), j));
 };
 scacchi.dopo = dopo;
 scacchi.gioca = ctx => {
@@ -446,10 +449,11 @@ scacchi.gioca = ctx => {
   };
   const fai = esito => {
     const finita = esito != null, tutte = finita ? [] : scacchi.mosse(cel, cur, al), sotto = scacco(cel, cur), mete = tutte.filter(m => m.da === sel).map(m => m.a);
-    const re = sotto ? cel.findIndex(p => p && p.j === cur && p.t === 'r') : -1;
+    const re = sotto ? cel.findIndex(p => p && p.j === cur && p.t === 'r') : -1, arriva = finita || sel < 0 ? [] : scacchi.mosse(cel, cur, al, true).filter(m => m.da === sel).map(m => m.a);
+    const no = (p, i) => finita || pro || i === sel || mete.includes(i) ? '' : p && p.j === cur ? tutte.some(m => m.da === i) ? '' : sotto ? 'Sei sotto scacco: così non salvi <b>il re</b>' : 'Questo pezzo adesso <b>non può muoversi</b>' : sel < 0 ? '' : arriva.includes(i) ? 'Così il tuo re resta <b>sotto attacco</b>' : 'Lì <b>non ci arriva</b>';
     ctx.vista(cur, `<div class="dama scac${ctx.mio === 1 ? ' gira' : ''}" style="--c:var(--${COL[cur]})">${cel.map((p, i) => {
       const cls = [((i >> 3) + i % 8) % 2 ? '' : 'chiara', mete.includes(i) ? 'meta' + (p ? ' presa' : '') : '', i === sel ? 'sel' : '', i === re ? 'scacco' : '', ultima.includes(i) ? 'ult' : ''].filter(Boolean).join(' ');
-      return `<button data-i="${i}" class="${cls}" aria-label="Riga ${(i >> 3) + 1}, colonna ${i % 8 + 1}${p ? `, ${PEZZI[p.t][0]} di ${T.esc(ctx.nomi[p.j])}` : ''}${mete.includes(i) ? ', puoi andare qui' : ''}">${p ? pezzo(p.t, p.j) : ''}</button>`;
+      return `<button data-i="${i}" data-no="${no(p, i)}" class="${cls}" aria-label="Riga ${(i >> 3) + 1}, colonna ${i % 8 + 1}${p ? `, ${PEZZI[p.t][0]} di ${T.esc(ctx.nomi[p.j])}` : ''}${T.opz.aiuti && mete.includes(i) ? ', puoi andare qui' : ''}">${p ? pezzo(p.t, p.j) : ''}</button>`;
     }).join('')}</div>${pro ? `<div class="promo">${[...'dtac'].map(t => `<button data-c="${t}" aria-label="${PEZZI[t][0]}">${pezzo(t, cur)}</button>`).join('')}</div>` : ''}`,
     finita ? (esito >= 0 ? `Scacco matto!<small>Vince ${ctx.nome(esito)}</small>` : `<b>Patta!</b><small>${nota}</small>`)
       : ctx.tocca(cur) + `<small>${pro ? 'cosa diventa il pedone?' : sotto ? '<b class="allarme">Scacco!</b> salva il re' : sel < 0 ? 'scegli un pezzo' : 'tocca dove va'}</small>`, finita, el => {
@@ -461,7 +465,7 @@ scacchi.gioca = ctx => {
         if (qui.length > 1) { pro = qui; T.tone(660, .04); return fai(null); }
         if (qui.length) return muovi(qui[0]);
         if (!cel[i] || cel[i].j !== cur) return;
-        if (!tutte.some(m => m.da === i)) { T.tone(150, .12); T.buzz(30); T.avviso(sotto ? 'Sei sotto scacco: questo pezzo non può salvare il re' : 'Questo pezzo adesso non può muoversi'); return; }
+        if (!tutte.some(m => m.da === i)) return;
         sel = sel === i ? -1 : i; ultima = []; T.tone(660, .04); fai(null);
       });
     });
@@ -488,7 +492,7 @@ const MULINI = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11], [12, 13, 14], [15,
 const VICINI = PM.map((_, i) => [...new Set(MULINI.filter(m => m.includes(i)).flatMap(m => { const k = m.indexOf(i); return [m[k - 1], m[k + 1]].filter(x => x != null); }))]);
 const CALMA = 60; // mosse di fila senza togliere pedine: pareggio
 const mulino = {
-  id: 'mulino', min: 2, max: 2, name: 'Mulino', color: 'sand', meta: 'In 2 · nove pedine, fai tris e togli',
+  id: 'mulino', aiuti: 'Si accendono i punti dove puoi andare, e le pedine che puoi togliere', min: 2, max: 2, name: 'Mulino', color: 'sand', meta: 'In 2 · nove pedine, fai tris e togli',
   icon: T.icon('<path d="M10 10H90V90H10ZM26 26H74V74H26ZM42 42H58V58H42ZM50 10V42M50 58V90M10 50H42M58 50H90" stroke="currentColor" stroke-width="5" fill="none"/><circle cx="10" cy="10" r="9"/><circle cx="50" cy="10" r="9"/><circle cx="90" cy="10" r="9"/>'),
   rules: '<ol><li>A turno mettete le vostre <b>9 pedine</b> sui punti liberi; poi a turno si spostano di un passo lungo le linee.</li><li><b>Tre in fila</b> su una linea fanno <b>mulino</b>: togli una pedina all\'altro (non da un suo mulino, se puoi).</li><li>Con solo <b>3 pedine</b> si vola: si può andare su qualsiasi punto libero.</li><li>Perde chi resta con <b>2 pedine</b> o non può più muoversi.</li></ol>'
 };
@@ -507,12 +511,13 @@ mulino.gioca = ctx => {
   const fai = (esito, riga) => {
     const finita = esito != null, f = fase(cur);
     const via = !finita && togli ? togliibili() : [], dove = !finita && sel >= 0 ? mete(sel) : [];
+    const qui = 'Qui c\'è già <b>una pedina</b>', no = i => finita ? '' : togli ? via.includes(i) ? '' : cel[i] === 1 - cur ? 'È in un <b>mulino</b>: togline una fuori' : 'Togli una pedina <b>dell\'altro</b>' : f === 'posa' ? cel[i] < 0 ? '' : qui : cel[i] === cur ? sel === i || mete(i).length ? '' : 'È chiusa: <b>non può muoversi</b>' : sel < 0 || dove.includes(i) ? '' : cel[i] < 0 ? 'Si va di <b>un passo</b>, lungo le linee' : qui;
     const stato = finita ? (esito >= 0 ? `Vince ${ctx.nome(esito)}!${nota ? '<small>' + nota + '</small>' : ''}` : `<b>Pareggio!</b><small>${CALMA} mosse senza togliere pedine</small>`)
       : togli ? `Mulino! ${ctx.nome(cur)}, togli una pedina ${T.ad(ctx.nomi[1 - cur])} ${ctx.nome(1 - cur)}`
       : ctx.tocca(cur) + `<small>${f === 'posa' ? `metti una pedina: ne hai ancora ${mano[cur]}` : sel < 0 ? (f === 'vola' ? 'hai 3 pedine: puoi volare dove vuoi' : 'scegli una pedina da spostare') : 'tocca dove spostarla'}</small>`;
     ctx.vista(cur, `<svg class="mulino" viewBox="-.6 -.6 7.2 7.2" style="--c:var(--${COL[cur]})"><g class="linee"><rect width="6" height="6"/><rect x="1" y="1" width="4" height="4"/><rect x="2" y="2" width="2" height="2"/><path d="M3 0V2M3 4V6M0 3H2M4 3H6"/></g>${PM.map(([x, y], i) => {
       const cls = [cel[i] >= 0 ? 'c' + cel[i] : '', i === sel ? 'sel' : '', dove.includes(i) ? 'meta' : '', via.includes(i) ? 'via' : '', i === nuova ? 'nuova' : '', riga && riga.includes(i) ? 'mul' : ''].filter(Boolean).join(' ');
-      return `<g class="p ${cls}" data-i="${i}" transform="translate(${x} ${y})" role="button" aria-label="Punto ${i + 1}${cel[i] < 0 ? ', libero' : cel[i] === cur ? ', tuo' : ', dell\'altro'}"><circle class="hit" r=".5"/><circle class="pt" r=".15"/>${cel[i] >= 0 ? '<circle class="pz" r=".36"/>' : ''}</g>`;
+      return `<g class="p ${cls}" data-i="${i}" data-no="${no(i)}" transform="translate(${x} ${y})" role="button" aria-label="Punto ${i + 1}${cel[i] < 0 ? ', libero' : cel[i] === cur ? ', tuo' : ', dell\'altro'}"><circle class="hit" r=".5"/><circle class="pt" r=".15"/>${cel[i] >= 0 ? '<circle class="pz" r=".36"/>' : ''}</g>`;
     }).join('')}</svg>${mano[0] + mano[1] ? `<div class="riserva" aria-label="Pedine ancora da mettere: ${mano[0]} e ${mano[1]}">${[0, 1].map(j => `<span style="--c:var(--${COL[j]})">${'<i></i>'.repeat(mano[j])}</span>`).join('')}</div>` : ''}`, stato, finita, el => {
       if (finita) return;
       el.querySelectorAll('.mulino .p').forEach(p => p.onclick = () => tocca(+p.dataset.i));
@@ -547,7 +552,7 @@ mulino.gioca = ctx => {
     }
     if (cel[i] === cur) {
       // si sceglie solo una pedina che ha dove andare
-      if (sel !== i && !mete(i).length) { T.tone(150, .12); T.buzz(30); return; }
+      if (sel !== i && !mete(i).length) return;
       sel = sel === i ? -1 : i; nuova = -1; T.tone(660, .04); return fai(null);
     }
     if (sel >= 0 && cel[i] < 0 && mete(sel).includes(i)) {

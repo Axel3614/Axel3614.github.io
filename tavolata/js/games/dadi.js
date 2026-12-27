@@ -104,7 +104,7 @@ const CASELLE = [
 const vale = (st, i) => { const v = CASELLE[i][1](st.dadi); return v && i > 5 && st.lancio === 1 ? v + 5 : v; };
 const totale = t => t.reduce((s, v) => s + (v || 0), 0);
 const cd = {
-  id: 'cinquedadi', min: 2, max: 8, name: 'Cinque dadi', color: 'mint', meta: 'Da 2 a 8 · tre lanci, tieni i migliori',
+  id: 'cinquedadi', aiuti: 'Ogni casella ti dice quanti punti ci faresti', min: 2, max: 8, name: 'Cinque dadi', color: 'mint', meta: 'Da 2 a 8 · tre lanci, tieni i migliori',
   icon: T.icon('<rect x="6" y="8" width="38" height="38" rx="9"/><rect x="56" y="8" width="38" height="38" rx="9" opacity=".6"/><rect x="31" y="54" width="38" height="38" rx="9"/><g fill="var(--c)" style="fill:var(--c)"><circle cx="25" cy="27" r="5"/><circle cx="67" cy="19" r="4.5"/><circle cx="83" cy="35" r="4.5"/><circle cx="41" cy="64" r="4.5"/><circle cx="50" cy="73" r="4.5"/><circle cx="59" cy="82" r="4.5"/></g>'),
   rules: '<ol><li>Hai <b>tre lanci</b> con cinque dadi. Dopo ogni lancio <b>tocca quelli da tenere</b> e ritira gli altri.</li><li>Poi segni in una <b>casella libera</b>: ogni casella si usa una volta sola. Se non hai niente, segni zero.</li><li>Da Uno a Sei: si sommano i dadi di quel numero. <b>Scala</b> 20, <b>Full</b> 30, <b>Poker</b> 40, <b>Cinquina</b> 50. Al primo lancio valgono 5 in più.</li><li>Quando le caselle sono piene vince chi ha <b>più punti</b>.</li></ol>',
   cosa: 'vedono i dadi e tirano dal loro'
@@ -147,7 +147,7 @@ cd.scena = (st, j, capo) => {
   }
   const mia = T.tua(st, j), k = st.tocca, t = st.tab[k], scelta = mia && st.lancio > 0;
   const dadi = `<div class="cd-dadi${st.lancio ? '' : ' fermi'}" data-l="${st.lancio}">${st.dadi.map((v, i) => `<button data-x="t ${i}" aria-pressed="${st.tieni[i]}" aria-label="${v}${st.tieni[i] ? ', tenuto' : ''}"${mia && st.lancio && st.lancio < 3 ? '' : ' disabled'}>${T.dado(v)}</button>`).join('')}</div>`;
-  const caselle = `<div class="cd-tab">${CASELLE.map(([nome], i) => t[i] !== null ? `<div class="piena"><span>${nome}</span><b>${t[i]}</b></div>` : `<button data-c="${i}"${scelta ? '' : ' disabled'}><span>${nome}</span><b>${scelta ? vale(st, i) : ''}</b></button>`).join('')}</div>`;
+  const caselle = `<div class="cd-tab">${CASELLE.map(([nome], i) => t[i] !== null ? `<div class="piena"><span>${nome}</span><b>${t[i]}</b></div>` : `<button data-c="${i}"${scelta ? '' : ' disabled'}><span>${nome}</span><b>${scelta && T.opz.aiuti ? vale(st, i) : ''}</b></button>`).join('')}</div>`;
   return [`${T.tavolo.turno(mia && j !== null, mia && j !== null ? 'Tocca a te!' : `Tocca ${T.ad(st.nomi[k])} ${T.esc(st.nomi[k])}`, st.lancio ? `lancio ${st.lancio} di 3` : '')}${dadi}
     <p class="nota" data-vivo>${!st.lancio ? T.detto(st.log) || 'Cinque dadi, tre lanci' : st.lancio < 3 ? mia ? 'Tocca i dadi da <b>tenere</b>, o segna' : 'Sta scegliendo cosa tenere' : 'Lanci finiti: si segna'}</p>${caselle}
     <ul class="res tanti">${st.nomi.map((x, q) => `<li class="${q === k ? 'y' : ''}">${T.esc(x)} <b class="num">${punti[q]}</b></li>`).join('')}</ul>`,
@@ -161,7 +161,7 @@ cd.scena = (st, j, capo) => {
       const su = q.classList.contains('sel'), i = +q.dataset.c;
       el.querySelectorAll('.cd-tab .sel').forEach(z => z.classList.remove('sel'));
       if (su) { b.innerHTML = scritta; b.disabled = st.lancio > 2; if (st.lancio < 3) b.dataset.x = 'tira'; return; }
-      q.classList.add('sel'); T.tone(520, .05); b.disabled = false; b.dataset.x = `s ${i}`; b.textContent = `Segna ${vale(st, i)} in ${CASELLE[i][0]}`;
+      q.classList.add('sel'); T.tone(520, .05); b.disabled = false; b.dataset.x = `s ${i}`; b.textContent = `Segna ${T.opz.aiuti ? vale(st, i) + ' ' : ''}in ${CASELLE[i][0]}`;
     });
   }];
 };

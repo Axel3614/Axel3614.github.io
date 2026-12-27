@@ -11,7 +11,7 @@ const cuoriP = (id, tre) => PG[id][2] - (tre && id in PERS.n ? 1 : 0);   // in t
 const oggetto = c => 'bv'.includes(genere(c));
 
 const g = {
-  id: 'duello', min: 2, max: 3, name: 'Duello stellare', color: 'lilac', meta: 'In 2, o in 3 coi traditori · un duello',
+  id: 'duello', aiuti: 'Le carte che puoi giocare brillano', min: 2, max: 3, name: 'Duello stellare', color: 'lilac', meta: 'In 2, o in 3 coi traditori · un duello',
   icon: T.icon('<circle cx="29" cy="34" r="19"/><circle cx="71" cy="34" r="19"/><path d="M4 88q0-31 25-31 14 0 21 12 7-12 21-12 25 0 25 31z"/><path d="M50 8v84" stroke="var(--bg)" stroke-width="6"/>'),
   cosa: 'vedono le loro carte e giocano dal loro'
 };
@@ -472,10 +472,10 @@ const faDote = (st, q, m, invia) => {
   foglioCarte('Quale carta butti?', m.map(c => [c, c]), c => p.id === 'curioso' ? via(c) : scegli(st, q, tipo(st.cima), bersagli(st, q, tipo(st.cima)), (a, y) => invia(['a', c, a, y])));
 };
 
-// ---- le risposte. Una carta da scegliere fra quelle che brillano: dalla mano o addosso. no: il tasto per non farlo, e cosa manda; vieta: è rosso
+// ---- le risposte. Una carta da scegliere fra quelle buone: dalla mano o addosso. no: il tasto per non farlo, e cosa manda; vieta: è rosso
 const unaSola = (l, su, si, testo, dice, no, manda1 = 'no', vieta = '') => [griglia(l.map(c => cartaH(c, { tasto: true, si: si(c), nastro: su.includes(c) ? 'Addosso' : '' })).join('')), `${spiega(testo)}<button class="btn big${vieta}" id="ok"${no ? '' : ' disabled'}>${no || 'Scegli una carta'}</button>`, (el, manda) => {
   alto(el); const b = el.querySelector('#ok'), via = x => { b.disabled = true; b.dataset.fermo = 1; manda(x); }; let s = null;
-  tocchi(el, c => [cosaFa(c), nomeC(c), colore(c)], (c, ok) => { s = ok ? c : null; b.disabled = !s && !no; b.textContent = s ? `${dice} «${nomeC(s)}»` : no || 'Scegli una carta'; if (vieta) b.classList.toggle('vieta', !s); }, c => via(['c', c]));
+  tocchi(el, (c, ok) => [`${cosaFa(c)}${ok ? '' : ' <b>Qui non va.</b>'}`, nomeC(c), colore(c)], (c, ok) => { s = ok ? c : null; b.disabled = !s && !no; b.textContent = s ? `${dice} «${nomeC(s)}»` : no || 'Scegli una carta'; if (vieta) b.classList.toggle('vieta', !s); }, c => via(['c', c]));
   b.onclick = () => via(s ? ['c', s] : manda1);
 }];
 const rispondi = (st, a, l, m, testo, dice, n = 1) => { const su = l.filter(c => !m.includes(c)); return unaSola([...su, ...m], su, c => l.includes(c), testo, dice, pg(st, a).v <= n ? 'Niente: esce dal gioco' : `Niente: ${cuori(n)} in meno`, 'prendo', ' vieta'); };
@@ -486,7 +486,7 @@ const nomeEff = t => CARTE[t.eff] ? `«${CARTE[t.eff][0].replace(/\u00AD/g, '')}
 const chiE = (st, a) => `<b>${PG[pg(st, a).id][0]}</b>`;
 // [il titolo per chi deve rispondere, cosa leggono gli altri dopo il suo nome, la schermata]
 const COMPITI = {
-  colpo: ['Arriva un colpo!', 'deve schivare', (st, t, mio) => { const l = schive(st, t, mio.m); return rispondi(st, t.a, l, mio.m, `Su ${chiE(st, t.a)}: ${nomeEff(t)}. ${t.any ? 'Si schiva con <b>una carta qualunque</b>.' : t.eff === 'pl' ? 'Si schiva solo buttando <b>un altro colpo</b>.' : 'Tocca una carta che <b>brilla</b> per schivare.'}${t.mira ? ' Poi ne butterai <b>un\'altra</b>.' : ''}`, 'Schiva con', t.eff === 'an' && pg(st, t.a).v > 3 ? 2 : 1); }],
+  colpo: ['Arriva un colpo!', 'deve schivare', (st, t, mio) => { const l = schive(st, t, mio.m); return rispondi(st, t.a, l, mio.m, `Su ${chiE(st, t.a)}: ${nomeEff(t)}. ${t.any ? 'Si schiva con <b>una carta qualunque</b>.' : t.eff === 'pl' ? 'Si schiva solo buttando <b>un altro colpo</b>.' : T.opz.aiuti ? 'Tocca una carta che <b>brilla</b> per schivare.' : 'Hai una carta per <b>schivare</b>?'}${t.mira ? ' Poi ne butterai <b>un\'altra</b>.' : ''}`, 'Schiva con', t.eff === 'an' && pg(st, t.a).v > 3 ? 2 : 1); }],
   paga: ['Serve un\'altra carta', 'deve buttarne un\'altra', (st, t, mio) => rispondi(st, t.a, mio.m, mio.m, 'Gli spari del <b>Cannoniere</b> si schivano buttando anche un\'altra carta.', 'Butta')],
   obbligo: ['Butta una carta', 'butta una carta', (st, t, mio) => unaSola(mio.m, [], () => true, 'Hai schivato la Pistola tripla, ma devi buttare <b>un\'altra carta</b>.', 'Butta')],
   cane: ['Butta un colpo!', 'deve buttare un colpo', (st, t, mio) => rispondi(st, t.a, colpi(st, t.a, mio.m), mio.m, `${CARTE[t.id][0]} Per ${chiE(st, t.a)}: butta <b>un colpo</b> 👊.`, 'Butta')],
@@ -536,7 +536,7 @@ g.scena = (st, j, capo) => {
   // il turno
   const az = c => azioni(st, io, c, mio.m.includes(c), () => {}), si = c => az(c).length > 0, d = mossa(st, io), ne = lanciMax(st, io) - st.tirati, puoS = !st.usi.s && quelli(st, io).length > 1, p = pg(st, dav(st, io));
   return [`${riga(true, 'Tocca a te!', tre ? OBIETTIVO[st.lato[io]] : ne > 9 ? 'spari quanti vuoi' : ne === 1 ? 'uno sparo' : ne > 0 ? `${ne} spari` : 'sparo fatto')}${tre ? '' : ultimo(st)}${campo(st, io)}${manoH(si)}${addossoH(si)}${tre ? ultimo(st) : ''}${arrivi(st)}`,
-    `${spiega([...mio.m, ...miei].some(si) ? 'Gioca le carte che <b>brillano</b>, quante vuoi. Di spari 👊 <b>uno solo</b>.'.replace('uno solo', ne > 9 ? 'quanti vuoi' : ne === 1 ? 'uno solo' : ne > 0 ? `${ne}` : 'non più') : 'Non hai altro da giocare.')}<button class="btn big" id="ok">Fine turno</button><button class="btn alt" id="piu" hidden></button>${puoS || d ? `<div class="du-tasti">${puoS ? '<button class="btn alt" id="posto">🔄 Scambia di posto</button>' : ''}${d ? `<button class="btn alt" id="mossa">${T.spazio(PG[p.id][0], PG[p.id][1])} ${d}</button>` : ''}</div>` : ''}`, m((el, manda) => {
+    `${spiega(!T.opz.aiuti || [...mio.m, ...miei].some(si) ? `Gioca ${T.opz.aiuti ? 'le carte che <b>brillano</b>, quante' : 'quante carte'} vuoi. Di spari 👊 <b>uno solo</b>.`.replace('uno solo', ne > 9 ? 'quanti vuoi' : ne === 1 ? 'uno solo' : ne > 0 ? `${ne}` : 'non più') : 'Non hai altro da giocare.')}<button class="btn big" id="ok">Fine turno</button><button class="btn alt" id="piu" hidden></button>${puoS || d ? `<div class="du-tasti">${puoS ? '<button class="btn alt" id="posto">🔄 Scambia di posto</button>' : ''}${d ? `<button class="btn alt" id="mossa">${T.spazio(PG[p.id][0], PG[p.id][1])} ${d}</button>` : ''}</div>` : ''}`, m((el, manda) => {
       alto(el); const [b, piu, posto, dt, sotto] = ['#ok', '#piu', '#posto', '#mossa', '.du-tasti'].map(x => el.querySelector(x)), invia = x => { b.disabled = true; b.dataset.fermo = 1; manda(x); }; let l = [];
       const fa = c => azioni(st, io, c, mio.m.includes(c), invia);
       tocchi(el, c => [`${cosaFa(c)}${si(c) ? '' : ` <b>${mio.m.includes(c) ? perche(st, io, c) : genere(c) === 'v' ? percheU(st, io, c) : ''}</b>`}`, nomeC(c), colore(c)], (c, ok) => { l = ok ? fa(c) : []; b.textContent = l.length ? l[0][0] : 'Fine turno'; piu.hidden = l.length < 2; piu.textContent = l.length > 1 ? l[1][0] : ''; if (sotto) sotto.hidden = l.length > 1; }, c => fa(c)[0][1]());

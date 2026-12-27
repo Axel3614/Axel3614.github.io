@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.81.0';
+T.versione = '0.82.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -203,7 +203,7 @@ T.quanti = (id, n, min, max) => {
 };
 
 // suoni, vibrazione, schermo acceso (suoni e vibrazione si spengono nelle impostazioni)
-// aiuti (l'utente, 2026-12-26: «non così tanto guidate, sennò ti levano la difficoltà»): spenti, le carte giuste non brillano e i numeri della tombola si segnano a mano
+// aiuti (l'utente, 2026-12-26: «non così tanto guidate, sennò ti levano la difficoltà»): spenti, le mosse giuste non si vedono in nessun gioco (html:not(.aiuti) nel CSS) e i numeri della tombola si segnano a mano
 T.opz = { suoni: T.get('suoni', true), vibra: T.get('vibra', true), aiuti: T.get('aiuti', false) };
 const conAiuti = () => document.documentElement.classList.toggle('aiuti', T.opz.aiuti);
 T.setOpz = (k, v) => { T.opz[k] = v; T.set(k, v); conAiuti(); };
@@ -432,6 +432,8 @@ T.avviso = (testo, tasto, fn, ms = 3500) => {
   if (!tasto) setTimeout(via, ms);
   return via;
 };
+// una mossa che non si può fare: un suono basso e il perché, dopo il tocco. Prima non si dice niente (l'utente, 2026-12-27: il gioco impedisce, ma non imbocca)
+T.vieta = testo => { T.tone(150, .12); T.buzz(30); if (pila) pila.querySelectorAll('.vietato').forEach(a => a.remove()); T.avviso(testo, '', null, 2500); pila.firstChild.classList.add('vietato'); };
 // Fermi sulla home, o in attesa nella stanza entrando dal QR (ricaricando si rientra da soli), si aggiorna da sé: alla festa
 // chi ha la versione vecchia non deve accorgersene. A metà di qualcosa lo si propone e basta
 T.versioneNuova = () => sheet.hidden && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && (document.querySelector('main.home') || location.hash && document.querySelector('#app .codice')) ? location.reload() : T.avviso("<b>C'è una versione nuova</b> di Tavolata", 'Aggiorna', () => location.reload());

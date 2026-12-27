@@ -15,7 +15,7 @@ const lui = (st, k) => `*${st.nomi[k]}*`, posti = st => st.nomi.map((_, j) => j)
 const botteghe = (st, k) => st.q[k].flatMap(q => q.l).filter(id => !jolly(id));
 
 const g = {
-  id: 'asta', min: 2, max: 5, name: 'Chi offre di più?', color: 'lemon', meta: 'Da 2 a 5 · carte: aste segrete, tre quartieri e hai vinto',
+  id: 'asta', aiuti: 'Le carte che puoi giocare brillano', min: 2, max: 5, name: 'Chi offre di più?', color: 'lemon', meta: 'Da 2 a 5 · carte: aste segrete, tre quartieri e hai vinto',
   icon: T.icon('<g transform="rotate(-38 46 40)"><rect x="26" y="22" width="42" height="28" rx="6"/><rect x="18" y="17" width="12" height="38" rx="5"/><rect x="64" y="17" width="12" height="38" rx="5"/><rect x="42" y="50" width="10" height="42" rx="5"/></g><rect x="10" y="80" width="44" height="12" rx="6"/>'),
   get rules() {
     const v = T.scena.vista(), tel = !v || v.g !== g || v.st.cfg.tel, ch = (c, n) => pezzo({ c, l: COL[c].l.slice(0, n) });
@@ -243,7 +243,7 @@ g.scena = (st, j, capo) => {
   // prima dell'asta: il banditore gioca le azioni, tutti possono proporre uno scambio
   const mia = k === st.turno, si = id => mia && puo(st, k, id), sc = puoScambiare(st, k), tasto = sc ? '<button class="btn alt" id="sc">🔄 Proponi uno scambio</button>' : '';
   return [`${turno(mia, mia ? 'Fai tu il banditore!' : `Fa il banditore ${nomeH(st, st.turno)}`, restano)}${diario(st, 2)}${ventaglio(m, id => ({ si: si(id), nuova: mio.nuove.includes(id) }))}${tav}`,
-    `${spiega(mia ? m.some(si) ? 'Puoi giocare le carte che <b>brillano</b>, quante ne vuoi. Poi si apre l\'asta.' : 'Niente da giocare: <b>apri l\'asta</b>.' : 'Tra poco si offre. Tocca una carta per sapere a cosa serve.')}${mia ? '<button class="btn big" id="ok">Apri l\'asta</button><button class="btn alt" id="due" hidden>Apri l\'asta</button>' : ''}${tasto}`, (el, manda) => {
+    `${spiega(mia ? !T.opz.aiuti ? 'Gioca quante carte vuoi. Poi si apre l\'asta.' : m.some(si) ? 'Puoi giocare le carte che <b>brillano</b>, quante ne vuoi. Poi si apre l\'asta.' : 'Niente da giocare: <b>apri l\'asta</b>.' : 'Tra poco si offre. Tocca una carta per sapere a cosa serve.')}${mia ? '<button class="btn big" id="ok">Apri l\'asta</button><button class="btn alt" id="due" hidden>Apri l\'asta</button>' : ''}${tasto}`, (el, manda) => {
       alto(el);
       const ok = el.querySelector('#ok'), due = el.querySelector('#due'), s = el.querySelector('#sc'), invia = x => { bloccaTasti(el); manda(x); }, asta = () => invia('asta');
       if (ok) ok.onclick = due.onclick = asta;

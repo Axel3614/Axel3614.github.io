@@ -9,7 +9,7 @@ const GETTONI = 8, PARTENZE = { verde: '-1,0', blu: '1,0' }, FONDO = ['-2,5', '0
 const g = {
   id: 'piramide', min: 2, max: 2, name: 'Due nella piramide', color: 'sky', meta: 'In 2 · oro, porte e sfingi',
   icon: T.icon('<path d="M50 14L92 82H8z"/><path d="M50 14V82" stroke="var(--c)" stroke-width="6" fill="none"/><path d="M24 82V70q7-8 14 0v12zM62 82V70q7-8 14 0v12z" fill="var(--c)"/>'),
-  cosa: 'giocano dal loro telefono: nessuno vede le vostre carte', aiuti: 'Le stanze che hai guardato restano segnate'
+  cosa: 'giocano dal loro telefono: nessuno vede le vostre carte', aiuti: 'Si accende dove puoi scavare, e le stanze che hai guardato restano segnate'
 };
 g.righe = c => `<div class="row"><span>Quanti giri?</span>${T.seg('giri', [[1, '1: veloce'], [3, '3: come nella scatola']], c.giri || 3)}</div>`;
 g.leggi = () => ({ giri: +(T.segv('giri') ?? 3), tel: T.on('tel') });
@@ -181,12 +181,12 @@ const banco = (st, q, mio) => (el, manda) => {
   const rifai = () => {
     const id = c && tipo(c), err = c && no(st, q, c), l = c && !err && galleria(c) ? posti(st, id, q) : null, si = l ? Object.keys(l) : c && !err && caselle(st, q, id) || []; if (l && k && !l[k].includes(r)) r = l[k][0];
     pir.innerHTML = tavola(st, q, { si, su: k ? [k] : [], so: mio.so, carta: l && k ? { k, t: id, g: r } : null }); if (!c) sf.forEach(x => { const b = pir.querySelector(`[data-k="${x}"]`); if (b) b.classList.add('paga'); });
-    pir.querySelectorAll('.si').forEach(b => b.onclick = e => { e.stopPropagation(); T.tone(520, .05); if (l && k === b.dataset.k) { if (l[k].length > 1) r = 1 - r; } else { k = b.dataset.k; if (l) r = l[k].includes(r) ? r : l[k][0]; } rifai(); });
+    pir.querySelectorAll('.si').forEach(b => b.onclick = e => { e.stopPropagation(); T.tone(520, .05); if (l && k === b.dataset.k) { if (l[k].length > 1) r = 1 - r; } else { k = b.dataset.k; if (l) r = l[k].includes(r) ? r : l[k][0]; } rifai(); }); if (l) P.sbagliati(pir, 'Qui <b>non combacia</b>');
     carte.forEach(b => b.setAttribute('aria-pressed', b.dataset.c === c)); const gira = l && k && l[k].length > 1, serve = si.length > 0, pronto = c && !err && (!serve || k), o = l ? ['Tocca dove scavare', 'Scava qui'] : OK[id] || ['', 'Gioca'];
     sp.innerHTML = c ? spiegaDentro(gira ? 'Toccala ancora per <b>girarla</b>.' : punto(err || testo(c)), cosaC(c)[0], galleria(c) ? pezzo(id, l ? r : 0) : fig(id)) : prima; sp.classList.toggle('lar', !!c && galleria(c));
     ok.disabled = !pronto; ok.textContent = !c ? 'Scegli una carta' : err ? 'Adesso no' : pronto ? o[1] : o[0]; via.disabled = !c;
   };
-  carte.forEach(b => b.onclick = () => { T.tone(520, .05); c = c === b.dataset.c ? null : b.dataset.c; k = null; r = 0; rifai(); mostra(el, '.mm-p.si'); });
+  carte.forEach(b => b.onclick = () => { T.tone(520, .05); c = c === b.dataset.c ? null : b.dataset.c; k = null; r = 0; rifai(); if (T.opz.aiuti) mostra(el, '.mm-p.si'); });
   ok.onclick = () => {
     const id = tipo(c); if (galleria(c)) return invia(['g', c, k, r]); const y = RIPARA[id] ? guasti(st, q).filter(a => RIPARA[id].includes(a)) : []; if (y.length < 2) return invia(['a', c, k]);
     foglio('Che cosa aggiusti?', `<div class="pp-lista mm-lista">${y.map(a => `<button class="btn alt" data-q="${a}"><span>${ATTREZZI[a][0][0].toUpperCase() + ATTREZZI[a][0].slice(1)}</span><em><i>${fig(ATTREZZI[a][1])}</i></em></button>`).join('')}</div>`, a => () => invia(['a', c, a]));

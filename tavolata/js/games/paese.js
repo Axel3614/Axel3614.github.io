@@ -565,7 +565,7 @@ const foglio = (titolo, fn, clic) => {
   const v = T.scena.vista();
   T.sheet(`<div class="pa-foglio">${fn(v.st, v.j)}</div>`, titolo, s => s.querySelector('.pa-foglio').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled && !b.hasAttribute('data-close')) clic(b, T.scena.vista().st); }));
 };
-const rifai = st => { const f = document.querySelector('#sheet:not([hidden]) .pa-foglio'); if (f && aperto) f.innerHTML = aperto(st, T.scena.vista().j); };
+const rifai = st => { if (!st.di) return; const f = document.querySelector('#sheet:not([hidden]) .pa-foglio'); if (f && aperto) f.innerHTML = aperto(st, T.scena.vista().j); };
 // di chi è questo telefono: la sua pedina; col telefono solo, quella di turno
 const mia = (st, j) => j === null ? (st.ora && st.ora.p) ?? st.turno : st.m.findIndex(l => l.includes(j));
 const guarda = id => foglio('La bottega', (st, j) => {
@@ -697,6 +697,7 @@ const segnala = (el, st) => { el.querySelectorAll('.pa-c.qui').forEach(x => x.cl
 // chi ha più o meno soldi di prima, e le caselle che hanno cambiato padrone, fanno un salto: chi guarda bene si accorge anche degli imbrogli
 let eranoSoldi = null;
 const lampeggia = (el, st) => {
+  if (!st.soldi) return;
   const e = eranoSoldi; eranoSoldi = { r: st.r, s: [...(st.soldi || [])], di: { ...st.di }, case: { ...st.case } };
   if (!e || e.r !== st.r) return;
   st.soldi.forEach((n, p) => { const x = n !== e.s[p] && el.querySelector(`.pa-gente [data-chi="${p}"] b`); if (x) x.classList.add(n > e.s[p] ? 'su' : 'giu'); });

@@ -298,7 +298,9 @@ h1,h2,h3,.t,.say,.n,.w,.tw,.hsw,.reveal p,.who p{text-wrap:balance}
 a.inst:active{transform:scale(.97)}
 /* l'ingranaggio delle impostazioni, in alto a destra nella home */
 .hrow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.opz{background:var(--wine);color:var(--lemon);width:50px;height:50px;margin-top:6px}
+.opz,#guida{background:var(--wine);color:var(--lemon);width:50px;height:50px;margin-top:6px}
+#guida{margin-left:auto;font-size:26px}
+@media (max-width:349px){.hrow{gap:8px}.opz,#guida{width:44px;height:44px}}
 .opz svg{width:30px;height:30px}
 .opz .denti{fill:none;stroke:currentColor;stroke-width:15;stroke-dasharray:14.53 14.53}
 .opz .anello{fill:none;stroke:currentColor;stroke-width:13}
@@ -3027,6 +3029,48 @@ button.ca-muc[disabled]{opacity:1}
 /* gli aiuti (0.76.0): spenti, le carte giuste non brillano e non si vede chi è rimasto con una carta */
 html:not(.aiuti) :is(.cieca .ut.si:not([aria-pressed=true]),.cieca .si:not(.sel),.cieca .fioca:not(.sel),.qz-mie .ut.coppia:not([aria-pressed=true]),.una){box-shadow:none}
 html:not(.aiuti) .cieca:not(.ferma) .ut.no{filter:none}
+/* 0.82.0, l'utente: «non devono nemmeno imboccarti con il cucchiaino». Le mosse buone non si vedono in nessun gioco: si tocca, e il gioco dice se non va */
+html:not(.aiuti) :is(.cg.si,.er-p.si,.er-m.si,.pz-c.si):not([aria-pressed=true]),html:not(.aiuti) :is(.pp-imp,.pp-banco) .si,html:not(.aiuti) .pp-gente .tiro:not(.colpito){box-shadow:none}
+/* chi ha già un'ombra sua la tiene: se sparisse si capirebbe lo stesso */
+html:not(.aiuti) .cieca .oc:is(.si,.fioca):not(.dt):not(.sel):not([aria-pressed=true]){box-shadow:0 3px 10px #0006}
+html:not(.aiuti) .cieca .ut.c-j:not([aria-pressed=true]){box-shadow:0 0 0 2px #fff8ef}
+html:not(.aiuti) .qz-mie .ut.si:not([aria-pressed=true]){box-shadow:none}
+html:not(.aiuti) .cg:is(.no,.tieni){filter:none}
+html:not(.aiuti) .er-m.ok{background:#4a2f6b}
+html:not(.aiuti) .dp-gente .tiro:not([aria-pressed=true]),html:not(.aiuti) :is(.dama .deve b,.mulino .via .pz,.pd-p.si){animation:none}
+html:not(.aiuti) .pd-p.ora{animation:pdora .4s var(--ease) both}
+html:not(.aiuti) :is(.ribalta .puoi,.dama .meta)::after{content:none}
+html:not(.aiuti) .dama .deve b{box-shadow:inset 0 -4px 0 #0004,0 2px 3px #0006}
+html:not(.aiuti) .mulino .meta .pt{fill:var(--bg3);transform:none}
+html:not(.aiuti) .mulino .via .pz{stroke:#0003;stroke-width:.05}
+html:not(.aiuti) .tris .fantasma svg{opacity:1;animation:none}
+html:not(.aiuti) .pd-t{display:none}
+html:not(.aiuti) .pd-b.si{fill:#5b3038;stroke:#8a5a5f;stroke-width:.05}
+html:not(.aiuti) .bg-z:is(.si,.va){fill:transparent;stroke:none}
+html:not(.aiuti) .mm-p.si:not(.su):not(.prova):not(.dorso):not(.occhio):not(.v){box-shadow:inset 0 0 0 2px #24101a}
+html:not(.aiuti) :is(.mm-p.v.si,.fg-q.si):not(.su){box-shadow:none}
+html:not(.aiuti) .mm-p.v.si:not(.su){border:2px dashed #ffffff3d;background:none}
+html:not(.aiuti) .mm-tav .mm-p.dorso:not(.su):not(.occhio){box-shadow:0 0 0 2px var(--lemon)}
+html:not(.aiuti) .fg-d.si:not(.su){display:none}
+html:not(.aiuti) .rm-g.si{box-shadow:0 2px 6px #0005}
+/* «Come funziona» (js/guida.js): un passo per schermata, in fila; si scorre col dito o con «Avanti» */
+.gu{display:flex;width:calc(100% + 32px);margin:0 -16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline-offset:-4px}
+.gu::-webkit-scrollbar{display:none}
+.gu section{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:0 20px;display:grid;justify-items:center;align-content:center;gap:12px;text-align:center}
+.gu img{width:max(150px,min(100%,340px,calc(100dvh - 400px)));aspect-ratio:1;border-radius:26px;box-shadow:0 6px 0 #0004}
+.gu h3{margin:6px 0 0;font:700 clamp(26px,7.6vw,34px)/1.1 var(--f1);color:var(--lemon);text-wrap:balance}
+.gu p{margin:0;max-width:24ch;font:700 20px/1.35 var(--f2);text-wrap:balance}
+.gu-p{display:flex;justify-content:center;gap:9px}
+.gu-p i{width:10px;height:10px;border-radius:5px;background:var(--bg3);transition:width .2s var(--ease),background .2s}
+.gu-p i.ora{width:28px;background:var(--lemon)}
+@media (max-height:500px) and (min-width:560px){.gu section{grid-template-columns:auto minmax(0,1fr);gap:4px 24px;justify-items:start;text-align:left}.gu img{grid-row:1/3}.gu h3{align-self:end}.gu p{align-self:start}}
+/* gli scacchi nelle regole: come si muove ogni pezzo */
+.come-scac{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.come-scac li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center}
+.come-scac .scp{width:52px;height:52px;color:var(--lemon)}
+.come-scac p{margin:0}
+.come-scac strong{display:block}
+html:not(.aiuti) .pz-vs:is(.si,.no) p:nth-child(n) b{background:var(--bg3);color:inherit}
 html:not(.aiuti) .cieca .no-si,html:not(.aiuti) .otto-mano .oc[aria-disabled]{opacity:1}
 .voci{display:flex;gap:10px}
 .voci .btn{flex:1;min-width:0;padding-inline:6px;font-size:19px;line-height:1.1}

@@ -10,7 +10,7 @@ const tipo = c => c.slice(0, 2), genere = c => CARTE[tipo(c)][2], segno = c => C
 const BORDO = 6;   // il tesoro va da -6 (base gialla) a 6 (base blu)
 
 const g = {
-  id: 'pirati', min: 4, max: 8, name: 'Pirati dello spazio', color: 'red', meta: 'Da 4 a 8 · astronavi, saette e ruoli segreti',
+  id: 'pirati', aiuti: 'Le carte che puoi giocare brillano', min: 4, max: 8, name: 'Pirati dello spazio', color: 'red', meta: 'Da 4 a 8 · astronavi, saette e ruoli segreti',
   icon: T.icon('<path d="M28 42a22 24 0 0 1 44 0z" opacity=".6"/><path d="M4 56q0-14 46-14t46 14q-8 18-46 18T4 56z"/><path d="M24 74l-8 16M76 74l8 16M50 78v14" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><circle cx="26" cy="57" r="5" fill="var(--bg)"/><circle cx="50" cy="60" r="5" fill="var(--bg)"/><circle cx="74" cy="57" r="5" fill="var(--bg)"/>'),
   cosa: 'vedono le loro carte e giocano dal loro'
 };
@@ -369,10 +369,10 @@ const giocaCarta = (st, k, c, invia) => {
     if (POI[id]) foglio(id === 'so' ? 'Chi la riceve?' : `A chi spara ${nome(st, +q)}?`, lista(st, POI[id](st, k, +q)), x => via(+q, +x)); else if (id === 'bu' || id === 'da') quale(st, +q, st.tavola[+q], x => via(+q, x)); else via(+q);
   });
 };
-// una carta da scegliere fra quelle che brillano. no: il tasto per non farlo, e cosa manda; vieta: è rosso
+// una carta da scegliere fra quelle buone. no: il tasto per non farlo, e cosa manda; vieta: è rosso
 const unaSola = (m, si, testo, dice, no, manda1 = 'prendo', vieta = ' vieta') => [mano(m, si), `${spiega(testo)}<button class="btn big${no ? vieta : ''}" id="ok"${no ? '' : ' disabled'}>${no || 'Scegli una carta'}</button>`, (el, manda) => {
   alto(el); const b = el.querySelector('#ok'), via = x => { b.disabled = true; b.dataset.fermo = 1; manda(x); }; let s = null;
-  tocchi(el, c => [cosaFa(c), nomeC(c), colore(c)], (c, ok) => { s = ok ? c : null; b.disabled = !s && !no; b.textContent = s ? `${dice} «${nomeC(s)}»` : no || 'Scegli una carta'; if (no && vieta) b.classList.toggle('vieta', !s); }, c => via(['c', c]));
+  tocchi(el, (c, ok) => [`${cosaFa(c)}${ok ? '' : ' <b>Qui non va.</b>'}`, nomeC(c), colore(c)], (c, ok) => { s = ok ? c : null; b.disabled = !s && !no; b.textContent = s ? `${dice} «${nomeC(s)}»` : no || 'Scegli una carta'; if (no && vieta) b.classList.toggle('vieta', !s); }, c => via(['c', c]));
   b.onclick = () => via(s ? ['c', s] : manda1);
 }];
 const meno = (st, k, n) => n >= st.aria[k] ? 'Niente: precipito' : `Niente: ${arie(n)} in meno`;
@@ -384,7 +384,7 @@ const COMPITI = {
   ruolo: ['Chi sei?', 'guarda chi è', () => ['', '']],
   vespa: ['Hai la medusa addosso!', 'ha la medusa addosso', (st, t, mio, k) => conMie(st, t, mio, k, `È uscita <b>${SEGNI[t.s][0]}</b>. <b>Mostra</b> una carta con lo stesso segno, senza buttarla, e la medusa va dal prossimo.`, 'Mostra', meno(st, k, 2))],
   nave: ['Scegli una nave', 'sceglie una nave', st => [`<div class="pr-porto">${st.porto.map((id, i) => id ? `<button data-n="${i}"><i class="pp-e">${T.spazio(nomeN(id), NAVI[id][1])}</i><span><b>${nomeN(id)}</b><em>${numeri(id)}</em>${NAVI[id][6] ? `<small>${NAVI[id][6]}</small>` : ''}</span></button>` : '').join('')}<button data-n="3"><i class="pp-e">🎁</i><span><b>A sorpresa</b><small>Il primo del mucchio</small></span></button></div>`, spiega('🎯 dove arrivi · ⚡ saette a turno · ❤️ vite · 🧲 quanto sposti il tesoro se precipiti'), (el, manda) => { alto(el); el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { b.disabled = true; manda(['n', +b.dataset.n]); }); }]],
-  gavettone: ['Ti sparano!', 'deve schivare', (st, t, mio, k) => conMie(st, t, mio, k, `Spara <b>${nome(st, t.da)}</b>. Tocca una carta che <b>brilla</b> per schivarla.`, 'Schiva con', meno(st, k, danni(st, t.da, k, t)))],
+  gavettone: ['Ti sparano!', 'deve schivare', (st, t, mio, k) => conMie(st, t, mio, k, `Spara <b>${nome(st, t.da)}</b>. ${T.opz.aiuti ? 'Tocca una carta che <b>brilla</b> per schivarla.' : 'Hai una carta per <b>schivarla</b>?'}`, 'Schiva con', meno(st, k, danni(st, t.da, k, t)))],
   salva: ['Usi la Capsula?', 'guarda la Capsula', (st, t) => [`<div class="who corto"><p class="n pp-e">${CARTE.sa[1]}</p><p>Stai per perdere <b>${arie(t.n)}</b>. ${t.mie > 1 ? 'Ogni Capsula' : 'La Capsula'} ne salva <b>una</b>, poi si butta.</p></div>`, Array.from({ length: t.mie + 1 }, (_, i) => t.mie - i).map(i => `<button class="btn ${i === t.mie ? 'big' : 'alt'}" data-n="${i}">${i ? t.mie > 1 ? `Ne uso ${i}` : 'Sì, la uso' : 'No, la tengo'}</button>`).join(''), (el, manda) => { alto(el); el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { b.disabled = true; manda(['n', +b.dataset.n]); }); }]],
   schiva: ['Schivi?', 'può schivare', (st, t, mio, k) => conMie(st, t, mio, k, `<b>${nome(st, t.da)}</b> ${contesta(st, t)}. Con la <b>Schivata</b> non ti succede niente.`, 'Schiva con', 'Lascio fare')],
   gara: ['Duello!', 'è nel duello', (st, t, mio, k) => conMie(st, t, mio, k, `Contro <b>${nome(st, t.altro)}</b>: butta una carta con <b>☄️</b>, o perdi una vita.`, 'Butta', meno(st, k, 1))],
@@ -419,7 +419,7 @@ g.scena = (st, j, capo) => {
   // il turno
   const si = c => va(st, io, c), mm = mosse(st, io), ne = tiriMax(st, io) - st.tirati, troppe = l.length - (st.nave[io] === 'avocado' ? 7 : 5);
   return [`${riga(true, 'Tocca a te!', `${fiato(st, io)} 📦${gelati(st, io)}`)}${ultimo(st)}${mano(l, si)}${davanti(st, io)}${ioRiga(st, io)}<div data-vivo>${vasca(st)}${gente(st, io)}</div>`,
-    `${spiega(l.some(si) ? `Gioca le carte che <b>brillano</b>, quante vuoi. ${ne > 0 ? `Saette da sparare: <b>${ne}</b>.` : 'Saette <b>finite</b>.'}` : troppe > 0 ? `Non hai altro da giocare. Ne butterai <b>${troppe}</b>.` : 'Non hai altro da giocare.')}<button class="btn big" id="ok">Fine turno</button>${mm.map(([che, , testo, d]) => `<button class="btn alt pr-mossa" data-m="${che}"><i class="pp-e">${d}</i>${testo}</button>`).join('')}`, m((el, manda) => {
+    `${spiega(!T.opz.aiuti ? `Gioca quante carte vuoi. ${ne > 0 ? `Saette da sparare: <b>${ne}</b>.` : 'Saette <b>finite</b>.'}${troppe > 0 ? ` Se finisci adesso ne butti <b>${troppe}</b>.` : ''}` : l.some(si) ? `Gioca le carte che <b>brillano</b>, quante vuoi. ${ne > 0 ? `Saette da sparare: <b>${ne}</b>.` : 'Saette <b>finite</b>.'}` : troppe > 0 ? `Non hai altro da giocare. Ne butterai <b>${troppe}</b>.` : 'Non hai altro da giocare.')}<button class="btn big" id="ok">Fine turno</button>${mm.map(([che, , testo, d]) => `<button class="btn alt pr-mossa" data-m="${che}"><i class="pp-e">${d}</i>${testo}</button>`).join('')}`, m((el, manda) => {
       alto(el); const b = el.querySelector('#ok'), invia = x => { b.disabled = true; b.dataset.fermo = 1; manda(x); }; let s = null;
       tocchi(el, c => l.includes(c) ? spiegata(st, io, c, si(c)) : [cosaFa(c), nomeC(c), colore(c)], (c, ok) => { s = ok ? c : null; b.textContent = s ? `Gioca «${nomeC(s)}»` : 'Fine turno'; }, c => giocaCarta(st, io, c, invia));
       b.onclick = () => s ? giocaCarta(st, io, s, invia) : invia('fine');

@@ -10,7 +10,7 @@ const lui = (st, k) => `*${st.nomi[k]}*`, quanti = (l, c) => l.filter(x => x[1] 
 const liberi = st => st.dadi.flatMap((f, i) => i > 2 && f && !st.messi.some(x => x[0] === i) ? [i] : []), prese = st => st.pol.filter(Boolean).length;
 
 const g = {
-  id: 'maresciallo', min: 2, max: 4, name: 'Arriva il maresciallo!', color: 'sky', meta: 'Da 2 a 4 · dadi: tiri finché hai coraggio',
+  id: 'maresciallo', aiuti: 'Ti dico quanto rischi a tirare ancora', min: 2, max: 4, name: 'Arriva il maresciallo!', color: 'sky', meta: 'Da 2 a 4 · dadi: tiri finché hai coraggio',
   icon: T.icon('<path d="M14 50C14 30 30 18 50 18s36 12 36 32l-6 8H20z"/><path d="M12 62h76c2 9-6 16-14 17-16-4-32-4-48 0-8-1-16-8-14-17z"/><circle cx="50" cy="40" r="9" fill="currentColor"/>'),
   get rules() {
     return `<ol><li>Tiri <b>dieci dadi</b>. Su sette ci sono i quartieri: metti sul tabellone quelli che vuoi. <b>Poi non si tolgono più</b>.</li><li>Tiri ancora quelli rimasti, o ti <b>fermi e segni</b>.</li>
@@ -111,7 +111,7 @@ g.scena = (st, j, capo) => {
     mia ? '<button class="btn big" id="tira" data-x="tira">Tira i dadi</button>' : T.toccaRiga(st), alto];
   const lib = liberi(st), chiave = `${st.r}-${st.di}-${st.lancio}-${st.punti.join()}`, restano = 3 - prese(st);
   if (scelta.n !== chiave) scelta = { n: chiave, l: [] };
-  const rischio = `Se tiri ancora rischi <b>${restano > 2 ? 'pochissimo' : restano > 1 ? '1 su 9' : '1 su 3'}</b>.`;
+  const rischio = T.opz.aiuti ? `Se tiri ancora rischi <b>${restano > 2 ? 'pochissimo' : restano > 1 ? '1 su 9' : '1 su 3'}</b>.` : '';
   const dadi = st.lancio ? `<div class="mr-dadi" data-l="${st.lancio}">${lib.map(i => { const f = st.dadi[i]; return `<button data-i="${i}" style="--c:var(--${f === '?' ? 'ink' : COL[f].c})" aria-pressed="false" aria-label="${chiama(f)}"${mia ? '' : ' disabled'}>${disegno(f)}</button>`; }).join('') || '<p class="nota">I dadi dei quartieri sono tutti sul tabellone</p>'}</div>` : '';
   return [`${turno(io, tocca, st.lancio ? `lancio ${st.lancio}` : `si vince a ${punti(st.cfg.goal)}`)}${legge(st)}${dadi}<div class="mr-tab">${tabellone(st)}</div>${classifica(st)}`,
     !mia ? `${st.log ? `<p class="nota">${T.detto(st.log)}</p>` : ''}${T.toccaRiga(st)}` : st.lancio ? `${spiega('')}<button class="btn big" id="tira">Tira ancora</button><button class="btn alt" id="fermo" data-x="fermo">Fermati: +${punti(somma(conti(st, tutto(st))))}</button>` : `${spiega('Tiri dieci dadi. Metti sul tabellone quelli che ti servono, e decidi se tirare ancora.')}<button class="btn big" id="tira" data-x="tira">Tira i dadi</button>`,

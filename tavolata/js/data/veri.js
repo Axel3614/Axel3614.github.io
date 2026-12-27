@@ -19,6 +19,7 @@ T.data.veri = {
   piramide: ['Saboteur: The Duel'],
   tombe: ['Saboteur: The Lost Mines'],
   fuga: ['Saboteur: The Dark Cave'],
+  noi: ['Munchkin Zombies', { luna: 'Munchkin Bites', super: 'Super Munchkin', pianerottoli: 'Munchkin Zombies 3' }],
   palazzo: ['Munchkin', { vicini: 'Munchkin 2', inquilini: 'Munchkin 3, 5 e 8', scuderia: 'Munchkin 4', pianerottoli: 'Munchkin 6', imbrogli: 'Munchkin 7', grattacielo: 'Epic Munchkin' }],
   museo: ['Codenames', { disegni: 'Codenames: Pictures', insieme: 'Codenames: Duet', viaggio: 'Le missioni di Duet' }],
   frasacce: ['Coco Rido'], torre: ['Jenga'], spia: ['Spyfall'], lupi: ['Lupus in Tabula'], falsario: ['A Fake Artist'], catena: ['TeleSketch'], indizio: ['Just One'], testa: ['Effetto Mandria'],

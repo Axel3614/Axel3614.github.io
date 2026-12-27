@@ -8,7 +8,7 @@ const { turno: riga, spiega } = T.tavolo;
 const TUTTI = { ...BASE, ...TRUCCATI, ...SFIDE, ...NOSTRI };
 
 const g = {
-  id: 'poldadi', min: 3, max: 8, name: 'Canaglie ai dadi', color: 'orange', meta: 'Da 3 a 8 · ruoli segreti e cinque dadi',
+  id: 'poldadi', aiuti: 'Brilla chi puoi scegliere, e ti dico quando rivelarti', min: 3, max: 8, name: 'Canaglie ai dadi', color: 'orange', meta: 'Da 3 a 8 · ruoli segreti e cinque dadi',
   icon: T.icon('<rect x="8" y="30" width="54" height="54" rx="13"/><path d="M40 36L20 61h13l-4 18 21-26H37z" fill="var(--bg)"/><rect x="60" y="10" width="32" height="32" rx="9" opacity=".6"/>'),
   cosa: 'vedono il loro ruolo e tirano i dadi dal loro'
 };
@@ -487,7 +487,7 @@ const chiSei = (st, manda) => lista('Chi vuole rivedersi?', posti(st).filter(q =
 
 // le domande in cui si tocca una persona: [chi si può toccare, titolo, cosa dire, il tasto (nome), un secondo tasto]
 const TOCCA = {
-  mira: (st, t) => [bersagli(st, t.q, t.l[0]), `${faccia(t.l[0])} A chi?`, `Saetta ${t.l[0]}${t.l.length > 1 ? `, e poi ${t.l.length > 2 ? `altre ${t.l.length - 1}` : 'un\'altra'}` : ''}: ${t.l[0] === '1' ? 'a chi ti sta <b>accanto</b>' : 'a chi sta <b>due posti più in là</b>'}. Tocca chi brilla.${t.dati.length ? ` Già scelti: <b>${T.elenco(t.dati.map(q => nome(st, q)))}</b>` : ''}`, x => `Saetta ${T.ad(x)} ${x}`],
+  mira: (st, t) => [bersagli(st, t.q, t.l[0]), `${faccia(t.l[0])} A chi?`, `Saetta ${t.l[0]}${t.l.length > 1 ? `, e poi ${t.l.length > 2 ? `altre ${t.l.length - 1}` : 'un\'altra'}` : ''}: ${t.l[0] === '1' ? 'a chi ti sta <b>accanto</b>' : 'a chi sta <b>due posti più in là</b>'}.${T.opz.aiuti ? ' Tocca chi brilla.' : ''}${t.dati.length ? ` Già scelti: <b>${T.elenco(t.dati.map(q => nome(st, q)))}</b>` : ''}`, x => `Saetta ${T.ad(x)} ${x}`],
   torta: st => [vivi(st).filter(q => curabile(st, q)), `${faccia('t')} A chi la dai?`, `${st.torte > 1 ? `Hai <b>${st.torte}</b> medicine. ` : ''}Una vita in più a chi vuoi, anche a te.`, x => `Medicina ${T.ad(x)} ${x}`],
   dono: st => [vivi(st).filter(q => curabile(st, q)), 'A chi dai una vita?', 'Anche a te.', x => `Una vita ${T.ad(x)} ${x}`, 'A nessuno'],
   caccia: (st, t) => [chiCaccia(st, t.anche), '⚡ Chi liberi?', 'Una medusa in meno a chi vuoi, anche a te.', x => `Caccia la medusa di ${x}`, t.puoi ? 'Basta così' : ''],
@@ -497,6 +497,8 @@ const TOCCA = {
   scudo: (st, t) => [t.l.map(([q]) => q).filter(q => q !== t.q), 'Ti metti davanti?', `Stanno per perdere: ${t.l.map(([q, n]) => `<b>${nome(st, q)}</b> ${vite(n)}`).join(', ')}. Puoi perderle tu, al posto di uno.`, x => `Al posto di ${x}`, 'No']
 };
 const toccaUno = (si, dico, extra = () => []) => (el, manda, st) => {
+  const f = st.ora.f, no = q => !vivo(st, q) ? 'È <b>fuori</b>' : f === 'mira' ? 'È alla distanza <b>sbagliata</b>' : ['torta', 'dono'].includes(f) && st.vita[q] >= st.max[q] ? 'Ha già <b>tutte le vite</b>' : `Non puoi scegliere <b>${nome(st, q)}</b>`;
+  if (!T.opz.aiuti) el.querySelectorAll('.dp-gente button:not(.tiro)').forEach(b => { b.onclick = () => T.vieta(no(+b.dataset.q)); });
   const ok = el.querySelector('#ok'); let su = null;
   const via = () => { if (su === null || ok.disabled) return; ok.disabled = true; ok.dataset.fermo = 1; manda(['a', su, ...extra()]); };
   el.querySelectorAll('.dp-gente .tiro').forEach(b => { b.onclick = () => { const q = +b.dataset.q; if (su === q) return via(); su = q; T.tone(520, .05); el.querySelectorAll('.dp-gente .tiro').forEach(y => y.setAttribute('aria-pressed', y === b)); ok.disabled = false; ok.textContent = dico(st.nomi[q]); }; });
@@ -512,7 +514,7 @@ g.scena = (st, j, capo) => {
   const io = solo ? k : j;
   if (st.fase === 'ruolo') return mia ? [`${riga(true, 'Chi sei?', 'non farlo vedere')}${cartaRuolo(st, mio.r, mio.s)}${cartaOspite(st.pers[io])}`, '<button class="btn big" id="ok" data-x="ok">Ho capito</button>', alto] : [`${riga(false, 'Pronto! Si aspettano gli altri')}${T.contano(st, t.chi, '')}${cartaOspite(st.pers[j])}`, '', alto];
   // il mio ruolo: sul mio telefono sempre; con uno solo si chiede chi è
-  const chiSono = st.tre ? '' : solo ? '<button class="btn alt dp-io" id="io">Chi sono?</button>' : `<button class="btn alt dp-io${quando(st, j, mio.s) ? ' ora' : ''}" id="io">${quando(st, j, mio.s) ? `${SPECIALI[mio.s][2]} Rivelati!` : `${RUOLI[mio.r][1]} ${RUOLI[mio.r][0]}`}</button>`;
+  const chiSono = st.tre ? '' : solo ? '<button class="btn alt dp-io" id="io">Chi sono?</button>' : `<button class="btn alt dp-io${T.opz.aiuti && quando(st, j, mio.s) ? ' ora' : ''}" id="io">${T.opz.aiuti && quando(st, j, mio.s) ? `${SPECIALI[mio.s][2]} Rivelati!` : `${RUOLI[mio.r][1]} ${RUOLI[mio.r][0]}`}</button>`;
   const sopra = (si, tocco) => `${gente(st, j, si)}${st.dadi.length && !['salvo', 'giudice'].includes(st.fase) ? dadi(st, tocco) : ''}${alveare(st, chiSono)}`;
   if (t.f === 'salvo' || t.f === 'giudice') {
     const salvo = t.f === 'salvo';
@@ -523,7 +525,7 @@ g.scena = (st, j, capo) => {
   const dx = solo ? chi : '';
   if (TOCCA[t.f]) {
     const [si, titolo, testo, dico, no] = TOCCA[t.f](st, t), due = t.f === 'mira' && ab(st, k, 'cannone') && !st.usi.ca && st.torte > 0;
-    return [`${riga(true, titolo, dx)}${sopra(si)}`, `${spiega(testo)}${due ? '<button class="btn alt" id="due" aria-pressed="false">💪 Raddoppia con una medicina</button>' : ''}<button class="btn big" id="ok" disabled>Tocca chi brilla</button>${no ? `<button class="btn alt" id="no" data-x="no">${no}</button>` : ''}`, (el, manda, nuovo) => {
+    return [`${riga(true, titolo, dx)}${sopra(si)}`, `${spiega(testo)}${due ? '<button class="btn alt" id="due" aria-pressed="false">💪 Raddoppia con una medicina</button>' : ''}<button class="btn big" id="ok" disabled>${T.opz.aiuti ? 'Tocca chi brilla' : 'Tocca un nome'}</button>${no ? `<button class="btn alt" id="no" data-x="no">${no}</button>` : ''}`, (el, manda, nuovo) => {
       attacca(st, j)(el, manda, nuovo); const b = el.querySelector('#due'); if (b) b.onclick = () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); T.tone(600, .05); };
       toccaUno(si, dico, () => b && b.getAttribute('aria-pressed') === 'true' ? [1] : [])(el, manda, st);
     }];

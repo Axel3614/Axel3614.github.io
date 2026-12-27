@@ -1,6 +1,14 @@
 // Il palazzo dei mostri: le carte. Meccanica di Munchkin (docs/espansioni.md); nomi, testi e numeri nostri, coi mazzi grandi come nella scatola: 95 porte e 73 tesori.
 // I testi delle carte li scrive il gioco leggendo questi numeri (games/palazzo.js, dice), così quello che c'è scritto è sempre quello che succede.
 T.data.palazzo = {
+GIOCO: {
+  id: 'palazzo', name: 'Il palazzo dei mostri', color: 'purple', meta: 'Da 3 a 6 · mostri, tesori e dispetti',
+  icon: '<path d="M20 92V26L50 8l30 18v66z"/><path d="M42 92V72q8-10 16 0v20z" fill="var(--c)"/><path d="M32 36h12v14H32zM56 36h12v14H56z" fill="var(--c)"/>'
+},
+// chi sa fare cosa: queste le usano anche gli altri giochi della famiglia, con altri nomi
+SA: { pari: ['cacciatore'], spinta: ['cacciatore'], sgambetto: ['ladro'], ruba: ['ladro'], fuga: ['vampiro'], alleato: ['vampiro'], forzuto: ['gigante'], mano: ['gigante'], scendo: ['licantropo'], dieci: ['licantropo'], notte: ['medium'] },
+ESEMPI: ['topo', 'arrabbiato', '', 'elmetto', 'petardo'],
+PRONTI: [['palazzo:porta', 'Classico', 'come nella scatola', []], ['palazzo:musicista', 'Palazzo pieno', 'più mostri, razze, mestieri e cavalcature', ['vicini', 'inquilini', 'scuderia']], ['palazzo:chiamata', 'Tutto strano', 'c\'è dentro tutto, tranne il grattacielo', ['vicini', 'inquilini', 'scuderia', 'pianerottoli', 'imbrogli']], ['palazzo:palazzo', 'Il grattacielo', 'venti piani, per chi ha tempo', ['vicini', 'inquilini', 'grattacielo']]],
 // da dove vieni, e che mestiere fai: [nome, cosa fa, quante carte, plurale, di che espansione è]
 RAZZE: {
   vampiro: ['Vampiro', 'Scappi con <b>+1</b>. Se aiuti a battere un mostro, <b>sali di un piano</b> anche tu.', 3, 'Vampiri'],
@@ -140,15 +148,15 @@ PIANI: {
   buio: ['Luce fulminata', 'I mostri hanno <b>+2</b>.'], terrazza: ['Terrazza panoramica', 'Tutti scappano con <b>+1</b>.'], cerato: ['Pavimento cerato', 'Tutti scappano con <b>−1</b>.'], mercatino: ['Mercatino', 'Per salire di un piano bastano <b>800 monete</b>.'], infermeria: ['Infermeria', 'Nessuno muore: si scende di <b>3 piani</b>.'], biblioteca: ['Biblioteca', 'A fine turno tutti tengono <b>2 carte in più</b>.'],
   palestra: ['Palestra', 'Chi non ha un mestiere ha <b>+3</b> in lotta.'], cimitero: ['Cimitero sul tetto', 'Gli spettri hanno <b>+3</b> e un tesoro in più.'], caveau: ['Caveau', 'Ogni mostro lascia <b>un tesoro in più</b>.'], specchi: ['Sala degli specchi', 'In parità <b>vincete voi</b>.'], salagiochi: ['Sala giochi', 'Se il dado per scappare fa <b>1</b>, si ritira.'], infinito: ['Corridoio infinito', 'Chi fruga pesca <b>2 carte</b>.']
 },
-// ogni espansione: [nome, cosa cambia, figura]
+// ogni espansione: [nome, cosa cambia, figura, quanto è difficile]
 ESPANSIONI: {
-  vicini: ['Altri vicini', 'Venti carte nuove: <b>10 mostri</b>, 4 sfortune e 6 oggetti', 'orologio'],
-  inquilini: ['Nuovi inquilini', 'Licantropi, gnomi da giardino, <b>musicisti</b> e domatori', 'musicista'],
-  scuderia: ['Cavalcature e aiutanti', 'Si cavalca di tutto, e c\'è chi vi <b>porta le cose</b>', 'aspirapolvere'],
-  pianerottoli: ['Pianerottoli strani', 'Una <b>regola che vale per tutti</b>, e l\'ascensore la cambia', 'chiamata'],
-  imbrogli: ['Più imbrogli', 'Tre imbrogli in più, tutti i <b>mestieri</b> o tutte le razze insieme', 'imbroglio'],
-  grattacielo: ['Il grattacielo', 'I piani sono <b>venti</b>, e dal decimo avete poteri in più', 'palazzo'],
-  veloce: ['Partita veloce', 'Una <b>carta in più</b> a ogni turno, e chi vi aiuta a vincere vince con voi', 'razzo']
+  vicini: ['Altri vicini', 'Venti carte nuove: <b>10 mostri</b>, 4 sfortune e 6 oggetti', 'orologio', 1],
+  inquilini: ['Nuovi inquilini', 'Licantropi, gnomi da giardino, <b>musicisti</b> e domatori', 'musicista', 2],
+  scuderia: ['Cavalcature e aiutanti', 'Si cavalca di tutto, e c\'è chi vi <b>porta le cose</b>', 'aspirapolvere', 2],
+  pianerottoli: ['Pianerottoli strani', 'Una <b>regola che vale per tutti</b>, e l\'ascensore la cambia', 'chiamata', 1],
+  imbrogli: ['Più imbrogli', 'Tre imbrogli in più, tutti i <b>mestieri</b> o tutte le razze insieme', 'imbroglio', 1],
+  grattacielo: ['Il grattacielo', 'I piani sono <b>venti</b>, e dal decimo avete poteri in più', 'palazzo', 3],
+  veloce: ['Partita veloce', 'Una <b>carta in più</b> a ogni turno, e chi vi aiuta a vincere vince con voi', 'razzo', 1]
 },
 // Il grattacielo: cosa si fa in più dal decimo piano
 EPICO: {

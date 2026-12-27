@@ -6,7 +6,7 @@ T.icon = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${d}</svg>`;
 // 2026-12-24: «anziché sovraffollare la home li raggrupperei in un solo gioco dove poi scegli la versione»)
 const GROUPS = [
   ['Bluff e indagini', [['Impostori', 'Uno di voi bluffa: trovatelo', ['impostore', 'falsario', 'spia', 'propimp']], 'lupi', 'occhiolino', 'psicologo', 'bugia', 'bugiardi']],
-  ['Come quelli in scatola', [['Mezzo paese è mio', '(Monopoly) Il tabellone, le carte, le aste o i dadi', ['paese', 'affari', 'asta', 'maresciallo']], ['Canaglie dello spazio', '(BANG!) Carte, dadi, ladri, pirati o un duello', ['polpette', 'poldadi', 'cuscini', 'pirati', 'duello']], ['Ultima!', '(UNO) Il classico, due mucchi, chi fa meno punti o il torneo', ['ultima', 'ultimedue', 'zero', 'torneo']], ['Non svegliare la nonna', '(Exploding Kittens) Col mazzo di carte, o in corsa sul tabellone', ['nonna', 'punta']], 'eroi', 'asini', 'isola', 'museo', ['Chi è la mummia?', '(Saboteur) La piramide, le tombe nel deserto, la fuga o una sfida in due', ['mummia', 'tombe', 'fuga', 'piramide']], 'palazzo', 'frasacce', 'torre']],
+  ['Come quelli in scatola', [['Mezzo paese è mio', '(Monopoly) Il tabellone, le carte, le aste o i dadi', ['paese', 'affari', 'asta', 'maresciallo']], ['Canaglie dello spazio', '(BANG!) Carte, dadi, ladri, pirati o un duello', ['polpette', 'poldadi', 'cuscini', 'pirati', 'duello']], ['Ultima!', '(UNO) Il classico, due mucchi, chi fa meno punti o il torneo', ['ultima', 'ultimedue', 'zero', 'torneo']], ['Non svegliare la nonna', '(Exploding Kittens) Col mazzo di carte, o in corsa sul tabellone', ['nonna', 'punta']], 'eroi', 'asini', 'isola', 'museo', ['Chi è la mummia?', '(Saboteur) La piramide, le tombe nel deserto, la fuga o una sfida in due', ['mummia', 'tombe', 'fuga', 'piramide']], ['Il palazzo dei mostri', '(Munchkin) A caccia di mostri, o nei panni dei mostri', ['palazzo', 'noi']], 'frasacce', 'torre']],
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa', 'quanti', 'firma', 'botta']],
   ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'proibita', 'cappello', 'sinono', 'impiccato', 'dizionario', 'lettere', 'testa', 'indizio', 'valigia', 'fortuna', 'biglietti', 'microfono']],
   ['Mimo, disegni e risate', [['Chi sono?', 'Con le domande, sulla fronte o mimando', ['indovina', 'chisono']], ['Disegni', 'Disegnate col dito, gli altri indovinano', ['disegno', 'catena']], 'canzoni', 'sasso', 'riflessi', 'delfino']],
@@ -133,11 +133,12 @@ T.open = g => {
 
 // come averla come app: su Android l'APK, su iPhone "Aggiungi alla schermata Home".
 // Non si mostra dentro l'app né quando è già installata.
+// (anche per l'ultimo passo di «Come funziona», js/guida.js)
+T.installabile = () => { const ua = navigator.userAgent; return window.Capacitor || matchMedia('(display-mode: standalone)').matches || navigator.standalone || location.protocol !== 'https:' ? '' : /android/i.test(ua) ? 'android' : /iphone|ipad/i.test(ua) ? 'iphone' : ''; };
 const installa = () => {
-  const ua = navigator.userAgent, dentro = window.Capacitor || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  if (dentro || location.protocol !== 'https:') return '';
-  if (/android/i.test(ua)) return `<a class="inst" href="Tavolata.apk" download><b>Scarica l'app per Android</b><span>Funziona anche senza internet</span></a>`;
-  if (/iphone|ipad/i.test(ua)) return `<p class="inst"><b>Vuoi Tavolata come app?</b><span>Tocca <b>Condividi</b> in basso, poi <b>Aggiungi alla schermata Home</b></span></p>`;
+  const dove = T.installabile();
+  if (dove === 'android') return `<a class="inst" href="Tavolata.apk" download><b>Scarica l'app per Android</b><span>Funziona anche senza internet</span></a>`;
+  if (dove === 'iphone') return `<p class="inst"><b>Vuoi Tavolata come app?</b><span>Tocca <b>Condividi</b> in basso, poi <b>Aggiungi alla schermata Home</b></span></p>`;
   return '';
 };
 
@@ -151,7 +152,7 @@ T.home = () => {
   if (!T.pausa) T.chiudi();
   const p = T.players(), pausa = T.pausa, torna = !pausa && T.rete.torna();
   const last = T.games.find(g => g.id === T.get('ultimo'));
-  T.casa(`<header class="hero"><div class="wrap"><div class="hrow"><h1>Tavolata</h1><button class="ib opz" id="opz" aria-label="Impostazioni">${T.icon('<circle cx="50" cy="50" r="37" class="denti"/><circle cx="50" cy="50" r="24" class="anello"/>')}</button></div>
+  T.casa(`<header class="hero"><div class="wrap"><div class="hrow"><h1>Tavolata</h1><button class="ib" id="guida" aria-label="Come funziona">?</button><button class="ib opz" id="opz" aria-label="Impostazioni">${T.icon('<circle cx="50" cy="50" r="37" class="denti"/><circle cx="50" cy="50" r="24" class="anello"/>')}</button></div>
     <p>${T.games.filter(g => !g.tool).length} giochi da fare seduti a tavola: un telefono solo, o ognuno col suo.</p>
     <div class="chips">${!pausa && !torna && last ? `<button class="chip last" id="last" style="--c:var(--${last.color})"><span class="play" aria-hidden="true"></span>Rigioca ${T.esc(last.name)}</button>` : ''}
     <button class="chip" id="pl">${p.length ? p.length + ' giocatori' : 'Giocatori'}</button>
@@ -169,6 +170,7 @@ T.home = () => {
     const festa = el.querySelector('#festa');
     if (festa) festa.onclick = T.festa.apri;
     el.querySelector('#opz').onclick = T.opzioni;
+    el.querySelector('#guida').onclick = T.guida.apri;
     // la partita in pausa: il tasto grande in basso, sempre in vista anche tornando giù nella lista
     if (torna) el.querySelector('#torna').onclick = torna.fn;
     const lascia = el.querySelector('#lascia');
@@ -265,16 +267,18 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '🧟 <b>I mostri siamo noi</b>: gioco nuovo! Stavolta i mostri siete voi, e quelli che entrano in casa sono gli umani. Da 3 a 6.',
+  '🧩 <b>Le espansioni le scegli tu</b>: una sola, qualcuna o tutte insieme. Nessuna ne accende più un\'altra.',
+  '🧠 <b>Meno aiuti</b>: le mosse giuste non brillano più. Se sbagli, il gioco ti ferma e ti dice perché. Rivuoi gli aiuti? Tocca <b>?</b> mentre giochi.',
+  '👋 <b>Come funziona</b>: la guida dell\'app in sei disegni. È il <b>?</b> in cima.',
   '🕯️ <b>Fuga dalla piramide</b>: gioco nuovo! La sabbia sale: trovate l\'uscita e scappate con l\'oro. Attenti agli scarabei! Da 2 a 8.',
   '🐪 <b>Le tombe perdute</b>: gioco nuovo! Due spedizioni nel deserto, quattro tombe da svuotare e qualcuno che fa il furbo. Da 3 a 9.',
   '⚔️ <b>Due nella piramide</b>: gioco nuovo! Uno contro uno: chi porta via più pepite? Solo in 2.',
   '🚪 <b>Il palazzo dei mostri</b>: gioco nuovo! Dietro ogni porta c\'è un mostro, un tesoro o un dispetto, e vince chi arriva all\'attico. Da 3 a 6.',
-  '🔦 <b>Chi è la mummia?</b>: gioco nuovo! Scavate nella piramide fino al tesoro, ma tra voi c\'è chi rema contro. Da 2 a 12.',
-  '🖼️ <b>Colpo al museo</b>: gioco nuovo! Due bande di ladri, un indizio solo e tante parole da indovinare. Da 2 a 16.',
-  '🏝️ <b>L\'isola dei guai</b>: gioco nuovo! Naufraghi, carte coperte e un guaio a ogni giro. Da 2 a 6.'
+  '🔦 <b>Chi è la mummia?</b>: gioco nuovo! Scavate nella piramide fino al tesoro, ma tra voi c\'è chi rema contro. Da 2 a 12.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
-const NUOVI = ['fuga', 'tombe', 'piramide', 'palazzo', 'mummia', 'museo', 'isola', 'asini', 'eroi', 'asta', 'maresciallo', 'affari', 'punta', 'ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];
+const NUOVI = ['noi', 'fuga', 'tombe', 'piramide', 'palazzo', 'mummia', 'museo', 'isola', 'asini', 'eroi', 'asta', 'maresciallo', 'affari', 'punta', 'ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');
   if (vista === T.versione) return;
@@ -290,6 +294,7 @@ T.novitaSeServe = () => {
   const tornato = vista || T.get('ultimo') || T.keys('visto:').length || T.players().length;
   // "Nuovo" solo sui giochi che non avete mai aperto (la Tombola magari sì)
   if (tornato) T.set('nuovi', [...new Set([...nuovi(), ...NUOVI])].filter(id => T.games.some(g => g.id === id) && !T.get('visto:' + id)));
+  T.guida.prima = !tornato;   // per chi è nuovo c'è «Come funziona»
   if (tornato) T.sheet(`<h3>Novità della ${T.versione}</h3><ol>${NOVITA.map(n => `<li>${n}</li>`).join('')}</ol><button class="btn" data-close>Bello, giochiamo</button>`, 'Novità');
 };
 

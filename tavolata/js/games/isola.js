@@ -9,7 +9,7 @@ const tipo = c => c.split('.')[0], val = c => CARTE[tipo(c)][1], numero = c => v
 const genere = x => (GUAI[tipo(x)] || ['', 'f'])[1], nomeG = x => (GUAI[tipo(x)] || FORTUNA[tipo(x)])[0];
 
 const g = {
-  id: 'isola', min: 2, max: 6, name: 'L\'isola dei guai', color: 'sky', meta: 'Da 2 a 6 · carte coperte e sfortuna',
+  id: 'isola', aiuti: 'Le carte che puoi giocare brillano', min: 2, max: 6, name: 'L\'isola dei guai', color: 'sky', meta: 'Da 2 a 6 · carte coperte e sfortuna',
   icon: T.icon('<path d="M46 12h8v50h-8zM58 16l28 40H58zM42 22v34H16z"/><rect x="10" y="64" width="80" height="14" rx="7"/><path d="M4 86q12-8 23 0t23 0 23 0 23 0v8H4z" opacity=".55"/>'),
   cosa: 'scelgono la carta dal loro telefono'
 };
@@ -234,7 +234,7 @@ const ascolta = (el, st, manda) => el.querySelector('.stage').addEventListener('
   if (c) dettagli(s, +c.dataset.chi); else if (d) conto(s, +d.dataset.conto, manda);
   else if (e.target.closest('[data-storia]')) T.sheet(`<h3>Cosa è successo</h3><div class="pp-storia">${s.diario.slice().reverse().map(l => `<p>${frase(l)}</p>`).join('')}</div><button class="btn" data-close>Chiudi</button>`, 'Cosa è successo');
 });
-// una carta da scegliere fra quelle che brillano. no: il tasto per non farlo; manda: come si manda (se no la carta e basta)
+// una carta da scegliere fra quelle buone. no: il tasto per non farlo; manda: come si manda (se no la carta e basta)
 const unaSola = (m, si, testo, dice, no, invia) => [mano(m, si), `${spiega(testo)}<button class="btn big" id="ok"${no ? '' : ' disabled'}>${no || 'Scegli una carta'}</button>`, (el, manda) => {
   const b = el.querySelector('#ok'), via = x => { b.disabled = true; b.dataset.fermo = 1; manda(x); }, usa = c => invia ? invia(c, via) : via(['c', c]); let s = null;
   tocchi(el, c => [`${cosaFa(c)}${si(c) ? '' : ` <b>${numero(c) ? 'Adesso no.' : ['salvagente', 'bottiglia'].includes(tipo(c)) ? 'Si gioca quando il guaio tocca a te.' : 'Si gioca dopo, a carte scoperte.'}</b>`}`, nomeC(c), colore(c)], (c, ok) => { s = ok ? c : null; b.disabled = !s && !no; b.textContent = s ? `${dice} «${nomeC(s)}»` : no || 'Scegli una carta'; }, usa);

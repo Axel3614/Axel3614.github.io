@@ -8,7 +8,7 @@ const RUOLI = {
   i: ['Ladro', '🥷', 'Vuoi le gemme. Vinci <b>con gli altri Ladri</b>'],
   s: ['Clandestino', '👽', 'Non stai con nessuno, ma le tue gemme <b>valgono di più</b>']
 };
-// come nella scatola: fino a 7, e in 8 con l'espansione
+// come nella scatola (in 8 sono quelli dell'espansione, ma vanno anche col gioco base)
 const QUANTI = { 3: 'cii', 4: 'caii', 5: 'caiis', 6: 'caiiis', 7: 'caaiiis', 8: 'caaiiiss' };
 // per quanto contano le gemme dei Clandestini; in quanti il Ladro con più stelle conta doppio
 const SONNO = { 5: [2], 6: [3], 7: [3], 8: [1, 2] }, STELLA = [4, 9, 11, 16];
@@ -100,6 +100,6 @@ const TIPI2 = {
   orso: ['Il Colosso di Giove', '🐻', 8, 'Ha <b>otto energie</b>, ma ogni lama gliene toglie una in più', 1],
   riccio: ['La Vendica\u00ADtiva', '😾', 4, 'Chi le toglie un\'energia gira una carta: con <b>☄️</b> ne perde una pure lui']
 };
-const ESPANSIONI = { notte: ['Spazio profondo', 'Altre quaranta carte e dodici personaggi. Porta il gioco a 8. Le carte hanno un segno: 🪐 🛰️ 🌙 ☄️'] };
+const ESPANSIONI = { notte: ['Spazio profondo', 'Altre quaranta carte e dodici personaggi. Le carte hanno un segno: 🪐 🛰️ 🌙 ☄️'] };
 T.data.cuscini = { RUOLI, QUANTI, SONNO, STELLA, SEGNI, CARTE, MAZZO, NOTTE, TIPI, TIPI2, ESPANSIONI };
 }

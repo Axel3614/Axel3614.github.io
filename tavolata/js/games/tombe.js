@@ -10,7 +10,7 @@ const ORD = Object.keys(TESORI);
 const g = {
   id: 'tombe', min: 3, max: 9, name: 'Le tombe perdute', color: 'sand', meta: 'Da 3 a 9 · deserto, tesori e spie',
   icon: T.icon('<circle cx="74" cy="24" r="11"/><path d="M36 32L72 80H0z"/><path d="M36 50L48 80H24z" fill="var(--c)"/><path d="M52 80Q74 62 100 72V88H0V80z"/>'),
-  cosa: 'giocano dal loro telefono: nessuno vede chi siete', aiuti: 'Le tombe che hai guardato restano segnate'
+  cosa: 'giocano dal loro telefono: nessuno vede chi siete', aiuti: 'Si accende dove puoi andare, e le tombe che hai guardato restano segnate'
 };
 g.righe = c => `<div class="row"><span>Quanti giri?</span>${T.seg('giri', [[1, '1: veloce'], [2, '2: come nella scatola'], [3, '3: lunga']], c.giri || 2)}</div>`;
 g.leggi = () => ({ giri: +(T.segv('giri') ?? 2), tel: T.on('tel') });
@@ -181,12 +181,12 @@ const banco = (st, q, mio) => (el, manda) => {
   const rifai = () => {
     const id = c && tipo(c), err = c && no(st, c), l = c && !err && galleria(c) ? posti(st, id) : null, suB = !err && (id === 'sabbie' || id === 'cocco'), si = l ? Object.keys(l) : modo === 'tomba' ? coperte(st) : c && !err && caselle(st, id) || []; if (l && k && !l[k].includes(r)) r = l[k][0];
     pir.innerHTML = deserto(st, q, { si, su: k ? [k] : [], so: mio.so, carta: l && k ? { k, t: id, g: r } : null, b: suB ? bordiLiberi(st) : [], bsu: k, bche: id });
-    pir.querySelectorAll('.si').forEach(b => b.onclick = e => { e.stopPropagation(); T.tone(520, .05); if (suB) k = b.dataset.b; else if (l && k === b.dataset.k) { if (l[k].length > 1) r = 1 - r; } else { k = b.dataset.k; if (l) r = l[k].includes(r) ? r : l[k][0]; } rifai(); });
+    pir.querySelectorAll('.si').forEach(b => b.onclick = e => { e.stopPropagation(); T.tone(520, .05); if (suB) k = b.dataset.b; else if (l && k === b.dataset.k) { if (l[k].length > 1) r = 1 - r; } else { k = b.dataset.k; if (l) r = l[k].includes(r) ? r : l[k][0]; } rifai(); }); if (l) P.sbagliati(pir, 'Qui <b>non combacia</b>');
     carte.forEach(b => b.setAttribute('aria-pressed', b.dataset.c === c)); const gira = l && k && l[k].length > 1, serve = si.length > 0 || suB, pronto = c && !err && (!serve || k), o = l ? ['Tocca dove metterla', 'Metti qui'] : suB ? ['Tocca una strada', id === 'sabbie' ? 'Mettile qui' : 'Mettilo qui'] : OK[modo || id] || ['', 'Cosa guardi?'];
     sp.innerHTML = c ? spiegaDentro(gira ? 'Toccala ancora per <b>girarla</b>.' : punto(err || cosaC(c)[1]), cosaC(c)[0], galleria(c) ? pezzo(id, l ? r : 0) : fig(id)) : prima; sp.classList.toggle('lar', !!c && galleria(c));
     ok.disabled = !pronto; ok.textContent = !c ? 'Scegli una carta' : err ? 'Adesso no' : pronto ? o[1] : o[0]; via.disabled = !c;
   };
-  carte.forEach(b => b.onclick = () => { T.tone(520, .05); c = c === b.dataset.c ? null : b.dataset.c; k = null; r = 0; modo = ''; rifai(); mostra(el, '.mm-p.si, .tb-b.si'); });
+  carte.forEach(b => b.onclick = () => { T.tone(520, .05); c = c === b.dataset.c ? null : b.dataset.c; k = null; r = 0; modo = ''; rifai(); if (T.opz.aiuti) mostra(el, '.mm-p.si, .tb-b.si'); });
   ok.onclick = () => {
     const id = tipo(c); if (galleria(c)) return invia(['g', c, k, r]); if (modo === 'tomba') return invia(['a', c, 'tomba', k]); if (!GUARDA[id]) return invia(['a', c, k]);
     const riga = (d, t, f) => `<button class="btn alt" data-q="${d}"><span>${t}</span><em>${f}</em></button>`, l = GUARDA[id].filter(x => x !== 'tomba' || coperte(st).length);
@@ -208,7 +208,7 @@ const banco = (st, q, mio) => (el, manda) => {
 const cammina = (st, q, mio) => (el, manda) => {
   const l = passi(st, q), pir = el.querySelector('#pir'), sp = el.querySelector('.tv-spiega'), ok = el.querySelector('#ok'), no = el.querySelector('#resta'), prima = sp.innerHTML; let k = null; const invia = x => { ok.disabled = no.disabled = true; ok.dataset.fermo = 1; manda(x); };
   const rifai = () => {
-    pir.innerHTML = deserto(st, q, { si: Object.keys(l), su: k ? [k] : [], so: mio.so }); pir.querySelectorAll('.si').forEach(b => b.onclick = e => { e.stopPropagation(); T.tone(520, .05); k = k === b.dataset.k ? null : b.dataset.k; rifai(); });
+    pir.innerHTML = deserto(st, q, { si: Object.keys(l), su: k ? [k] : [], so: mio.so }); pir.querySelectorAll('.si').forEach(b => b.onclick = e => { e.stopPropagation(); T.tone(520, .05); k = k === b.dataset.k ? null : b.dataset.k; rifai(); }); if (!T.opz.aiuti) P.sbagliati(pir, 'Fin lì <b>non ci arrivi</b>', '.mm-p:not(.si)');
     const n = k && l[k].t, r = k && rimasti(st, k).length; sp.innerHTML = !k ? prima : n && mio.m.length ? `<p>Passi sulle <b>sabbie mobili</b>: perdi ${n > 1 ? `<b>${n}</b> carte` : '<b>una carta</b>'}.</p>` : !st.tav[k].t ? '<p>Apri la <b>tomba</b> e guardi cosa c\'è.</p>' : r ? '<p>Qui prendi un <b>tesoro</b>.</p>' : `<p>${{ cammello: 'Se parti da qui, il prossimo turno fai <b>5 passi</b>.', tenda: 'Torni alla tenda.' }[che(st.tav[k].t)] || (stretta(st.tav[k]) ? 'Finché resti qui, gli altri <b>non passano</b>.' : 'Ti fermi qui.')}</p>`; ok.disabled = !k; ok.textContent = k ? 'Vai qui' : 'Tocca dove andare';
   };
   ok.onclick = () => invia(['m', k]); no.onclick = () => invia('resta'); rifai(); mostra(el, '.mm-p:has(.io)');

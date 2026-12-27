@@ -154,7 +154,7 @@ const puo = (st, k, id) => {
 const valide = (l, args) => Array.isArray(args) && args.length === l.length && l.every((p, i) => p.o(args.slice(0, i)).some(o => o.v === args[i]));
 
 const g = {
-  id: 'affari', min: 2, max: 5, name: 'Affari di paese', color: 'mint', meta: 'Da 2 a 5 · carte: tre quartieri e hai vinto',
+  id: 'affari', aiuti: 'Brillano le carte che puoi giocare', min: 2, max: 5, name: 'Affari di paese', color: 'mint', meta: 'Da 2 a 5 · carte: tre quartieri e hai vinto',
   icon: T.icon('<rect x="8" y="20" width="44" height="62" rx="9" transform="rotate(-9 30 51)"/><rect x="46" y="16" width="46" height="66" rx="9"/><path d="M57 55h24M57 66h24" stroke-width="7"/><path d="M57 32h24v12H57z" fill="currentColor"/>'),
   get rules() {
     const v = T.scena.vista(), m = v && v.g === g ? v.st.cfg.modo : T.get('affari', {}).modo === 'cuore' ? 'cuore' : 'classico', st = { cfg: { modo: m } };

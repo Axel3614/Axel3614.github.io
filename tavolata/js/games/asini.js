@@ -42,7 +42,7 @@ const tipo = (id, t) => { const c = carta(id); return t === '*' || c.t === t || 
 const unici = l => [...new Map(l.map(id => [cod(id), id])).values()], scartati = (st, t) => unici(st.scarti.filter(id => tipo(id, t)));
 
 const g = {
-  id: 'asini', min: 2, max: 8, name: 'Asini volanti', color: 'orange', meta: 'Da 2 a 8 · carte: riempi la stalla di asini e rovina quella degli altri',
+  id: 'asini', aiuti: 'Le carte che puoi giocare brillano', min: 2, max: 8, name: 'Asini volanti', color: 'orange', meta: 'Da 2 a 8 · carte: riempi la stalla di asini e rovina quella degli altri',
   icon: T.icon('<path d="M33 44Q14 30 20 4q18 4 24 32zM67 44Q86 30 80 4 62 8 56 36z"/><path d="M30 40q20-12 40 0 6 20-3 34 2 20-17 20T33 74q-9-14-3-34z"/><circle cx="39" cy="54" r="5" fill="var(--c)"/><circle cx="61" cy="54" r="5" fill="var(--c)"/><circle cx="44" cy="81" r="3.5" fill="var(--c)"/><circle cx="56" cy="81" r="3.5" fill="var(--c)"/>'),
   get rules() {
     const V = T.scena.vista(), cfg = V && V.g === g ? V.st.cfg : ESP.leggi(), d = !cfg.semplice, su = accese(cfg), es = [['pic1', 'Asinello', 'Ne avete <b>uno a testa</b> all\'inizio.'], ['goloso', 'Somaro', 'Non fa niente, ma <b>occupa un posto</b>.'], ['ficcanaso', 'Asino speciale', 'Fa qualcosa <b>quando arriva</b>, o finché resta.'], ['fuori', 'Mossa', 'Succede subito, poi si butta.'], ['carote', 'Comodità', 'Resta nella <b>tua</b> stalla e ti aiuta.'], ['ortiche', 'Guaio', 'Si mette nella stalla <b>di un altro</b>.'], ['ihoh', 'Ih‑oh!', carta('ihoh').d]];
@@ -423,7 +423,7 @@ g.scena = (st, j, capo) => {
     `${spiega('')}${mia ? '<button class="btn big" id="ok"></button>' : ''}`, (el, manda) => {
       alto(el); const ok = el.querySelector('#ok'), sp = el.querySelector('.tv-spiega'), tutti = [...el.querySelectorAll('.av-mia button,.er-mano button')], invia = x => { blocca(el); manda(x); }; let su = null;
       const fai = (t, x) => { if (ok) { ok.textContent = t; ok.onclick = () => invia(x); } };
-      const base = () => { sp.innerHTML = dentro(!mia ? 'Tocca una carta per leggere cosa fa.' : cima ? 'Vuoi usare una carta che <b>brilla</b>? Poi peschi.' : st.giocate ? 'Puoi giocare <b>un\'altra carta</b>.' : 'Gioca una carta che <b>brilla</b>, o pescane un\'altra.'); fai(cima ? st.noPesca ? 'Vai avanti' : 'Vai avanti e pesca' : st.giocate ? 'Fine turno' : 'Pesca un\'altra carta', cima ? 'avanti' : st.giocate ? 'fine' : 'pesca'); };
+      const base = () => { sp.innerHTML = dentro(!mia ? 'Tocca una carta per leggere cosa fa.' : cima ? `Vuoi usare una carta che ${T.opz.aiuti ? '<b>brilla</b>' : 'hai <b>nella stalla</b>'}? Poi peschi.` : st.giocate ? 'Puoi giocare <b>un\'altra carta</b>.' : `Gioca una carta${T.opz.aiuti ? ' che <b>brilla</b>' : ''}, o pescane un'altra.`); fai(cima ? st.noPesca ? 'Vai avanti' : 'Vai avanti e pesca' : st.giocate ? 'Fine turno' : 'Pesca un\'altra carta', cima ? 'avanti' : st.giocate ? 'fine' : 'pesca'); };
       tutti.forEach(b => b.onclick = () => {
         su = su === b ? null : b; T.tone(520, .05); tutti.forEach(y => y.setAttribute('aria-pressed', y === su)); base(); if (!su) return;
         const { c: id, e } = b.dataset, c = carta(id || e); sp.innerHTML = dentro(`${c.d}${id && mia && !cima && !gioca(id) && c.t !== 'ihoh' ? ' <b>Adesso non si può giocare.</b>' : ''}`, c.n, fig(id || e)); b.scrollIntoView({ block: 'nearest' });

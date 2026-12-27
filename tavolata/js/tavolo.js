@@ -1,7 +1,8 @@
 {
 // Il tavolo dei giochi di carte (0.37.0). L'utente, 2026-12-23: «è tutto troppo incomprensibile», e di guardare Board
 // Game Arena. Sempre lo stesso ordine: a chi tocca, chi c'è e con quante carte, il tappeto (mazzo e ultima carta
-// giocata), la mano. Brillano le carte che si possono giocare, ma si toccano tutte: sotto si legge cosa fanno.
+// giocata), la mano. Si toccano tutte le carte: sotto si legge cosa fanno, e se non vanno perché. Quelle buone brillano solo con «Aiutami»
+// (l'utente, 2026-12-27: «non devono nemmeno imboccarti con il cucchiaino»): la classe .si c'è sempre, la spegne il CSS (html:not(.aiuti)).
 // la carta disegnata di un gioco (js/disegni/), dipinta la prima volta che serve; '' se non c'è. È un'immagine a parte: due disegni scritti nella
 // stessa pagina si scambiano i ritagli. Appena c'è, se ne fa una foto: ridipingerla a ogni mossa costa, e su un telefono lento si sente
 const dipinte = {}, foto = [];
@@ -35,7 +36,7 @@ const T_ = T.tavolo = {
     <div class="tv-posti"><button class="tv-mazzo${tira ? ' tira' : ''}" id="mazzo" ${tira ? '' : 'disabled'} aria-label="Il mazzo: ${mazzo} carte"><i>${dorso}</i><b>${mazzo}</b></button><div class="tv-scarti">${carta || '<div class="tv-vuoto"></div>'}</div>
     <div class="tv-testo">${log ? `<p class="tv-log">${T.detto(log)}</p>` : ''}${sotto}</div><span>${tira ? 'Tocca!' : 'Mazzo'}</span><span>${chi}</span></div></div>`,
   // una carta: disegno grande, nome sotto, il colore dice di che tipo è. tasto: si può toccare; si: brilla
-  carta: (nome, disegno, colore, { c = '', n = 1, tasto, si, nuova, tieni, classe = '' } = {}) => `<${tasto ? `button data-c="${c}" aria-pressed="false" aria-label="${nome}${n > 1 ? `, ${n}` : ''}${si ? '' : ', adesso non si gioca'}"` : 'div'} class="cg ${classe}${tasto ? si ? ' si' : tieni ? ' no tieni' : ' no' : ''}${nuova ? ' nuova' : ''}" style="--c:var(--${colore})"><i>${disegno}</i><b>${nome}</b>${n > 1 ? `<em>×${n}</em>` : ''}${tieni && !si ? `<u>${tieni}</u>` : ''}</${tasto ? 'button' : 'div'}>`,
+  carta: (nome, disegno, colore, { c = '', n = 1, tasto, si, nuova, tieni, classe = '' } = {}) => `<${tasto ? `button data-c="${c}" aria-pressed="false" aria-label="${nome}${n > 1 ? `, ${n}` : ''}${si || !T.opz.aiuti ? '' : ', adesso non si gioca'}"` : 'div'} class="cg ${classe}${tasto ? si ? ' si' : tieni ? ' no tieni' : ' no' : ''}${nuova ? ' nuova' : ''}" style="--c:var(--${colore})"><i>${disegno}</i><b>${nome}</b>${n > 1 ? `<em>×${n}</em>` : ''}${tieni && !si ? `<u>${tieni}</u>` : ''}</${tasto ? 'button' : 'div'}>`,
   // chi c'è attorno al tavolo, ognuno con la sua carta (o un posto vuoto): carta(k), dentro(k) nel posto vuoto, sotto(k), classe(k)
   posti: (st, l, { carta = () => '', dentro = () => '', sotto, classe = () => '' }, giu = '') => `<div class="cm-tav${l.length > 5 ? ' tanti' : ''}" style="--n:${l.length > 5 ? Math.ceil(l.length / Math.ceil(l.length / 5)) : l.length}">${l.map(k => `<figure class="${k === st.tocca ? 'ora ' : ''}${classe(k)}">${carta(k) || `<span class="cm-posto">${dentro(k)}</span>`}<figcaption>${T.esc(st.nomi[k])}${sotto ? `<b>${sotto(k)}</b>` : ''}</figcaption></figure>`).join('')}${giu}</div>`,
   // passa il telefono, quando ce n'è uno solo
@@ -79,7 +80,7 @@ const T_ = T.tavolo = {
       if (bis && scelta === b && b.classList.contains('si')) return bis(b.dataset.c);   // bis: toccata due volte
       scelta = scelta === b ? null : b; T.tone(520, .05);
       l.forEach(y => y.setAttribute('aria-pressed', y === scelta));
-      if (s) { const [t, n, c] = scelta ? fn(b.dataset.c) : []; const f = b.querySelector('.fig'); s.innerHTML = scelta ? T_.dentro(t, n, f ? f.outerHTML : '') : prima[0]; s.setAttribute('style', scelta ? `--c:var(--${c})` : prima[1] || ''); }
+      if (s) { const [t, n, c] = scelta ? fn(b.dataset.c, b.classList.contains('si')) : []; const f = b.querySelector('.fig'); s.innerHTML = scelta ? T_.dentro(t, n, f ? f.outerHTML : '') : prima[0]; s.setAttribute('style', scelta ? `--c:var(--${c})` : prima[1] || ''); }
       dopo(scelta && scelta.dataset.c, scelta && scelta.classList.contains('si'));
     });
   }

@@ -127,7 +127,7 @@ const disegna = (g, st, j, capo, manda, sopra) => {
   T.view(T.screen(g.name, s, a + '<i hidden id="scena"></i>'), el => {
     if (y) scrollTo(0, y);
     const tocca = (x, zitto) => { if (!zitto) T.buzz(15); manda(x); };   // zitto: la torre, dove la vibrazione conta come mano che trema
-    const clic = e => { const b = e.target.closest('[data-x]'); if (b && !b.disabled && !e.preso) { e.preso = true; tocca(b.dataset.x); } };   // preso: una riga di tasti dentro .actions sente il tocco due volte
+    const clic = e => { const b = e.target.closest('[data-x]'), n = e.target.closest('[data-no]'); if (e.preso) return; if (b && !b.disabled) { e.preso = true; tocca(b.dataset.x); } else if (n) { e.preso = true; T.vieta(n.dataset.no); } };   // preso: una riga di tasti dentro .actions sente il tocco due volte. data-no: perché quella mossa non va
     el.querySelectorAll('.stage,.actions').forEach(x => x.addEventListener('click', clic));
     const smonta = mount && mount(el, tocca, nuovo), togli = sopra && sopra(el);
     if (nuovo && g.effetto) g.effetto(el, st, j);
@@ -224,8 +224,9 @@ const palco = (g, st, ids, stanza) => {
   };
   const fai = (j, x) => {
     st.via = ids.flatMap((id, k) => T.rete.via(id) ? [k] : []);
-    st.suono = st.viste = null;
+    const prima = [st.suono, st.viste]; st.suono = st.viste = null;
     const c = g.mossa(st, j, x, j === mio);
+    if (!c && j === mio) [st.suono, st.viste] = prima;   // non è successo niente: resta uguale agli altri telefoni
     if (c && c !== 'resta') st.k++;
     if (c || j !== mio) mostra(); else riaccendi();   // un tocco che non vale: chi l'ha fatto rivede com'è
     return c;
@@ -374,7 +375,8 @@ T.scena.gioco = g => {
 // le regole in più dietro a un tasto solo (espansioni, mazzi), spente di partenza. l: [[chiave, nome, cosa fa]…]
 // m, tutto facoltativo: pronti [[disegno, nome, com'è, [cosa accende], mazzo]] (le partite già fatte, si tocca e via), liv {k: 1 facile, 2 medio, 3 da
 // esperti; 0 = solo nelle pronte}, img(k) il disegno, segno(x) quello delle partite pronte, e mazzo { base, ora(), metti(k), voci: [[k, nome, com'è]], nome: come si chiama la prima
-// linguetta, nascondi(mazzo, k): le regole che con quel mazzo non vanno }
+// linguetta, nascondi(mazzo, k): le regole che con quel mazzo non vanno }, e contro { k: [altre] }: quelle che si escludono (se ne accendi una, l'altra si
+// spegne e si dice). Solo se è impossibile farle stare insieme: ogni espansione deve andare da sola e con tutte le altre (l'utente, 2026-12-27)
 // Una cosa alla volta (l'utente, 2026-12-24: «un wall of text con 8740 spunte… troppo confusionario»): prima le partite pronte; «Scelgo io» apre delle
 // caselle con disegno, nome e nome vero (T.vero). Cosa fa si legge in un posto solo, in basso, quando se ne tocca una
 const LIVELLI = ['', 'Facili', 'Un po\' di più', 'Per esperti'];
@@ -402,8 +404,9 @@ T.extra = (id, l, titolo, senza, m = {}) => {
     s.querySelectorAll('.mn-v').forEach(b => b.onclick = () => {
       const k = b.dataset.m || b.id.slice(2), su = b.getAttribute('aria-checked') !== 'true', [, n, d] = (b.dataset.m ? mz.voci : l).find(x => x[0] === k);
       if (b.dataset.m) mz.metti(k); const o = { ...ora() }; if (!b.dataset.m) o[k] = su;
+      const C = m.contro || {}, via = su && !b.dataset.m ? l.filter(([x]) => o[x] && ((C[k] || []).includes(x) || (C[x] || []).includes(k))) : []; via.forEach(([x]) => delete o[x]);
       l.forEach(([x]) => { if (m.liv && !m.liv[x]) delete o[x]; }); T.set(id, o);   // quelle solo «pronte» (A sorpresa) si spengono appena scegli tu
-      dice.innerHTML = `<b>${n}</b> ${d}.`; dice.hidden = false; T.tone(su ? 660 : 440, .06); segna(); 
+      dice.innerHTML = `<b>${n}</b> ${d}.${via.length ? ` Al posto di <b>${T.elenco(via.map(x => x[1]))}</b>: insieme non si può.` : ''}`; dice.hidden = false; T.tone(su ? 660 : 440, .06); segna(); 
       const giu = b.getBoundingClientRect().bottom + 10 - dice.parentNode.getBoundingClientRect().top; if (giu > 0) s.firstElementChild.scrollTop += giu;   // la riga che spiega non copre la casella toccata
     });
     segna();
@@ -417,7 +420,7 @@ T.extra = (id, l, titolo, senza, m = {}) => {
 // le espansioni di un gioco, da accendere nelle impostazioni (spente: è quello della scatola)
 T.scena.espansioni = (g, l, m = {}, titolo = m.pronti ? 'Come si gioca?' : 'Espansioni', senza = 'Nessuna: il gioco classico') => {
   const x = T.extra(g.id + '-esp', l, titolo, senza, m);
-  g.esp = l.length;
+  g.esp = l.length; g.pezzi = { l: l.map(x => x[0]), contro: m.contro, ...(m.mazzo && { mazzi: m.mazzo.voci.map(x => x[0]), base: m.mazzo.base, metti: m.mazzo.metti, no: m.mazzo.nascondi }) };   // pezzi: per prova-espansioni
   g.start = () => { T.scena.impostazioni(g); x.attacca(); };
   return x;
 };

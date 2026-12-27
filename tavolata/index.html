@@ -29,6 +29,7 @@ addEventListener('error', e => { const x = e.target, n = +sessionStorage.getItem
 <script src="js/scena.js"></script>
 <script src="js/main.js"></script>
 <script src="js/giro.js"></script>
+<script src="js/guida.js"></script>
 <script src="js/pc.js"></script>
 <script src="js/vostre.js"></script>
 <script src="js/mazzi.js"></script>
@@ -59,6 +60,7 @@ addEventListener('error', e => { const x = e.target, n = +sessionStorage.getItem
 <script src="js/data/museo.js"></script>
 <script src="js/data/mummia.js"></script>
 <script src="js/data/palazzo.js"></script>
+<script src="js/data/noi.js"></script>
 <script src="js/data/duello.js"></script>
 <script src="js/data/pirati.js"></script>
 <script src="js/data/paese.js"></script>
@@ -153,19 +155,21 @@ addEventListener('error', e => { const x = e.target, n = +sessionStorage.getItem
 <script defer src="js/disegni/tombe.js"></script>
 <script defer src="js/disegni/piramide-fuga.js"></script>
 <script defer src="js/disegni/palazzo.js"></script>
+<script defer src="js/disegni/noi.js"></script>
 <script defer src="js/disegni/eroi.js"></script>
 <script defer src="js/disegni/nonna.js"></script>
 <script defer src="js/disegni/spazio.js"></script>
 <script defer src="js/disegni/paese.js"></script>
 <script defer src="js/disegni/ultima.js"></script>
 <script defer src="js/disegni/varie.js"></script>
+<script defer src="js/disegni/guida.js"></script>
 <script src="js/games/occhiolino.js"></script>
 <script src="js/games/strumenti.js"></script>
 <script src="js/games/banca.js"></script>
 <script src="js/data/compleanno.js"></script>
 <script src="js/compleanno.js"></script>
 <script>if (!location.hash) T.novitaSeServe();   // chi arriva dal QR vuole entrare, le novità dopo
-T.home(); T.rete.daQr();
+T.home(); T.rete.daQr(); T.guida.seServe();
 if (!window.monca) sessionStorage.removeItem('riprovo');   // c'è tutto
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor) {
   // c'era già una copia offline: se ne arriva una nuova, lo si dice (la prima volta no)

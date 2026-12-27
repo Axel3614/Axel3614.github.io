@@ -21,7 +21,7 @@ const ESP = T.scena.espansioni(g, [
 ], {
   pronti: [['museo:museo', 'Due bande', 'chi ruba prima tutti i suoi quadri', []], ['museo:quadro', 'Coi quadri', 'venti disegni al posto delle parole', ['disegni']],
     ['museo:insieme', 'Tutti insieme', 'senza avversari, contro i turni', ['insieme']], ['museo:viaggio', 'Il giro del mondo', 'sei musei, uno più difficile dell\'altro', ['insieme', 'viaggio']]],
-  liv: { disegni: 1, insieme: 1, viaggio: 2, finale: 3 }, img: k => `<em>${T.fig('museo', { disegni: 'quadro', finale: 'allarme' }[k] || k)}</em>`
+  liv: { disegni: 1, insieme: 1, viaggio: 2, finale: 3 }, contro: { finale: ['insieme', 'viaggio'] }, img: k => `<em>${T.fig('museo', { disegni: 'quadro', finale: 'allarme' }[k] || k)}</em>`
 });
 // in tanti si discute di più: senza tempo un turno non finisce mai
 g.auto = { t: [[0, 0], [9, 180]], turni: [[0, 9]] };

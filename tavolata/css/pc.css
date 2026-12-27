@@ -21,6 +21,7 @@ body{font-size:18px}
 .hero h1{font-size:72px}
 .hero p{max-width:46ch;font-size:21px;margin:6px 0 18px}
 .hrow{justify-content:flex-start;gap:18px}
+#guida{margin-left:0}
 .chip{min-height:52px;padding:10px 22px;font-size:18px}
 .pc-tel{position:absolute;right:28px;top:-4px;display:flex;align-items:center;gap:16px;text-align:right}
 .pc-tel .qr{width:128px;height:128px}

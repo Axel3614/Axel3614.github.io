@@ -36,7 +36,7 @@ const prese = (k, s) => {
 
 const salva = s => { if (!T.rete.ospite(s)) T.set('scopa', s); };
 const g = {
-  id: 'scopa', min: 2, max: 4, squadre: 4, telefoni: true, name: 'Scopa', color: 'orange', meta: 'Da 2 a 4 · fino a 11 punti, in 4 anche Scopone',
+  id: 'scopa', aiuti: 'Ti dico subito cosa prende ogni carta', min: 2, max: 4, squadre: 4, telefoni: true, name: 'Scopa', color: 'orange', meta: 'Da 2 a 4 · fino a 11 punti, in 4 anche Scopone',
   icon: T.icon('<path d="M45 2h10v38H45zM31 44h38v9H31zM31 57h10l-5 41H19zM45 57h10v41H45zM59 57h10l12 41H64z"/>'),
   rules: '<ol><li>Gioca una carta e prendi dal tavolo quella <b>uguale</b>, o quelle che <b>sommate</b> fanno lo stesso numero.</li><li>Non prendi niente? La tua carta <b>resta sul tavolo</b>.</li><li>Porti via <b>tutto</b>? È <b>scopa</b>: un punto!</li><li>Finito il mazzo, un punto a chi ha <b>più carte</b>, <b>più denari</b>, il <b>settebello</b> (7 di denari) e la <b>primiera</b>. Vince chi arriva a <b>11</b>.</li></ol><p>Se c\'è la carta uguale si prende quella, non la somma. Primiera: conta la carta migliore di ogni seme. Dalla migliore: <b>7, 6, asso</b>, 5, 4, 3, 2, figure. In 4 si gioca a coppie, anche a <b>Scopone</b>: dieci carte a testa e tavolo vuoto.</p>'
 };
@@ -146,7 +146,7 @@ const titolo = s => s.scopone ? 'Scopone' : g.name;
 
 // le carte sul tavolo. presa: quelle scelte, altre: quelle che si potrebbero prendere
 const tavolo = (s, presa = [], altre = []) => s.tavolo.map(k => altre.includes(k)
-  ? `<button class="oc np ${presa.includes(k) ? 'sel' : 'puo'}" data-t="${k}" aria-label="${nome(k)}" aria-pressed="${presa.includes(k)}">${T.nap.svg(k)}</button>`
+  ? `<button class="oc np ${presa.includes(k) ? 'sel' : T.opz.aiuti ? 'puo' : ''}" data-t="${k}" aria-label="${nome(k)}" aria-pressed="${presa.includes(k)}">${T.nap.svg(k)}</button>`
   : carta(k, k === s.nuova && s.fase === 'copri' && !piano.matches ? ' nuova' : '')).join('')
   || `<p class="sco-vuoto">${s.fase === 'copri' && s.ultimo >= 0 ? '<b>Scopa!</b>' : 'Il tavolo è vuoto'}</p>`;
 // da 6 carte in su il tavolo va su due righe; --col: quante per riga
@@ -172,6 +172,7 @@ const copri = s => T.view(T.screen(titolo(s), `${sco(s, '')}
 const turno = (s, j, mossa) => {
   const tel = T.rete.tel(s), mio = j === s.tocca;
   let sel = null, modi = [], q = 0;   // la carta toccata, le prese possibili e quella scelta
+  const aiuti = T.opz.aiuti; let mie = [];   // senza aiuti le carte da prendere le trova chi gioca
   T.view(T.screen(titolo(s), sco(s, `<div class="otto-nota"><p id="no" aria-live="polite">${tel ? T.frase(s.log, s.nomi, kk) : 'Tocca una delle tue carte'}</p></div>${tel ? conto(s, j) : ''}
     <div class="sco-mano">${s.mani[j].slice().sort((a, b) => ordine(a) - ordine(b)).map(k => `<button class="oc np" data-k="${k}" aria-label="${nome(k)}" ${mio ? 'aria-pressed="false"' : 'disabled'}>${T.nap.svg(k)}</button>`).join('')}</div>`, (tel ? ' turno tel' : ' turno') + (s.mani[j].length > 5 ? ' piena file' : s.mani[j].length > 3 ? ' piena' : '')),
     tel ? T.rete.tocca(s, j) : '<button class="btn big" id="gioca" disabled>Gioca</button>'), el => {
@@ -179,12 +180,21 @@ const turno = (s, j, mossa) => {
     if (!mio) return;
     const az = el.querySelector('.actions'), tav = el.querySelector('#tav');
     const via = () => {
+      if (!aiuti) {
+        const i = modi.findIndex(p => p.length === mie.length && p.every(k => mie.includes(k)));
+        if (i < 0 && (modi.length || mie.length)) return T.vieta(!modi.length ? 'Con questa <b>non prendi</b> quelle' : !mie.length ? 'Con questa <b>si prende</b>: tocca le carte sul tavolo' : s.tavolo.some(k => k[0] === sel[0]) && modi.every(p => p.length < 2) ? 'C\'è la carta <b>uguale</b>: si prende quella' : 'I conti <b>non tornano</b>');
+        q = Math.max(0, i);
+      }
       const p = modi[q];
       if (!p) T.tone(440, .07); else if (scopa(s, p, sel)) [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => T.tone(f, .12), i * 90)); else { T.tone(587, .08); setTimeout(() => T.tone(784, .1), 80); }
       T.buzz(15);
       mossa(s.mani[j].indexOf(sel) * 100 + q);
     };
     const disegna = () => {
+      if (!aiuti) {
+        tav.innerHTML = tavolo(s, mie, s.tavolo); if (s.tavolo.length) el.querySelector('#no').innerHTML = 'Tocca sul tavolo quello che <b>prendi</b>';
+        az.innerHTML = `<button class="btn big" id="gioca">${mie.length ? 'Prendi con' : 'Gioca'} ${kk(sel)}</button>`; az.firstChild.onclick = via; return;
+      }
       const p = modi[q];
       tav.innerHTML = tavolo(s, p, modi.flat());
       el.querySelector('#no').innerHTML = modi.length > 1 ? `Puoi prendere in <b>${modi.length} modi</b>: tocca sul tavolo le carte che vuoi` : p ? `Prendi ${e(p.map(kk))}` : 'Non prende niente: resta sul tavolo';
@@ -193,13 +203,14 @@ const turno = (s, j, mossa) => {
     };
     el.querySelectorAll('.sco-mano .oc').forEach(b => b.onclick = () => {
       if (sel === b.dataset.k) return via();   // toccata due volte: si gioca
-      sel = b.dataset.k; modi = prese(sel, s); q = 0; T.tone(660, .03);
+      sel = b.dataset.k; modi = prese(sel, s); q = 0; mie = []; T.tone(660, .03);
       el.querySelectorAll('.sco-mano .oc').forEach(x => { const su = x === b; x.classList.toggle('sel', su); x.setAttribute('aria-pressed', su); });
       disegna();
     });
     // toccando una carta sul tavolo si passa alla prossima presa che la contiene
     tav.onclick = ev => {
       const b = ev.target.closest('[data-t]'), n = modi.length;
+      if (b && !aiuti) { const k = b.dataset.t; mie = mie.includes(k) ? mie.filter(x => x !== k) : [...mie, k]; T.tone(660, .03); return disegna(); }
       const i = b && n > 1 ? modi.map((_, x) => (q + 1 + x) % n).find(x => modi[x].includes(b.dataset.t)) : undefined;
       if (i >= 0) { q = i; T.tone(660, .03); disegna(); }
     };

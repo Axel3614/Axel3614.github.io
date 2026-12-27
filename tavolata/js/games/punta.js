@@ -14,7 +14,7 @@ const nome = (st, k) => T.esc(st.nomi[k]), lui = (st, k) => `*${st.nomi[k]}*`, a
 const nudo = d => d.replace('^', ''), numero = d => +(/\d/.exec(d) || [0])[0];
 
 const g = {
-  id: 'punta', min: 2, max: 6, name: 'In punta di piedi', color: 'sky', meta: 'Da 2 a 6 · fino al letto, senza svegliare la nonna',
+  id: 'punta', aiuti: 'Le carte che puoi giocare brillano, e ti dico dove finisci', min: 2, max: 6, name: 'In punta di piedi', color: 'sky', meta: 'Da 2 a 6 · fino al letto, senza svegliare la nonna',
   icon: T.icon('<path d="M20 30c0-22 28-22 28 0 0 10-5 14-5 24 0 16-18 16-18 0 0-10-5-14-5-24zM52 56c0-22 28-22 28 0 0 10-5 14-5 24 0 16-18 16-18 0 0-10-5-14-5-24z"/>'),
   get rules() {
     const v = T.scena.vista(), tel = !v || v.g !== g || v.st.cfg.tel, l = ORDINE.filter(c => !DOLCI.includes(c) && (tel || c !== 'silenzio'));
@@ -252,10 +252,10 @@ g.scena = (st, j, capo) => {
   if (mia && st.fase === 'ordina') return [sopra, `<p class="nota">Li vedi solo tu. <b>Tocca quello che deve venire prima</b></p><div class="pu-due">${(mio.v || []).map((d, i) => `<button data-x="p ${i}">${disco(d)}<span>${i ? 'Il secondo' : 'Il primo'}</span></button>`).join('')}</div>`, mostra];
   const troppe_ = mia && st.fase === 'butta', posso = attesa && j !== null && j !== a.u && mio.m.includes('silenzio'), subito = c => turno && !gioco && j !== null && SUBITO.includes(c) && puo(st, io, c);
   const si = c => troppe_ || (gioco ? DOLCI.includes(c) ? conte(mio.m, c) > 1 && bersagli(st, io).length > 0 : puo(st, io, c) : posso && c === 'silenzio' || subito(c));
-  const tipi = [...new Set(mio.m)].sort((x, y) => si(y) - si(x) || ORDINE.indexOf(x) - ORDINE.indexOf(y)), carte = troppe_ ? mio.m : tipi;
+  const tipi = [...new Set(mio.m)].sort((x, y) => T.opz.aiuti && si(y) - si(x) || ORDINE.indexOf(x) - ORDINE.indexOf(y)), carte = troppe_ ? mio.m : tipi;
   const mano = `<div class="tv-mano pu-mano${carte.some(si) ? '' : ' ferma'}">${carte.map(c => carta(c, { n: troppe_ ? 1 : conte(mio.m, c), tasto: true, si: si(c), nuova: mio.u.includes(c), tieni: TIENI.includes(c) ? 'tienila' : '' })).join('')}</div>`;
-  const cosa = troppe_ ? `Butta <b>${quante(mio.m.length - 3)}</b>: toccale.` : gioco ? numeri ? `Il prossimo passo è <b>${primo}</b>: ${cosaTrovi(st, cammina(st, k, +primo))}.` : `${tipi.some(si) ? 'Gioca le carte che <b>brillano</b>, quante ne vuoi. Poi' : 'Niente da giocare:'} <b>gira un passo</b>.`
-    : posso ? 'Vuoi annullarla? Decidi in fretta!' : attesa ? CARTE[a.c][1] : tipi.some(si) ? 'Non tocca a te, ma quelle che <b>brillano</b> le puoi giocare subito.' : 'Non tocca a te. Tocca una carta per leggere cosa fa.';
+  const cosa = troppe_ ? `Butta <b>${quante(mio.m.length - 3)}</b>: toccale.` : gioco ? numeri ? `Il prossimo passo è <b>${primo}</b>: ${cosaTrovi(st, cammina(st, k, +primo))}.` : !T.opz.aiuti ? 'Gioca quante carte vuoi. Poi <b>gira un passo</b>.' : `${tipi.some(si) ? 'Gioca le carte che <b>brillano</b>, quante ne vuoi. Poi' : 'Niente da giocare:'} <b>gira un passo</b>.`
+    : posso ? 'Vuoi annullarla? Decidi in fretta!' : attesa ? CARTE[a.c][1] : T.opz.aiuti && tipi.some(si) ? 'Non tocca a te, ma quelle che <b>brillano</b> le puoi giocare subito.' : 'Non tocca a te. Tocca una carta per leggere cosa fa.';
   return [`${sopra}${mano}`, `${T.tavolo.spiega(cosa)}${posso ? '<button class="btn big vieta" id="sil" data-x="silenzio">Annulla!</button>' : gioco || troppe_ || tipi.some(si) ? '<button class="btn big" id="ok"></button>' : ''}`, (el, tocca, nuovo) => {
     const b = el.querySelector('#ok'), manda = x => { if (!document.querySelector('#sheet').hidden) T.closeSheet(); if (b) { b.disabled = true; b.dataset.fermo = 1; } tocca(x); };
     if (troppe_) {
@@ -271,7 +271,7 @@ g.scena = (st, j, capo) => {
       if (DOLCI.includes(c)) { b.textContent = 'Giocane 2: ruba una carta'; b.onclick = () => { const l = bersagli(st, io); l.length === 1 ? manda([2, c, l[0]]) : T.sheet(`<h3>A chi rubi una carta?</h3><div class="prezzi nomi">${l.map(q => `<button class="btn alt" data-k="${q}">${chi_(q)} ${nome(st, q)} <b class="tv-q">${st.quante[q]}</b></button>`).join('')}</div><button class="btn" data-close>Lascia stare</button>`, 'A chi rubi?', s => s.querySelectorAll('[data-k]').forEach(y => y.onclick = () => manda([2, c, +y.dataset.k]))); }; return; }
       b.textContent = `Gioca «${CARTE[c][0]}»`; b.onclick = () => manda(['g', c]);
     };
-    T.tavolo.tocchi(el, c => [`${CARTE[c][1]}${c === 'passetto' && gioco ? ` Adesso: ${cosaTrovi(st, cammina(st, io, 1))}.` : c === 'rifallo' && gioco && /^[1-5]$/.test(st.usciti[st.usciti.length - 1] || '') ? ` Adesso è un ${st.usciti[st.usciti.length - 1]}: ${cosaTrovi(st, cammina(st, io, +st.usciti[st.usciti.length - 1]))}.` : gioco && !si(c) && !TIENI.includes(c) && !DOLCI.includes(c) ? ' <b>Adesso non va.</b>' : ''}`, CARTE[c][0], CARTE[c][2]], testo);
+    T.tavolo.tocchi(el, c => [`${CARTE[c][1]}${T.opz.aiuti && c === 'passetto' && gioco ? ` Adesso: ${cosaTrovi(st, cammina(st, io, 1))}.` : T.opz.aiuti && c === 'rifallo' && gioco && /^[1-5]$/.test(st.usciti[st.usciti.length - 1] || '') ? ` Adesso è un ${st.usciti[st.usciti.length - 1]}: ${cosaTrovi(st, cammina(st, io, +st.usciti[st.usciti.length - 1]))}.` : gioco && !si(c) && !TIENI.includes(c) && !DOLCI.includes(c) ? ' <b>Adesso non va.</b>' : ''}`, CARTE[c][0], CARTE[c][2]], testo);
     const maz = el.querySelector('#mazzo'); if (gioco) maz.onclick = () => { maz.disabled = true; manda('gira'); };
     testo();
     return mostra(el, tocca, nuovo);

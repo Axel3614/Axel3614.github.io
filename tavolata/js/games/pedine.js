@@ -14,7 +14,7 @@ const bracci = n => Math.max(4, n), giro = st => 10 * bracci(st.nomi.length), br
 const casella = (st, k, p) => (braccio(st, k) * 10 + p) % giro(st);
 const chiSta = (st, c) => { for (const [k, l] of st.ped.entries()) for (const [i, p] of l.entries()) if (p >= 0 && p < giro(st) && casella(st, k, p) === c) return [k, i, p]; return null; };
 const na = {
-  id: 'nonarrabbiare', min: 2, max: 8, name: 'Non t\'arrabbiare', color: 'coral', meta: 'Da 2 a 8 · mangia gli altri e porta tutti a casa',
+  id: 'nonarrabbiare', aiuti: 'Brillano le pedine che puoi muovere', min: 2, max: 8, name: 'Non t\'arrabbiare', color: 'coral', meta: 'Da 2 a 8 · mangia gli altri e porta tutti a casa',
   icon: T.icon('<circle cx="50" cy="26" r="17"/><path d="M50 40c-13 0-17 10-20 24-2 9-6 13-10 18v8h60v-8c-4-5-8-9-10-18-3-14-7-24-20-24z"/><circle cx="16" cy="24" r="8" opacity=".5"/><circle cx="84" cy="24" r="8" opacity=".5"/>'),
   rules: '<ol><li>Per far uscire una pedina serve un <b>6</b>. Se non ne hai in giro, hai <b>tre tentativi</b>.</li><li>Col <b>6</b> tiri ancora.</li><li>Arrivi su una pedina di un altro? La <b>mangi</b>: torna a casa sua.</li><li>Fai tutto il giro ed entra nelle tue caselle colorate, col <b>numero giusto</b>. Lì non si salta.</li><li>Vince chi porta dentro <b>tutte</b> le pedine per primo.</li></ol><p>Chi sta sulla sua casella di partenza non si può mangiare.</p>',
   cosa: 'vedono il tabellone sul loro'
@@ -62,7 +62,7 @@ na.mossa = (st, j, x) => {
   return true;
 };
 // il disegno: i bracci a raggiera; con 4 è la croce di sempre
-const croce = st => {
+const croce = (st, mia) => {
   const K = bracci(st.nomi.length), L = giro(st), d0 = 1 / Math.tan(Math.PI / K), R = d0 + (K === 4 ? 4.62 : 5.08);   // da 5 bracci le case sporgono di più
   const pos = (a, dist, off) => { const t = 2 * Math.PI * a / K - Math.PI / 2, c = Math.cos(t), s = Math.sin(t); return [n2(c * dist - s * off), n2(s * dist + c * off)]; };
   const pista = c => { const a = Math.floor(c / 10), q = c % 10; return q < 5 ? pos(a, d0 + 4 - q, 1) : q < 9 ? pos(a + 1, d0 + q - 4, -1) : pos(a + 1, d0 + 4, 0); };
@@ -72,15 +72,15 @@ const croce = st => {
   const via = st.fase === 'muovi' ? possibili(st, st.tocca, st.dadi[st.dadi.length - 1]) : [];
   let s = ''; for (let q = 0; q < L; q++) { const k = q % 10 ? null : suo[q / 10]; s += tondo(pista(q), .43, 'pd-b', k === null ? '' : `fill:${c(k)}`); }
   suo.forEach((k, a) => { if (k === null) return; for (let i = 0; i < 4; i++) if (i >= 4 - st.cfg.ped || st.cfg.ped === 4) s += tondo(arrivo(a, i), .4, 'pd-b', `fill:color-mix(in srgb,${c(k)} 62%,#2a0f14)`); for (let i = 0; i < st.cfg.ped; i++) s += tondo(casa(a, i), K > 6 ? .36 : .42, 'pd-b', `fill:color-mix(in srgb,${c(k)} 38%,#2a0f14)`); });
-  const pedina = (k, i) => { const p = st.ped[k][i], [x, y] = p < 0 ? casa(braccio(st, k), i) : p < L ? pista(casella(st, k, p)) : arrivo(braccio(st, k), p - L), si = k === st.tocca && via.includes(i), ora = st.ultima && st.ultima[0] === k && st.ultima[1] === i; return `<g class="pd-p${si ? ' si' : ''}${ora ? ' ora' : ''}" style="--c:${c(k)}"${si ? ` data-x="m ${i}" role="button" tabindex="0" aria-label="Muovi questa pedina"` : ''}>${si ? `<circle cx="${x}" cy="${y}" r=".78" class="pd-t"/>` : ''}<circle cx="${x}" cy="${y}" r=".33"/><circle cx="${n2(x - .09)}" cy="${n2(y - .1)}" r=".1" class="pd-l"/></g>`; };
+  const pedina = (k, i) => { const p = st.ped[k][i], [x, y] = p < 0 ? casa(braccio(st, k), i) : p < L ? pista(casella(st, k, p)) : arrivo(braccio(st, k), p - L), si = k === st.tocca && via.includes(i), ora = st.ultima && st.ultima[0] === k && st.ultima[1] === i; return `<g class="pd-p${si ? ' si' : ''}${ora ? ' ora' : ''}" style="--c:${c(k)}"${si ? ` data-x="m ${i}" role="button" tabindex="0" aria-label="Muovi questa pedina"` : mia && st.fase === 'muovi' && k === st.tocca ? ` data-no="${p >= 0 ? 'Con questo numero <b>non può muoversi</b>' : st.dadi[st.dadi.length - 1] === 6 ? 'La tua partenza è <b>occupata</b>' : 'Per uscire serve un <b>6</b>'}"` : ''}>${si ? `<circle cx="${x}" cy="${y}" r=".78" class="pd-t"/>` : ''}<circle cx="${x}" cy="${y}" r=".33"/><circle cx="${n2(x - .09)}" cy="${n2(y - .1)}" r=".1" class="pd-l"/></g>`; };
   return `<svg class="pd-tav" viewBox="${-R} ${-R} ${2 * R} ${2 * R}" role="img" aria-label="Il tabellone">${s}${st.ped.map((l, k) => l.map((_, i) => pedina(k, i)).join('')).join('')}</svg>`;
 };
 na.scena = (st, j, capo) => {
   const L = giro(st), dentro = k => st.ped[k].filter(p => p >= L).length;
   if (st.fase === 'fine') return vinta(st, croce(st), capo);
   const mia = T.tua(st, j), gente = `<ul class="res pd-gente${st.nomi.length > 3 ? ' tanti' : ''}">${st.nomi.map((x, k) => `<li class="${k === st.tocca ? 'y' : ''}"><i class="pd-c" style="--c:var(--${COL[k]})"></i><span>${T.esc(x)}</span> <b>${dentro(k)}${st.nomi.length > 3 ? '' : '/' + st.cfg.ped}</b></li>`).join('')}</ul>`;
-  return [`${cima(st, j)}${gente}${croce(st)}<div class="pd-dadi">${st.dadi.map(d => `<i>${T.dado(d)}</i>`).join('')}<p class="cm-log">${T.detto(st.log)}</p></div>`,
-    !mia ? T.toccaRiga(st) : st.fase === 'tira' ? '<button class="btn big" id="tira" data-x="tira">Tira il dado</button>' : '<p class="tocca">Tocca una pedina che brilla</p>', alto];
+  return [`${cima(st, j)}${gente}${croce(st, mia)}<div class="pd-dadi">${st.dadi.map(d => `<i>${T.dado(d)}</i>`).join('')}<p class="cm-log">${T.detto(st.log)}</p></div>`,
+    !mia ? T.toccaRiga(st) : st.fase === 'tira' ? '<button class="btn big" id="tira" data-x="tira">Tira il dado</button>' : `<p class="tocca">${T.opz.aiuti ? 'Tocca una pedina che brilla' : 'Quale pedina muovi?'}</p>`, alto];
 };
 na.prova = { cfg: [{ ped: -1 }, { ped: 2 }], conta: st => st.ped.flat().length + (st.ped.some(l => new Set(l.filter(p => p >= 0)).size < l.filter(p => p >= 0).length) ? 100 : 0) };
 T.scena.gioco(na);
@@ -93,9 +93,9 @@ const PUNTE = [([, z]) => -z, ([x]) => x, ([x, z]) => x + z, ([, z]) => z, ([x])
 const POSTI = { 2: [3, 0], 3: [0, 2, 4], 4: [1, 2, 4, 5], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5] };
 const vicini = B.map(([x, z]) => VERSI.map(([a, b]) => [dove[`${x + a},${z + b}`], dove[`${x + 2 * a},${z + 2 * b}`]]));
 const dc = {
-  id: 'damacinese', min: 2, max: 6, name: 'Dama cinese', color: 'mint', meta: 'Da 2 a 6 · salta sopra tutti e arriva di fronte',
+  id: 'damacinese', aiuti: 'Si accendono i posti dove può andare la pedina che tocchi', min: 2, max: 6, name: 'Dama cinese', color: 'mint', meta: 'Da 2 a 6 · salta sopra tutti e arriva di fronte',
   icon: T.icon('<path d="M50 4 63 28h27L77 51l13 23H63L50 98 37 74H10l13-23-13-23h27z"/><g fill="var(--c)"><circle cx="50" cy="28" r="6"/><circle cx="50" cy="51" r="6"/><circle cx="31" cy="40" r="6"/><circle cx="69" cy="40" r="6"/><circle cx="31" cy="62" r="6"/><circle cx="69" cy="62" r="6"/></g>'),
-  rules: '<ol><li>Porta le tue <b>10 pedine</b> nella punta <b>di fronte</b>.</li><li>Al tuo turno ne muovi una: di <b>un passo</b>, oppure <b>saltando</b> sopra a una pedina vicina, tua o di un altro.</li><li>Dopo un salto puoi saltare <b>ancora</b>, quante volte vuoi.</li><li>Non si mangia nessuno. Vince chi riempie la sua punta per <b>primo</b>.</li></ol><p>Tocca una pedina: si accendono i posti dove può andare.</p>',
+  rules: '<ol><li>Porta le tue <b>10 pedine</b> nella punta <b>di fronte</b>.</li><li>Al tuo turno ne muovi una: di <b>un passo</b>, oppure <b>saltando</b> sopra a una pedina vicina, tua o di un altro.</li><li>Dopo un salto puoi saltare <b>ancora</b>, quante volte vuoi.</li><li>Non si mangia nessuno. Vince chi riempie la sua punta per <b>primo</b>.</li></ol><p>Tocca una pedina, e poi <b>dove va</b>.</p>',
   cosa: 'vedono il tabellone sul loro'
 };
 dc.righe = () => ''; dc.leggi = () => ({ tel: T.on('tel') });
@@ -143,7 +143,7 @@ dc.scena = (st, j, capo) => {
         su = +p.dataset.q === su ? null : +p.dataset.q; m = su === null ? {} : mete(st.buchi, su); T.tone(520, .05);
         svg.querySelectorAll('[data-q]').forEach(x => x.classList.toggle('sel', +x.dataset.q === su)); svg.querySelectorAll('[data-b]').forEach(x => x.classList.toggle('si', !!m[x.dataset.b]));
         cosa.textContent = su === null ? 'Tocca una tua pedina' : Object.keys(m).length ? 'Ora tocca dove va' : 'Questa non può muoversi';
-      } else if (b && m[b.dataset.b]) { cosa.dataset.fermo = 1; t(`m ${su} ${b.dataset.b}`); }
+      } else if (b && m[b.dataset.b]) { cosa.dataset.fermo = 1; t(`m ${su} ${b.dataset.b}`); } else if (su !== null && (b || p)) T.vieta('Lì <b>non ci arriva</b>');
     });
   }];
 };

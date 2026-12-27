@@ -22,7 +22,7 @@ const migliore = (l, ita, basso) => { let m = null; const n = l.length; const va
 const detto = (v, ita) => PUNTI[ita && (v[0] === 5 || v[0] === 6) ? 11 - v[0] : v[0]];
 
 const g = {
-  id: 'poker', min: 2, max: 10, name: 'Poker', color: 'red', meta: 'Da 2 a 10 · Texas o all\'italiana, con fiches finte',
+  id: 'poker', aiuti: 'Ti dico che mano hai', min: 2, max: 10, name: 'Poker', color: 'red', meta: 'Da 2 a 10 · Texas o all\'italiana, con fiches finte',
   icon: T.icon('<circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="30" fill="var(--c)"/><path d="M50 26c-6 11-21 16-21 28 0 9 12 13 18 6l-4 13h14l-4-13c6 7 18 3 18-6 0-12-15-17-21-28z"/><g stroke="var(--c)" stroke-width="9"><path d="M50 6v12M50 82v12M6 50h12M82 50h12"/></g>'),
   rules: '<ol><li><b>Texas</b>: hai <b>2 carte</b> tue, e sul tavolo ne arrivano <b>5</b> di tutti. Conta la mano migliore di cinque.</li><li>Al tuo turno: <b>check</b> (passi gratis), <b>vedo</b> (metti quanto gli altri), <b>rilancio</b> o <b>lascio</b>.</li><li>Dopo ogni giro di puntate arrivano altre carte: tre, poi una, poi l\'ultima.</li><li>Vince il piatto chi ha la mano migliore, o chi resta <b>da solo</b>.</li></ol><p><b>All\'italiana</b>: 5 carte a testa, si punta, se ne <b>cambiano</b> fino a 4, si punta ancora. In pochi si tolgono le carte basse, e il colore batte il full.</p><p>Dal più forte: scala reale, poker, full, colore, scala, tris, doppia coppia, coppia, carta alta.</p><p>Le fiches sono <b>finte</b>: niente soldi.</p>',
   cosa: 'tengono le carte sul loro'
@@ -149,7 +149,7 @@ g.scena = (st, j, capo) => {
   const tav = `${cima(st, j, `Mano ${st.mano}${st.cfg.mani ? '/' + st.cfg.mani : ''}`)}${st.nomi.length > 4 ? '' : gente}<div class="pk-tav"><p>${(I ? FASIT : FASI)[st.fase2]} · bui ${st.bb / 2}/${st.bb}<b>Piatto ${somma(st.messo)}</b></p>${I ? '' : `<div class="pk-com">${Array.from({ length: 5 }, (_, i) => st.comuni[i] ? carta(st.comuni[i]) : '<span class="cm-posto"></span>').join('')}</div>`}</div><p class="cm-log">${T.frase(st.log, st.nomi, kk)}</p>`, poi = st.nomi.length > 4 ? gente : '';   // in tanti: prima le mie carte, poi chi c'è
   if (j === null && st.fase === 'copri') { const [a, b] = passa(st); return [tav + a + poi, b, alto]; }
   const { m = [], ho = '' } = st.mio || {}, fuori = ['fuori', 'via'].includes(st.stato[k]);
-  const mie = fuori ? `<p class="nota">${st.stato[k] === 'via' ? 'Hai finito le fiches' : 'Hai lasciato: aspetta la prossima mano'}</p>` : `<div class="cm-mano pk-mie${m.length < 4 ? ' poche' : ''}">${m.map(c => `<button class="oc" data-c="${c}" aria-label="${nome(c)}"${mia && f === 'cambia' ? ' aria-pressed="false"' : ' disabled'}>${svg(c)}</button>`).join('')}</div>${ho ? `<p class="pk-ho">Hai: <b>${ho}</b></p>` : ''}`;
+  const mie = fuori ? `<p class="nota">${st.stato[k] === 'via' ? 'Hai finito le fiches' : 'Hai lasciato: aspetta la prossima mano'}</p>` : `<div class="cm-mano pk-mie${m.length < 4 ? ' poche' : ''}">${m.map(c => `<button class="oc" data-c="${c}" aria-label="${nome(c)}"${mia && f === 'cambia' ? ' aria-pressed="false"' : ' disabled'}>${svg(c)}</button>`).join('')}</div>${ho && T.opz.aiuti ? `<p class="pk-ho">Hai: <b>${ho}</b></p>` : ''}`;
   if (!mia) return [tav + mie + poi, T.toccaRiga(st), alto];
   if (f === 'cambia') return [tav + mie + poi, '<button class="btn big" id="ok">Le tengo tutte</button>', (el, t) => {
     alto(el); const sel = [], ok = el.querySelector('#ok');

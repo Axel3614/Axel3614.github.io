@@ -10,15 +10,16 @@ const galleria = c => tipo(c) in GALLERIE || tipo(c) in GALLERIE2 || tipo(c) in 
 const g = {
   id: 'mummia', min: 2, max: 12, name: 'Chi è la mummia?', color: 'orange', meta: 'Da 2 a 12 · scavi e traditori',
   icon: T.icon('<path d="M50 12L92 80H8z"/><path d="M34 44h32M22 63h56" stroke="var(--c)" stroke-width="6" fill="none"/><path d="M42 80V66q8-9 16 0v14z" fill="var(--c)"/>'),
-  cosa: 'giocano dal loro telefono: nessuno vede chi siete', aiuti: 'Le stanze che hai guardato restano segnate'
+  cosa: 'giocano dal loro telefono: nessuno vede chi siete', aiuti: 'Si accende dove puoi scavare, e le stanze che hai guardato restano segnate'
 };
 const ESP = T.scena.espansioni(g, Object.entries(ESPANSIONI).map(([k, [n, d]]) => [k, n, d]), {
-  pronti: [['mummia:mummia', 'Classico', 'come nella scatola', []], ['mummia:blu', 'Due spedizioni', 'blu contro verdi, da 2 a 12', ['spedizioni']], ['mummia:forziere', 'Piramide piena', 'forzieri, stanze, guardaroba, festa', ['stanze', 'forzieri', 'guardaroba', 'festa']], ['mummia:tesoro', 'Torneo', 'per chi è bravo, da 5 a 9', ['torneo']]],
+  pronti: [['mummia:mummia', 'Classico', 'come nella scatola', []], ['mummia:blu', 'Due spedizioni', 'blu contro verdi, da 2 a 12', ['spedizioni']], ['mummia:forziere', 'Piramide piena', 'forzieri, stanze, guardaroba, festa', ['stanze', 'forzieri', 'guardaroba', 'festa']], ['mummia:tesoro', 'Torneo', 'per chi è bravo', ['torneo']]],
   img: k => `<em>${T.fig('mummia', ESPANSIONI[k][2])}</em>`,
-  liv: { spedizioni: 2, stanze: 1, forzieri: 1, guardaroba: 1, festa: 1, pedaggio: 2, rare: 2, rotti: 1, torneo: 3 }
+  liv: { spedizioni: 2, stanze: 1, forzieri: 1, guardaroba: 1, festa: 1, pedaggio: 2, rare: 2, rotti: 1, torneo: 3 },
+  contro: { torneo: ['spedizioni'] }   // cambiano tutti e due i personaggi: o uno o l'altro
 });
-// da 3 a 10 come nella scatola; in 2, 11 e 12 ci sono sempre le due spedizioni, che nella scatola vanno da 2 a 12 (inizia)
-g.righe = c => `${ESP.riga()}${T.players().length < 2 || QUANTI[T.players().length] ? '' : '<p class="nota">In <b>2</b>, <b>11</b> o <b>12</b> si gioca con le <b>due spedizioni</b></p>'}<div class="row"><span>Quanti giri?</span>${T.seg('giri', [[1, '1: veloce'], [3, '3: come nella scatola']], c.giri || 3)}</div>`;
+// da 3 a 10 come nella scatola, e anche in 11 e 12; in 2 ci sono sempre le due spedizioni, se no si sa già chi è la mummia (inizia)
+g.righe = c => `${ESP.riga()}${T.players().length < 2 || QUANTI[T.players().length] ? '' : '<p class="nota">In <b>2</b> si gioca con le <b>due spedizioni</b></p>'}<div class="row"><span>Quanti giri?</span>${T.seg('giri', [[1, '1: veloce'], [3, '3: come nella scatola']], c.giri || 3)}</div>`;
 g.leggi = () => ({ giri: +(T.segv('giri') ?? 3), tel: T.on('tel'), ...ESP.leggi() });
 
 // ---- la piramide
@@ -184,6 +185,7 @@ const premiDue = (st, e) => {
     const arriva = c => rete(st, p => p === c).visti.has(`${dove}:0`), sua = r[e.q], altra = { blu: 'verde', verde: 'blu' }[sua];
     e.passa = (altra ? arriva(sua) ? [sua] : [altra] : ['blu', 'verde']).filter(arriva); e.vince = sono(...e.passa, 'capo', 'mercante');
   } else e.vince = sono('mummia', 'mercante');
+  if (st.cfg.rotti && e.come === 'tesoro') e.vince = e.vince.filter(q => !guasti(st, q).length);
   const x = [5, 4, 3, 2][e.vince.length - 1] || 1; e.vince.forEach(q => { e.premi[q] = oro(st, q, Math.max(0, x - ({ capo: 1, mercante: 2 }[r[q]] || 0))); });
   const col = sono('collezionista'); e.scarabei = Object.values(st.tav).filter(c => che(c.t) === 'scarabeo').length; col.forEach(q => { e.premi[q] = oro(st, q, Math.floor(e.scarabei / col.length)); });
 };
@@ -257,7 +259,7 @@ const avanti = st => {
   return true;
 };
 g.inizia = (cfg, nomi, prima) => {
-  const n = nomi.length, c = { giri: 3, ...cfg }, zeri = () => nomi.map(() => 0); if (c.spedizioni || !TORNEO[n]) c.torneo = false; if (c.spedizioni) c.rotti = false; if (!c.spedizioni && !QUANTI[n]) c.spedizioni = true;
+  const n = nomi.length, c = { giri: 3, ...cfg }, zeri = () => nomi.map(() => 0); if (c.spedizioni || !TORNEO[n]) c.torneo = false; if (!c.spedizioni && !QUANTI[n]) c.spedizioni = true;
   // «Maledizione!» si gioca nel turno di un altro: con un telefono solo non si può, e resta fuori
   const copie = o => Object.entries(o).flatMap(([id, x]) => Array.from({ length: typeof x[1] === 'number' ? x[1] : x[2] }, (_, i) => `${id}.${i}`)), az = f => copie(Object.fromEntries(Object.entries(AZIONI).filter(([, x]) => x[3] === f)));
   const tutte = [...copie(GALLERIE), ...az(undefined), ...c.spedizioni ? [...copie(GALLERIE2), ...az('spedizioni')] : [], ...c.rare ? az('rare').filter(x => c.tel || x !== 'veto.0') : []];
@@ -321,6 +323,8 @@ const listaP = (st, l, io) => `<div class="pp-lista mm-lista">${l.map(q => `<but
 const DOMANDE = { lente: 'Chi guardi?', cappelli: 'Chi cambia personaggio?', zaini: 'Con chi scambi le carte?', salva: 'Chi tiri fuori?', banana: 'Quale scimmietta scappa?', botola: 'Chi ci cade?' }, OK = { papiro: ['Tocca una carta coperta', 'Guarda questa'], crollo: ['Tocca una galleria', 'Falla crollare'], scambio: ['Tocca due stanze', 'Scambiale davvero'] };
 // se quello che conta è sotto i tasti (o fuori dallo schermo) si scorre finché si vede
 const mostra = (el, cosa) => { const x = el.querySelector(cosa), z = el.querySelector('.actions'); if (!x) return; const y = x.getBoundingClientRect(), giu = T.pc() || !z ? innerHeight : z.getBoundingClientRect().top; if (y.top < 4 || y.bottom > giu - 14) scrollBy(0, y.bottom - giu + Math.min(giu * .35, 150)); };
+// i posti sbagliati si toccano lo stesso, e solo allora si dice perché. quali: gli altri, oltre a quelli spenti
+const sbagliati = (pir, testo, quali = '.mm-p[disabled]') => pir.querySelectorAll(quali).forEach(b => { b.disabled = false; b.onclick = e => { e.stopPropagation(); T.vieta(testo); }; });
 // chi è di turno: si tocca una carta, poi dove o a chi. Tutto quello che si può fare passa da qui; solo: solo gallerie (doppio scavo)
 const banco = (st, q, mio, solo) => (el, manda) => {
   const pir = el.querySelector('#pir'), sp = el.querySelector('.tv-spiega'), ok = el.querySelector('#ok'), via = el.querySelector('#butta'), carte = [...el.querySelectorAll('.mm-mano [data-c]')], m = mio.m, prima = sp.innerHTML; let c = null, modo = '', su = [], r = 0;
@@ -330,7 +334,7 @@ const banco = (st, q, mio, solo) => (el, manda) => {
     const id = c && tipo(c), err = c && !modo && perche(), l = c && !err && !modo ? dove() : null, si = modo ? [...rete(st).aperte].filter(k => !sfinge(st, k)) : l ? Object.keys(l) : c && !err && caselle(st, id) || [], t = l && (galleria(c) ? id : st.tav[st.ultima].t);
     if (l && su[0] && !l[su[0]].includes(r)) r = l[su[0]][0];
     pir.innerHTML = piramide(id === 'sposta' && l && su[0] ? { ...st, tav: Object.fromEntries(Object.entries(st.tav).filter(([k]) => k !== st.ultima)) } : st, { si, su, so: mio.so, carta: l && su[0] ? { k: su[0], t, g: r } : null });
-    pir.querySelectorAll('.si').forEach(b => b.onclick = e => { e.stopPropagation(); const k = b.dataset.k; T.tone(520, .05); if (l && su[0] === k) { if (l[k].length > 1) r = 1 - r; } else if (id === 'scambio' && !modo) su = su.includes(k) ? su.filter(x => x !== k) : [...su, k].slice(-2); else { su = [k]; if (l) r = l[k].includes(r) ? r : l[k][0]; } rifai(); });
+    pir.querySelectorAll('.si').forEach(b => b.onclick = e => { e.stopPropagation(); const k = b.dataset.k; T.tone(520, .05); if (l && su[0] === k) { if (l[k].length > 1) r = 1 - r; } else if (id === 'scambio' && !modo) su = su.includes(k) ? su.filter(x => x !== k) : [...su, k].slice(-2); else { su = [k]; if (l) r = l[k].includes(r) ? r : l[k][0]; } rifai(); }); if (l) sbagliati(pir, 'Qui <b>non combacia</b>');
     carte.forEach(b => b.setAttribute('aria-pressed', b.dataset.c === c)); const d = c && cosaC(c), gira = l && su[0] && l[su[0]].length > 1;
     sp.innerHTML = modo ? spiegaDentro('Scegli dove: chi vuole scavare lì ti paga <b>1 pepita</b>.', 'La sfinge', fig('sfinge')) : c ? spiegaDentro(gira ? 'Toccala ancora per <b>girarla</b>.' : err ? punto(err) : punto(d[1]), d[0], figC(c, l ? r : 0)) : prima;
     sp.classList.toggle('lar', !!c && galleria(c) && !modo);
@@ -338,7 +342,7 @@ const banco = (st, q, mio, solo) => (el, manda) => {
     ok.disabled = !pronto; ok.textContent = !c ? 'Scegli una carta' : err ? 'Adesso no' : pronto ? fatto : aspetta;
     if (via) { via.disabled = !c && !solo; via.textContent = solo ? 'Basta così' : pronto && id === 'scambio' ? 'Fai finta' : 'Butta'; }
   };
-  carte.forEach(b => b.onclick = () => { T.tone(520, .05); c = c === b.dataset.c ? null : b.dataset.c; modo = ''; su = []; r = 0; rifai(); mostra(el, '.mm-p.si'); });
+  carte.forEach(b => b.onclick = () => { T.tone(520, .05); c = c === b.dataset.c ? null : b.dataset.c; modo = ''; su = []; r = 0; rifai(); if (T.opz.aiuti) mostra(el, '.mm-p.si'); });
   ok.onclick = () => {
     const id = tipo(c), pp = persone(st, q, id), g2 = galleria(c); if (modo) return invia(['s', c, su[0]]); if (g2) return invia(['g', c, su[0], r]); if (id === 'sposta') return invia(['a', c, su[0], r]); if (id === 'scambio') return invia(['a', c, ...su, 1]); if (!pp) return invia(['a', c, su[0]]);
     foglio(DOMANDE[id] || (RIPARA[id] ? 'A chi lo aggiusti?' : 'A chi la giochi?'), listaP(st, pp, q), x => {
@@ -406,5 +410,5 @@ Object.defineProperty(g, 'rules', { get: () => {
 } });
 T.scena.gioco(g);
 // per gli altri giochi della piramide
-T.mummia = { GAL, tipo, che, galleria, OPP, xy, vicina, dentro, forma, uguali, RIPARA, ROTTI, ordina, pezzo, fig, cosaC, cartaG, mano, piramide, guida, punto, frase, rotti, foglio, mostra, figR };
+T.mummia = { GAL, tipo, che, galleria, OPP, xy, vicina, dentro, forma, uguali, RIPARA, ROTTI, ordina, pezzo, fig, cosaC, cartaG, mano, piramide, guida, punto, frase, rotti, foglio, mostra, sbagliati, figR };
 }

@@ -59,7 +59,7 @@ const gioca = (el, t, m, mia, dice, va) => {
   const manda = x => { if (ok.dataset.fermo) return; ok.disabled = true; ok.dataset.fermo = 1; t(x); };   // data-fermo: mandata, si aspetta (scena.js lo toglie)
   const segna = () => {
     const [testo, x] = dice(sel); ok.innerHTML = testo; ok.disabled = !x; ok.onclick = () => x && manda(x);
-    el.querySelectorAll('.rm-g').forEach(b => { const y = sel.length ? va(+b.dataset.i, sel) : null; b.classList.toggle('si', !!y); b.onclick = () => y && manda(y); });
+    el.querySelectorAll('.rm-g').forEach(b => { const y = sel.length ? va(+b.dataset.i, sel) : null; b.classList.toggle('si', !!y); b.onclick = () => { if (y) manda(y); else if (sel.length) T.vieta('Qui <b>non si attacca</b>'); }; });
   };
   box.querySelectorAll('.oc').forEach(b => b.onclick = () => { if (ok.dataset.fermo) return; const k = b.dataset.c, i = sel.indexOf(k); if (i >= 0) sel.splice(i, 1); else sel.push(k); b.classList.toggle('sel', i < 0); b.setAttribute('aria-pressed', i < 0); T.tone(520, .05); segna(); });
   segna();
@@ -67,7 +67,7 @@ const gioca = (el, t, m, mia, dice, va) => {
 
 // ---- Scala 40
 const sc = {
-  id: 'scala40', min: 2, max: 6, name: 'Scala 40', color: 'coral', meta: 'Da 2 a 6 · tris e scale, si apre con 40 punti',
+  id: 'scala40', aiuti: 'Brillano i giochi dove puoi attaccare le carte', min: 2, max: 6, name: 'Scala 40', color: 'coral', meta: 'Da 2 a 6 · tris e scale, si apre con 40 punti',
   icon: T.icon('<rect x="4" y="34" width="36" height="52" rx="6" opacity=".45"/><rect x="24" y="24" width="36" height="52" rx="6" opacity=".7"/><rect x="46" y="12" width="46" height="66" rx="8"/><text x="69" y="56" text-anchor="middle" font-size="32" font-weight="700" fill="var(--c)">40</text>'),
   rules: '<ol><li>Hai <b>13 carte</b>. Al tuo turno ne <b>peschi</b> una e alla fine ne <b>scarti</b> una.</li><li>Metti giù <b>tris</b> (3 o 4 carte uguali, semi diversi) e <b>scale</b> (almeno 3 di fila, stesso seme).</li><li>La <b>prima volta</b> devono valere almeno <b>40 punti</b> in un turno solo.</li><li>Dopo aver aperto puoi <b>attaccare</b> carte ai giochi di tutti, e prendere l\'ultimo scarto.</li><li>Chi finisce le carte chiude. Gli altri contano quello che hanno in mano: chi <b>passa il limite</b> è fuori.</li></ol><p>Il <b>jolly</b> vale la carta che sostituisce, uno solo per gioco. Hai la carta vera? Tocca il gioco e prendi il jolly: va usato subito.</p><p>In mano: jolly 25, asso 11, figure 10. Una carta che si attacca a un gioco non si può scartare.</p>',
   cosa: 'tengono le carte sul loro'
@@ -156,7 +156,7 @@ sc.scena = (st, j, capo) => {
   return [`${tav}${avviso}${inMano(st, m, presa)}`, giu, (el, t) => gioca(el, t, m, mia && st.fase === 'gioca', sel => {
     if (!sel.length) return [st.devi ? 'Devi usare il jolly' : q && q < 40 ? `Ti mancano ${40 - q} punti` : 'Tocca le carte', null];
     if (sel.length === 1) return st.devi && m.includes(st.devi) ? ['Prima usa il jolly', null] : q && q < 40 ? [`Ti mancano ${40 - q} punti`, null] : scartabile(st, m, sel[0]) ? [`Scarta ${kk(sel[0])}`, 'scarta ' + sel[0]] : ['Si attacca: non puoi scartarla', null];
-    const g = gioco(sel); return g ? m.length > sel.length ? [`Cala: ${puntiS(g)} punti`, 'cala ' + sel.join()] : ['Una carta ti serve da scartare', null] : [st.giochi.some((_, i) => attaccaS(st, i, sel)) ? 'Tocca il gioco dove attaccarle' : 'Così non è un gioco', null];
+    const g = gioco(sel); return g ? m.length > sel.length ? [`Cala: ${puntiS(g)} punti`, 'cala ' + sel.join()] : ['Una carta ti serve da scartare', null] : [T.opz.aiuti && st.giochi.some((_, i) => attaccaS(st, i, sel)) ? 'Tocca il gioco dove attaccarle' : 'Non è un gioco nuovo', null];
   }, (i, sel) => { const y = attaccaS(st, i, sel); return !y || y === 'attacca' && m.length <= sel.length ? null : `${y} ${i} ${sel.join()}`; })];
 };
 // per le prove: cala quando può, apre solo se arriva a 40
@@ -177,7 +177,7 @@ T.scena.gioco(sc);
 
 // ---- Burraco: in 4 e in 6 a coppie, se no ognuno per sé. Un pozzetto per squadra
 const bu = {
-  id: 'burraco', min: 2, max: 6, squadre: 4, name: 'Burraco', color: 'lilac', meta: 'Da 2 a 6 · sette carte fanno burraco, poi il pozzetto',
+  id: 'burraco', aiuti: 'Brillano i giochi dove puoi attaccare le carte', min: 2, max: 6, squadre: 4, name: 'Burraco', color: 'lilac', meta: 'Da 2 a 6 · sette carte fanno burraco, poi il pozzetto',
   icon: T.icon('<rect x="2" y="24" width="30" height="46" rx="5" opacity=".35"/><rect x="15" y="22" width="30" height="46" rx="5" opacity=".5"/><rect x="29" y="20" width="30" height="46" rx="5" opacity=".65"/><rect x="43" y="18" width="30" height="46" rx="5" opacity=".8"/><rect x="58" y="16" width="38" height="54" rx="6"/><text x="77" y="54" text-anchor="middle" font-size="32" font-weight="700" fill="var(--c)">7</text><path d="M14 82h72" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>'),
   rules: '<ol><li>Hai <b>11 carte</b>. Al tuo turno <b>peschi</b> una carta, o prendi <b>tutti gli scarti</b>. Alla fine ne scarti una.</li><li>Cala <b>carte uguali</b> (almeno 3) o <b>scale</b> dello stesso seme, e attacca carte ai giochi della tua squadra.</li><li><b>Sette carte</b> in un gioco fanno un <b>burraco</b>.</li><li>Finisci le carte? Prendi il <b>pozzetto</b>: altre 11.</li><li>Finisci anche quelle, con almeno un burraco? <b>Hai chiuso!</b></li></ol><p>I <b>jolly</b> e i <b>due</b> valgono qualsiasi carta: uno solo per gioco. L\'ultimo scarto non può essere uno di loro.</p><p>Burraco pulito (senza matte) 200, semipulito 150, sporco 100. Chi chiude +100, pozzetto non preso −100. Le carte rimaste in mano si tolgono.</p>',
   cosa: 'tengono le carte sul loro'
@@ -264,13 +264,13 @@ bu.scena = (st, j, capo) => {
   return [`${tav}${inMano(st, m, presa)}${loro}`, giu, (el, t) => gioca(el, t, m, mia && st.fase === 'gioca', sel => {
     if (!sel.length) return ['Tocca le carte', null];
     if (sel.length === 1) return sel[0] === st.vieta ? ['L\'hai appena presa', null] : m.length === 1 && st.preso[io] && (!pronta(st, io) || matta(sel[0])) ? ['Non puoi ancora chiudere', null] : [m.length === 1 && st.preso[io] ? `Chiudi con ${kk(sel[0])}` : `Scarta ${kk(sel[0])}`, 'scarta ' + sel[0]];
-    const g = come(st, sel); return g ? puoi(g, sel) ? ['Cala questo gioco', 'cala ' + sel.join()] : ['Prima serve un burraco', null] : [st.giochi.some((_, i) => come(st, sel, i)) ? 'Tocca il gioco dove attaccarle' : 'Così non è un gioco', null];
+    const g = come(st, sel); return g ? puoi(g, sel) ? ['Cala questo gioco', 'cala ' + sel.join()] : ['Prima serve un burraco', null] : [T.opz.aiuti && st.giochi.some((_, i) => come(st, sel, i)) ? 'Tocca il gioco dove attaccarle' : 'Non è un gioco nuovo', null];
   }, (i, sel) => puoi(come(st, sel, i), sel) ? `attacca ${i} ${sel.join()}` : null)];
 };
 bu.scelte = st => {
   if (st.fase === 'pesca') return ['mazzo', ...st.monte.length > 2 ? ['pozzo'] : []];
   if (st.fase !== 'gioca') return [];
-  const q = sq(st, st.tocca), m = st.segreto.mani[st.tocca], r = [], ok = (g, l) => g && resta(st, q, togli(m, l), g);
+  const q = sq(st, st.tocca), m = st.segreto.mani[st.tocca], r = [], ok = (g, l) => { const y = togli(m, l); return g && resta(st, q, y, g) && !(y.length === 1 && y[0] === st.vieta); };   // non restare con la sola carta che non si può scartare
   m.forEach(c => st.giochi.forEach((g, i) => { if (g.q === q && ok(come(st, [c], i), [c])) r.push(`attacca ${i} ${c}`); }));
   if (!r.length) tris(m, true).forEach(g => { if (ok(come(st, g.c), g.c)) r.push('cala ' + g.c.join()); });
   if (r.length) return r;

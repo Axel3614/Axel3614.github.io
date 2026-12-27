@@ -228,7 +228,7 @@ g.scena = (st, j, capo) => {
       s.innerHTML = `<p>${!modo ? T.detto(st.log) : modo === 'b' ? 'La butti: tocca una <b>coperta</b> da scoprire.' : su && pari(c, altra(i)) ? '<b>Fa coppia!</b> La colonna sparisce.' : su && !qui ? 'È coperta: può essere bassa, o altissima.' : su ? `Da <b>${punti(qui)}</b> a <b>${punti(c)}</b> punti.` : T.opz.aiuti && l.some(b => b.classList.contains('coppia')) ? 'Dove <b>brilla</b> fa coppia e sparisce.' : `Dove metti <b>${nomeCarta(c)}</b>?`}</p>`;
     };
     const prendi = () => { modo = 's'; su = null; T.tone(520, .05); segna(); };
-    l.forEach(b => b.onclick = () => { if (!libero(b)) return; if (su === b) return invia(`${modo} ${b.dataset.i}`); su = b; T.tone(520, .05); segna(); });
+    l.forEach(b => b.onclick = () => { if (!libero(b)) { if (modo === 'b') T.vieta('Questa è già scoperta: tocca una <b>coperta</b>'); return; } if (su === b) return invia(`${modo} ${b.dataset.i}`); su = b; T.tone(520, .05); segna(); });
     ok.onclick = () => !modo ? invia('pesca') : su && invia(`${modo} ${su.dataset.i}`);
     no.onclick = () => { if (!modo) return prendi(); modo = modo === 'm' ? 'b' : pescata ? 'm' : ''; su = null; const c = l.filter(libero); if (modo === 'b' && c.length === 1) su = c[0]; segna(); };
     const m = el.querySelector('#mazzo');

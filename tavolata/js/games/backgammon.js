@@ -32,7 +32,7 @@ const mosse = st => {
 };
 
 const g = {
-  id: 'backgammon', min: 2, max: 2, name: 'Backgammon', color: 'sand', meta: 'In 2 · corri a casa, e mangia chi resta da solo',
+  id: 'backgammon', aiuti: 'Brillano le pedine che puoi muovere, e dove possono andare', min: 2, max: 2, name: 'Backgammon', color: 'sand', meta: 'In 2 · corri a casa, e mangia chi resta da solo',
   icon: T.icon('<path d="M6 8h16l-8 46zm24 0h16l-8 46zm24 0h16l-8 46zm24 0h16l-8 46z" opacity=".5"/><circle cx="26" cy="80" r="14"/><circle cx="58" cy="80" r="14" opacity=".75"/><circle cx="84" cy="68" r="10"/>'),
   rules: '<ol><li>Tira <b>due dadi</b>: ogni numero è una mossa. Con due numeri uguali ne fai <b>quattro</b>.</li><li>Le tue pedine corrono verso la tua <b>casa</b>, l\'ultimo quarto. Non puoi fermarti dove l\'altro ne ha <b>due o più</b>.</li><li>Una pedina <b>sola</b> si può mangiare: riparte da capo, e finché non rientra non muovi altro.</li><li>Quando sono <b>tutte in casa</b> le porti fuori. Vince chi le toglie tutte per primo.</li></ol><p>L\'altro non ne ha tolta nessuna? È <b>gammon</b>, vale 2. Se ne ha ancora una mangiata o in casa tua, <b>backgammon</b>: vale 3.</p><p>Col <b>cubo</b>, prima di tirare puoi raddoppiare la posta: l\'altro accetta, o perde subito.</p>',
   cosa: 'vede il tabellone dalla sua parte'
@@ -112,18 +112,19 @@ g.scena = (st, j, capo) => {
   const testa = T.tavolo.turno(mia, `<i class="pd-c" style="--c:var(--${COL[st.tocca]})"></i>${j !== null && mia ? 'Tocca a te!' : `Tocca ${T.ad(st.nomi[st.tocca])} ${T.esc(st.nomi[st.tocca])}`}`, st.cubo.v > 1 || conCubo(st, st.tocca) ? `Cubo ${st.cubo.v}` : '');
   const giu = !mia ? T.toccaRiga(st) : st.fase === 'offerta' ? `<button class="btn big" data-x="accetto">Accetto: vale ${st.cubo.v * 2}</button><button class="btn alt" data-x="lascio">Lascio: perdo ${st.cubo.v > 1 ? st.cubo.v + ' punti' : '1 punto'}</button>`
     : st.fase === 'tira' ? `<button class="btn big" id="tira" data-x="tira">Tira i dadi</button>${conCubo(st, st.tocca) ? '<button class="btn alt" data-x="raddoppio">Raddoppia la posta</button>' : ''}`
-      : `${l.length ? '<p class="tocca" id="cosa">Tocca una pedina che brilla</p>' : '<button class="btn big" id="fatto" data-x="fatto">Fatto</button>'}${st.prima ? '<button class="btn alt" data-x="annulla">Annulla</button>' : ''}`;
+      : `${l.length ? '<p class="tocca" id="cosa">Quale pedina muovi?</p>' : '<button class="btn big" id="fatto" data-x="fatto">Fatto</button>'}${st.prima ? '<button class="btn alt" data-x="annulla">Annulla</button>' : ''}`;
   return [`${testa}${gente}${tavola(st, io, muovo)}<div class="pd-dadi">${due}<p class="cm-log">${T.detto(st.log)}</p></div>`, giu, (el, t) => {
     alto(el); if (!l.length) return;
     const z = q => el.querySelector(`[data-z="${q}"]`), cosa = el.querySelector('#cosa'); let su = null;
-    const segna = () => { el.querySelectorAll('.bg-z').forEach(x => x.classList.remove('si', 'su', 'va')); if (su === null) new Set(l.map(m => m[0])).forEach(p => z(p).classList.add('si')); else { z(su).classList.add('su'); l.filter(m => m[0] === su).forEach(([p, d]) => z(Math.max(0, p - d)).classList.add('va')); } cosa.textContent = su === null ? 'Tocca una pedina che brilla' : 'Ora tocca dove va'; };
+    const segna = () => { el.querySelectorAll('.bg-z').forEach(x => x.classList.remove('si', 'su', 'va')); if (su === null) new Set(l.map(m => m[0])).forEach(p => z(p).classList.add('si')); else { z(su).classList.add('su'); l.filter(m => m[0] === su).forEach(([p, d]) => z(Math.max(0, p - d)).classList.add('va')); } cosa.textContent = su === null ? T.opz.aiuti ? 'Tocca una pedina che brilla' : 'Quale pedina muovi?' : 'Ora tocca dove va'; };
     const manda = m => { cosa.dataset.fermo = 1; t(`m ${m.join(' ')}`); };
     el.querySelector('.bg-tav').addEventListener('click', e => {
       const q = e.target.closest('[data-z]'); if (!q || cosa.dataset.fermo) return;   // mandata, si aspetta (scena.js lo toglie)
       const p = +q.dataset.z;
       const va = su !== null && l.filter(m => m[0] === su && Math.max(0, m[0] - m[1]) === p); if (va && va.length) return manda(va[0]);
-      const sue = l.filter(m => m[0] === p); if (!sue.length || p === su) { su = null; return segna(); }
-      if (new Set(sue.map(m => Math.max(0, m[0] - m[1]))).size === 1) return manda(sue[0]);   // può andare in un posto solo: ci va
+      const sue = l.filter(m => m[0] === p), mie = st.ped[st.tocca]; if (p === su) { su = null; return segna(); }
+      if (!sue.length) { if (su !== null) T.vieta('Con questi dadi lì <b>non ci arriva</b>'); else if (p && mie[p]) T.vieta(mie[25] ? 'Prima fai rientrare quella <b>mangiata</b>' : 'Con questi dadi <b>non può muoversi</b>'); return; }
+      if (T.opz.aiuti && new Set(sue.map(m => Math.max(0, m[0] - m[1]))).size === 1) return manda(sue[0]);   // può andare in un posto solo: ci va
       su = p; T.tone(520, .05); segna();
     });
     segna();

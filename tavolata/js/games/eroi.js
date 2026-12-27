@@ -40,7 +40,7 @@ const classi = (st, k) => new Set([st.capi[k], ...st.sq[k].flatMap(classiDi)].fi
 const oggettiDi = (st, k) => st.sq[k].flatMap(cose);
 
 const g = {
-  id: 'eroi', min: 2, max: 6, name: 'Eroi della domenica', color: 'mint', meta: 'Da 2 a 6 · carte e dadi: fai la squadra e batti i mostri',
+  id: 'eroi', aiuti: 'Brillano le mosse che puoi fare, e vedi quante volte riescono', min: 2, max: 6, name: 'Eroi della domenica', color: 'mint', meta: 'Da 2 a 6 · carte e dadi: fai la squadra e batti i mostri',
   icon: T.icon('<path d="M50 6l36 12v28c0 24-15 39-36 48C29 85 14 70 14 46V18z"/><path d="M50 24l7 15 16 2-12 11 3 17-14-8-14 8 3-17-12-11 16-2z" fill="var(--c)"/>'),
   get rules() {
     const V = T.scena.vista(), cfg = V && V.g === g ? V.st.cfg : ESP.leggi(), { na } = cfg, F = fila({ cfg }), su = accese(cfg), q = serve({ cfg });
@@ -59,23 +59,22 @@ const COME_REGALI = 'Se ne apre uno quando <b>batti un mostro</b>, quando giochi
 const ICONE = { na: 'albero', pg: 'k:v', tf: 'k:t', as: 'ariete', mo: 'drago', ba: 'banc' };
 const ESP = T.scena.espansioni(g, Object.entries(PIU).map(([k, x]) => [k, x.n, x.d]), {
   pronti: [['eroi:k:c', 'Classico', 'sei classi e quindici mostri', []], ['eroi:k:v', 'Barbari e druidi', 'due classi nuove, e i numeri bassi', ['pg']], ['eroi:k:t', 'Orchi e non morti', 'due classi nuove, più cattive', ['tf']],
-    ['eroi:banc', 'La guerra delle bandiere', 'si vince anche con tre bandiere', ['ba', 'mo']], ['eroi:albero', 'Natale al castello', 'regali belli e brutti, fino a 4', ['na']], ['eroi:arcobaleno', 'Tutto insieme', 'undici classi e trentacinque mostri', Object.keys(PIU).filter(k => k !== 'na')]],
+    ['eroi:banc', 'La guerra delle bandiere', 'si vince anche con tre bandiere', ['ba', 'mo']], ['eroi:albero', 'Natale al castello', 'regali belli e brutti', ['na']], ['eroi:arcobaleno', 'Tutto insieme', 'undici classi e trentacinque mostri', Object.keys(PIU).filter(k => k !== 'na')]],
   liv: { mo: 1, as: 1, na: 2, pg: 2, tf: 2, ba: 3 }, img: k => `<em>${T.fig('eroi', ICONE[k])}</em>`
 });
 g.righe = () => ESP.riga();
 g.leggi = () => ({ tel: T.on('tel'), ...ESP.leggi() });
 
 g.inizia = (cfg, nomi, prima) => {
-  if (cfg.na && nomi.length > 4) cfg = { ...cfg, na: false };   // come nella scatola: i regali fino a quattro
   const n = nomi.length, p = prima ? (prima.primoDi + 1) % n : T.rnd(n), mostri = T.shuffle(chiavi(cfg, 'MOSTRI'));
   const st = { nomi, cfg, primoDi: p, primo: true, fase: 'capi', tocca: p, turno: null, giri: 0, pa: 0, capi: nomi.map(() => null), sq: nomi.map(() => []), vinti: nomi.map(() => []), piu: nomi.map(() => 0), scudo: nomi.map(() => ({})), vinte: prima ? prima.vinte : nomi.map(() => 0),
-    scarti: [], log: [], tana: mostri.splice(0, 3), ha: null, chiede: null, ora: null, tiro: null, gioco: null, x: null, qui: {}, ban: {}, reg: nomi.map(() => []), festa: cfg.na ? T.shuffle(Object.keys(FESTE)).slice(0, n) : [], segreto: { regali: cfg.na ? T.shuffle(copie(voci(REGALI, ([q]) => ({ q })))) : [], mazzo: T.shuffle(mazzoDi(cfg)), tana: mostri, mani: nomi.map(() => []), nuove: nomi.map(() => []), coda: [], passati: [] } };
+    scarti: [], log: [], tana: mostri.splice(0, 3), ha: null, chiede: null, ora: null, tiro: null, gioco: null, x: null, qui: {}, ban: {}, reg: nomi.map(() => []), festa: cfg.na ? [...T.shuffle(Object.keys(FESTE)), ...T.shuffle(Object.keys(FESTE))].slice(0, n) : [], segreto: { regali: cfg.na ? T.shuffle(copie(voci(REGALI, ([q]) => ({ q })))) : [], mazzo: T.shuffle(mazzoDi(cfg)), tana: mostri, mani: nomi.map(() => []), nuove: nomi.map(() => []), coda: [], passati: [] } };
   nomi.forEach((_, k) => pesca(st, k, 5)); st.segreto.nuove = nomi.map(() => []);
   return conta(st);
 };
 g.aggiungi = (st, x) => {
   const S = st.segreto, k = st.nomi.push(x) - 1;
-  st.sq.push([]); st.vinti.push([]); (st.reg || []).push([]); if (st.cfg.na) st.festa.push(Object.keys(FESTE).find(x => !st.festa.includes(x))); st.piu.push(0); st.scudo.push({}); st.vinte.push(0); st.capi.push(st.fase === 'capi' ? null : liberi(st)[0]); S.mani.push([]); S.nuove.push([]); pesca(st, k, 5); conta(st);
+  st.sq.push([]); st.vinti.push([]); (st.reg || []).push([]); if (st.cfg.na) st.festa.push(Object.keys(FESTE).find(x => !st.festa.includes(x)) || T.pick(Object.keys(FESTE))); st.piu.push(0); st.scudo.push({}); st.vinte.push(0); st.capi.push(st.fase === 'capi' ? null : liberi(st)[0]); S.mani.push([]); S.nuove.push([]); pesca(st, k, 5); conta(st);
 };
 g.privato = (st, j) => { const k = j === null ? st.tocca : j, S = st.segreto, o = st.ora; return { m: S.mani[k] || [], nuove: S.nuove[k] || [], passo: S.passati.includes(k), l: o && o.chi.includes(k) && S.l || null, fine: S.fine && st.tiro !== undefined && ['sfida', 'tiro'].includes(st.fase) && possono(st).includes(k) ? S.fine : 0 }; };
 g.mancano = st => st.fase === 'scelta' ? st.ora.chi.filter(k => !st.ora.fatti.includes(k)) : [];
@@ -661,7 +660,7 @@ g.scena = (st, j, capo) => {
     if (solo && coperta(o) && st.ha !== k) { const [a, b] = T.tavolo.passa(st); return [`${a}${diario(st, 2)}`, b]; }
     const spg = o.d && !['chi', 'sino', 'eroi'].includes(o.t) ? `<p class="nota">${mini(o.d, carta(o.d).i)} ${carta(o.d).d}</p>` : '';
     const l = o.t === 'mano' ? m : o.t === 'miei' ? eroiDi(st, k) : o.t === 'coperte' || o.t === 'guarda' || o.t === 'sino' ? mio.l || [] : o.l, min = Math.min(o.min, l.length), cima = `${turno(true, solo ? nomeH(st, k) : 'Scegli tu!')}<p class="er-dom">${testo}</p>`;
-    if (o.t === 'sino') return [`${cima}${o.d ? quale : l[0] ? inMostra(st, l[0]) : ''}${o.r === 'prova' ? `<p class="nota">Riesce il <b>${riesce(st, k, 'eroe', o.d)}%</b> delle volte</p>` : ''}${diario(st, 1)}${tav}`, `<button class="btn big" id="ok">${o.verbo}</button><button class="btn alt" id="no">No, dopo</button>`, (el, manda) => { alto(el); el.querySelector('#ok').onclick = () => { blocca(el); manda(['s', ['si']]); }; el.querySelector('#no').onclick = () => { blocca(el); manda(['s', ['no']]); }; }];
+    if (o.t === 'sino') return [`${cima}${o.d ? quale : l[0] ? inMostra(st, l[0]) : ''}${T.opz.aiuti && o.r === 'prova' ? `<p class="nota">Riesce il <b>${riesce(st, k, 'eroe', o.d)}%</b> delle volte</p>` : ''}${diario(st, 1)}${tav}`, `<button class="btn big" id="ok">${o.verbo}</button><button class="btn alt" id="no">No, dopo</button>`, (el, manda) => { alto(el); el.querySelector('#ok').onclick = () => { blocca(el); manda(['s', ['si']]); }; el.querySelector('#no').onclick = () => { blocca(el); manda(['s', ['no']]); }; }];
     if (o.t === 'guarda') return [`${cima}<div class="tv-mano af-mano er-mano">${ordina(l).map(id => faccia(id)).join('')}</div>`, `<button class="btn big" id="ok">${o.verbo}</button>`, (el, manda) => { alto(el); el.querySelector('#ok').onclick = () => { blocca(el); manda(['s', ['ok']]); }; }];
     const corpo = o.t === 'chi' ? `${o.d && carta(o.d).t !== 'capo' ? quale : ''}<div class="er-persone">${l.map(x => `<button data-c="${x}" aria-pressed="false"><b>${nomeH(st, x)}</b><span class="num tv-q">${st.quante[x]}</span>${segni(st, x)}</button>`).join('')}</div>` : ['eroi', 'miei', 'roba'].includes(o.t) ? perSquadra(st, l) : o.t === 'mostri' ? `<div class="er-tana">${l.map(x => mostro(st, x, k, true).replace('data-m=', 'data-c=')).join('')}</div>`
       : o.t === 'regali' ? `<div class="er-qcl uno">${l.map(x => `<button data-c="${x}" aria-pressed="false" style="--c:var(--${REGALI[cod(x)][4] ? 'grigio' : 'mint'})"><i>${mini('r:' + cod(x), REGALI[cod(x)][2])}</i><span>${REGALI[cod(x)][1]}${[-1, k].includes(diChi(st, x)) ? '' : `<small>di ${T.esc(st.nomi[diChi(st, x)])}</small>`}</span></button>`).join('')}</div>` : o.t === 'classe' ? `<div class="er-qcl">${l.map(x => `<button data-c="${x}" aria-pressed="false" style="--c:var(--${CLASSI[x].c})"><i>${ico(x)}</i>${CLASSI[x].n}</button>`).join('')}</div>` : `<div class="tv-mano af-mano er-mano${l.length > 8 ? ' tante' : ''}">${(o.ordine ? l : ordina(l)).map(id => faccia(id, { tasto: true, si: true })).join('')}</div>`;
@@ -669,7 +668,7 @@ g.scena = (st, j, capo) => {
       alto(el); const ok = el.querySelector('#ok'), ru = el.querySelector('#ru'), sp = el.querySelector('.tv-spiega'), b = [...el.querySelectorAll('.stage [data-c]')]; let su = [];
       const segna = id => {
         b.forEach(x => { const i = su.indexOf(x.dataset.c); x.setAttribute('aria-pressed', i >= 0); if (o.ordine) x.dataset.n = i < 0 ? '' : i ? i + 1 : 'Tua'; });
-        if (sp && o.t === 'regali') sp.innerHTML = id ? dentro(REGALI[cod(id)][3], REGALI[cod(id)][1], fig('r:' + cod(id))) : dentro('Tocca un regalo.'); else if (sp && o.t === 'classe') sp.innerHTML = dentro('Tocca una classe.'); else if (sp && o.t === 'mostri') sp.innerHTML = id ? dentro(`${diMostro(id)}${o.r === 'attacca' ? `<br>🎲 Riesce il <b>${riesce(st, k, 'mostro', id)}%</b> delle volte.` : ''}`, titolo(id, MOSTRI[id][1], MOSTRI[id][0]), fig(id)) : dentro('Tocca un mostro.');
+        if (sp && o.t === 'regali') sp.innerHTML = id ? dentro(REGALI[cod(id)][3], REGALI[cod(id)][1], fig('r:' + cod(id))) : dentro('Tocca un regalo.'); else if (sp && o.t === 'classe') sp.innerHTML = dentro('Tocca una classe.'); else if (sp && o.t === 'mostri') sp.innerHTML = id ? dentro(`${diMostro(id)}${T.opz.aiuti && o.r === 'attacca' ? `<br>🎲 Riesce il <b>${riesce(st, k, 'mostro', id)}%</b> delle volte.` : ''}`, titolo(id, MOSTRI[id][1], MOSTRI[id][0]), fig(id)) : dentro('Tocca un mostro.');
         else if (sp) { const c = id && carta(id); sp.innerHTML = dentro(c ? c.d : o.max > 1 ? `Tocca ${min === o.max ? `<b>${min}</b> carte` : `fino a <b>${o.max}</b> carte`}.` : 'Tocca una carta per leggere cosa fa.', c ? c.n : '', id && fig(id)); if (o.t === 'eroi' || o.t === 'miei') if (!c && o.max < 2) sp.innerHTML = dentro('Tocca un eroe.'); }
         ok.disabled = su.length < min; ok.textContent = !su.length && !min ? 'Niente, vai avanti' : su.length < min ? min > 1 ? min - su.length > 1 ? `Ne mancano ${min - su.length}` : 'Ne manca 1' : o.t === 'chi' ? 'Tocca un nome' : o.t === 'eroi' || o.t === 'miei' ? 'Tocca un eroe' : o.t === 'mostri' ? 'Tocca un mostro' : o.t === 'regali' ? 'Tocca un regalo' : o.t === 'classe' ? 'Tocca una classe' : 'Tocca una carta' : o.t === 'chi' ? 'Va bene' : `${o.verbo}${su.length > 1 && !o.ordine ? `${o.verbo === 'Rinuncia' ? ' a' : ''} ${su.length} carte` : ''}`;
         if (ru) ru.disabled = !su.length || !!st.scudo[trova(st, su[0])[0]].r;
@@ -688,17 +687,17 @@ g.scena = (st, j, capo) => {
     `${spiega('')}${mia ? `<button class="btn big" id="ok"></button><div class="er-due">${st.pa > 2 ? '<button class="btn alt" id="cambia">Cambia la mano</button>' : ''}${st.pa ? '<button class="btn alt" id="fine">Fine turno</button>' : ''}</div>` : ''}`, (el, manda) => {
       alto(el);
       const ok = el.querySelector('#ok'), sp = el.querySelector('.tv-spiega'), tutti = [...el.querySelectorAll('.er-tana button,.er-mia button,.er-mano button')], invia = x => { blocca(el); manda(x); }; let su = null;
-      const base = () => { sp.innerHTML = dentro(mia ? 'Tocca quello che <b>brilla</b>.' : 'Tocca una carta per leggere cosa fa.'); if (ok) { ok.textContent = st.pa ? 'Pesca una carta · 1 azione' : 'Fine turno'; ok.onclick = () => invia(st.pa ? 'pesca' : 'fine'); } };
+      const base = () => { sp.innerHTML = dentro(mia ? T.opz.aiuti ? 'Tocca quello che <b>brilla</b>.' : 'Tocca una <b>carta</b>, un <b>eroe</b> o un <b>mostro</b>.' : 'Tocca una carta per leggere cosa fa.'); if (ok) { ok.textContent = st.pa ? 'Pesca una carta · 1 azione' : 'Fine turno'; ok.onclick = () => invia(st.pa ? 'pesca' : 'fine'); } };
       const fai = (t, x) => { if (ok) { ok.textContent = t; ok.onclick = x; } };
       const con = b => {
         const { c: id, e, m: x } = b.dataset;
-        if (x) { sp.innerHTML = dentro(diMostro(x), titolo(x, MOSTRI[x][1], MOSTRI[x][0]), fig(x)); if (batti(x)) fai(`Attacca · 2 azioni · 🎲 ${riesce(st, k, 'mostro', x)}%`, () => invia(['mostro', x])); return; }
+        if (x) { sp.innerHTML = dentro(diMostro(x), titolo(x, MOSTRI[x][1], MOSTRI[x][0]), fig(x)); if (batti(x)) fai(`Attacca · 2 azioni${T.opz.aiuti ? ` · 🎲 ${riesce(st, k, 'mostro', x)}%` : ''}`, () => invia(['mostro', x])); return; }
         if (e === 'capo') { const [n, i, d] = CLASSI[st.capi[k]].capo; sp.innerHTML = dentro(d + vestito(st, k), titolo('k:' + st.capi[k], i, n), fig('k:' + st.capi[k])); if (volpe) fai(st.capi[k] === 'o' ? 'Prendi dagli scarti · 2 azioni' : 'Pesca da un altro · 1 azione', () => invia('capo')); return; }
         if (e === 'albero') { sp.innerHTML = dentro(perRegalo(st, k), '🎄 I regali'); return; }
         if (e && e.startsWith('r:')) { const [, n, i, d] = REGALI[cod(e.slice(2))]; sp.innerHTML = dentro(d, titolo(e, i, n), fig(e)); if (mia && e.startsWith('r:neve') && neve(st, k)) fai('Pesca una carta · gratis', () => invia('neve')); return; }
         if (e && e.startsWith('b:')) { const b = BAN(e[2]); sp.innerHTML = dentro(b.d, `${b.i} ${b.n}`); if (sventola(e[2])) fai('Usa la bandiera · gratis', () => invia(['ban', e[2]])); return; }
         if (e && e[1] === ':') { const [n, i, , , , , , d] = MOSTRI[e.slice(2)]; sp.innerHTML = dentro(d, titolo(e.slice(2), i, n), fig(e.slice(2))); if (cresce && e === 't:pianta') fai('Pesca una carta · gratis', () => invia('pianta')); return; }
-        if (e) { const q = e_(e), c = carta(e); sp.innerHTML = dentro(`${c.d}${suoi(q)}${stanco(q) && mia ? '<br><b>In questo turno ha già tirato.</b>' : ''}`, c.n, fig(e)); if (usa(q)) fai(`Usa · ${num(costaUsa(q))} · 🎲 ${riesce(st, k, 'eroe', e)}%`, () => invia(['usa', e])); return; }
+        if (e) { const q = e_(e), c = carta(e); sp.innerHTML = dentro(`${c.d}${suoi(q)}${stanco(q) && mia ? '<br><b>In questo turno ha già tirato.</b>' : ''}`, c.n, fig(e)); if (usa(q)) fai(`Usa · ${num(costaUsa(q))}${T.opz.aiuti ? ` · 🎲 ${riesce(st, k, 'eroe', e)}%` : ''}`, () => invia(['usa', e])); return; }
         const c = carta(id); sp.innerHTML = dentro(`${c.d}${c.t === 'eroe' ? ` Con <b>${aVoce(c.r)}</b>.` : ''}${mia && !gioca(id) && ['oggetto', 'magia'].includes(c.t) ? ' <b>Adesso non si può giocare.</b>' : ''}`, c.t === 'eroe' ? `${icone(c.cl)} ${c.n}` : c.n, fig(id));
         if (!gioca(id)) return;
         const l = c.t === 'oggetto' ? bersagli(st, k, id) : [];
