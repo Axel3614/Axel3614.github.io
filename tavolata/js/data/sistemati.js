@@ -3,7 +3,7 @@
 // Se dopo un difetto corretto arriva una novità, al posto dell'1 si lascia la versione del difetto ('0.60.0'): chi l'ha giocato prima di quella lo deve ancora riprovare.
 // Da aggiornare a ogni correzione o novità di un gioco che c'era già; i giochi appena nati non ci vanno.
 T.data.sistemati = {
-  mummia: ['0.79.1', 'I personaggi si mescolano davvero: prima la mummia era sempre il primo della lista', 1], cappello: ['0.79.1', 'Le parole avanzate si rimescolano prima di passare all\'altra squadra', 1],
+  mummia: ['0.81.0', 'Si vede bene a chi passare il telefono, e i tasti nei fogli non sono più attaccati', '0.79.1'], cappello: ['0.79.1', 'Le parole avanzate si rimescolano prima di passare all\'altra squadra', 1],
   impostore: ['0.60.0', 'L\'indizio è di nuovo uno solo, in quanti siete', 1], falsario: ['0.60.0', 'L\'indizio è di nuovo uno solo, in quanti siete', 1],
   spia: ['0.30.0', 'I luoghi arrivano sempre a tutti i telefoni', 1], propimp: ['0.20.0', 'Da 3 in su, si vota dal telefono e c\'è il ballottaggio'], lupi: ['0.30.0', '46 ruoli disegnati e il voto dal telefono'],
   psicologo: ['0.25.0', 'Il doppio delle carte'], bugiardi: ['0.37.0', 'Il tavolo nuovo: si capisce a chi tocca', 1], paese: ['0.75.0', 'Tutto disegnato: botteghe, caselle, carte e pedine'],

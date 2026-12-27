@@ -250,7 +250,7 @@ body{font-size:18px}
 .is-mano{grid-template-columns:repeat(5,minmax(0,1fr))}
 .is-gente{grid-template-columns:repeat(3,minmax(0,1fr))}
 /* Chi è la mummia?: la piramide a sinistra, alta quanto lo schermo (--n colonne, nove piani larghi 3:2) */
-.duecol.tabella .mm-tav{gap:5px;width:min(100%,calc((100dvh/var(--z) - 130px)/9*1.5*var(--n)));margin:0 auto}
+.duecol.tabella .mm-tav{gap:5px;width:min(100%,calc((100dvh/var(--z) - 130px)/max(9,var(--r))*1.5*var(--n)));margin:0 auto}
 .duecol.tabella .mm-p{border-radius:12px}
 .duecol.tabella .mm-p.si:hover{background:#ffd23f66}
 .duecol.tabella .mm-gente button{height:52px}
@@ -302,3 +302,18 @@ body{font-size:18px}
 .duecol .pz-c>b{font-size:18px}
 .pz-patto{max-width:520px;margin-inline:auto}
 .duecol.tabella .pz-gente:has(li:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}
+.duecol.tabella .tb-ped{width:42px;height:42px;font-size:21px}
+.duecol.tabella .n2 .tb-ped{width:38px;height:38px}
+.duecol.tabella .n3 .tb-ped,.duecol.tabella .n4 .tb-ped{width:30px;height:30px;font-size:18px}
+.duecol.tabella .mm-gente .tb-ped{width:32px;height:32px;font-size:17px}
+.duecol.tabella .tb-b{width:44px;height:44px}
+.duecol.tabella .tb-b.si{width:40px;height:40px}
+.duecol.tabella .tb-b.si:not(.su)::before{width:24px;height:24px}
+.duecol.tabella .tb-b.su{width:48px;height:48px}
+.duecol.tabella .fg-tav{--w:60px;--v:12px}
+.duecol.tabella .fg-q.n1 .tb-ped,.duecol.tabella .fg-q.n2 .tb-ped,.duecol.tabella .fg-q .fg-b{width:32px;height:32px;font-size:18px}
+.duecol.tabella .fg-q.n3 .tb-ped,.duecol.tabella .fg-q.n4 .tb-ped,.duecol.tabella .fg-q.n3 .fg-b,.duecol.tabella .fg-q.n4 .fg-b{width:26px;height:26px;font-size:16px}
+.duecol.tabella .fg-d{width:20px;height:20px}
+.duecol.tabella .fg-d.su{width:24px;height:24px}
+.duecol.tabella .fg-tav .tb-b,.duecol.tabella .fg-tav .tb-b.si{width:34px;height:34px}
+.duecol.tabella .fg-g button,.duecol.tabella .fg-g:has(li:nth-child(7)) button{height:58px}
