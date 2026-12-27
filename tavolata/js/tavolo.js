@@ -8,9 +8,9 @@ const dipinte = {}, foto = [];
 T.fig = (gioco, id) => {
   const D = T.disegni && T.disegni[gioco], k = gioco + id; if (!D || !D[id]) return '';
   if (!dipinte[k]) {
-    const i = new Image(); dipinte[k] = i.src = URL.createObjectURL(new Blob([T.matite.foglio(D[id]())], { type: 'image/svg+xml' }));
+    const i = new Image(); dipinte[k] = i.src = URL.createObjectURL(new Blob([T.matite.foglio(D[id](), D[id].l)], { type: 'image/svg+xml' }));
     i.onload = () => {
-      const c = document.createElement('canvas'); c.width = c.height = 320; c.getContext('2d').drawImage(i, 0, 0, 320, 320);
+      const c = document.createElement('canvas'); c.height = 320; c.width = (D[id].l || 200) * 1.6; c.getContext('2d').drawImage(i, 0, 0, c.width, 320);
       c.toBlob(b => { if (!b) return; const p = new Image(); p.onload = () => { foto.push(p); dipinte[k] = p.src; }; p.src = URL.createObjectURL(b); });
     };
   }

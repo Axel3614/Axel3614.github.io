@@ -249,3 +249,20 @@ body{font-size:18px}
 /* L'isola dei guai: cinque carte in mano in una fila sola, la gente a tre a tre */
 .is-mano{grid-template-columns:repeat(5,minmax(0,1fr))}
 .is-gente{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* Chi è la mummia?: la piramide a sinistra, alta quanto lo schermo (--n colonne, nove piani larghi 3:2) */
+.duecol.tabella .mm-tav{gap:5px;width:min(100%,calc((100dvh/var(--z) - 130px)/9*1.5*var(--n)));margin:0 auto}
+.duecol.tabella .mm-p{border-radius:12px}
+.duecol.tabella .mm-p.si:hover{background:#ffd23f66}
+.duecol.tabella .mm-gente button{height:52px}
+.duecol.tabella .mm-dock .tv-spiega:has(>.fig){grid-template-columns:96px minmax(0,1fr)}
+.duecol.tabella .mm-dock .tv-spiega:has(>.fig).lar{grid-template-columns:144px minmax(0,1fr)}
+.duecol.tabella .mm-dock .tv-spiega>.fig{height:96px}
+.mm-chi{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mm-ruolo>i{width:min(34vh,340px)}
+.mm-ruolo>i.l{width:min(54vh,460px)}
+.duecol.tabella .mm-dock .mm-mano{grid-template-columns:repeat(max(3,min(var(--n),4)),minmax(0,1fr));gap:9px}
+.duecol.tabella .mm-gente:has(li:nth-child(7)) button{height:42px}
+.duecol.tabella .mm-gente:has(li:nth-child(7)){gap:4px 6px}
+.duecol.tabella .mm-gente button{height:44px}
+.duecol.tabella .mm-gente{gap:5px 6px}
+.duecol.tabella .mm-due .btn{font-size:20px;min-height:58px;padding-inline:8px}

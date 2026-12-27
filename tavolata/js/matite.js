@@ -202,4 +202,4 @@ return { K, F, L, S, U, G, E: el, el, corpo, arto, ritaglia, pieno, scuro, chiar
 // O('mela', x, y, k, r, …): una cosa dal cassetto (js/matite-cose.js)
 T.matite.O = (n, x = 0, y = 0, k = 1, r = 0, ...a) => T.matite.G(x, y, r, k, T.matite.COSE[n](...a));
 T.disegni = {};
-T.matite.foglio = s => `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" stroke-linejoin="round" stroke-linecap="round">${s}</svg>`;
+T.matite.foglio = (s, l = 200) => `<svg xmlns="http://www.w3.org/2000/svg" width="${l}" height="200" viewBox="0 0 ${l} 200" stroke-linejoin="round" stroke-linecap="round">${s}</svg>`;
