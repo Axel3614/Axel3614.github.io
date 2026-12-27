@@ -266,3 +266,39 @@ body{font-size:18px}
 .duecol.tabella .mm-gente button{height:44px}
 .duecol.tabella .mm-gente{gap:5px 6px}
 .duecol.tabella .mm-due .btn{font-size:20px;min-height:58px;padding-inline:8px}
+
+/* Il palazzo dei mostri (0.80.0): a sinistra la stanza o la lotta, e il palazzo coi piani di tutti */
+.duecol.tabella .pz-tab{gap:16px}
+.duecol.tabella .pz-banda{grid-template-columns:clamp(130px,26vh,230px) minmax(0,1fr);gap:22px;padding:12px;border-radius:26px}
+.duecol.tabella .pz-banda>div>b{margin-bottom:8px;font-size:33px}
+.duecol.tabella .pz-banda p{font-size:24px}
+.duecol.tabella .pz-gente{gap:12px}
+.duecol.tabella .pz-gente li>*{gap:6px 10px;padding:12px 16px 13px;border-radius:20px}
+.duecol.tabella .pz-gente span{font-size:24px}
+.duecol.tabella .pz-gente b{min-width:44px;font-size:29px}
+.duecol.tabella .pz-gente i{height:17px}
+.duecol.tabella .pz-gente em{font-size:21px}
+.duecol.tabella .pz-gente s .fig{width:42px;height:42px;border-radius:11px}
+.duecol.tabella .pz-gente button:hover{background:var(--bg3)}
+.duecol.tabella .pz-vs{padding:12px 20px}
+.duecol.tabella .pz-vs p{font-size:25px}
+.duecol.tabella .pz-vs b{min-width:78px;font-size:44px}
+.duecol.tabella .pz-vs i,.duecol.tabella .pz-premio{font-size:23px}
+.duecol.tabella .pz-mostri{grid-template-columns:repeat(var(--n),minmax(0,42vh));justify-content:center;gap:16px}
+.duecol.tabella .pz-mostri.uno{grid-template-columns:1fr}
+.duecol.tabella .pz-mostri.uno .pz-m{grid-template-columns:min(42%,38vh) minmax(0,1fr)}
+.duecol.tabella .pz-m b{font-size:22px}
+.duecol.tabella .pz-mostri.uno .pz-m span{padding:14px 24px}
+.duecol.tabella .pz-mostri.uno .pz-m span>b{font-size:33px}
+.duecol.tabella .pz-m p{margin-top:8px;font-size:24px}
+.duecol.tabella .pz-m u{min-width:58px;font-size:38px}
+.duecol.tabella .pz-m s .fig{width:60px;height:60px}
+.duecol.tabella .pz-dado .die{width:84px;height:84px}
+.duecol.tabella .pz-dado p{font-size:26px}
+.duecol.tabella .pz-dock .tv-spiega:has(>.fig){grid-template-columns:96px minmax(0,1fr)}
+.duecol.tabella .pz-dock .tv-spiega>.fig{height:96px}
+.duecol.tabella .pz-dock .pz-mano{grid-template-columns:repeat(min(var(--n),5),minmax(0,1fr))}
+.duecol .pz-sc{grid-template-columns:repeat(max(var(--n),4),minmax(0,1fr));gap:14px}
+.duecol .pz-c>b{font-size:18px}
+.pz-patto{max-width:520px;margin-inline:auto}
+.duecol.tabella .pz-gente:has(li:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}

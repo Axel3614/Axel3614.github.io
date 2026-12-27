@@ -16,6 +16,7 @@ T.data.veri = {
   affari: ['Monopoly Deal', { cuore: 'Deal No Mercy' }], asta: ['Monopoly Bid'], maresciallo: ['Monopoly Express'], eroi: ['Here to Slay', { pg: 'Warriors & Druids', tf: 'Berserkers & Necromancers', as: 'Dragon Sorcerer', mo: 'Monster Expansion', ba: 'Banner Quest', na: 'Here to Sleigh' }], asini: ['Unstable Unicorns', { palio: 'Unicorns of Legend', oche: 'Dragons', finimondo: 'Rainbow Apocalypse', gita: 'Adventures', natale: 'Christmas Special' }],
   isola: ['Happy Little Dinosaurs'],
   mummia: ['Saboteur', { spedizioni: 'Saboteur 2', stanze: 'Nuovi arrivi', forzieri: 'Forzieri', guardaroba: 'Costumi', festa: 'Festa in galleria', pedaggio: 'Pedaggio', rare: 'Carte dei mondiali' }],
+  palazzo: ['Munchkin', { vicini: 'Munchkin 2', inquilini: 'Munchkin 3, 5 e 8', scuderia: 'Munchkin 4', pianerottoli: 'Munchkin 6', imbrogli: 'Munchkin 7', grattacielo: 'Epic Munchkin' }],
   museo: ['Codenames', { disegni: 'Codenames: Pictures', insieme: 'Codenames: Duet', viaggio: 'Le missioni di Duet' }],
   frasacce: ['Coco Rido'], torre: ['Jenga'], spia: ['Spyfall'], lupi: ['Lupus in Tabula'], falsario: ['A Fake Artist'], catena: ['TeleSketch'], indizio: ['Just One'], testa: ['Effetto Mandria'],
   primadopo: ['Timeline'], cappello: ['Time\'s Up!'], proibita: ['Taboo'], disegno: ['Pictionary'], bugiardi: ['Perudo'], cinquedadi: ['Yahtzee'], quattro: ['Forza 4'], ribalta: ['Othello'], dizionario: ['Balderdash'], botta: ['Quiplash']

@@ -23,8 +23,8 @@ EXTRA: {
   mezzo: ['Mezzo e mezzo', 'Puoi essere <b>due razze</b> insieme. Se ne hai una sola, ne hai i vantaggi e nessuno svantaggio.', 2],
   esperto: ['Diploma con lode', 'Se hai un mestiere: <b>+3</b> in ogni lotta.', 2, 'inquilini'],
   antico: ['Antica famiglia', 'Se hai una razza: <b>+3</b> in ogni lotta.', 1, 'inquilini'],
-  tuttofare: ['Tuttofare', 'Hai <b>tutti i mestieri</b> insieme.', 1, 'imbrogli'],
-  mutaforma: ['Mutaforma', 'Sei <b>tutte le razze</b> insieme.', 1, 'imbrogli'],
+  tuttofare: ['Tuttofare', 'Hai <b>tutti i mestieri</b> insieme, e nessuno svantaggio.', 1, 'imbrogli'],
+  mutaforma: ['Mutaforma', 'Sei <b>tutte le razze</b> insieme, senza nessuno svantaggio.', 1, 'imbrogli'],
   turbo: ['Motorino truccato', 'Si monta su una cavalcatura: <b>+2</b> in lotta e <b>+1</b> per scappare.', 2, 'scuderia']
 },
 // i mostri: [nome, forza, tesori, { v: chi gli sta antipatico, fuga: più facile o difficile scappare, calmo: non insegue fino a quel piano, sempre: si scappa sempre, mai: non si scappa col dado,
@@ -91,7 +91,7 @@ SFORTUNE: {
 SFORTUNE2: { allagamento: ['Allagamento', [['piedi'], ['liv', 1]]], sonnambulo: ['Sonnambulismo', [['liv', 2]]], corto: ['Corto circuito', [['oggetto', 1]]], pettegolezzi: ['Pettegolezzi', [['classe'], ['carte', 1]]] },
 MALI: { specchio: 'Nella prossima lotta i tuoi oggetti <b>non contano</b>, tranne l\'armatura.', singhiozzo: 'Nella prossima lotta hai <b>−5</b>.', gatto: 'Finché resta lì scappi con <b>−1</b>. Se perdi il copricapo se ne va.' },
 // si danno a un mostro in lotta: [nome, forza, tesori]
-PIU: { arrabbiato: ['Arrabbiatissimo', 5, 1], vecchissimo: ['Vecchio come il palazzo', 10, 2], gigantesco: ['Gigantesco', 10, 2], furbo: ['Furbissimo', 5, 1], cucciolo: ['È solo un cucciolo', -5, -1], gemello: ['Il gemello', 0, 0] },
+PIU: { arrabbiato: ['Furioso', 5, 1], vecchissimo: ['Vecchio come il palazzo', 10, 2], gigantesco: ['Gigantesco', 10, 2], furbo: ['Furbissimo', 5, 1], cucciolo: ['È solo un cucciolo', -5, -1], gemello: ['Il gemello', 0, 0] },
 // altre porte: [nome, cosa fa, quante, espansione]
 PORTE: {
   errante: ['Visita a sorpresa', 'In una lotta: aggiungi un <b>mostro</b> dalla tua mano.', 3],
@@ -116,7 +116,7 @@ COSE: {
 COSE2: {
   cilindro: ['Cilindro da mago', 2, 400, 'testa', { se: { strega: 1 } }], accappatoio: ['Accappatoio regale', 3, 600, 'corpo', { grande: 1 }], pattini: ['Pattini a razzo', 1, 600, 'piedi', { fuga: 2 }], racchetta: ['Acchiappazanzare', 2, 300, 'mano'], tromba: ['Tromba da caccia', 3, 500, 'mani', { se: { musicista: 2 } }], pappagallino: ['Pappagallo da spalla', 2, 400, '', { spettri: 1 }]
 },
-// cavalcature e aiutanti: stanno tra le porte. porta: quanti oggetti grandi in più
+// le cavalcature stanno tra le porte, gli aiutanti tra i tesori. porta: quanti oggetti grandi in più
 CAVALLI: {
   aspirapolvere: ['Aspirapolvere da corsa', 2, 600, 'cavallo', { fuga: 1 }], divano: ['Divano a rotelle', 3, 500, 'cavallo', { fuga: -1 }], armadio: ['Armadio con le gambe', 2, 500, 'cavallo', { porta: 1 }], carrello: ['Carrello dei bagagli', 1, 400, 'cavallo', { porta: 2 }], ragnone: ['Ragno da sella', 4, 700, 'cavallo'], poltrona: ['Poltrona volante', 1, 600, 'cavallo', { fuga: 2 }], draghetto: ['Draghetto', 5, 1000, 'cavallo', { fuga: -2 }]
 },
