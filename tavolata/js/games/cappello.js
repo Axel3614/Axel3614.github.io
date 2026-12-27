@@ -57,7 +57,7 @@ g.mossa = (st, j, x, capo) => {
   if (x === 'avanti' || x === 'salta') {
     if (s.c !== null) s.sacco.push(s.c);
     st.res.forEach(([, v, i]) => { if (v) st.punti[st.team]++; else s.sacco.push(i); });
-    s.c = null; T.shuffle(s.sacco); st.dentro = s.sacco.length;
+    s.c = null; s.sacco = T.shuffle(s.sacco); st.dentro = s.sacco.length;
     if (st.dentro) return cambio(st);
     if (st.giro === 2) { st.finita = true; st.tocca = undefined; st.vince = st.punti[0] === st.punti[1] ? -1 : +(st.punti[1] > st.punti[0]); st.suono = 'vince'; return true; }
     s.sacco = T.shuffle(s.parole.map((_, i) => i)); st.dentro = st.tot; st.giro++;

@@ -107,7 +107,7 @@ const EFFETTI = {
   oro: (st, q) => { oro(st, q, 1); }, nomappe: st => { st.nomappe = true; }, nopesca: st => { st.secca = true; }, piu: st => { st.pesca++; },
   spinta: (st, q) => st.coda.unshift({ f: 'spinta', chi: [q] }), ruba: (st, q) => { st.pesca = Math.max(0, st.pesca - 1); st.coda.unshift({ f: 'derubare', chi: [q] }); },
   tre: (st, q) => { st.pesca = Math.max(0, st.pesca - 1); st.segreto.scelta = st.segreto.mazzo.splice(-3); st.coda.unshift({ f: 'scelta', chi: [q] }); }, spia: (st, q) => st.coda.unshift({ f: 'spia', chi: [q] }),
-  detriti: (st, q) => { const S = st.segreto; st.pesca = Math.max(0, st.pesca - 1); T.shuffle(S.scarti); S.scelta = S.scarti.splice(-5); st.coda.unshift({ f: 'scelta', chi: [q] }); }, sabbia: st => { const S = st.segreto; S.scarti.push(...S.mazzo.splice(-5)); }
+  detriti: (st, q) => { const S = st.segreto; st.pesca = Math.max(0, st.pesca - 1); S.scarti = T.shuffle(S.scarti); S.scelta = S.scarti.splice(-5); st.coda.unshift({ f: 'scelta', chi: [q] }); }, sabbia: st => { const S = st.segreto; S.scarti.push(...S.mazzo.splice(-5)); }
 };
 const FA = {
   giro: st => {
@@ -116,7 +116,7 @@ const FA = {
     st.giro++; const vuoti = () => st.nomi.map(() => []);
     // chi siete
     const mazzo = c.spedizioni ? Object.entries(SPEDIZIONI).flatMap(([r, x]) => Array(x).fill(r)) : (([m, e, k = 0]) => [...Array(m).fill('mummia'), ...Array(e).fill('esploratore'), ...Array(k).fill('cacciatore')])(c.torneo ? TORNEO[n] : c.rare ? [QUANTI[n][0], QUANTI[n][1] - 1, 1] : QUANTI[n]);
-    T.shuffle(mazzo); S.ruoli = mazzo.splice(0, n); S.avanzi = mazzo; S.letto = st.nomi.map(() => false);
+    const l = T.shuffle(mazzo); S.ruoli = l.splice(0, n); S.avanzi = l; S.letto = st.nomi.map(() => false);
     // la piramide: le stanze in fondo, e lungo la strada quello che c'è in più
     st.tav = { '0,0': { t: 'ingresso', g: 0 } }; S.sotto = {};
     const metti = (l, su, cosa) => l.forEach((k, i) => { st.tav[k] = { su }; S.sotto[k] = cosa[i]; }), stanze = c.stanze ? T.shuffle(['tesoro', ...T.shuffle(Object.keys(STANZE).filter(x => x !== 'tesoro')).slice(0, 4)]) : T.shuffle(['tesoro', 'vuota1', 'vuota2']);
@@ -143,7 +143,7 @@ const FA = {
     if (!b.length && s.length > 1 && st.cfg.stanze) st.coda.unshift({ f: 'quale', chi: [q], l: s }); else if (l.length) { const k = b[0] || s[0]; apri(st, q, k, R.toccate.get(k)); }
   },
   guardaroba: (st, { q }) => { if (!cambia(st, q)) return dillo(st, 'Il guardaroba è *vuoto*'); st.suono = 'si'; dillo(st, `${lui(st, q)} arriva al guardaroba e *cambia personaggio*`); st.coda.unshift({ f: 'ruoli', chi: [q] }); },
-  festa: st => { const S = st.segreto; T.shuffle(S.ruoli); st.suono = 'si'; dillo(st, '*Festa nella tomba*: i personaggi si rimescolano'); st.coda.unshift({ f: 'ruoli', chi: tutti(st) }); },
+  festa: st => { const S = st.segreto; S.ruoli = T.shuffle(S.ruoli); st.suono = 'si'; dillo(st, '*Festa nella tomba*: i personaggi si rimescolano'); st.coda.unshift({ f: 'ruoli', chi: tutti(st) }); },
   quale: chiedi, visto: chiedi, scelta: (st, t) => { const S = st.segreto; if (t.chi.length && !S.scelta.length) return; return chiedi(st, t); },
   scavi: (st, t) => { const q = t.chi[0]; if (q === undefined || !st.segreto.mani[q].some(c => galleria(c) && !no(st, q, c, st.segreto.oro[q]))) return; return chiedi(st, t); },
   spinta: (st, t) => { t.l = coperte(st, 'stanza').filter(k => { const v = vicina(k, 'S'); return dentro(v) && !st.tav[v] && !sfinge(st, v); }); return t.l.length && chiedi(st, t); },
