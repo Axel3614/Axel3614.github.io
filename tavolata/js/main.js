@@ -265,6 +265,7 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '🎲 <b>Dadi bugiardi: Esatto!</b> Pensi che il numero detto sia preciso? Bussa, anche se non tocca a te. Se ci prendi <b>riprendi un dado</b>, se sbagli lo perdi.',
   '🌊 <b>La città sommersa</b>: gioco nuovo! Scegliete di nascosto chi essere, prendete monete e costruite la città più bella in fondo al mare. Da 2 a 8.',
   '🏢 <b>I quattro palazzi si mescolano</b>: tutti insieme, o solo i pezzi che volete. Da <b>Come si gioca?</b>, poi <b>Scelgo io</b>.',
   '🔌 <b>Squadra antimostri</b>: gioco nuovo! Nel palazzo si è svegliata ogni cosa con la spina, e la ditta siete voi. Da 3 a 6.',
