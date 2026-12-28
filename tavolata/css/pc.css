@@ -318,3 +318,12 @@ body{font-size:18px}
 .duecol.tabella .fg-d.su{width:24px;height:24px}
 .duecol.tabella .fg-tav .tb-b,.duecol.tabella .fg-tav .tb-b.si{width:34px;height:34px}
 .duecol.tabella .fg-g button,.duecol.tabella .fg-g:has(li:nth-child(7)) button{height:58px}
+
+/* La città sommersa: con due colonne le carte più grandi, la gente in fila */
+.so-mano{grid-template-columns:repeat(6,minmax(0,1fr))}
+.duecol .so-mano,#sheet .so-mano{grid-template-columns:repeat(5,minmax(0,1fr))}
+.so-gente{grid-template-columns:repeat(4,minmax(0,1fr))}
+.so-gente span{font-size:19px}
+.so-fila b{font-size:19px}
+.cg.so>b{font-size:16px}
+.so-io{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:center}

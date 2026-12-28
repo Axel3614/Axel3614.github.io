@@ -3438,3 +3438,62 @@ i.tb-b{pointer-events:none}
 .fg-av i{width:100%;border-radius:18px;overflow:hidden}
 .fg-av .fig{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:0}
 .fg-av b{font:700 18px/1.1 var(--f1);text-align:center}
+
+/* La città sommersa: la fila dei numeri, la gente con la sua città, il personaggio coi suoi tasti */
+.so-fila{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
+.so-fila button{position:relative;min-width:0;padding:0;border-radius:10px;background:var(--bg2);overflow:hidden}
+.so-fila .fig{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.so-fila b{display:block;padding:2px 0;background:var(--wine);color:#fff;font:800 16px/1 var(--f2);text-align:center}
+.so-fila .ora{box-shadow:0 0 0 3px var(--lemon)}
+.so-fila .ora b{background:var(--lemon);color:var(--wine)}
+.so-fila .gia{opacity:.55}
+.so-fila .no{opacity:.35;filter:grayscale(1)}
+.so-fila s{position:absolute;right:2px;top:2px;min-width:20px;padding:2px 0;border-radius:7px;background:var(--red);color:#fff;font:900 16px/1 var(--f2);text-align:center;text-decoration:none}
+.so-m{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 5px;border-radius:99px;background:var(--lemon);box-shadow:inset 0 0 0 2px #b98500;color:var(--wine);font:800 16px/1 var(--f2);text-decoration:none}
+.so-re{flex:none;width:22px;height:17px;margin-left:5px;vertical-align:-2px}
+.so-gente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}
+.so-gente button{display:grid;grid-template-columns:38px minmax(0,1fr);grid-template-rows:22px 30px minmax(22px,auto);column-gap:7px;align-items:center;width:100%;height:100%;padding:6px 7px;border-radius:14px;background:var(--bg2);text-align:left}
+.so-gente .y{box-shadow:inset 0 0 0 3px var(--lemon)}
+.so-chi{grid-row:1/3;display:grid;place-items:center;width:38px;height:48px;border-radius:10px;background:var(--bg3);overflow:hidden;font:700 24px/1 var(--f1);color:var(--mut)}
+.so-chi .fig{width:100%;height:100%;object-fit:cover}
+.so-gente span{overflow:hidden;font:800 17px/1.2 var(--f2);white-space:nowrap}
+.so-gente em{display:flex;align-items:center;gap:2px;font:800 16px/1 var(--f2)}
+.so-gente u{margin-left:auto;color:var(--mut);text-decoration:none}
+.so-gente div,.so-tasca div{display:flex;flex-wrap:wrap;gap:3px}
+.so-gente div{grid-column:1/-1}
+.so-gente div i,.so-tasca div i{display:grid;place-items:center;width:16px;height:21px;border-radius:5px;background:var(--c);color:var(--wine);font:800 15px/1 var(--f2)}
+.so-fine b{font-size:22px}
+.so-tasca{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:48px;padding:7px 12px;border-radius:15px;background:var(--bg2);font:700 17px/1.1 var(--f2);text-align:left}
+.so-tasca .so-m{min-width:36px;height:36px;font-size:20px}
+.so-tasca div i{width:22px;height:27px;font-size:17px}
+.so-io{display:grid;gap:8px}
+.so-io .pp-scheda{padding:8px 12px 8px 8px;gap:11px}
+.so-io .pp-scheda>i:has(.fig){width:78px;height:92px}
+.so-io .pp-scheda .fig{width:100%;height:100%;object-fit:cover}
+.so-io .pp-scheda b{font-size:21px}
+.so-io .pp-scheda small{font-size:16px}
+.so-io .pp-scheda p,.so-io .pp-scheda p b{font-size:16px;line-height:1.2}
+.so-sono{display:grid;grid-template-columns:58px minmax(0,1fr);gap:11px;align-items:center;width:100%;padding:0 10px 0 0;border-radius:15px;background:#fff8ef;color:var(--wine);overflow:hidden;text-align:left}
+.so-sono .fig{display:block;width:58px;height:58px;object-fit:cover}
+.so-sono span{font:800 16px/1.15 var(--f2)}
+.so-sono b{display:block;font:700 21px/1.1 var(--f1)}
+.so-duo .btn{min-height:62px;padding:6px 8px;font-size:20px;line-height:1.1}
+.so-poteri{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.so-poteri .btn{min-height:50px;padding:6px 8px;font-size:17px;line-height:1.1}
+.so-poteri .usato{opacity:.45}
+.so-mano{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 7px}
+.cg.so{aspect-ratio:5/6.6}
+.cg.so>b{min-height:32px;font-size:clamp(12.5px,3.5vw,15px);letter-spacing:-.3px}
+.cg.so .is-v{min-width:28px;padding:3px 5px 4px;font-size:20px}
+.cg.so.butto{opacity:.4;filter:grayscale(1)}
+.cg.so.trovata{box-shadow:0 0 0 4px var(--lemon)}
+.so-dentro{position:absolute;z-index:1;right:4px;top:4px;padding:4px 7px;border-radius:10px;background:var(--mint);color:var(--wine);font:800 16px/1 var(--f2);text-decoration:none}
+.so-una .cg{width:140px}
+.so-ok{position:sticky;bottom:0;z-index:2;margin-top:12px;background:var(--bg2);box-shadow:0 -10px 14px var(--bg2),0 50px 0 6px var(--bg2)}
+.so-cosa,.so-conti{display:grid;gap:8px;margin:12px 0;padding:0;list-style:none}
+#sheet :is(.so-cosa,.so-conti) li{min-height:0;padding:0;font-size:17px}
+#sheet :is(.so-cosa,.so-conti) li::before{content:none}
+#sheet .so-conti li{display:flex;justify-content:space-between;padding:9px 14px;border-radius:12px;background:var(--bg3)}
+.so-conti li b{font-size:20px}
+.so-t{display:inline-block;width:16px;height:16px;margin-right:6px;border-radius:5px;background:var(--c);vertical-align:-1px}
+.pp-lista em .so-m,.pp-lista em .tv-q{vertical-align:middle}
