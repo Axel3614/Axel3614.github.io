@@ -27,5 +27,7 @@ T.data.veri = {
   frasacce: ['Coco Rido'], torre: ['Jenga'], spia: ['Spyfall'], lupi: ['Lupus in Tabula'], falsario: ['A Fake Artist'], catena: ['TeleSketch'], indizio: ['Just One'], testa: ['Effetto Mandria'],
   primadopo: ['Timeline'], cappello: ['Time\'s Up!'], proibita: ['Taboo'], disegno: ['Pictionary'], bugiardi: ['Perudo'], cinquedadi: ['Yahtzee'], quattro: ['Forza 4'], ribalta: ['Othello'], dizionario: ['Balderdash'], botta: ['Quiplash']
 };
+// i quattro palazzi si mescolano: ognuno ha nel menu anche gli altri tre (con_noi) e le loro espansioni
+{ const V = T.data.veri, L = ['palazzo', 'noi', 'setta', 'antimostri'], su = L.map(k => { const { grattacielo, pianerottoli, ...x } = V[k][1]; return { ['con_' + k]: V[k][0], ...x }; }); L.forEach((k, i) => { V[k][1] = Object.assign({}, ...su.filter((_, j) => j !== i), V[k][1]); }); }
 T.vero = (id, k) => { const v = T.data.veri[id]; return v && (k ? (v[1] || {})[k] : v[0]) || ''; };
 }

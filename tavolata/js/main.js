@@ -265,6 +265,7 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '🏢 <b>I quattro palazzi si mescolano</b>: tutti insieme, o solo i pezzi che volete. Da <b>Come si gioca?</b>, poi <b>Scelgo io</b>.',
   '🔌 <b>Squadra antimostri</b>: gioco nuovo! Nel palazzo si è svegliata ogni cosa con la spina, e la ditta siete voi. Da 3 a 6.',
   '🙋 <b>Nel palazzo gli aiutanti</b> si chiamano anche in mezzo alla lotta.',
   '🕯️ <b>La setta della cantina</b>: gioco nuovo! Su per il palazzo, coi tentacoli alle spalle. Ma chi diventa <b>adepto</b> non torna indietro. Da 3 a 6.',

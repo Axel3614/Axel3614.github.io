@@ -8,7 +8,7 @@ GIOCO: {
 // chi sa fare cosa: queste le usano anche gli altri giochi della famiglia, con altri nomi
 SA: { pari: ['cacciatore'], spinta: ['cacciatore'], sgambetto: ['ladro'], ruba: ['ladro'], fuga: ['vampiro'], alleato: ['vampiro'], forzuto: ['gigante'], mano: ['gigante'], scendo: ['licantropo'], dieci: ['licantropo'], notte: ['medium'], incanta: ['strega'] },
 ESEMPI: ['topo', 'arrabbiato', '', 'elmetto', 'petardo'],
-PRONTI: [['palazzo:porta', 'Classico', 'come nella scatola', []], ['palazzo:musicista', 'Palazzo pieno', 'più mostri, razze, mestieri e cavalcature', ['vicini', 'inquilini', 'scuderia']], ['palazzo:chiamata', 'Tutto strano', 'c\'è dentro tutto, tranne il grattacielo', ['vicini', 'inquilini', 'scuderia', 'pianerottoli', 'imbrogli']], ['palazzo:palazzo', 'Il grattacielo', 'venti piani, per chi ha tempo', ['vicini', 'inquilini', 'grattacielo']]],
+PRONTI: [['palazzo:porta', 'Classico', 'come nella scatola', []], ['palazzo:musicista', 'Palazzo pieno', 'più mostri, razze, mestieri e cavalcature', ['vicini', 'inquilini', 'scuderia']], ['palazzo:chiamata', 'Tutto strano', 'c\'è dentro tutto, tranne il grattacielo', ['vicini', 'inquilini', 'scuderia', 'pianerottoli', 'imbrogli']]],
 // da dove vieni, e che mestiere fai: [nome, cosa fa, quante carte, plurale, di che espansione è]
 RAZZE: {
   vampiro: ['Vampiro', 'Scappi con <b>+1</b>. Se aiuti a battere un mostro, <b>sali di un piano</b> anche tu.', 3, 'Vampiri'],

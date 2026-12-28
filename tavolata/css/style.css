@@ -2343,6 +2343,10 @@ button.ca-muc[disabled]{opacity:1}
 .mn-voi>summary{display:grid;place-items:center;min-height:58px;border-radius:18px;box-shadow:inset 0 0 0 2px var(--lemon);color:var(--lemon);font:700 20px var(--f1);list-style:none;cursor:pointer}
 .mn-voi>summary::-webkit-details-marker{display:none}
 /* una cosa alla volta: aperto «Scelgo io», le partite pronte spariscono e il tasto riporta indietro */
+.mn-altri{margin-top:16px}
+.mn-altri>summary{display:grid;place-items:center;min-height:56px;border-radius:18px;background:var(--bg3);color:var(--lemon);font:700 19px var(--f1);list-style:none;cursor:pointer}
+.mn-altri>summary::-webkit-details-marker{display:none}
+.mn-altri[open]>summary{min-height:44px;place-items:center start;background:none;font-size:22px}
 .mn-pronti:has(+.mn-voi[open]){display:none}
 .mn-pronti+.mn-voi[open]>summary{place-content:center;min-height:48px;margin-bottom:12px;box-shadow:none;background:var(--bg3);font-size:0}
 .mn-pronti+.mn-voi[open]>summary::before{content:"← Partite pronte";font-size:18px}

@@ -8,11 +8,11 @@ GIOCO: {
   icon: '<path d="M22 90V44q0-32 28-32t28 32v46z"/><path d="M8 30l14 10M92 30L78 40" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><circle cx="39" cy="42" r="8" fill="var(--c)"/><circle cx="61" cy="42" r="8" fill="var(--c)"/><path d="M34 62h32l-6 10-5-6-5 6-5-6-5 6z" fill="var(--c)"/>'
 },
 STORIA: 'Stavolta i mos\u00adtri siete <b>voi</b>. Il palazzo è casa vostra, e a bussare è la gente: cacciatela!',
-// le parole di questo gioco, nelle frasi scritte per il palazzo
+// le parole di questo gioco, nelle frasi scritte per il palazzo. La terza dice quando valgono ancora se è mescolato agli altri palazzi (mescola, in games/palazzo.js): casa se è lui il gioco scelto, carte sulle sue carte, sempre
 PAROLE: [
-  [/chi sei, che mestiere fai, i tuoi oggetti/g, 'chi sei, che poteri hai, i tuoi oggetti'], [/razza, mestiere e /g, 'specie, poteri e '], [/la razza e il mestiere/g, 'la specie e i poteri'],
-  [/\bil (<b>)?mostro\b/g, 'l\'$1intruso'], [/\bIl (<b>)?mostro\b/g, 'L\'$1intruso'], [/\b([Aa]|[Dd]e|[Dd]a|[Ss]u|[Nn]e)l (<b>)?mostro\b/g, '$1ll\'$2intruso'], [/\bi (<b>)?mostri\b/g, 'gli $1intrusi'], [/\bI (<b>)?mostri\b/g, 'Gli $1intrusi'], [/\b([Aa]|[Dd]e|[Dd]a|[Ss]u|[Nn]e)i (<b>)?mostri\b/g, '$1gli $2intrusi'],
-  [/\bmostro\b/g, 'intruso'], [/\bmostri\b/g, 'intrusi'], [/\brazz[ae]\b/g, 'specie'], [/\bgli spettri\b/g, 'gli operai'], [/\bè (<b>)?umano\b/g, 'è un $1mostriciattolo'], [/\bUmano\b/g, 'Mostriciattolo'], [/\bumano\b/g, 'mostriciattolo'], [/\bUmani\b/g, 'Mostriciattoli']
+  [/chi sei, che mestiere fai, i tuoi oggetti/g, 'chi sei, che poteri hai, i tuoi oggetti', 'nomestieri'], [/razza, mestiere e /g, 'specie, poteri e ', 'nomestieri'], [/la razza e il mestiere/g, 'la specie e i poteri', 'nomestieri'],
+  [/\bil (<b>)?mostro\b/g, 'l\'$1intruso', 'casa'], [/\bIl (<b>)?mostro\b/g, 'L\'$1intruso', 'casa'], [/\b([Aa]|[Dd]e|[Dd]a|[Ss]u|[Nn]e)l (<b>)?mostro\b/g, '$1ll\'$2intruso', 'casa'], [/\bi (<b>)?mostri\b/g, 'gli $1intrusi', 'casa'], [/\bI (<b>)?mostri\b/g, 'Gli $1intrusi', 'casa'], [/\b([Aa]|[Dd]e|[Dd]a|[Ss]u|[Nn]e)i (<b>)?mostri\b/g, '$1gli $2intrusi', 'casa'],
+  [/\bmostro\b/g, 'intruso', 'casa'], [/\bmostri\b/g, 'intrusi', 'casa'], [/\brazz[ae]\b/g, 'specie', 'casa'], [/\bgli spettri\b/g, 'gli operai', 'carte'], [/\bè (<b>)?umano\b/g, 'è un $1mostriciattolo', 'casa'], [/\bUmano\b/g, 'Mostriciattolo', 'casa'], [/\bumano\b/g, 'mostriciattolo', 'casa'], [/\bUmani\b/g, 'Mostriciattoli', 'casa']
 ],
 // chi ne chiama altri dalla mano di tutti: MOSTRI, spettro 1 e 2
 GRUPPI: ['Un <b>operaio</b>', 'Un <b>bambino in maschera</b>'],
@@ -20,10 +20,10 @@ ESEMPI: ['volantini', 'caffe', 'manone', 'secchiello', 'gelatina'],
 // chi sa fare cosa: specie o poteri
 SA: { pari: ['zombi'], porta: ['zombi'], notte: ['zombi'], fuga: ['fantasma'], sgambetto: ['fantasma'], forzuto: ['cucito'], spinta: ['cucito'], alleato: ['vampiro'], scendo: ['licantropo'], dieci: ['licantropo'], mano: ['mutaforma'], tiene: ['mutaforma'], ruba: ['furto'], sbircia: ['testa'] },
 RAZZE: {
-  zombi: ['Zombi', 'In parità <b>vinci tu</b>. Quando batti un intruso peschi anche <b>una porta</b>.', 3, 'Zombi'],
+  zombi: ['Zombi', 'In parità <b>vinci tu</b>. Quando batti un mostro peschi anche <b>una porta</b>.', 3, 'Zombi'],
   fantasma: ['Fantasma', 'Scappi con <b>+1</b>. In una lotta butti una carta: <b>−2</b> a uno che combatte.', 3, 'Fantasmi'],
   cucito: ['Rattoppato', 'Porti <b>quanti oggetti grandi</b> vuoi. In lotta puoi buttare fino a 3 carte: <b>+1</b> l\'una.', 3, 'Rattoppati'],
-  vampiro: ['Vampiro', 'Se aiuti a battere un intruso, <b>sali di un piano</b> anche tu.', 3, 'Vampiri', 'luna'],
+  vampiro: ['Vampiro', 'Se aiuti a battere un mostro, <b>sali di un piano</b> anche tu.', 3, 'Vampiri', 'luna'],
   licantropo: ['Licantropo', 'Al posto di una sfortuna puoi <b>scendere di un piano</b>. Se vinci con più di <b>10</b> di scarto, sali di <b>un piano in più</b>.', 3, 'Licantropi', 'luna'],
   mutaforma: ['Mutaforma', 'A fine turno tieni in mano <b>6 carte</b>, e i poteri <b>non li perdi</b> se scendi di piano.', 3, 'Mutaforma', 'luna']
 },
@@ -48,8 +48,8 @@ POT: {
   succhia: ['Un sorso e via', 3, { solo: 'vampiro' }, 'Una volta per turno butti due carte: uno <b>scende</b> di un piano e tu <b>sali</b>.', 1, 'luna'],
   ululato: ['Ululato alla luna', 3, { solo: 'licantropo' }, 'In lotta butti una carta: uno che sta <b>più in basso</b> di te ti aiuta gratis.', 1, 'luna'],
   pelliccia: ['Pelliccia folta', 1, { vestiti: 1 }, 'Copricapo, armatura e scarpe <b>non te li toglie nessuno</b>.', 1, 'luna'],
-  ipnosi: ['Occhi ipnotici', 3, {}, 'In lotta butti due carte e un intruso <b>se ne va</b>. Niente tesori, e non sali.', 1, 'luna'],
-  faccia: ['Faccia in prestito', 2, { solo: 'mutaforma' }, 'In lotta butti un intruso dalla mano: il tuo piano vale la <b>sua forza</b>.', 1, 'luna'],
+  ipnosi: ['Occhi ipnotici', 3, {}, 'In lotta butti due carte e un mostro <b>se ne va</b>. Niente tesori, e non sali.', 1, 'luna'],
+  faccia: ['Faccia in prestito', 2, { solo: 'mutaforma' }, 'In lotta butti un mostro dalla mano: il tuo piano vale la <b>sua forza</b>.', 1, 'luna'],
   taglia: ['Taglia unica', 1, { tutto: 1 }, 'Usi anche gli oggetti <b>vietati</b> a te.', 1, 'luna'],
   bara: ['Bara di scorta', 3, { bara: 1 }, 'Se ci resti secco perdi solo le carte in mano: <b>gli oggetti li tieni</b>.', 1, 'luna'],
   gufo: ['Vedi al buio', 2, { fruga: 1 }, 'Quando frughi peschi <b>una carta in più</b>.', 2, 'luna'],
@@ -150,7 +150,7 @@ USA: {
   lunetta: ['Luna piena tascabile', 5, 300], tuono: ['Tuono in bottiglia', 5, 300], torta: ['Torta in faccia', 5, 0],
   sosia: P.USA.sosia, fiori: P.USA.fiori, lenzuolo: ['Mantello invisibile', 'scappa', 200], dado: P.USA.dado, lampada: P.USA.lampada, pappagallo: ['Pozione ranocchio', 'via', 1300], citofono: P.USA.citofono, quadrifoglio: P.USA.quadrifoglio, calamita: P.USA.calamita
 },
-COSAFA: { ...P.COSAFA, via: 'In lotta: un intruso diventa un <b>ranocchio</b> e salta via, lasciando i suoi tesori.' },
+COSAFA: { ...P.COSAFA, via: 'In lotta: un mostro diventa un <b>ranocchio</b> e salta via, lasciando i suoi tesori.' },
 LIVELLI: P.LIVELLI, ALTRI: P.ALTRI,
 PIANI: Object.fromEntries(['buio', 'terrazza', 'cerato', 'mercatino', 'infermeria', 'biblioteca', 'caveau', 'specchi', 'salagiochi', 'infinito'].map(k => [k, P.PIANI[k]])),
 ESPANSIONI: {

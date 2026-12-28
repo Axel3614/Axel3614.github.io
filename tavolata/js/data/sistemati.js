@@ -30,7 +30,7 @@ T.data.sistemati = {
   domino: ['0.76.0', 'Le tessere che vanno le trovi tu: l\'aiuto si accende dalle regole'], rubamazzo: ['0.76.0', 'Le carte che prendono le trovi tu: l\'aiuto si accende dalle regole'],
   frasacce: ['0.74.0', 'Frasi e risposte più varie'], zero: ['0.82.0', 'La carta migliore da cambiare la trovi tu', '0.76.0'], camicia: ['0.60.0', 'Vince chi batte prima davvero, e c\'è il saltacavallo', 1],
   museo: ['0.82.0', 'Le versioni si scelgono una per una'],
-  palazzo: ['0.85.0', 'Gli aiutanti si chiamano anche in mezzo alla lotta', 1], noi: ['0.85.0', 'Gli aiutanti si chiamano anche in mezzo alla lotta', 1], setta: ['0.85.0', 'La talpa si chiama anche in mezzo alla lotta', 1],
+  palazzo: ['0.86.0', 'Un tasto toccato tardi non si blocca più, e si mescola con gli altri palazzi', 1], noi: ['0.86.0', 'Cambiando potere non ti restano troppe cose, e si mescola con gli altri palazzi', 1], setta: ['0.86.0', 'Un tasto toccato tardi non si blocca più, e si mescola con gli altri palazzi', 1], antimostri: ['0.86.0', 'Un tasto toccato tardi non si blocca più, e si mescola con gli altri palazzi', 1],
   isola: ['0.82.0', 'Le carte giuste non brillano più: le trovi tu. L\'aiuto si accende dal «?»'],
   piramide: ['0.82.0', 'Dove puoi scavare lo trovi tu: se sbagli ti dice perché'],
   tombe: ['0.82.0', 'Dove puoi scavare lo trovi tu: se sbagli ti dice perché'],

@@ -22,9 +22,9 @@ GIOCO: {
 },
 STORIA: 'In cantina c\'è una <b>setta</b>, e ha svegliato qualcosa. Scappate su, fino all\'attico! Ma chi diventa <b>adepto</b> non torna indietro.',
 PAROLE: [
-  [/chi sei, che mestiere fai, i tuoi oggetti/g, 'che mestiere fai, i tuoi oggetti'], [/razza, mestiere e /g, 'mestiere e '], [/il piano, la razza e il mestiere/g, 'il piano e il mestiere'],
-  [/\bgli spettri\b/g, 'i tentacoli'], [/\bai <b>(Adepti|Investigatori)/g, 'agli <b>$1'], [/\bUmani\b/g, 'chi non ha un mestiere'],
-  [/\bIncanta\b/g, 'Fai lezione'], [/ incanta \*/g, ' fa addormentare *']
+  [/chi sei, che mestiere fai, i tuoi oggetti/g, 'che mestiere fai, i tuoi oggetti', 'norazze'], [/razza, mestiere e /g, 'mestiere e ', 'norazze'], [/il piano, la razza e il mestiere/g, 'il piano e il mestiere', 'norazze'],
+  [/\bgli spettri\b/g, 'i tentacoli', 'carte'], [/\bai <b>(Adepti|Investigatori)/g, 'agli <b>$1', 'sempre'], [/\bUmani\b/g, 'chi non ha un mestiere', 'norazze'],
+  [/\bIncanta\b/g, 'Fai lezione', 'nostrega'], [/ incanta \*/g, ' fa addormentare *', 'nostrega']
 ],
 // chi ne chiama altri dalla mano di tutti: MOSTRI, spettro 1 e 2. Quelli del gruppo UNO ne chiamano uno solo, e quello che arriva non ne chiama altri
 GRUPPI: ['Un <b>tentacolo</b>', 'Uno di quelli in <b>-oth</b>'], UNO: 2,
@@ -133,8 +133,8 @@ ESPANSIONI: {
   veloce: ['Partita veloce', 'Una <b>carta in più</b> a ogni turno, e chi vi aiuta a vincere vince con voi', 'razzo', 1]
 },
 PRONTI: [['setta:adepto', 'Classico', 'come nella scatola', []], ['setta:spavaldo', 'Tutti matti', 'con le follie', ['follie']], ['setta:profondoth', 'Tutto insieme', 'più mostri, follie e pianerottoli', ['follie', 'sotto', 'pianerottoli']]],
-REGOLE: e => `<h4>La setta</h4><ol><li>Più adepti ci sono, più sono <b>forti</b>. Ma una volta dentro <b>non si esce</b>.</li><li>C'è scritto «diventi <b>adepto</b>»? Prendi un Adepto tra quelli già buttati. Se non ce ne sono, ti salvi.</li><li>Se c'è <b>un adepto solo</b>, niente gli toglie il mestiere.</li>
+REGOLE: (e, tutto = true) => `${tutto ? `<h4>La setta</h4><ol><li>Più adepti ci sono, più sono <b>forti</b>. Ma una volta dentro <b>non si esce</b>.</li><li>C'è scritto «diventi <b>adepto</b>»? Prendi un Adepto tra quelli già buttati. Se non ce ne sono, ti salvi.</li><li>Se c'è <b>un adepto solo</b>, niente gli toglie il mestiere.</li>
   <li>Se fuori dalla setta resta <b>uno solo</b>, sale di un piano. Anche sull'ultimo!</li><li>Se ci entrate <b>tutti</b> la partita finisce subito: vince chi sta più in alto.</li></ol>
-  <h4>Quelli in -oth</h4><p>Ognuno ne chiama <b>un altro</b>, dalla mano di chiunque. Uno solo, però.</p>${e.follie ? '<h4>Le follie</h4><p>Restano addosso finché non te le fai passare: con una <b>Doccia gelata</b> o un <b>Quadrifoglio</b>.</p>' : ''}`
+  <h4>Quelli in -oth</h4><p>Ognuno ne chiama <b>un altro</b>, dalla mano di chiunque. Uno solo, però.</p>` : ''}${e.follie ? '<h4>Le follie</h4><p>Restano addosso finché non te le fai passare: con una <b>Doccia gelata</b> o un <b>Quadrifoglio</b>.</p>' : ''}`
 };
 }

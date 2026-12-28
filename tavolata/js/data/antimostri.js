@@ -11,9 +11,9 @@ GIOCO: {
 STILI: 1, FLOTTA: 1,
 STORIA: 'Nel palazzo si è svegliata ogni cosa con la <b>spina</b>, e non solo quelle. Per fortuna c\'è la vostra ditta. Per sfortuna siete <b>voi</b>.',
 PAROLE: [
-  [/\bun (<b>)?potere\b/g, 'uno $1stile'], [/\bil (<b>)?potere\b/g, 'lo $1stile'], [/\bpotere\b/g, 'stile'], [/\bpoteri\b/g, 'stili'],
-  [/\bla (<b>)?cavalcatura\b/g, 'il $1furgone'], [/\buna (<b>)?cavalcatura\b/g, 'un $1furgone'], [/\bcavalcatura\b/g, 'furgone'],
-  [/\bgli spettri\b/g, 'quelli con la spina'], [/\bai <b>(Acchiappamostri|Inventori|Esploratori)/g, 'agli <b>$1'], [/\bai <b>Piante/g, 'alle <b>Piante']
+  [/\bun (<b>)?potere\b/g, 'uno $1stile', 'stili'], [/\bil (<b>)?potere\b/g, 'lo $1stile', 'stili'], [/\bpotere\b/g, 'stile', 'stili'], [/\bpoteri\b/g, 'stili', 'stili'],
+  [/\bla (<b>)?cavalcatura\b/g, 'il $1furgone', 'furgoni'], [/\buna (<b>)?cavalcatura\b/g, 'un $1furgone', 'furgoni'], [/\bcavalcatura\b/g, 'furgone', 'furgoni'],
+  [/\bgli spettri\b/g, 'quelli con la spina', 'carte'], [/\bai <b>(Acchiappamostri|Inventori|Esploratori)/g, 'agli <b>$1', 'sempre'], [/\bai <b>Piante/g, 'alle <b>Piante', 'sempre']
 ],
 // chi ne chiama altri dalla mano di tutti
 GRUPPI: ['Un mostro <b>con la spina</b>,'],
@@ -169,9 +169,9 @@ ESPANSIONI: {
   veloce: ['Partita veloce', 'Una <b>carta in più</b> a ogni turno, e chi vi aiuta a vincere vince con voi', 'razzo', 1]
 },
 PRONTI: [['antimostri:stagista', 'Classico', 'come nella scatola', []], ['antimostri:stile', 'Arti marziali', 'stili di lotta e mercenari', ['arti']], ['antimostri:furgone', 'Tutto insieme', 'per chi ha già giocato', ['arti', 'stanze', 'furgoni', 'pianerottoli']]],
-REGOLE: e => {
+REGOLE: (e, tutto = true) => {   // tutto: c'è il gioco intero, e non solo un suo pacchetto in un altro palazzo
   const D = T.data.antimostri, G = l => `<div class="tv-guida pz-guida">${l.map(([f, n, t]) => `<div><div class="pz-c">${T.fig('antimostri', f)}</div><p><strong>${n}</strong>${t}</p></div>`).join('')}</div>`;
-  return `<h4>La vostra ditta</h4>${G([['stagista', 'Gli aiutanti', 'Ne usi <b>uno</b>. Lo chiami quando vuoi, anche in lotta. Se perdi lo lasci lì, e scappi da <b>tutti</b> i mostri senza dado.'], ['aggancio', 'Gli attrezzi che si agganciano', 'Vogliono due mani, ma <b>tutti insieme</b> contano come uno: le forze si sommano.'], ['tostapane', 'Quelli con la spina', 'Si chiamano tra loro: durante la lotta ne può arrivare <b>un altro</b>, dalla mano di chiunque.']])}
+  return `${tutto ? `<h4>La vostra ditta</h4>${G([['stagista', 'Gli aiutanti', 'Ne usi <b>uno</b>. Lo chiami quando vuoi, anche in lotta. Se perdi lo lasci lì, e scappi da <b>tutti</b> i mostri senza dado.'], ['aggancio', 'Gli attrezzi che si agganciano', 'Vogliono due mani, ma <b>tutti insieme</b> contano come uno: le forze si sommano.'], ['tostapane', 'Quelli con la spina', 'Si chiamano tra loro: durante la lotta ne può arrivare <b>un altro</b>, dalla mano di chiunque.']])}` : ''}
   ${e.arti ? `<h4>Gli stili di lotta</h4><p>Se ne tiene <b>uno</b>. Quello nuovo prende il posto di quello vecchio, anche in mezzo a una lotta.</p>${G(Object.entries(D.POT).map(([k, x]) => [k, x[0], x[3]]))}<h4>I mercenari</h4><p>Sono aiutanti. Nel tuo turno gli puoi dare <b>una</b> carta che rinforza i mostri, e se la tengono.</p>` : ''}
   ${e.stanze ? `<h4>Le stanze strane</h4><p>Dietro la porta c'è una stanza? Vale <b>per tutto il turno</b>. Se ce l'hai in mano la giochi quando qualcuno apre una porta. Una per turno.</p>${G(Object.entries(D.STANZE).map(([k, x]) => [k, x[0], x[1]]))}` : ''}
   ${e.furgoni ? `<h4>I furgoni</h4><p>Uno a testa. Si scappa <b>come scappa il furgone</b>: scarpe e oggetti non contano più. Se va piano lo puoi <b>mollare lì</b> prima di tirare il dado.</p>` : ''}
