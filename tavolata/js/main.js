@@ -157,7 +157,7 @@ T.home = () => {
     <div class="chips">${!pausa && !torna && last ? `<button class="chip last" id="last" style="--c:var(--${last.color})"><span class="play" aria-hidden="true"></span>Rigioca ${T.esc(last.name)}</button>` : ''}
     <button class="chip" id="pl">${p.length ? p.length + ' giocatori' : 'Giocatori'}</button>
     <button class="chip" id="entra">Entra con un codice</button></div></div></header>
-    <main class="wrap home">${T.festa.scheda()}<div class="filtri" role="search">
+    <main class="wrap home"><div class="filtri" role="search">
       <label class="cerca">${LENTE}<input type="search" id="q" value="${T.esc(F.q)}" placeholder="Cerca un gioco" autocomplete="off" enterkeyhint="search" aria-label="Cerca un gioco"><button class="x" id="q-x" aria-label="Cancella la ricerca"${F.q ? '' : ' hidden'}>×</button></label>
       <div class="fl-row"><button class="fl" id="f-n" aria-pressed="false">Quanti siete?</button><button class="fl" id="f-sq" aria-pressed="false">A squadre</button><button class="fl" id="f-tel" aria-pressed="false">Più telefoni</button><button class="fl caso" id="f-caso">Scegli tu!</button></div>
       <div class="row f-quanti" id="f-quanti" hidden><span>Quanti siete?</span>${T.stepper('fn', F.n || (p.length >= 2 ? Math.min(30, p.length) : 4), 2, 30)}</div>
@@ -167,8 +167,6 @@ T.home = () => {
     ${pausa || torna ? `<div class="actions wrap ripresa"><button class="btn big" id="${pausa ? 'last' : 'torna'}">${pausa ? `Riprendi ${T.esc(pausa.nome())}` : torna.testo}</button><button class="btn alt" id="lascia" aria-label="${pausa ? 'Chiudi la partita' : 'Non mi serve più'}">×</button></div>` : ''}`, el => {
     el.querySelector('#pl').onclick = () => T.playersView();
     el.querySelector('#entra').onclick = () => T.libero('Chiudila ed entra', () => { T.dentro(); T.rete.entra(); });
-    const festa = el.querySelector('#festa');
-    if (festa) festa.onclick = T.festa.apri;
     el.querySelector('#opz').onclick = T.opzioni;
     el.querySelector('#guida').onclick = T.guida.apri;
     // la partita in pausa: il tasto grande in basso, sempre in vista anche tornando giù nella lista
@@ -191,7 +189,7 @@ T.home = () => {
     };
     q.oninput = () => { F.q = q.value; aggiorna(); };
     // Invio chiude la tastiera, così si vedono i giochi trovati
-    q.onkeydown = e => { if (e.key === 'Enter') { q.blur(); T.festa.prova(q.value, () => { F.q = q.value = ''; aggiorna(); }); } };
+    q.onkeydown = e => { if (e.key === 'Enter') q.blur(); };
     x.onclick = () => { F.q = q.value = ''; aggiorna(); q.focus(); };
     fn.onclick = () => { F.n = F.n ? 0 : T.num('fn'); aggiorna(); };
     el.querySelector('#fn').addEventListener('change', () => { F.n = T.num('fn'); aggiorna(); });
