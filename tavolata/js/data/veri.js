@@ -20,6 +20,7 @@ T.data.veri = {
   tombe: ['Saboteur: The Lost Mines'],
   fuga: ['Saboteur: The Dark Cave'],
   noi: ['Munchkin Zombies', { luna: 'Munchkin Bites', super: 'Super Munchkin', pianerottoli: 'Munchkin Zombies 3' }],
+  antimostri: ['Star Munchkin', { arti: 'Munchkin Fu', stanze: 'Star Munchkin 2', furgoni: 'Space Ships' }],
   setta: ['Munchkin Cthulhu', { follie: 'Call of Cowthulhu', sotto: 'The Unspeakable Vault', pianerottoli: 'Crazed Caverns' }],
   palazzo: ['Munchkin', { vicini: 'Munchkin 2', inquilini: 'Munchkin 3, 5 e 8', scuderia: 'Munchkin 4', pianerottoli: 'Munchkin 6', imbrogli: 'Munchkin 7', grattacielo: 'Epic Munchkin' }],
   museo: ['Codenames', { disegni: 'Codenames: Pictures', insieme: 'Codenames: Duet', viaggio: 'Le missioni di Duet' }],

@@ -2,7 +2,7 @@
 const T = window.T = { games: [], data: {}, cur: null };
 const P = 'tavolata:';
 // la scrive npm run versione: si vede nelle impostazioni (per capire se l'app è aggiornata)
-T.versione = '0.84.0';
+T.versione = '0.85.0';
 
 // memoria locale (solo su questo telefono)
 T.get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -11,6 +11,8 @@ T.del = k => { try { localStorage.removeItem(P + k); } catch (e) {} };
 // tutte le chiavi che cominciano con pre (senza 'tavolata:' davanti)
 T.keys = pre => { try { return Object.keys(localStorage).filter(k => k.startsWith(P + pre)).map(k => k.slice(P.length)); } catch (e) { return []; } };
 
+// le parole troppo lunghe per una carta vanno a capo in sillabe
+T.spezza = s => String(s).replace(/[a-zà-ù]{13,}/gi, w => w.replace(/([aeiouàèéìòù])(?=[bcdfglmnpqrstvz][aeiouàèéìòù])/gi, '$1\u00AD'));
 T.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 T.rnd = n => Math.floor(Math.random() * n);
 T.pick = a => a[T.rnd(a.length)];
