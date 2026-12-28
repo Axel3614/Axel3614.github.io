@@ -794,6 +794,8 @@ label.row{cursor:pointer}
 .scelte button[aria-pressed=true]{background:var(--lemon);color:var(--wine)}
 .scelte button:disabled{opacity:.3}
 .scelte b{color:var(--lemon)}
+#sheet .scelte button:not([aria-pressed=true]){background:var(--bg)}
+#narr-n{color:var(--lemon);font-size:1.15em;overflow-wrap:anywhere}
 .scelte button[aria-pressed=true] b{color:inherit}
 .scelte small{display:block;font:800 16px/1.2 var(--f2);letter-spacing:3px;color:var(--lemon)}
 .scelte button[aria-pressed=true] small{color:inherit}

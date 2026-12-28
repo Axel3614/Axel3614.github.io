@@ -5,7 +5,7 @@
 T.data.sistemati = {
   mummia: ['0.82.0', 'Il classico fino in 12; e dove puoi scavare lo trovi tu', '0.79.1'], cappello: ['0.79.1', 'Le parole avanzate si rimescolano prima di passare all\'altra squadra', 1],
   impostore: ['0.60.0', 'L\'indizio è di nuovo uno solo, in quanti siete', 1], falsario: ['0.60.0', 'L\'indizio è di nuovo uno solo, in quanti siete', 1],
-  spia: ['0.30.0', 'I luoghi arrivano sempre a tutti i telefoni', 1], propimp: ['0.20.0', 'Da 3 in su, si vota dal telefono e c\'è il ballottaggio'], lupi: ['0.30.0', '46 ruoli disegnati e il voto dal telefono'],
+  spia: ['0.30.0', 'I luoghi arrivano sempre a tutti i telefoni', 1], propimp: ['0.20.0', 'Da 3 in su, si vota dal telefono e c\'è il ballottaggio'], lupi: ['0.83.0', 'Il medico c\'è sempre, e scegliete voi chi fa il narratore'],
   psicologo: ['0.25.0', 'Il doppio delle carte'], bugiardi: ['0.37.0', 'Il tavolo nuovo: si capisce a chi tocca', 1], paese: ['0.82.0', 'Parte bene anche con tutte le espansioni insieme', 1],
   affari: ['0.82.0', 'Le carte giuste non brillano più: le trovi tu. L\'aiuto si accende dal «?»'], asta: ['0.82.0', 'Le carte giuste non brillano più: le trovi tu. L\'aiuto si accende dal «?»'], maresciallo: ['0.82.0', 'Quanto rischi a tirare ancora lo decidi tu'],
   polpette: ['0.82.0', 'Le espansioni le scegli tu, anche in 8; e le carte giuste non brillano più', '0.50.0'], ultima: ['0.76.0', '«Ultima!» te lo devi ricordare tu: nessuno ti avvisa, e le carte giuste non brillano', 1], nonna: ['0.82.0', 'Ogni mazzo si sceglie da solo, con o senza il gioco base; e le carte giuste non brillano più', '0.58.0'], punta: ['0.82.0', 'Dove finisci lo conti tu, e le carte giuste non brillano più'],

@@ -267,6 +267,8 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '🐺 <b>Lupi: chi fa il narratore?</b> Ora lo scegliete voi, anche ognuno col suo telefono: nella stanza tocca <b>Cambia</b>.',
+  '🩺 <b>Lupi: il medico c\'è sempre</b>, come il lupo.',
   '🧟 <b>I mostri siamo noi</b>: gioco nuovo! Stavolta i mostri siete voi, e quelli che entrano in casa sono gli umani. Da 3 a 6.',
   '🧩 <b>Le espansioni le scegli tu</b>: una sola, qualcuna o tutte insieme. Nessuna ne accende più un\'altra.',
   '🧠 <b>Meno aiuti</b>: le mosse giuste non brillano più. Se sbagli, il gioco ti ferma e ti dice perché. Rivuoi gli aiuti? Tocca <b>?</b> mentre giochi.',

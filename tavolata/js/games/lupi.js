@@ -19,6 +19,8 @@ const consigliati = n => CONSIGLIATI.filter(([da]) => n >= da).map(([, r]) => r)
 // ruoli che senza un altro non funzionano: si accendono insieme (il presidente
 // senza guardia del corpo esce per forza alla seconda notte: lo conoscono tutti)
 const SERVE = { apprendista: 'veggente', stregone: 'veggente', inquisitore: 'setta', presidente: 'guardia' };
+// c'è in ogni partita (l'utente, 2026-12-28), come almeno un lupo
+const FISSO = 'medico', colFisso = l => l.includes(FISSO) ? l : [...l, FISSO];
 const nomeR = r => r === 'gemello' ? 'Gemelli' : RUOLI[r].nome;
 const posti = l => l.reduce((s, r) => s + (r === 'gemello' ? 2 : 1), 0);
 
@@ -26,14 +28,14 @@ const posti = l => l.reduce((s, r) => s + (r === 'gemello' ? 2 : 1), 0);
 // abitanti semplici. Se sono più dei posti ne escono alcuni a caso: al massimo
 // due terzi dei posti (qualche abitante ci vuole) e uno solo che gioca contro
 // tutti, due da 12 in su
-const pesca = (n, L, accesi) => {
-  const branco = accesi.filter(eLupo), altri = accesi.filter(r => !eLupo(r)), liberi = n - L;
+const pesca = (n, L, scelti) => {
+  const accesi = colFisso(scelti), branco = accesi.filter(eLupo), altri = accesi.filter(r => !eLupo(r)), liberi = n - L;
   const lupi = branco.length > L ? T.shuffle([...branco, ...Array(L).fill('lupo')]).slice(0, L) : branco;
   const troppi = posti(altri) > liberi, max = troppi ? Math.ceil(liberi * 2 / 3) : liberi, soli = !troppi ? 9 : n < 12 ? 1 : 2;
   let presi = [];
   (troppi ? T.shuffle(altri) : altri).forEach(r => {
     const con = [...new Set([...presi, SERVE[r] || r, r])];
-    if (posti(con) <= max && con.filter(x => RUOLI[x].p === 's').length <= soli) presi = con;
+    if (posti(colFisso(con)) <= max && con.filter(x => RUOLI[x].p === 's').length <= soli) presi = con;
   });
   const mazzo = [...lupi, ...Array(L - lupi.length).fill('lupo'), ...presi.flatMap(r => r === 'gemello' ? [r, r] : [r])];
   return [...mazzo, ...Array(n - mazzo.length).fill('abitante')];
@@ -42,14 +44,14 @@ const pesca = (n, L, accesi) => {
 const g = {
   id: 'lupi', min: 6, max: 21, telefoni: true, name: 'Lupi', color: 'lilac', meta: 'Da 6 · un narratore e un villaggio di sospetti',
   icon: T.icon('<defs><mask id="luna-lupi"><rect width="100" height="100" fill="#fff"/><circle cx="70" cy="34" r="30" fill="#000"/></mask></defs><circle cx="46" cy="54" r="38" mask="url(#luna-lupi)"/>'),
-  rules: `<ol><li>Uno fa il <b>narratore</b>: non gioca, tiene il telefono e legge le frasi.</li><li>Gli altri guardano in segreto il loro <b>ruolo</b>. Quelli speciali sono ${SPECIALI.length}: scegliete voi quali.</li><li><b>Di notte</b> occhi chiusi: il narratore chiama i lupi, che indicano chi eliminare, poi gli altri ruoli. La prima notte non esce nessuno.</li><li><b>Di giorno</b> si vota chi buttare fuori. Pareggio? Si rivota solo tra loro, e loro non votano. Il villaggio vince se trova tutti i lupi, i lupi se diventano tanti quanti gli altri.</li></ol><p><b>Ognuno col suo telefono</b>: il ruolo sul proprio telefono. Di giorno il narratore può far votare dai telefoni.</p>`
+  rules: `<ol><li>Uno fa il <b>narratore</b>: non gioca, tiene il telefono e legge le frasi.</li><li>Gli altri guardano in segreto il loro <b>ruolo</b>. Quelli speciali sono ${SPECIALI.length}: scegliete voi quali. <b>Un lupo e il medico</b> ci sono sempre.</li><li><b>Di notte</b> occhi chiusi: il narratore chiama i lupi, che indicano chi eliminare, poi gli altri ruoli. La prima notte non esce nessuno.</li><li><b>Di giorno</b> si vota chi buttare fuori. Pareggio? Si rivota solo tra loro, e loro non votano. Il villaggio vince se trova tutti i lupi, i lupi se diventano tanti quanti gli altri.</li></ol><p><b>Ognuno col suo telefono</b>: il ruolo sul proprio telefono. Di giorno il narratore può far votare dai telefoni.</p>`
 };
 
 // la riga dei ruoli nelle impostazioni e il suo foglio. accesi: quelli scelti,
 // null = i consigliati per quanti siete
 const testoRuoli = (accesi, n) => !accesi ? `Consigliati: ${consigliati(n).map(nomeR).join(', ')}`
-  : !accesi.length ? 'Nessuno: solo lupi e abitanti' : accesi.length === SPECIALI.length ? 'A sorpresa, tra tutti'
-  : `${accesi.length} ${accesi.length > 1 ? 'accesi' : 'acceso'}: ${accesi.map(nomeR).join(', ')}`;
+  : accesi.length < 2 ? 'Solo il medico, con lupi e abitanti' : accesi.length === SPECIALI.length ? 'A sorpresa, tra tutti'
+  : `${accesi.length} accesi: ${accesi.map(nomeR).join(', ')}`;
 const scegli = (accesi, n, L, cambia) => T.sheet(`<h3>Chi c'è nel villaggio?</h3>
   <div class="seg"><button data-v="c">Consigliati</button><button data-v="s">A sorpresa</button></div><p id="r-n" role="status"></p>
   ${GRUPPI.map(([t, l]) => `<h4>${t}</h4><div class="scelte ruolini">${l.map(r => `<button data-r="${r}"><i aria-hidden="true">${RUOLI[r].em}</i>${nomeR(r)}</button>`).join('')}</div>`).join('')}
@@ -64,8 +66,9 @@ const scegli = (accesi, n, L, cambia) => T.sheet(`<h3>Chi c'è nel villaggio?</h
     cambia(accesi);
   };
   s.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
-    const r = b.dataset.r, l = su(), via = l.includes(r);
-    accesi = SPECIALI.filter(x => via ? l.includes(x) && x !== r && SERVE[x] !== r : l.includes(x) || x === r || x === SERVE[r]);
+    const r = b.dataset.r, l = su(), via = l.includes(r) && r !== FISSO;
+    if (r === FISSO) T.vieta('Il medico c\'è <b>sempre</b>');
+    else accesi = SPECIALI.filter(x => via ? l.includes(x) && x !== r && SERVE[x] !== r : l.includes(x) || x === r || x === SERVE[r]);
     s.querySelector('#r-fa').innerHTML = `${T.figura(r, 'mini')}<b>${b.lastChild.textContent}</b> ${RUOLI[r].fa}`;
     disegna();
   });
@@ -80,9 +83,9 @@ g.start = () => {
   const p = T.players(), conNomi = p.length >= 6;
   if (conNomi && !p.includes(c.narr)) c.narr = p[0];
   const n0 = conNomi ? p.length - 1 : Math.max(5, Math.min(20, c.n));
-  let accesi = c.ruoli && c.ruoli.filter(r => SPECIALI.includes(r));
+  let accesi = c.ruoli && colFisso(c.ruoli.filter(r => SPECIALI.includes(r)));
   T.view(T.screen(g.name, `<div class="set">
-    <label class="row" for="tel"><span>Ognuno col suo telefono<small>Tu fai il narratore. Gli altri inquadrano un QR e vedono il ruolo sul loro</small></span>${T.sw('tel', c.tel)}</label>
+    <label class="row" for="tel"><span>Ognuno col suo telefono<small>Inquadrano un QR e vedono il ruolo sul loro. Chi fa il narratore lo scegliete lì</small></span>${T.sw('tel', c.tel)}</label>
     ${T.nomiRiga(6)}
     ${conNomi
       ? `<div class="blk un-tel"><span>Chi fa il narratore?<small>Non gioca: tiene il telefono e legge</small></span>${T.seg('narr', p.map(x => [x, x]), c.narr)}</div>`
@@ -102,8 +105,9 @@ g.start = () => {
       // l 0: i lupi consigliati, per quanti siete davvero (nella stanza si sa solo dopo)
       const cfg = { n: names.length, l: T.num('l') === autoL(names.length) ? 0 : T.num('l'), ruoli: accesi, svela: T.on('svela'), narr, tel: T.on('tel') };
       T.set('lupi', cfg);
-      const altri = (l, io) => l.filter((_, j) => j !== io);
-      if (cfg.tel) T.rete.apri(g, 6, (nomi, ids, io) => play({ ...cfg, narr: nomi[io] }, altri(nomi, io), altri(ids, io)));
+      // la partita gira sul telefono del narratore: se non è chi apre, la stanza passa a lui con questi dati (corti: rete.js, PASSA)
+      const dati = { l: cfg.l, r: accesi && SPECIALI.map(r => +accesi.includes(r)).join(''), s: +cfg.svela };
+      if (cfg.tel) T.rete.apri({ ...g, passa: dati }, g.min, g.guida(dati));
       else play(cfg, names);
     };
   });
@@ -612,12 +616,13 @@ const play = (cfg, names, ids, x) => {
     [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => T.tone(f, .2), k * 130));
     const [verbo, chiV] = FINE[w] || ['Vince', RUOLI[w].un], solo = chi('solitario');
     const loro = w === 'amanti' ? st.amanti : FINE[w] ? [] : tutti.filter(j => ruolo[j] === w);
+    const presta = ids && T.rete.prestata();   // l'ha aperta un altro: finita la partita può tornare a lui
     if (ids) T.rete.finale({ lead: verbo, w: chiV, p: tutti.map(j => `${names[j]}: ${RUOLI[ruolo[j]].nome}`).join(', ').slice(0, 900), bad: w === 'lupi' });
     T.view(T.screen(g.name, `<div class="reveal con-fig${['lupi', 'solitario', 'assassino', 'piromane', 'setta'].includes(w) ? ' bad' : ''}" style="--c:var(--sky)">${T.figura({ villaggio: 'abitante', lupi: 'lupo', amanti: 'cupido', nessuno: 'ladro' }[w] || w, 'bassa')}<p>${verbo}</p><p class="w${chiV.length > 14 ? ' lunga' : ''}">${chiV}</p>
       ${loro.length ? `<p class="fa"><b>${e(loro.map(nm))}</b></p>` : w === 'lupi' && solo >= 0 ? `<p class="fa">Ma non ${nm(solo)}: il lupo solitario vince solo se resta l'ultimo.</p>` : ''}</div>${elenco(' aperti')}`,
-    `<button class="btn big" id="again">Nuova partita</button><button class="btn alt" id="set">Impostazioni</button>`), el => {
+    `<button class="btn big" id="again">Nuova partita</button><button class="btn alt" id="set">${presta ? 'Cambia narratore' : 'Impostazioni'}</button>`), el => {
       el.querySelector('#again').onclick = () => ids ? T.rete.ancora() : play(cfg, names);
-      el.querySelector('#set').onclick = g.start;
+      el.querySelector('#set').onclick = presta ? () => T.rete.rendi(g) : g.start;
     });
   };
 
@@ -628,6 +633,11 @@ const play = (cfg, names, ids, x) => {
   };
   if (x) ({ passa, inizio, notte, giorno, voto })[x.dove](...x.a);
   else if (ids) T.rete.segreti(g, ids, tutti.map(segreto), inizio); else passa();
+};
+// chi fa girare la stanza è il narratore: non gioca. d: le impostazioni, corte (vedi g.start)
+g.guida = d => (nomi, ids, io) => {
+  const altri = l => l.filter((_, j) => j !== io);
+  play({ l: +d.l || 0, ruoli: d.r ? SPECIALI.filter((_, k) => String(d.r)[k] === '1') : null, svela: !!d.s, tel: true, narr: nomi[io] }, altri(nomi), altri(ids));
 };
 g.riprendi = d => play(d.cfg, d.names, d.ids, d.x);
 g.via = (d, nomi, ids, io) => { const altri = l => l.filter((_, j) => j !== io); play({ ...d.cfg, narr: nomi[io] }, altri(nomi), altri(ids)); };
