@@ -6,7 +6,7 @@ GIOCO: {
   icon: '<path d="M20 92V26L50 8l30 18v66z"/><path d="M42 92V72q8-10 16 0v20z" fill="var(--c)"/><path d="M32 36h12v14H32zM56 36h12v14H56z" fill="var(--c)"/>'
 },
 // chi sa fare cosa: queste le usano anche gli altri giochi della famiglia, con altri nomi
-SA: { pari: ['cacciatore'], spinta: ['cacciatore'], sgambetto: ['ladro'], ruba: ['ladro'], fuga: ['vampiro'], alleato: ['vampiro'], forzuto: ['gigante'], mano: ['gigante'], scendo: ['licantropo'], dieci: ['licantropo'], notte: ['medium'] },
+SA: { pari: ['cacciatore'], spinta: ['cacciatore'], sgambetto: ['ladro'], ruba: ['ladro'], fuga: ['vampiro'], alleato: ['vampiro'], forzuto: ['gigante'], mano: ['gigante'], scendo: ['licantropo'], dieci: ['licantropo'], notte: ['medium'], incanta: ['strega'] },
 ESEMPI: ['topo', 'arrabbiato', '', 'elmetto', 'petardo'],
 PRONTI: [['palazzo:porta', 'Classico', 'come nella scatola', []], ['palazzo:musicista', 'Palazzo pieno', 'più mostri, razze, mestieri e cavalcature', ['vicini', 'inquilini', 'scuderia']], ['palazzo:chiamata', 'Tutto strano', 'c\'è dentro tutto, tranne il grattacielo', ['vicini', 'inquilini', 'scuderia', 'pianerottoli', 'imbrogli']], ['palazzo:palazzo', 'Il grattacielo', 'venti piani, per chi ha tempo', ['vicini', 'inquilini', 'grattacielo']]],
 // da dove vieni, e che mestiere fai: [nome, cosa fa, quante carte, plurale, di che espansione è]

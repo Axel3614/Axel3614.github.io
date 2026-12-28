@@ -18,7 +18,7 @@ PAROLE: [
 GRUPPI: ['Un <b>operaio</b>', 'Un <b>bambino in maschera</b>'],
 ESEMPI: ['volantini', 'caffe', 'manone', 'secchiello', 'gelatina'],
 // chi sa fare cosa: specie o poteri
-SA: { pari: ['zombi'], porta: ['zombi'], notte: ['zombi'], fuga: ['fantasma'], sgambetto: ['fantasma'], forzuto: ['cucito'], spinta: ['cucito'], alleato: ['vampiro'], scendo: ['licantropo'], dieci: ['licantropo'], mano: ['mutaforma'], tiene: ['mutaforma'], ruba: ['furto'] },
+SA: { pari: ['zombi'], porta: ['zombi'], notte: ['zombi'], fuga: ['fantasma'], sgambetto: ['fantasma'], forzuto: ['cucito'], spinta: ['cucito'], alleato: ['vampiro'], scendo: ['licantropo'], dieci: ['licantropo'], mano: ['mutaforma'], tiene: ['mutaforma'], ruba: ['furto'], sbircia: ['testa'] },
 RAZZE: {
   zombi: ['Zombi', 'In parità <b>vinci tu</b>. Quando batti un intruso peschi anche <b>una porta</b>.', 3, 'Zombi'],
   fantasma: ['Fantasma', 'Scappi con <b>+1</b>. In una lotta butti una carta: <b>−2</b> a uno che combatte.', 3, 'Fantasmi'],
