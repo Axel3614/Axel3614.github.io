@@ -42,7 +42,7 @@ const app = document.getElementById('app');
 // (fino alla 0.41 si guardava st: sul suo telefono niente suoni, niente pedina che cammina, niente «tocca a te»)
 let ora = null;
 let spegni = null;   // chi apre o chi entra: ferma gli ascolti della partita
-T.scena = { spegni: () => { if (spegni) { spegni(); spegni = null; } ora = null; }, vista: () => ora };   // vista: per le prove
+T.scena = { spegni: () => { if (spegni) { spegni(); spegni = null; } ora = null; }, vista: () => ora, scarto: () => scarto };   // vista: la scena che si vede; scarto: per chi conta il tempo da sé (filo.js)
 // tocca a chi guarda (col telefono solo sempre)
 T.tua = (st, j) => j === null || j === st.tocca;
 // il posto dopo j, saltando chi è uscito dalla stanza e chi non passa la prova

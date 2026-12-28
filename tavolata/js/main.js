@@ -8,7 +8,7 @@ const GROUPS = [
   ['Bluff e indagini', [['Impostori', 'Uno di voi bluffa: trovatelo', ['impostore', 'falsario', 'spia', 'propimp']], 'lupi', 'occhiolino', 'psicologo', 'bugia', 'bugiardi']],
   ['Come quelli in scatola', [['Mezzo paese è mio', '(Monopoly) Il tabellone, le carte, le aste o i dadi', ['paese', 'affari', 'asta', 'maresciallo']], ['Canaglie dello spazio', '(BANG!) Carte, dadi, ladri, pirati o un duello', ['polpette', 'poldadi', 'cuscini', 'pirati', 'duello']], ['Ultima!', '(UNO) Il classico, due mucchi, chi fa meno punti o il torneo', ['ultima', 'ultimedue', 'zero', 'torneo']], ['Non svegliare la nonna', '(Exploding Kittens) Col mazzo di carte, o in corsa sul tabellone', ['nonna', 'punta']], 'eroi', 'asini', 'isola', 'museo', 'sommersa', ['Chi è la mummia?', '(Saboteur) La piramide, le tombe nel deserto, la fuga o una sfida in due', ['mummia', 'tombe', 'fuga', 'piramide']], ['Il palazzo dei mostri', '(Munchkin) A caccia di mostri, nei loro panni, contro una setta o con la ditta', ['palazzo', 'noi', 'setta', 'antimostri']], 'frasacce', 'torre']],
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa', 'quanti', 'firma', 'botta']],
-  ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'proibita', 'cappello', 'sinono', 'impiccato', 'dizionario', 'lettere', 'testa', 'indizio', 'valigia', 'fortuna', 'biglietti', 'microfono']],
+  ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'filo', 'proibita', 'cappello', 'sinono', 'impiccato', 'dizionario', 'lettere', 'testa', 'indizio', 'valigia', 'fortuna', 'biglietti', 'microfono']],
   ['Mimo, disegni e risate', [['Chi sono?', 'Con le domande, sulla fronte o mimando', ['indovina', 'chisono']], ['Disegni', 'Disegnate col dito, gli altri indovinano', ['disegno', 'catena']], 'canzoni', 'sasso', 'riflessi', 'delfino']],
   ['Quiz e numeri', ['quiz', 'verofalso', 'scala', 'occhio', 'solitario', 'primadopo']],
   ['Carte', [['Briscola', 'In 2 o in 4, o col compagno segreto', ['briscola', 'chiamata']], 'scopa', 'scala40', 'burraco', 'poker', 'tressette', 'rubamazzo', 'camicia', 'uomonero', 'otto', 'dubito', 'settemezzo', 'cucu', 'fiera', 'altobasso']],
@@ -265,6 +265,7 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '💣 <b>Quale filo taglio?</b> Gioco nuovo! Uno ha la bomba, gli altri il manuale: ci si salva solo <b>parlando</b>. Da 2 in su, meglio ognuno col suo telefono.',
   '🎲 <b>Dadi bugiardi: Esatto!</b> Pensi che il numero detto sia preciso? Bussa, anche se non tocca a te. Se ci prendi <b>riprendi un dado</b>, se sbagli lo perdi.',
   '🌊 <b>La città sommersa</b>: gioco nuovo! Scegliete di nascosto chi essere, prendete monete e costruite la città più bella in fondo al mare. Da 2 a 8.',
   '🏢 <b>I quattro palazzi si mescolano</b>: tutti insieme, o solo i pezzi che volete. Da <b>Come si gioca?</b>, poi <b>Scelgo io</b>.',
@@ -282,7 +283,7 @@ const NOVITA = [
   '⚔️ <b>Due nella piramide</b>: gioco nuovo! Uno contro uno: chi porta via più pepite? Solo in 2.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
-const NUOVI = ['sommersa', 'antimostri', 'setta', 'noi', 'fuga', 'tombe', 'piramide', 'palazzo', 'mummia', 'museo', 'isola', 'asini', 'eroi', 'asta', 'maresciallo', 'affari', 'punta', 'ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];
+const NUOVI = ['filo', 'sommersa', 'antimostri', 'setta', 'noi', 'fuga', 'tombe', 'piramide', 'palazzo', 'mummia', 'museo', 'isola', 'asini', 'eroi', 'asta', 'maresciallo', 'affari', 'punta', 'ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');
   if (vista === T.versione) return;
