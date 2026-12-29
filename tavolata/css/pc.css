@@ -338,3 +338,5 @@ body{font-size:18px}
 .fl-griglia,.fl-griglia.larga{grid-template-columns:repeat(4,1fr)}.fl-griglia .fl-mod,.fl-griglia.fitta .fl-mod{aspect-ratio:1.12}
 .fl-due:has(.fl-sim),.fl-ind{grid-template-columns:repeat(4,1fr)}.fl-svg{max-height:38vh}.fl-sch{grid-template-columns:repeat(7,1fr)}.fl-labi{grid-template-columns:repeat(3,1fr)}
 .fl-rombo{max-width:240px}.fl-colonne{gap:14px}.fl-colonne .fl-gl{width:58px;margin:auto}.fl-parole{grid-template-columns:repeat(7,1fr)}.fl-morse{grid-template-columns:repeat(5,1fr)}
+/* Il guastafeste */
+html.pc main.dorme{background:none}

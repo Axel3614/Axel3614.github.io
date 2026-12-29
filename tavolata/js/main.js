@@ -5,7 +5,7 @@ T.icon = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${d}</svg>`;
 // Una voce è un gioco, o una famiglia [nome, cosa fa, [giochi]]: una casella sola, e dentro si sceglie quale (l'utente,
 // 2026-12-24: «anziché sovraffollare la home li raggrupperei in un solo gioco dove poi scegli la versione»)
 const GROUPS = [
-  ['Bluff e indagini', [['Impostori', 'Uno di voi bluffa: trovatelo', ['impostore', 'falsario', 'spia', 'propimp']], 'lupi', 'occhiolino', 'psicologo', 'bugia', 'bugiardi']],
+  ['Bluff e indagini', [['Impostori', 'Uno di voi bluffa: trovatelo', ['impostore', 'falsario', 'spia', 'propimp']], 'guasta', 'lupi', 'occhiolino', 'psicologo', 'bugia', 'bugiardi']],
   ['Come quelli in scatola', [['Mezzo paese è mio', '(Monopoly) Il tabellone, le carte, le aste o i dadi', ['paese', 'affari', 'asta', 'maresciallo']], ['Canaglie dello spazio', '(BANG!) Carte, dadi, ladri, pirati o un duello', ['polpette', 'poldadi', 'cuscini', 'pirati', 'duello']], ['Ultima!', '(UNO) Il classico, due mucchi, chi fa meno punti o il torneo', ['ultima', 'ultimedue', 'zero', 'torneo']], ['Non svegliare la nonna', '(Exploding Kittens) Col mazzo di carte, o in corsa sul tabellone', ['nonna', 'punta']], 'eroi', 'asini', 'isola', 'museo', 'sommersa', ['Chi è la mummia?', '(Saboteur) La piramide, le tombe nel deserto, la fuga o una sfida in due', ['mummia', 'tombe', 'fuga', 'piramide']], ['Il palazzo dei mostri', '(Munchkin) A caccia di mostri, nei loro panni, contro una setta o con la ditta', ['palazzo', 'noi', 'setta', 'antimostri']], 'frasacce', 'torre']],
   ['Domande e confessioni', ['propenso', 'nonho', 'obbligo', 'questa', 'quanti', 'firma', 'botta']],
   ['Parole e velocità', ['ruota', 'nomicose', 'bomba', 'filo', 'proibita', 'cappello', 'sinono', 'impiccato', 'dizionario', 'lettere', 'testa', 'indizio', 'valigia', 'fortuna', 'biglietti', 'microfono']],
@@ -265,6 +265,8 @@ T.playersView = poi => {
 // in passi grandi. Chi apre Tavolata per la prima volta non lo vede (per lui
 // è tutto nuovo). Da riscrivere a ogni versione con funzioni nuove.
 const NOVITA = [
+  '🎉 <b>Il guastafeste</b>: gioco nuovo, <b>in giro per casa</b>! Ognuno ha i suoi compiti nelle stanze vere, ma uno finge e addormenta gli altri. Da 4 a 15, un telefono a testa.',
+  '🔢 <b>Contami</b>: una volta al giorno Tavolata dice che è stata aperta, per sapere in quanti la usate. Mai chi siete. Si spegne dalle impostazioni.',
   '💣 <b>Quale filo taglio?</b> Gioco nuovo! Uno ha la bomba, gli altri il manuale: ci si salva solo <b>parlando</b>. Da 2 in su, meglio ognuno col suo telefono.',
   '🎲 <b>Dadi bugiardi: Esatto!</b> Pensi che il numero detto sia preciso? Bussa, anche se non tocca a te. Se ci prendi <b>riprendi un dado</b>, se sbagli lo perdi.',
   '🌊 <b>La città sommersa</b>: gioco nuovo! Scegliete di nascosto chi essere, prendete monete e costruite la città più bella in fondo al mare. Da 2 a 8.',
@@ -283,7 +285,7 @@ const NOVITA = [
   '⚔️ <b>Due nella piramide</b>: gioco nuovo! Uno contro uno: chi porta via più pepite? Solo in 2.'
 ];
 // i giochi arrivati con le ultime versioni (per chi le ha saltate)
-const NUOVI = ['filo', 'sommersa', 'antimostri', 'setta', 'noi', 'fuga', 'tombe', 'piramide', 'palazzo', 'mummia', 'museo', 'isola', 'asini', 'eroi', 'asta', 'maresciallo', 'affari', 'punta', 'ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];
+const NUOVI = ['guasta', 'filo', 'sommersa', 'antimostri', 'setta', 'noi', 'fuga', 'tombe', 'piramide', 'palazzo', 'mummia', 'museo', 'isola', 'asini', 'eroi', 'asta', 'maresciallo', 'affari', 'punta', 'ultimedue', 'zero', 'torneo', 'pirati', 'duello', 'paese', 'fiera', 'settemezzo', 'nomicose', 'dizionario', 'botta', 'firma', 'bugia', 'occhio', 'primadopo', 'impiccato', 'dubito', 'battaglia', 'dama', 'cappello', 'cucu', 'bugiardi', 'cinquedadi', 'quadratini', 'sinono', 'occhiolino', 'scacchi', 'biglietti', 'quanti', 'testa', 'solitario', 'scala', 'sasso', 'verofalso', 'indizio', 'riflessi', 'valigia', 'nonna', 'ultima', 'polpette', 'poldadi', 'cuscini'];
 T.novitaSeServe = () => {
   const vista = T.get('versione-vista');
   if (vista === T.versione) return;
@@ -324,12 +326,14 @@ T.opzioni = () => {
     <button class="btn alt" id="o-cond">Manda il link agli amici</button></div>
     <div class="blocco"><label class="row" for="o-diario"><span>Manda gli errori</span>${T.sw('o-diario', T.get('diario', true))}</label><p>A chi fa Tavolata arrivano gli <b>errori</b>, il tuo nome e a cosa giochi. <b>Mai</b> carte, ruoli o quello che scrivi.</p>
     ${T.get('diario-chiave') ? '<button class="btn alt" id="o-diagnosi">Diagnosi</button>' : ''}</div>
+    <div class="blocco"><label class="row" for="o-conta"><span>Contami</span>${T.sw('o-conta', T.get('conta-acceso', true))}</label><p>Una volta al giorno Tavolata dice che è stata aperta, per contare in quanti la usate. <b>Mai</b> il nome, il telefono o a cosa giochi.</p></div>
     <p class="ver">Tavolata ${T.versione}</p><p class="nota">I nomi tra parentesi sono di altri giochi e di chi li vende: servono solo a capirsi.</p>
     <button class="btn" data-close>Fatto</button>`, 'Impostazioni', s => {
     s.querySelectorAll('[role=switch]').forEach(w => w.onclick = () => {
       const on = w.getAttribute('aria-checked') !== 'true', k = w.id.slice(2);
       w.setAttribute('aria-checked', on);
       if (k === 'diario') return T.set('diario', on);
+      if (k === 'conta') return T.set('conta-acceso', on);
       T.setOpz(k, on);
       // appena acceso si sente (o si sente vibrare): così si capisce che va
       if (on && k === 'suoni') T.tone(660, .12);

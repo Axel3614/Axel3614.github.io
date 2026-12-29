@@ -141,7 +141,7 @@ const disegna = (g, st, j, capo, manda, sopra) => {
       if (!dentro) return;
       const ms = (st.fine || st.segreto.fine) + scarto - t, sec = Math.max(0, Math.ceil(ms / 1000));
       if (st.fine) {
-        el.querySelectorAll('[data-fine]').forEach(x => { if (x.textContent !== String(sec)) x.textContent = sec; x.classList.toggle('poco', sec <= 5); });
+        el.querySelectorAll('[data-fine]').forEach(x => { const s = x.dataset.fine === 'm' && sec > 99 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : String(sec); if (x.textContent !== s) x.textContent = s; x.classList.toggle('poco', sec <= 5); });
         el.querySelectorAll('[data-p]').forEach(x => x.style.setProperty('--p', Math.max(0, Math.min(1, ms / st.dura))));
         if (sec !== detto && sec > 0 && sec <= 5 && st.dura >= 5000 && (T.tua(st, j) || st.tocca === undefined)) T.tone(900, .05, 'square', .1);
         detto = sec;
@@ -429,6 +429,10 @@ T.scena.espansioni = (g, l, m = {}, titolo = m.pronti ? 'Come si gioca?' : 'Espa
 T.scena.impostazioni = g => {
   T.inCorso = null;
   const chiave = g.chiave || g.id, c = T.get(chiave, {}), max = Math.min(g.max, 30);
+  // soloTel: con un telefono solo non si può fare (Il guastafeste): si apre subito la stanza
+  if (g.soloTel) return T.view(T.screen(g.name, `<div class="set"><p class="lead">Serve <b>un telefono a testa</b>, con Tavolata aperta e lo schermo acceso.</p>${g.righe(c)}</div>`, '<button class="btn big" id="go">Apri la stanza</button>'), el => {
+    el.querySelector('#go').onclick = () => { const cfg = g.leggi(); T.set(chiave, { ...cfg, tel: true }); T.scena.apri(g, cfg); };
+  });
   T.view(T.screen(g.name, `<div class="set">${T.nomiRiga(g.min)}${T.rete.riga(c.tel, g.cosa)}
     ${T.quanti('n', Math.max(g.min, Math.min(max, c.n || 4)), g.min, max)}${g.righe ? g.righe(c) : ''}</div>${g.sotto || ''}`,
   '<button class="btn big" id="go">Inizia</button>'), el => {
