@@ -1,7 +1,7 @@
 // Tavolata funziona anche senza rete: al primo avvio salva tutti i file,
 // poi li prende dalla copia. Una versione nuova si scarica tutta e poi prende il posto della vecchia.
 // Cambia VERSIONE a ogni pubblicazione (lo fa scripts/versione.mjs).
-const VERSIONE = 'tavolata-0.90.0';
+const VERSIONE = 'tavolata-0.90.1';
 const FILE = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'css/pc.css', 'js/pc.js',
   'js/core.js', 'js/conta.js', 'js/diario.js', 'js/qr.js', 'js/rete.js', 'js/scena.js', 'js/main.js', 'js/giro.js', 'js/guida.js', 'js/disegni/guida.js', 'js/vostre.js',
@@ -14,12 +14,31 @@ const FILE = [
 // i disegni dei ruoli dei Lupi hanno una copia loro: non si riscaricano a ogni versione. Ridisegnati? Si cambia il numero
 const FIGURE = 'tavolata-figure-1';
 const RUOLI = ('abitante apprendista assassino aura cacciatore capobranco cucciolo cupido dispettoso gatto gemello giullare guardia guardiacaccia incubo inquisitore investigatore ladro licantropo lupo lupoveggente medico medium nonna ombra pacifista piromane pistolero presidente principe sacerdote saggio scienziato setta signora sindaco solitario strega stregone taglie tiratore tonto tosto ubriaco veggente vigilante').split(' ').map(x => `ruoli/${x}.webp`);
+// con poca rete o una VPN qualche file si perde o resta appeso: si riprova quello, e quelli già presi restano anche per il tentativo
+// dopo (prima bastava un file perso e si ricominciava da capo). Otto alla volta, se no i 20 secondi scadono a quelli in coda
+const prendi = async (c, f) => {
+  if (await c.match(f)) return;
+  for (let i = 0; ; i++) {
+    try {
+      // presi dalla rete, non dalla memoria del browser (cache: 'reload') né da quella del sito (?v=): se no una versione nuova
+      // potrebbe salvarsi con dentro qualche file vecchio, e resterebbe così fino alla prossima
+      const r = await fetch(`${f}?v=${VERSIONE}`, { cache: 'reload', signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined });
+      if (!r.ok) throw Error(f);
+      return await c.put(f, r);
+    } catch (e) { if (i > 3) throw e; await new Promise(s => setTimeout(s, 500 * 2 ** i)); }
+  }
+};
+// a che punto è: lo mostra index.html se l'app non è riuscita a partire
+const dillo = fatti => self.clients.matchAll({ includeUncontrolled: true }).then(l => l.forEach(x => x.postMessage({ fatti, tutti: FILE.length })));
+const tutti = async () => {
+  const c = await caches.open(VERSIONE), coda = [...FILE]; let fatti = 0;
+  await Promise.all(Array.from({ length: 8 }, async () => { for (let f; f = coda.shift();) { await prendi(c, f); dillo(++fatti); } }));
+  self.skipWaiting();
+};
 self.addEventListener('install', e => {
-  // presi dalla rete, non dalla memoria del browser (cache: 'reload') né da quella del sito (?v=): se no una versione nuova
-  // potrebbe salvarsi con dentro qualche file vecchio, e resterebbe così fino alla prossima
-  e.waitUntil(caches.open(VERSIONE).then(c => Promise.all(FILE.map(f => fetch(`${f}?v=${VERSIONE}`, { cache: 'reload' }).then(r => { if (!r.ok) throw Error(f); return c.put(f, r); })))).then(() => self.skipWaiting()));
-  // se una non arriva si va avanti lo stesso: la si riprende quando serve
-  e.waitUntil(caches.open(FIGURE).then(c => Promise.all(RUOLI.map(f => c.match(f).then(x => x || c.add(f)).catch(() => {})))));
+  const app = tutti(); e.waitUntil(app);
+  // i disegni dei ruoli dopo il resto. Se uno non arriva si va avanti lo stesso: lo si riprende quando serve
+  app.then(() => caches.open(FIGURE)).then(c => Promise.all(RUOLI.map(f => c.match(f).then(x => x || c.add(f)).catch(() => {})))).catch(() => {});
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('tavolata-') && n !== VERSIONE && n !== FIGURE).map(n => caches.delete(n)))).then(() => self.clients.claim()));

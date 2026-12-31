@@ -2,8 +2,45 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<script>// un file che non arriva (tanti telefoni sullo stesso Wi-Fi) lascerebbe l'app monca: si ricarica da sola, tre volte al massimo
-addEventListener('error', e => { const x = e.target, n = +sessionStorage.getItem('riprovo') || 0; if (x.tagName === 'SCRIPT' || x.rel === 'stylesheet') { window.monca = true; if (n > 2) return; sessionStorage.setItem('riprovo', n + 1); setTimeout(() => location.reload(), 600 * (n + 1)); } }, true);</script>
+<script>
+// L'avvio sono 130 file: se uno non arriva o resta appeso (VPN, poca rete, tanti sullo stesso Wi-Fi) l'app restava ferma su «Sto
+// apparecchiando…» senza dire niente (l'utente, 31/12/2026). Ora si ricarica da sola una volta; se non basta, o se per 15 secondi non
+// arriva più niente, si scarica tutto nella copia offline, dove sw.js riprova file per file, e si riparte da lì. Prova: prova-rete-lenta.cjs
+{
+  const sw = !window.Capacitor && window.isSecureContext && navigator.serviceWorker, cera = !!(sw && sw.controller);
+  const attesa = () => document.getElementById('attesa'), ricariche = +sessionStorage.getItem('riprovo') || 0;
+  const dice = x => { const a = attesa(); if (a) a.innerHTML = x; };
+  const cede = () => dice('<b>Non arriva tutto.</b> Se hai una VPN spegnila, o cambia rete. <button class="btn alt" style="display:block;width:100%;margin-top:18px" onclick="location.reload()">Riprova</button>');
+  let salvo = false, timer = 0;
+  const avanti = (fatti, tutti) => {
+    clearTimeout(timer); timer = setTimeout(cede, 45000);
+    dice(`La rete è debole, ci metto un po'. Se hai una <b>VPN</b>, spegnila. <progress style="display:block;width:100%;height:16px;margin-top:18px;accent-color:#2a0f14" max="${tutti}" value="${fatti}"></progress>`);
+  };
+  const riparti = () => { clearTimeout(timer); if (attesa()) location.reload(); else if (window.monca) T.versioneNuova(); };
+  const salva = async () => {
+    if (salvo) return; salvo = true;
+    if (!sw) return cede();
+    avanti(0, 1);
+    try {
+      sw.onmessage = e => { if (e.data.tutti) avanti(e.data.fatti, e.data.tutti); };
+      const reg = await sw.register('sw.js'), w = reg.installing || reg.waiting;
+      if (!w) return reg.active && !cera ? riparti() : cede();
+      w.addEventListener('statechange', () => { if (w.state === 'activated') riparti(); else if (w.state === 'redundant') { clearTimeout(timer); cede(); } });
+    } catch (e) { clearTimeout(timer); cede(); }
+  };
+  addEventListener('error', e => {
+    const x = e.target; if (x.tagName !== 'SCRIPT' && x.rel !== 'stylesheet') return;
+    if (window.monca) return; window.monca = true;
+    if (ricariche >= (sw ? 1 : 3)) return salva();
+    sessionStorage.setItem('riprovo', ricariche + 1); setTimeout(() => location.reload(), 600 * (ricariche + 1));
+  }, true);
+  let arrivati = 0, fermo = 0;
+  const guardia = setInterval(() => {
+    if (!attesa()) { if (window.T && T.home) clearInterval(guardia); return; }
+    const n = performance.getEntriesByType('resource').length;
+    if (n !== arrivati) { arrivati = n; fermo = 0; } else if (++fermo >= 15) { clearInterval(guardia); salva(); }
+  }, 1000);
+}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tavolata</title>
 <meta name="claude:search" content="Raccolta di giochi di gruppo da fare seduti a tavola con un solo telefono: Impostore, Il falsario, La spia, Lupi, Chi è più propenso anche in versione impostore, Lo psicologo, Non ho mai, Obbligo o verità, Questa o quella, Ruota delle lettere, Passa la bomba, Parola proibita, Lettera dopo lettera, Per fortuna purtroppo, Prendi il microfono, Indovina chi sono a edizioni, Chi sono e Mimo, Indovina la canzone, Scarabocchi, Telefono senza fili disegnato, Addestratore di delfini, Rubaquiz, Alto o basso, Tombola con la smorfia, Gioco dell'oca, Otto matto, Briscola, Scopa e sfide a due (tris fantasma, quattro in fila, reversi, mulino). Schermate grandi e colorate su fondo scuro, centinaia di carte che non si ripetono, timer e suoni. Simile alle app di party game come Party In, Picolo o Heads Up.">
@@ -19,7 +56,7 @@ addEventListener('error', e => { const x = e.target, n = +sessionStorage.getItem
 <link rel="stylesheet" href="css/pc.css" media="(min-width:1000px)">
 </head>
 <body>
-<div id="casa"><header class="hero"><div class="wrap"><h1>Tavolata</h1><p>Sto apparecchiando…</p></div></header></div>
+<div id="casa"><header class="hero"><div class="wrap"><h1>Tavolata</h1><p id="attesa">Sto apparecchiando…</p></div></header></div>
 <div id="app" hidden></div>
 <div id="sheet" hidden></div>
 <script src="js/core.js"></script>
