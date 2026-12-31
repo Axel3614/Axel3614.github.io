@@ -378,8 +378,10 @@ T.rete.apri = (g, min, poi) => {
   T.rete.lascia(); T.diario.nota('apre la stanza: ' + g.name);
   mioSegreto = urna = null; viva = { nome: () => g.name, capo: true }; ultima = { g, min, poi };
   T.rete.scorda();
+  // con la rete lenta la stanza arriva dopo secondi: chi intanto è andato via non se la deve ritrovare sopra a un altro gioco (0.90.3)
+  const questa = viva, resta = fn => x => { if (viva === questa) fn(x); };
   T.view(T.screen(g.name, '<div class="who"><p class="lead">Apro la stanza…</p></div>', '', false));
-  apriStanza(g.id).then(s => T.view(T.screen(g.name, `<div class="who corto entrano"><button class="qr" id="qr" aria-label="QR della stanza: ingrandisci">${T.qr(T.sito + '#' + s)}</button><div><p class="lead">Gli altri <b>inquadrano il QR</b> o scrivono</p><p class="n codice">${s}</p><button class="chip" id="link">Manda il link</button></div></div>
+  apriStanza(g.id).then(resta(s => T.view(T.screen(g.name, `<div class="who corto entrano"><button class="qr" id="qr" aria-label="QR della stanza: ingrandisci">${T.qr(T.sito + '#' + s)}</button><div><p class="lead">Gli altri <b>inquadrano il QR</b> o scrivono</p><p class="n codice">${s}</p><button class="chip" id="link">Manda il link</button></div></div>
     <label class="blk"><span>Il tuo nome</span><input class="campo" id="mio" maxlength="30" value="${T.esc(mioNome())}"></label>
     ${g.passa ? '<div class="row nomi"><span>Narratore: <b id="narr-n">tu</b></span><button class="btn alt" id="narr">Cambia</button></div>' : ''}
     <p class="nota" id="quanti"></p><ul class="res" id="gente"></ul>`,
@@ -425,7 +427,7 @@ T.rete.apri = (g, min, poi) => {
       viva.s = s; tieni(s, g); const f = fila(), ids = f.map(x => x[0]); poi(f.map(x => x[1].nome), ids, ids.indexOf(io), s);
     };
     return stop;
-  }), () => { viva = null; T.avviso('Niente internet: la stanza non si apre'); g.start(); });
+  })), resta(() => { viva = null; T.avviso('Niente internet: la stanza non si apre'); g.start(); }));
 };
 
 // chi apre manda a ognuno il suo segreto ({lead, w, p}) e guarda il suo qui (se
