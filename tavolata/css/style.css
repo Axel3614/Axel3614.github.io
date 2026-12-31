@@ -1531,6 +1531,7 @@ label.row{cursor:pointer}
 .sm-conti li{display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:center;gap:0 8px;min-height:58px}
 .sm-conti li>p{display:grid;gap:2px}
 .sm-conti li>div{margin:0}
+.sm-conti .mt{flex-basis:100%;font:800 15px var(--f2)}
 .sm-conti p.num{text-align:right}
 .sm-conti p.num b{font:700 24px/1 var(--f1)}
 .sm-conti li.y{background:var(--lemon);color:var(--wine)}

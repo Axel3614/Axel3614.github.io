@@ -13,6 +13,7 @@ T.data.sistemati = {
   eroi: ['0.82.0', 'I regali di Natale anche in 5 e 6; e niente più suggerimenti'],
   poldadi: ['0.82.0', 'Chi puoi colpire lo trovi tu: se sbagli ti dice perché'], cuscini: ['0.82.0', 'Le espansioni le scegli tu, anche in 8; e le carte giuste non brillano più'],
   pirati: ['0.82.0', 'Le carte giuste non brillano più: le trovi tu. L\'aiuto si accende dal «?»'], duello: ['0.82.0', 'Le carte giuste non brillano più: le trovi tu. L\'aiuto si accende dal «?»'],
+  settemezzo: ['0.90.2', 'Si vede quanto vale la matta; e in più di 8, con due matte, contano tutte e due', 1],
   torre: ['0.49.0', 'I pezzi si muovono più liberi', 1], propenso: ['0.24.0', 'Il doppio delle carte, anche ognuno col suo telefono'], nonho: ['0.24.0', 'Il doppio delle carte'], obbligo: ['0.24.0', 'Il doppio delle carte'],
   questa: ['0.24.0', 'Il doppio delle carte, anche ognuno col suo telefono'], firma: ['0.38.0', 'Rifatto: tutte le risposte insieme, da abbinare ai nomi', 1], botta: ['0.28.0', 'Quasi il doppio delle carte'],
   ruota: ['0.38.2', 'Finite le lettere cambia la categoria', 1], nomicose: ['0.49.0', 'Categorie a scelta, e chi apre la stanza fa da arbitro', 1], bomba: ['0.26.0', 'Anche ognuno col suo telefono'],

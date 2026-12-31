@@ -132,12 +132,17 @@ T.scena.gioco(mf);
 // ================= Sette e mezzo =================
 const MATTA = 'Rd', MEZZO = 7.5;
 const punti = k => 'FCR'.includes(k[0]) ? .5 : k[0] === 'A' ? 1 : +k[0];
-// il re di denari è la matta: vale quello che serve di più
+const senza = l => l.filter(k => k !== MATTA).reduce((n, k) => n + punti(k), 0);
+// il re di denari è la matta: vale quello che serve di più. Coi due mazzi (in più di 8) in mano ne possono capitare due
 const somma = l => {
-  const s = l.filter(k => k !== MATTA).reduce((n, k) => n + punti(k), 0);
-  return l.includes(MATTA) ? s + Math.max(...[.5, 1, 2, 3, 4, 5, 6, 7].filter(v => v === .5 || s + v <= MEZZO)) : s;
+  let v = [senza(l)];
+  l.forEach(k => { if (k === MATTA) v = v.flatMap(s => [.5, 1, 2, 3, 4, 5, 6, 7].map(x => s + x)); });
+  const buone = v.filter(s => s <= MEZZO);
+  return buone.length ? Math.max(...buone) : Math.min(...v);
 };
 const dice = n => n === .5 ? '½' : String(n).replace('.5', ' e ½');
+// quanto vale la matta va scritto: 3 e il re di denari fanno 7, e senza dirlo sembrava un conto sbagliato (l'utente, 31/12/2026)
+const matta = l => { const n = l.filter(k => k === MATTA).length; return n && somma(l) <= MEZZO ? `${n > 1 ? 'le matte valgono' : 'la matta vale'} <b>${dice(somma(l) - senza(l))}</b>` : ''; };
 // sette e mezzo con due carte sole vince su tutto il resto e paga doppio
 const forza = l => somma(l) > MEZZO ? -1 : somma(l) === MEZZO && l.length === 2 ? 8 : somma(l);
 const sm = {
@@ -232,7 +237,7 @@ sm.scena = (st, j, capo) => {
     return [`<div class="who"><p class="lead">${w.length > 1 ? 'Vincono' : 'Vince'}</p><p class="n">${elenco(w.map(T.esc))}</p><p>con ${monete(top)}</p></div>${T.punteggi(st, st.monete, st.monete.indexOf(top))}`, T.fineTasti(capo)];
   }
   if (st.fase === 'conti') {
-    const riga = (nome, l, d, tot) => `<li${d > 0 ? ' class="y"' : ''}><p><b>${nome}</b><span>${somma(l) > MEZZO ? 'sballato' : forza(l) === 8 ? '7 e ½ doppio!' : dice(somma(l))}</span></p><div>${l.map(k => carta(k, 28)).join('')}</div>${d === null ? '' : `<p class="num"><b>${d > 0 ? '+' : ''}${d}</b><span>ne ha ${tot}</span></p>`}</li>`;
+    const riga = (nome, l, d, tot) => `<li${d > 0 ? ' class="y"' : ''}><p><b>${nome}</b><span>${somma(l) > MEZZO ? 'sballato' : forza(l) === 8 ? '7 e ½ doppio!' : dice(somma(l))}</span></p><div>${l.map(k => carta(k, 28)).join('')}${matta(l) ? `<span class="mt">${matta(l)}</span>` : ''}</div>${d === null ? '' : `<p class="num"><b>${d > 0 ? '+' : ''}${d}</b><span>ne ha ${tot}</span></p>`}</li>`;
     return [`${testa}<ul class="sm-conti">${st.banco < 0 ? riga('Il banco', st.viste7.b, null) : ''}${st.nomi.map((x, k) => st.viste7.c[k] ? riga(T.esc(x) + (k === st.banco ? ' (banco)' : ''), st.viste7.c[k], st.esiti[k], st.monete[k]) : '').join('')}</ul>`,
       capo ? `<button class="btn big" id="ok" data-x="ok">${st.mano < st.cfg.mani ? 'Un\'altra mano' : 'Chi ha vinto?'}</button>` : '<p class="tocca">Va avanti chi ha aperto la stanza</p>', el => { el.querySelector('.stage').classList.add('alto'); }];
   }
@@ -244,7 +249,7 @@ sm.scena = (st, j, capo) => {
   const l = [st.mio, ...st.carte[k]], tot = somma(l), w = l.length > 3 ? 62 : 84;
   return [`${testa}<p class="frase">${T.detto(st.log)}</p>
     <div class="sm-mia">${carta(l[0], w, ' cop')}${l.slice(1).map((c, i) => carta(c, w, i === l.length - 2 && mia ? ' nuova' : '')).join('')}</div>
-    <p class="sm-tot">${tot > MEZZO ? 'Hai sballato' : `Hai <b>${dice(tot)}</b>`}</p>
+    <p class="sm-tot">${tot > MEZZO ? 'Hai sballato' : `Hai <b>${dice(tot)}</b>`}</p>${matta(l) ? `<p class="nota">Re di denari: ${matta(l)}</p>` : ''}
     ${banco ? '<p class="nota">Fai tu il <b>banco</b>: a pari vinci tu</p>' : !mia ? '' : `<div class="sm-punta" data-vivo><span>Quanto scommetti?</span>${[1, 2, 5, 10].map(p => `<button data-x="p ${p}" aria-pressed="${st.punta[k] === p}"${mia && !st.carte[k].length ? '' : ' disabled'}>${p}</button>`).join('')}</div>`}${j === null ? '' : tavolo}`,
   mia ? '<div class="duo2"><button class="btn big" id="carta" data-x="carta">Carta</button><button class="btn big alt" id="sto" data-x="sto">Sto</button></div>' : T.toccaRiga(st),
   el => { el.querySelector('.stage').classList.add('alto'); }];
